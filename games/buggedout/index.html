@@ -18,6 +18,7 @@
 html,body{margin:0;height:100%;overflow:hidden;background:#2F8546;overscroll-behavior:none}
 body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;font:16px/1.4 system-ui,sans-serif}
 #sa{position:fixed;top:0;height:env(safe-area-inset-top,0px);width:1px;visibility:hidden}
+#fh{position:fixed;top:0;height:100vh;width:1px;visibility:hidden}
 #stage{position:absolute;overflow:hidden;background:#58B368}
 #stage canvas.view{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #ui{position:absolute;left:0;top:0;width:390px;transform-origin:0 0;pointer-events:none}
@@ -38,7 +39,7 @@ button:focus-visible{outline:4px solid #2A1B4A;outline-offset:3px;border-radius:
 </style>
 </head>
 <body>
-<div id="sa"></div>
+<div id="sa"></div><div id="fh"></div>
 <main id="stage">
   <canvas class="view" id="view" aria-label="Game area. Tap bugs to squish them and drag the snack away from them."></canvas>
   <div id="ui">
@@ -523,7 +524,7 @@ function results(){
   const soon=!old&&!fresh&&Object.keys(TUNE.foods).find(f=>!has(f));
   if(fresh){const d=document.createElement('div');d.className='fine';d.style.margin='0';const use=btn('use','',.2,INK,YEL,()=>{snack=prog.snack=fresh;save();label()}),label=()=>{const on=snack===fresh,t=on?'READY TO GO!':'USE THE '+TUNE.foods[fresh].name;strip(use,t,.2,on?WHITE:INK,on?'#58B368':YEL);use.setAttribute('aria-label',t)};label();
     d.append(own(word('NEW SNACK!',.24,RED,1)),food1(fresh,104,58),use);els.push(d);setTimeout(()=>SND.unlock(),350)}
-  else if(soon){const left=TUNE.foods[soon].need-starTotal();els.push(tile(224,64,'#EFEAF8',5,(g,put)=>{put(SHADE[soon+0],52,30,88,88);g.globalCompositeOperation='source-atop';g.globalAlpha=.55;g.fillStyle='#8D7FA8';g.globalAlpha=1;g.globalCompositeOperation='source-over';wput(put,'?',52,30,.26,WHITE);wput(put,left+(left===1?' MORE STAR':' MORE STARS'),154,24,.16,INK);wput(put,'FOR A NEW SNACK',154,42,.115,'#6A5B8C')}))}
+  else if(soon){const left=TUNE.foods[soon].need-starTotal();els.push(tile(224,64,'#EFEAF8',5,(g,put)=>{const z=soon==='pop'?62:88;put(SHADE[soon+0],52,30,z,z);g.globalCompositeOperation='source-atop';g.globalAlpha=.55;g.fillStyle='#8D7FA8';g.globalAlpha=1;g.globalCompositeOperation='source-over';mystery(put,soon,52,30,z);wput(put,left+(left===1?' MORE STAR':' MORE STARS'),154,24,.16,INK);wput(put,'FOR A NEW SNACK',154,42,.115,'#6A5B8C')}))}
   const row=document.createElement('div');row.style.cssText='display:flex;gap:4px';row.append(btn('menu',old?'MENU':'LEVELS',.21,INK,'#E9E3F5',old?menu:()=>picker(win&&level===4?1:undefined)));if(next)row.append(btn('retry','REPLAY',.21,INK,'#E9E3F5',start));
   p.replaceChildren(...els,next?btn('again',level===4?'TO THE TABLE!':'NEXT LEVEL',.34,WHITE,RED,()=>{level++;start()}):btn('again',win?'PLAY AGAIN':'TRY AGAIN',.34,WHITE,RED,start),row);
   $('say').textContent=(win?'You won. ':'The snack is gone. ')+'Score '+score+'. '+squished+' bugs squished.';
@@ -542,6 +543,7 @@ function tile(w,h,col,seed,draw,edge){ // a piece of card for the level and snac
   if(edge){g.save();path(g,[p]);g.clip();g.lineWidth=11;g.strokeStyle=edge;path(g,[p]);g.stroke();g.restore()}
   const put=(im,x,y,W1,H1)=>g.drawImage(im,x-W1/2,y-H1/2,W1,H1);draw(g,put);return c}
 const wput=(put,t,x,y,k,col)=>{const w=word(t,k,col,1);put(w,x,y,w.lw,w.lh)};
+const mystery=(put,f,x,y,z)=>{const k=z*.0017;wput(put,'?',x,y+k*9-(f==='pop'?z*.09:0),k,WHITE)}; // a question mark that sits inside the snack's outline
 function food1(f,w,h){const q=Math.min(3,S*DPR),c=document.createElement('canvas');c.width=w*q;c.height=h*q;c.style.width=w+'px';c.style.height=h+'px';c.setAttribute('aria-hidden','true');const g=c.getContext('2d'),z=f==='dog'?w*1.16:h*1.1;g.scale(q,q);g.drawImage(IM[f+0],(w-z)/2,(h-z)/2,z,z);return c}
 function lock(g,x,y){g.fillStyle='#8D7FA8';g.strokeStyle='#8D7FA8';g.lineWidth=6;g.beginPath();g.moveTo(x-9,y);g.lineTo(x-9,y-11);g.lineTo(x-4,y-17);g.lineTo(x+4,y-17);g.lineTo(x+9,y-11);g.lineTo(x+9,y);g.stroke();path(g,[[[x-17,y-3],[x+17,y-4],[x+16,y+20],[x-16,y+21]]]);g.fill()}
 function picker(st){ // choose a stage, a level and a snack
@@ -561,7 +563,7 @@ function picker(st){ // choose a stage, a level and a snack
   const y2=y1+254+k*30,got=prog.stars.slice(first,first+5).reduce((a,b)=>a+(b||0),0);
   const sn=at(y2,own(word('YOUR SNACK',.28,WHITE,1)),tile(88,34,YEL,3,(g,put)=>{path(g,[starShape(21,18,10)]);g.fillStyle=INK;g.fill();wput(put,got+'/15',53,21,.17,INK)}));sn.style.alignItems='center';
   at(y2+50,...Object.entries(TUNE.foods).map(([f,d],i)=>{const ok=has(f),on=snack===f,b=document.createElement('button');b.id='sn-'+f;b.setAttribute('aria-label',d.name+(ok?', '+d.note.toLowerCase()+(on?', chosen':''):', locked, needs '+d.need+' stars'));b.setAttribute('aria-pressed',on);b.disabled=!ok;
-    b.append(tile(116,122,ok?WHITE:'#DDD6EA',i+8,(g,put)=>{const z=f==='dog'?104:98;if(ok)g.drawImage(IM[f+0],58-z/2,(f==='dog'?46:50)-z/2,z,z);else{put(SHADE[f+0],58,46,z,z);wput(put,'?',58,48,.26,WHITE)}
+    b.append(tile(116,122,ok?WHITE:'#DDD6EA',i+8,(g,put)=>{const z=f==='dog'?104:98;if(ok)g.drawImage(IM[f+0],58-z/2,(f==='dog'?46:50)-z/2,z,z);else{put(SHADE[f+0],58,46,z,z);mystery(put,f,58,46,z)}
       if(ok)wput(put,on?'READY!':d.note,58,104,on?.17:.115,on?RED:INK);else{const l=d.need-starTotal();wput(put,l+(l===1?' MORE STAR':' MORE STARS'),58,103,.115,INK)}},on?RED:null));
     b.onclick=()=>{wake();SND.tap();snack=prog.snack=f;save();picker(look);$('sn-'+f).focus({preventScroll:true})};return b})).style.gap='4px';
   at(H-74,btn('back','BACK',.21,INK,'#E9E3F5',menu),btn('retro','2016 VERSION',.21,INK,'#FFE27A',()=>{rules='old';start()}));
@@ -665,8 +667,10 @@ function draw(){
     if(call){const s=back(call.t/.2),a=call.t>call.d-.25?(call.d-call.t)/.25:1;say(call.s,W/2,H*.27,call.s.length>9?.42:.48,call.s2?INK:RED,Math.max(0,a),s);if(call.s2&&call.t>.35)say(call.s2,W/2,H*.27+42,.33,RED,Math.max(0,a),back((call.t-.35)/.2))}
   }
 }
+const installed=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches;
+const tall=()=>installed()?Math.max(innerHeight,$('fh').offsetHeight):innerHeight; // iPhone Home Screen apps leave the status bar out of innerHeight
 function fit(){
-  inset=$('sa').offsetHeight;const vw=innerWidth,vh=innerHeight-inset,ar=clamp(vh/vw,1.75,2.2);H=Math.round(W*ar);S=Math.min(vw/W,vh/H);DPR=Math.min(sharp,devicePixelRatio||1);
+  inset=$('sa').offsetHeight;const vw=innerWidth,vh=tall()-inset,ar=clamp(vh/vw,1.75,2.2);H=Math.round(W*ar);S=Math.min(vw/W,vh/H);DPR=Math.min(sharp,devicePixelRatio||1);
   const st=$('stage').style;st.width=W*S+'px';st.height=H*S+'px';st.left=(vw-W*S)/2+'px';st.top=inset+(vh-H*S)/2+'px';
   view.width=Math.round(W*S*DPR);view.height=Math.round(H*S*DPR);const u=$('ui').style;u.height=H+'px';u.transform=`scale(${S})`;words.clear();stripCache.clear();
 }
