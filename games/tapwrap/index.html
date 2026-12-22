@@ -218,6 +218,7 @@ function toy(kind,o={}){
   const t=Object.assign({kind,...p,t:rnd(0,9),dir:p.x>W/2?-1:1,taps:0,state:'run',stun:0,since:0,pop:1,paper:Math.random()*5|0,clock:0,legs:rnd(.4,1),axis:Math.random()*2|0,roarT:rnd(2,3.2),first:0,near:false},o);
   toys.push(t);return t;
 }
+const EDGE=54; // how close to the side of the screen a toy may get
 const running=()=>toys.filter(t=>t.state==='run').length;
 function go(t,a,v,dt){t.x+=Math.cos(a)*v*dt;t.y+=Math.sin(a)*v*dt;if(Math.abs(Math.cos(a))>.15)t.dir=Math.cos(a)<0?-1:1;t.walk=(t.walk||0)+v*dt}
 function moveToy(t,dt){
@@ -229,15 +230,17 @@ function moveToy(t,dt){
   if(t.stun>0)return true;
   const dx=DOOR.x-t.x,dy=DOOR.y+4-t.y,d=Math.hypot(dx,dy),to=Math.atan2(dy,dx),v=q.speed*bright()*TUNE.slow[on]*(guide?.35:1);
   if(t===guide&&t.x>W-120){go(t,Math.PI,130,dt);return true} // the first duck walks straight in, then dawdles
+  if(!t.entered){ // come straight in, so nobody lingers half off the screen
+    if(t.x<EDGE||t.x>W-EDGE)go(t,t.x<W/2?0:Math.PI,Math.max(150,v),dt);else if(t.y>H-70)go(t,-Math.PI/2,Math.max(150,v),dt);else t.entered=true;return true}
   if(t.kind==='robot'&&d>70){t.legs-=dt;if(t.legs<=0){t.legs=rnd(.7,1.4);t.axis=Math.abs(dx)<20?1:Math.abs(dy)<20?0:1-t.axis}
     go(t,t.axis?(dy<0?-Math.PI/2:Math.PI/2):(dx<0?Math.PI:0),v,dt)}
   else if(t.kind==='car'){t.clock+=dt;if(t.clock<q.rev){if(!t.revved){t.revved=true;SND.rev();t.aim=to+rnd(-.75,.75)*Math.min(1,d/260);t.dir=Math.cos(t.aim)<0?-1:1}}
     else if(t.clock<q.rev+q.dash){if(t.revved){t.revved=false;SND.zoom()}go(t,t.aim,v,dt);if(Math.random()<dt*16)puff(t.x-t.dir*40,t.y+30)}else t.clock=0;
-    t.x=t.x<40&&t.dir<0?Math.max(t.x,Math.min(40,t.x+60*dt)):t.x>W-40&&t.dir>0&&t.entered?Math.min(t.x,W-40):t.x}
+    }
   else{
     if(t.kind==='dino'){t.roarT-=dt;if(t.roarT<.45&&!t.wind){t.wind=true}if(t.roarT<=0){t.wind=false;t.roarT=q.roar;if(t.y<H-60&&!on)roar(t)}if(t.wind)return true}
     go(t,to+Math.sin(t.t*(t.kind==='teddy'?1.7:1.1))*.75*Math.min(1,d/220),v,dt)}
-  if(t.x>40&&t.x<W-40)t.entered=true;if(t.entered)t.x=clamp(t.x,36,W-36);
+  t.x=clamp(t.x,EDGE,W-EDGE);t.y=Math.min(t.y,H-60);
   t.near=d<120;if(Math.hypot(DOOR.x-t.x,DOOR.y+4-t.y)<36){escape(t)}
   return true;
 }
