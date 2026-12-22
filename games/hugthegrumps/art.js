@@ -93,7 +93,12 @@ window.makeArt = scale => {
     for (let k = 0; k < 6; k++) { const a = k * TAU / 6 + .2; card(round(Math.cos(a) * 18, -24 + Math.sin(a) * 18, 13, 13, 11), c, 3); } card(round(0, -24, 12, 12, 12), i === 1 ? '#F56A2A' : '#FFC526', 2);
   }));
   draw('flat', () => { card([[-4, 44], [2, 30], [22, 26], [24, 32], [6, 38], [4, 46]], '#5F7A3C', 1); for (const [x, y] of [[-24, 38], [-8, 44], [16, 42], [34, 34]]) card(round(x, y, 10, 5, 9), '#C9A2A8', 1); });
-  draw('heart', () => heart(0, 0, 1.7, RED, 7)); draw('heartPink', () => heart(0, 0, 1.7, '#FF7FA3', 6)); draw('pip', () => heart(0, 0, 1.7, WHITE, 6)); draw('heartGone', () => heart(0, 0, 1.7, '#B3274F', 3));
+  draw('heart', () => heart(0, 0, 1.7, RED, 7)); draw('heartPink', () => heart(0, 0, 1.7, '#FF7FA3', 6)); draw('pip', () => heart(0, 0, 1.7, WHITE, 6));
+  draw('spot', () => flat(round(0, 2, 37, 37, 16), '#B3274F')); // an empty place for an unhappy face
+  draw('sad', () => {
+    card(round(0, 0, 37, 37, 16), '#FFC526', 6); for (const q of [-1, 1]) { flat(round(q * 13, -7, 5.5, 7.5, 10), INK); line([[q * 21, -22], [q * 8, -17].map((v, i) => i ? v - 5 : v)], 5); }
+    line([[-14, 20], [-7, 12], [7, 12], [14, 20]], 6); card([[19, 2], [25, 13], [19, 19], [13, 13]], '#4CC3E8', 1);
+  });
   draw('bush', () => { card(round(0, 0, 66, 60, 11), '#3E9A50', 7); flat(round(-13, -14, 35, 30, 9), '#58B368'); });
   draw('hand', () => { g.translate(-8, -58); g.rotate(-.3); card([[-8, 0], [-6, -7], [4, -8], [9, -2], [11, 34], [36, 40], [46, 54], [42, 92], [4, 96], [-14, 70], [-26, 50], [-18, 44], [-6, 54]], '#FBD0A6', 4); card([[2, 92], [44, 88], [48, 112], [4, 118]], RED, 4); card(box(0, 84, 46, 12, 2), WHITE, 2); });
   out.colours = colours; out.SIZE = SIZE;
