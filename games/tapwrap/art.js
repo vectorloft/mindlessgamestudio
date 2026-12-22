@@ -1,0 +1,133 @@
+// Every picture in Tap Wrap, drawn as pieces of cut card. Each toy is about 90 units across and stands on y = 45.
+// makeArt(scale) returns a canvas for each name, 180 units square, with 0,0 in the middle.
+window.makeArt = scale => {
+  'use strict';
+  const INK = '#2A1B4A', RED = '#EE2D55', YEL = '#FFC526', WHITE = '#FFFFFF', ORG = '#F56A2A', GRN = '#58B368', TAU = Math.PI * 2;
+  const SIZE = 180, out = {};
+  let g, seed = 7;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, jit = n => (rnd() * 2 - 1) * n;
+  const dark = (c, k = .74) => '#' + [1, 3, 5].map(i => Math.round(parseInt(c.substr(i, 2), 16) * k).toString(16).padStart(2, '0')).join('');
+  const trace = p => { g.beginPath(); p.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); };
+  // One piece of card: a soft shadow, the cut edge (`t` thick), then the face
+  function card(p, col, t = 3, flat) {
+    g.save();
+    if (!flat) { g.shadowColor = 'rgba(11,31,46,.36)'; g.shadowBlur = 5 * scale; g.shadowOffsetX = 1.6 * scale; g.shadowOffsetY = 3.4 * scale; }
+    g.translate(0, t); trace(p); g.fillStyle = dark(col); g.fill(); g.restore();
+    trace(p); g.fillStyle = col; g.fill();
+  }
+  const flat = (p, col) => { trace(p); g.fillStyle = col; g.fill(); };
+  const box = (x, y, w, h, j = 2) => [[x + jit(j), y + jit(j)], [x + w + jit(j), y + jit(j)], [x + w + jit(j), y + h + jit(j)], [x + jit(j), y + h + jit(j)]];
+  const round = (x, y, rx, ry = rx, n = 18) => Array.from({length: n}, (_, i) => { const a = i / n * TAU + .1, k = 1 + jit(.02); return [x + Math.cos(a) * rx * k, y + Math.sin(a) * ry * k]; });
+  function eyes(x, y, gap, r, lookX, lid, lidCol, mad) {
+    for (const q of [-1, 1]) {
+      const ex = x + q * gap;
+      card(round(ex, y, r, r * 1.08, 14), WHITE, 0);
+      flat(round(ex + lookX * r * .4, y + r * .08, r * .48, r * .52, 10), INK);
+      const l = mad ? .45 : lid, a = r * (1 - l * (q < 0 ? .9 : 2)), b = r * (1 - l * (q < 0 ? 2 : .9));
+      card([[ex - r * 1.2, y - r * 1.3], [ex + r * 1.2, y - r * 1.3], [ex + r * 1.2, y - b], [ex - r * 1.2, y - a]], lidCol, 0);
+    }
+  }
+  function draw(name, fn) {
+    const c = document.createElement('canvas'); c.width = c.height = SIZE * scale; g = c.getContext('2d');
+    g.setTransform(scale, 0, 0, scale, SIZE / 2 * scale, SIZE / 2 * scale); seed = 7 + name.length * 31; fn(); out[name] = c;
+  }
+
+  /* ---------- toys ---------- */
+  const toys = {
+    duck(m) {
+      for (const x of [-18, 20]) card(round(x, 40, 10), INK); for (const x of [-18, 20]) flat(round(x, 40, 4), YEL);
+      card([[-46, -6], [-28, 2], [30, -2], [42, 14], [30, 34], [-26, 34], [-42, 18]], YEL);
+      card([[-22, 8], [10, 4], [4, 24], [-14, 24]], '#F2A71B', 2);
+      card(round(18, -24, 25, 24), '#FFD24D'); card([[36, -24], [62, -19], [58, -10], [34, -10]], ORG);
+      eyes(20, -30, 9, 8.5, .7, .15, '#F2B52B', m);
+    },
+    robot(m) {
+      card(box(-24, 26, 14, 20), INK); card(box(10, 26, 14, 20), INK); card(box(-42, -4, 13, 28), '#8FA3B8'); card(box(29, -4, 13, 28), '#8FA3B8');
+      card(box(-30, -10, 60, 42), '#4CC0C9'); card(box(-18, 2, 36, 18), '#E9F7F5', 0);
+      flat(round(-9, 11, 4), RED); flat(round(2, 11, 4), YEL); flat(round(12, 11, 4), GRN);
+      card(box(-2, -66, 4, 14, 0), INK, 0); card(round(0, -68, 6), RED, 2); card(box(-27, -54, 54, 42), '#6BD3D8');
+      eyes(0, -36, 12, 9.5, .6, .2, '#4CC0C9', m); flat([[-10, -20], [10, -21], [8, -17], [-8, -16]], INK);
+    },
+    teddy(m) {
+      card(round(-22, 38, 14, 11), '#8A4F2A'); card(round(22, 38, 14, 11), '#8A4F2A'); card(round(-34, 6, 10, 16), '#A9683A'); card(round(34, 6, 10, 16), '#A9683A');
+      card(round(0, 16, 31, 29), '#B87443'); card(round(0, 20, 18, 17), '#F0C795', 0);
+      card(round(-24, -50, 12), '#8A4F2A'); card(round(24, -50, 12), '#8A4F2A'); card(round(0, -28, 33, 29), '#C9834F'); card(round(0, -17, 15, 11), '#F0C795', 0);
+      flat([[-6, -23], [6, -23], [0, -15]], INK); eyes(0, -34, 12, 8.5, .6, .15, '#A9683A', m);
+      card([[-15, -3], [0, 1], [-15, 8]], RED, 1); card([[15, -3], [0, 1], [15, 8]], RED, 1);
+    },
+    car(m) {
+      card([[-52, 6], [-44, -12], [-26, -14], [-14, -36], [20, -36], [32, -14], [52, -8], [54, 26], [-52, 28]], RED);
+      card([[-16, -14], [-8, -29], [15, -29], [23, -14]], '#D8F1FA', 0);
+      for (const x of [-28, 30]) card(round(x, 29, 15), INK); for (const x of [-28, 30]) flat(round(x, 29, 6), '#C9C3D6');
+      eyes(24, 3, 11, 9, .6, .2, '#C41F43', m); card(box(-50, 2, 26, 7, 1), YEL, 0);
+    },
+    dino(m) {
+      card([[-30, 20], [-62, 6], [-34, 36]], '#3E9A50'); card(box(-22, 26, 15, 20), '#3E9A50'); card(box(8, 26, 15, 20), '#3E9A50');
+      for (let i = 0; i < 3; i++) card([[-32 - i, 20 - i * 22], [-46, 6 - i * 22], [-24, 2 - i * 22]], YEL, 1);
+      card([[-26, -40], [14, -42], [26, -10], [28, 32], [-30, 34], [-34, 0]], '#63C173'); card(round(4, 14, 16, 16), '#D7F0B8', 0);
+      card([[-22, -66], [22, -68], [52, -48], [50, -26], [0, -24], [-26, -34]], '#6FCE80'); eyes(4, -53, 10, 9.5, .6, .15, '#4FAE60', m);
+      flat([[22, -32], [27, -24], [32, -32], [37, -25], [42, -33], [47, -28], [50, -36]], WHITE); card([[24, 0], [42, 2], [40, 9], [24, 9]], '#4FAE60', 1);
+    }
+  };
+  for (const k in toys) { draw(k, () => toys[k](false)); draw(k + 'Mad', () => toys[k](true)); }
+
+  /* ---------- the cat ---------- */
+  function catHead(x, y, m) {
+    g.save(); g.translate(x - 29, y + 28);
+    card([[4, -42], [4, -68], [22, -50]], '#5C5175'); card([[34, -50], [54, -68], [54, -42]], '#5C5175'); flat([[8, -46], [8, -59], [17, -50]], '#F59AB5'); flat([[40, -50], [50, -59], [50, -46]], '#F59AB5');
+    card(round(29, -28, 30, 25), '#6B5F88'); card(round(29, -17, 12, 8), WHITE, 0); flat([[25, -23], [33, -23], [29, -18]], '#F59AB5');
+    for (const q of [-1, 1]) {
+      card(round(29 + q * 12, -33, 9.5, 10), '#D9F05A', 0); flat(round(29 + q * 12, -32, m ? 1.8 : 3, 8, 8), INK);
+      const ex = 29 + q * 12, a = m && q > 0 ? -29 : -38, b = m && q < 0 ? -29 : -38; card([[ex - 11, -47], [ex + 11, -47], [ex + 11, m ? b - (q > 0 ? 6 : 0) : b], [ex - 11, m ? a - (q < 0 ? 6 : 0) : a]], '#5C5175', 0);
+    }
+    g.restore();
+  }
+  for (const f of [0, 1]) draw('cat' + f, () => {
+    const s = f ? 5 : -3, tail = f ? 6 : 0;
+    card([[-36, 18], [-66 + tail, -10], [-62 + tail, -44], [-50 + tail, -42], [-50 + tail, -14], [-26, 2]], '#4A4060');
+    card(box(-32 + s, 22, 11, 24), '#4A4060'); card(box(-12 - s, 24, 11, 22), '#4A4060'); card(box(12 + s, 24, 11, 22), '#4A4060');
+    card([[-38, -4], [26, -8], [32, 28], [-36, 32]], '#5C5175'); card(round(18 + s, 44, 8, 5), WHITE, 0); catHead(29, -28, false);
+  });
+
+  /* ---------- wrapping paper ---------- */
+  const papers = [['#1F9BCB', 'stripe', WHITE, YEL], [YEL, 'zig', '#FF9A3C', RED], ['#6A4BD1', 'dot', '#B9A4F5', YEL], [RED, 'stripe', '#FF7D97', WHITE], [GRN, 'tree', '#D9F5C0', RED]];
+  function pattern(p, [col, kind, c2]) {
+    card(p, col, 5); g.save(); trace(p); g.clip(); g.fillStyle = g.strokeStyle = c2;
+    if (kind === 'stripe') for (let x = -170; x < 130; x += 26) flat([[x, 70], [x + 80, -90], [x + 92, -90], [x + 12, 70]], c2);
+    if (kind === 'dot') for (let y = -80, k = 0; y < 70; y += 17, k++) for (let x = -80; x < 80; x += 24) flat(round(x + (k % 2) * 12, y, 4.6, 4.6, 8), c2);
+    if (kind === 'tree') for (let y = -84, k = 0; y < 70; y += 24, k++) for (let x = -80; x < 90; x += 30) { const a = x + (k % 2) * 15; flat([[a, y], [a + 8, y + 14], [a - 8, y + 14]], c2); }
+    if (kind === 'zig') { g.lineWidth = 5; for (let y = -80; y < 80; y += 22) { g.beginPath(); for (let x = -80, u = 0; x <= 80; x += 6, u++) g.lineTo(x, y - (u % 2) * 7); g.stroke(); } }
+    g.restore();
+  }
+  function bow(x, y, s, c) {
+    g.save(); g.translate(x, y); g.scale(s, s);
+    card([[0, 0], [-14, 26], [-4, 24], [2, 30], [4, 4]], dark(c, .88), 2); card([[0, 0], [16, 24], [7, 24], [2, 30], [-2, 4]], dark(c, .88), 2);
+    card([[0, 0], [-30, -19], [-35, 3], [-25, 14]], c); card([[0, 0], [30, -19], [35, 3], [25, 14]], c);
+    flat([[-6, -1], [-25, -11], [-26, 3]], dark(c)); flat([[6, -1], [25, -11], [26, 3]], dark(c)); card(round(0, 0, 9, 9, 8), c); g.restore();
+  }
+  const feet = () => { card([[-24, 38], [-10, 38], [-12, 54], [-30, 54]], INK, 2); card([[10, 38], [24, 38], [30, 54], [12, 54]], INK, 2); };
+  papers.forEach((p, i) => {
+    const front = () => box(-42, -26, 84, 71, 3);
+    draw('half' + i, () => { // paper round the middle, head still out
+      pattern([[-44, -6], [-26, 3], [-10, -7], [8, 4], [26, -6], [46, 2], [43, 46], [-42, 47]], p);
+      card([[-52, 4], [-32, -6], [-24, 10], [-46, 18]], p[0], 2); card([[52, 0], [34, -8], [26, 10], [46, 18]], p[0], 2);
+    });
+    draw('taped' + i, () => { // all boxed up, except for the eyes and feet
+      feet(); pattern(front(), p); flat([[-30, -12], [31, -15], [28, 10], [-28, 11]], INK); eyes(3, -1, 13, 9, .5, .3, '#4B3A78', true);
+      for (const [x, y, r] of [[-30, 28, -.5], [28, 30, .4]]) { g.save(); g.translate(x, y); g.rotate(r); g.globalAlpha = .8; card(box(-13, -4.5, 26, 9, 1), '#FFF6D8', 1); g.restore(); }
+    });
+    draw('gift' + i, () => { pattern(front(), p); card(box(-6, -26, 12, 71, 1), p[3], 0); card(box(-42, 5, 84, 11, 1), p[3], 0); bow(0, -29, .9, p[3]); });
+    draw('catbox' + i, () => { catHead(0, -32, true); pattern(box(-42, -14, 84, 59, 3), p); card(box(-6, -14, 12, 59, 1), p[3], 0); bow(0, -2, .7, p[3]); });
+  });
+
+  /* ---------- bits and pieces ---------- */
+  draw('heart', () => card([[0, 34], [-36, -2], [-36, -22], [-20, -34], [-6, -30], [0, -20], [6, -30], [20, -34], [36, -22], [36, -2]], RED, 7));
+  draw('heartGone', () => card([[0, 34], [-36, -2], [-36, -22], [-20, -34], [-6, -30], [0, -20], [6, -30], [20, -34], [36, -22], [36, -2]], '#D3B98B', 3));
+  draw('hand', () => { g.translate(-8, -58); g.rotate(-.3); card([[-8, 0], [-6, -7], [4, -8], [9, -2], [11, 34], [36, 40], [46, 54], [42, 92], [4, 96], [-14, 70], [-26, 50], [-18, 44], [-6, 54]], '#FBD0A6', 4); card([[2, 92], [44, 88], [48, 112], [4, 118]], RED, 4); card(box(0, 84, 46, 12, 2), WHITE, 2); });
+  draw('flap', () => card([[-44, 0], [44, 0], [36, 44], [-36, 44]], '#C97B45', 3)); // hinged along y = 0
+
+  /* ---------- the title: a present with something in it ---------- */
+  draw('lid', () => { pattern([[-88, -8], [87, -11], [88, 14], [-87, 16]], papers[0]); card(box(-9, -10, 18, 25, 1), YEL, 0); bow(0, -21, 1.35, YEL); });
+  out.papers = papers; out.SIZE = SIZE;
+  return out;
+};

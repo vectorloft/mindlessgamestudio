@@ -7,7 +7,9 @@ The studio website and its games. It's plain HTML, CSS and JavaScript, so it run
 | `index.html`, `assets/` | The studio site |
 | `games/games.js` | The list of games on the home page |
 | `games/crumbbums/` | Crumb Bums, ready to play |
+| `games/tapwrap/` | Tap Wrap, ready to play. Not on the home page yet |
 | `source/crumbbums/` | Crumb Bums source code and iPhone project |
+| `source/tapwrap/` | Tap Wrap source code |
 
 ## Put it online
 
@@ -26,6 +28,13 @@ Edit the files in `source/crumbbums/game/`, not the ones in `games/crumbbums/`, 
     cd source/crumbbums
     npm install      # first time only
     npm run build    # updates games/crumbbums/
+
+## Change Tap Wrap
+
+Edit the files in `source/tapwrap/game/`. Levels and speeds are at the top of the script in `index.html`, and the drawings are in `art.js`. There's nothing to install:
+
+    cd source/tapwrap
+    node build.mjs   # updates games/tapwrap/
 
 ## Open Crumb Bums on an iPhone with Xcode
 
