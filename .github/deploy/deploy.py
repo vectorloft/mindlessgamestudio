@@ -33,14 +33,17 @@ class FTPS(ftplib.FTP_TLS):
 
 
 class Server:
-    def __init__(self, host, user, password, port=21):
+    def __init__(self, host, user, password, port=21, certificate_name=""):
         self.login = host, port, user, password
+        self.certificate_name = certificate_name
         self.ftp = None
 
     def connect(self):
         host, port, user, password = self.login
         ftp = FTPS(context=ssl.create_default_context(), timeout=60)
         ftp.connect(host, port)
+        # Bluehost's FTP certificate is in its own name, not the website's, so check it against that
+        ftp.host = self.certificate_name or host
         try:
             ftp.auth()
         except ftplib.error_perm:
@@ -56,7 +59,7 @@ class Server:
         """Says why the certificate was refused and which names it covers. Sends no login."""
         host, port = self.login[:2]
         try:
-            hello = subprocess.run(["openssl", "s_client", "-starttls", "ftp", "-connect", f"{host}:{port}", "-servername", host],
+            hello = subprocess.run(["openssl", "s_client", "-starttls", "ftp", "-connect", f"{host}:{port}", "-servername", self.certificate_name or host],
                                    input=b"", capture_output=True, timeout=30).stdout
             text = subprocess.run(["openssl", "x509", "-noout", "-ext", "subjectAltName"],
                                   input=hello, capture_output=True, timeout=30).stdout.decode(errors="replace")
@@ -65,8 +68,8 @@ class Server:
         names = re.findall(r"DNS:([\w.*-]+)", text)
         covers = f" The certificate covers: {', '.join(names[:20])}." if names else ""
         if error.verify_code in (62, 64):  # the name or IP address doesn't match
-            return ("The server's security certificate doesn't match FTP_SERVER, so the password was not sent."
-                    f"{covers} Set FTP_SERVER to a name it covers that belongs to this server.")
+            return ("The server's security certificate isn't in the expected name, so the password was not sent."
+                    f"{covers} Check that FTP_SERVER is right. If the host has changed, update FTP_CERTIFICATE_NAME in deploy.yml.")
         return f"The server's security certificate can't be trusted ({error.verify_message}), so the password was not sent.{covers}"
 
     def retry(self, action):
@@ -158,7 +161,8 @@ def main():
         raise Stop(f"Add these repository secrets first: {', '.join(missing)}.")
     live = os.environ.get("LIVE") == "true"
 
-    server = Server(env["FTP_SERVER"], env["FTP_USERNAME"], env["FTP_PASSWORD"], int(os.environ.get("FTP_PORT", "21")))
+    server = Server(env["FTP_SERVER"], env["FTP_USERNAME"], env["FTP_PASSWORD"], int(os.environ.get("FTP_PORT", "21")),
+                    os.environ.get("FTP_CERTIFICATE_NAME", ""))
     folder = find_site(server, env["FTP_FOLDER"].rstrip("/"))
 
     new, changed, kept, same = [], [], [], 0

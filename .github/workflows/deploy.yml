@@ -36,6 +36,7 @@ jobs:
         env:
           LIVE: ${{ inputs.mode == 'Deploy to the live site' }}
           FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_CERTIFICATE_NAME: bluehost.com # the server must prove it belongs to Bluehost
           FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
           FTP_FOLDER: ${{ vars.FTP_FOLDER }}
