@@ -56,3 +56,5 @@ This works the same way as Tap Wrap, in `source/hugthegrumps/`:
 In Xcode, choose your team under **Signing & Capabilities**, plug in the phone, and press Play. If the bundle identifier is taken, change `com.mindlessgamestudio.crumbbums` to one of your own.
 
 For TestFlight, which needs a paid Apple Developer account, use **Product > Archive**.
+
+Xcode Cloud can build the app too. Before each build it runs `source/crumbbums/ios/App/ci_scripts/ci_post_clone.sh`, which installs Node and copies in the latest game. It also needs `Package.resolved`, inside `App.xcodeproj`, to be in the repo.
