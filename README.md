@@ -5,7 +5,7 @@ The studio website and its games. It's plain HTML, CSS and JavaScript, so it run
 | Folder | What it is |
 |---|---|
 | `index.html`, `assets/` | The studio site |
-| `privacy/` | The privacy page. The App Store listing links to it |
+| `privacy/`, `support/` | The privacy and help pages. The App Store listing links to both |
 | `games/games.js` | The list of games on the home page |
 | `games/crumbbums/` | Crumb Bums, ready to play |
 | `games/tapwrap/` | Tap Wrap, ready to play |
