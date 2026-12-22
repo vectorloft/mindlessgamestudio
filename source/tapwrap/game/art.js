@@ -2,7 +2,7 @@
 // makeArt(scale) returns a canvas for each name, 180 units square, with 0,0 in the middle.
 window.makeArt = scale => {
   'use strict';
-  const INK = '#2A1B4A', RED = '#EE2D55', YEL = '#FFC526', WHITE = '#FFFFFF', ORG = '#F56A2A', GRN = '#58B368', TAU = Math.PI * 2;
+  const INK = '#2A1B4A', RED = '#EE2D55', YEL = '#FFC526', WHITE = '#FFFFFF', ORG = '#F56A2A', GRN = '#58B368', PINK = '#F59AB5', TAU = Math.PI * 2;
   const SIZE = 180, out = {};
   let g, seed = 7;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, jit = n => (rnd() * 2 - 1) * n;
@@ -18,6 +18,7 @@ window.makeArt = scale => {
   const flat = (p, col) => { trace(p); g.fillStyle = col; g.fill(); };
   const box = (x, y, w, h, j = 2) => [[x + jit(j), y + jit(j)], [x + w + jit(j), y + jit(j)], [x + w + jit(j), y + h + jit(j)], [x + jit(j), y + h + jit(j)]];
   const round = (x, y, rx, ry = rx, n = 18) => Array.from({length: n}, (_, i) => { const a = i / n * TAU + .1, k = 1 + jit(.02); return [x + Math.cos(a) * rx * k, y + Math.sin(a) * ry * k]; });
+  const star = (x, y, r) => Array.from({length: 10}, (_, i) => { const a = -Math.PI / 2 + i * TAU / 10, k = i % 2 ? r * .45 : r; return [x + Math.cos(a) * k, y + Math.sin(a) * k]; });
   function eyes(x, y, gap, r, lookX, lid, lidCol, mad) {
     for (const q of [-1, 1]) {
       const ex = x + q * gap;
@@ -67,6 +68,33 @@ window.makeArt = scale => {
       card([[-26, -40], [14, -42], [26, -10], [28, 32], [-30, 34], [-34, 0]], '#63C173'); card(round(4, 14, 16, 16), '#D7F0B8', 0);
       card([[-22, -66], [22, -68], [52, -48], [50, -26], [0, -24], [-26, -34]], '#6FCE80'); eyes(4, -53, 10, 9.5, .6, .15, '#4FAE60', m);
       flat([[22, -32], [27, -24], [32, -32], [37, -25], [42, -33], [47, -28], [50, -36]], WHITE); card([[24, 0], [42, 2], [40, 9], [24, 9]], '#4FAE60', 1);
+    },
+    engine(m) {
+      card(box(-46, -46, 34, 66), '#1F9BCB'); card(box(-39, -37, 20, 20, 1), '#FFF0B8', 0); card(box(-52, -54, 46, 11), '#17739A');
+      card(box(-14, -14, 60, 36), '#2BB3A3'); card(box(20, -40, 14, 28, 1), INK); card(box(15, -48, 24, 11), YEL); card([[44, 12], [60, 30], [44, 30]], YEL, 2);
+      card(box(-50, 16, 98, 12), '#17739A');
+      for (const x of [-32, 0, 30]) card(round(x, 34, 12), INK); for (const x of [-32, 0, 30]) flat(round(x, 34, 5), YEL);
+      eyes(20, 1, 11, 9, .6, .2, '#21907F', m);
+    },
+    wagon(m) {
+      card(box(-22, -34, 22, 20), PINK); card(box(4, -30, 20, 18), YEL); card([[-44, -14], [44, -16], [38, 24], [-38, 26]], ORG); card(box(-48, -18, 96, 9), '#C94F18', 2);
+      card(box(40, 8, 20, 7, 1), INK, 1); for (const x of [-24, 24]) card(round(x, 34, 12), INK); for (const x of [-24, 24]) flat(round(x, 34, 5), YEL);
+      eyes(0, 5, 12, 9, .6, .2, '#C94F18', m);
+    },
+    jack(m) {
+      card(box(-32, -2, 64, 47), '#6A4BD1'); flat(star(0, 24, 15), YEL); card(box(-36, -8, 72, 11), '#8C70E6', 2);
+      for (let i = 0; i < 3; i++) card([[-13, -12 - i * 6], [13, -15 - i * 6], [13, -11 - i * 6], [-13, -8 - i * 6]], '#C9C3D6', 1);
+      card([[-24, -56], [-30, -84], [-6, -66], [2, -88], [12, -66], [32, -82], [24, -54]], RED); for (const [x, y] of [[-30, -84], [2, -87], [32, -82]]) card(round(x, y, 5, 5, 9), YEL, 1);
+      card(round(0, -44, 26, 22), '#FFE3C4'); eyes(0, -48, 11, 8.5, .6, .2, '#F2BE8E', m); card(round(0, -37, 5, 5, 9), RED, 1); flat([[-12, -31], [12, -32], [6, -26], [-6, -26]], INK);
+    },
+    nut(m) {
+      card(box(-20, 20, 16, 24), WHITE); card(box(4, 20, 16, 24), WHITE); card(box(-23, 36, 20, 10), INK); card(box(3, 36, 20, 10), INK);
+      card(box(-40, -14, 13, 34), '#C41F43'); card(box(27, -14, 13, 34), '#C41F43'); card(round(-34, 23, 7, 7, 10), '#FBD0A6', 2); card(round(34, 23, 7, 7, 10), '#FBD0A6', 2);
+      card(box(-28, -18, 56, 42), RED); card(box(-30, 10, 60, 8, 1), INK, 0); card(box(-6, 9, 12, 10, 1), YEL, 1); for (const y of [-10, 0]) for (const x of [-12, 12]) flat(round(x, y, 3, 3, 8), YEL);
+      card(box(-42, -20, 20, 9), YEL, 2); card(box(22, -20, 20, 9), YEL, 2);
+      card(box(-25, -56, 50, 38), '#FBD0A6'); card(box(-30, -86, 60, 32), INK); card(box(-34, -58, 68, 8, 1), YEL, 2); card(star(0, -71, 10), YEL, 1);
+      eyes(0, -42, 11, 8.5, .4, .3, '#E0A878', m); card([[-20, -31], [0, -35], [20, -31], [12, -27], [0, -30], [-12, -27]], WHITE, 1); card(box(-14, -27, 28, 9, 1), WHITE, 1);
+      for (const x of [-7, 0, 7]) flat(box(x - .8, -27, 1.6, 9, 0), INK); card([[-16, -17], [16, -17], [0, -4]], WHITE, 1);
     }
   };
   for (const k in toys) { draw(k, () => toys[k](false)); draw(k + 'Mad', () => toys[k](true)); }
@@ -128,6 +156,8 @@ window.makeArt = scale => {
 
   /* ---------- the title: a present with something in it ---------- */
   draw('lid', () => { pattern([[-88, -8], [87, -11], [88, 14], [-87, 16]], papers[0]); card(box(-9, -10, 18, 25, 1), YEL, 0); bow(0, -21, 1.35, YEL); });
+  // where each face is, for the eyes that shine in the dark: x, y, gap, size
+  out.faces = {duck: [20, -30, 9, 8.5], robot: [0, -36, 12, 9.5], teddy: [0, -34, 12, 8.5], car: [24, 3, 11, 9], dino: [4, -53, 10, 9.5], engine: [20, 1, 11, 9], wagon: [0, 5, 12, 9], jack: [0, -48, 11, 8.5], nut: [0, -42, 11, 8.5], cat: [29, -33, 12, 10], taped: [3, -1, 13, 9]};
   out.papers = papers; out.SIZE = SIZE;
   return out;
 };

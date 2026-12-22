@@ -22,7 +22,7 @@ window.GAMES = [
     folder: 'tapwrap',
     title: 'Tap Wrap',
     line: 'The toys are making a run for it.',
-    about: 'Tap each toy to wrap it, tape it and tie the bow before it reaches the pet door. Five levels, five toys, and a cat who does not want to be a present.',
+    about: 'Tap each toy to wrap it, tape it and tie the bow before it reaches the pet door. Fifteen levels in three rooms, a boss who is too big for the door, and a cat who does not want to be a present.',
     cover: 'assets/tapwrap.webp',
     coverText: 'Tap Wrap on a big present with eyes peeking out, surrounded by runaway paper toys',
     color: '#D0334E',
