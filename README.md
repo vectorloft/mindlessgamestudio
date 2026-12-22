@@ -7,7 +7,7 @@ The studio website and its games. It's plain HTML, CSS and JavaScript, so it run
 | `index.html`, `assets/` | The studio site |
 | `games/games.js` | The list of games on the home page |
 | `games/crumbbums/` | Crumb Bums, ready to play |
-| `games/tapwrap/` | Tap Wrap, ready to play. Not on the home page yet |
+| `games/tapwrap/` | Tap Wrap, ready to play |
 | `source/crumbbums/` | Crumb Bums source code and iPhone project |
 | `source/tapwrap/` | Tap Wrap source code |
 

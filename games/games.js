@@ -17,5 +17,18 @@ window.GAMES = [
     button: '#EE2D55',
     buttonInk: '#FFFFFF',
     tip: 'Best on a phone. To keep it there, open it in Safari, tap Share, then Add to Home Screen.'
+  },
+  {
+    folder: 'tapwrap',
+    title: 'Tap Wrap',
+    line: 'The toys are making a run for it.',
+    about: 'Tap each toy to wrap it, tape it and tie the bow before it reaches the pet door. Five levels, five toys, and a cat who does not want to be a present.',
+    cover: 'assets/tapwrap.webp',
+    coverText: 'Tap Wrap on a big present with eyes peeking out, surrounded by runaway paper toys',
+    color: '#D0334E',
+    ink: '#FFFFFF',
+    button: '#FFC526',
+    buttonInk: '#2A1B4A',
+    tip: 'Best on a phone. To keep it there, open it in Safari, tap Share, then Add to Home Screen.'
   }
 ];
