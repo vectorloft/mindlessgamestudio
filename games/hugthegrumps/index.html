@@ -56,7 +56,7 @@ button:focus-visible{outline:4px solid #2A1B4A;outline-offset:3px;border-radius:
   <p class="sr" id="say" role="status"></p>
 </main>
 <script src="letters.js?v=58f22abf"></script>
-<script src="art.js?v=00b55336"></script>
+<script src="art.js?v=bad73425"></script>
 <script>
 {
 'use strict';
@@ -71,6 +71,7 @@ const store={get(k){try{return JSON.parse(localStorage.getItem('hugthegrumps.'+k
 /* ---------- tuning: change these to change how the game feels ---------- */
 const TUNE={
   flowers:5,          // grumps that can stomp a flower before the round is lost
+  hearts:3,           // spikes that can be tapped before the round is lost
   size:.8,            // how big everything is drawn
   tapR:52,            // finger room around each grump
   stun:.42,           // seconds a grump stands still while it's being hugged
@@ -80,7 +81,7 @@ const TUNE={
   points:{tap:10,hug:100,close:75},
   heat:{step:.16,max:.8}, // grumps speed up this much for each wave cleared quickly, so good players get a chase. A stomped flower cools it off
   helpAfterLoss:.12,  // grumps slow down this much for each loss in a row, up to three
-  hog:{down:1.5,warn:.4,up:1.25,bolt:.9}, // how long the spikes stay down, shake, and stay up, and how long it runs after an OUCH
+  hog:{down:1.5,warn:.4,up:1.25,grace:.15,sore:.8,bolt:.6}, // how long the spikes stay down, shake, and stay up. A tap within `grace` of them going up is still a hug. After an OUCH, taps do nothing for `sore` seconds and it runs for `bolt`
   rain:{every:1,w:52,fast:1.35},          // how often rain washes a hug off, how wide it falls, and how much it hurries a grump
   // taps: how many hugs it takes. speed: in points a second; the screen is 390 wide
   kinds:{
@@ -187,7 +188,7 @@ function buzz(k){try{const h=window.capacitorHaptics;if(h&&window.Capacitor&&Cap
 const HOT='#E8386D',PINK='#FF7FA3',CREAM='#FFF3DF';
 let inset=0,mode='title',level=0,ground=null,gcx=null;
 let grumps=[],flowers=[],crowd=[],bits=[],pops=[],marks=[],rings=[],call=null,toast=null;
-let score,mult,comboT,hugged,time,wave,waveT,queue,queueT,hold=0,kick=0,endT=0,guide=null,heat=0,titleHug=0,titleMood=0;
+let hearts=0,heartPop=0,score,mult,comboT,hugged,time,wave,waveT,queue,queueT,hold=0,kick=0,endT=0,guide=null,heat=0,titleHug=0,titleMood=0;
 const prog=Object.assign({stars:[],best:[],fails:[],met:false},store.get('progress')||{});
 const everything=location.hash==='#unlocked'; // add #unlocked to the link to open every level
 const save=()=>store.set('progress',prog),opened=i=>everything||i===0||(prog.stars[i-1]||0)>0;
@@ -197,7 +198,7 @@ const flowerX=i=>47+i*74,flowerY=()=>H-50,LINE=()=>H-122; // the flowers, and ho
 const standing=()=>flowers.filter(f=>f.up).length;
 function reset(){
   grumps=[];crowd=[];bits=[];pops=[];marks=[];rings=[];call=toast=guide=null;flowers=Array.from({length:TUNE.flowers},()=>({up:true,pop:0}));
-  score=0;mult=1;comboT=0;hugged=0;time=0;wave=-1;waveT=0;queue=[];queueT=0;hold=0;kick=0;endT=0;heat=0;titleHug=titleMood=0;newGround();
+  hearts=TUNE.hearts;heartPop=0;score=0;mult=1;comboT=0;hugged=0;time=0;wave=-1;waveT=0;queue=[];queueT=0;hold=0;kick=0;endT=0;heat=0;titleHug=titleMood=0;newGround();
 }
 function newGround(){
   ground=document.createElement('canvas');ground.width=view.width;ground.height=view.height;const g=gcx=ground.getContext('2d');g.scale(S*DPR,S*DPR);
@@ -231,7 +232,7 @@ function moveGrump(t,dt){
   if(t.state==='join'){if(t.wait>0){t.wait-=dt;return true}t.k+=dt/.6;if(t.k>=1){crowd=crowd.filter(c=>c.slot!==t.slot);crowd.push({slot:t.slot,img:look0(t,2),pop:1,t:rnd(0,6)});SND.land();return false}return true}
   if(t.state==='rise'){t.k+=dt;t.y-=(30+t.k*90)*dt;return t.y>-80&&t.k<3}
   if(t.state==='leave'){t.x+=t.dir*230*dt;t.y+=Math.sin(t.t*9)*20*dt;t.walk+=230*dt;return t.x>-70&&t.x<W+70}
-  if((t.stun-=dt)>0)return true;
+  t.sore=Math.max(0,(t.sore||0)-dt);if((t.stun-=dt)>0)return true;
   if(t.taps){t.since+=dt;if(t.since>(q.cool||TUNE.cool))sulk(t)}
   const sp=bright()*TUNE.slow[t.taps?1:0]*(guide?.4:1)*(t.wet>0?TUNE.rain.fast:1)*(t.boost>0?2.4:1);t.wet=Math.max(0,(t.wet||0)-dt);t.boost=Math.max(0,t.boost-dt);
   if(t.boost&&Math.random()<dt*18)puff(t.x-t.dir*20,t.y+30);
@@ -266,7 +267,9 @@ function tantrum(t){SND.roar();buzz(1);kick=Math.max(kick,.5);t.pop=1;const R=K(
 const SLOTS=()=>[...Array(7)].map((_,i)=>[28+i*56,H-84]); // the happy crowd stands behind the flowers
 function freeSlot(){const used=new Set([...crowd.map(c=>c.slot),...grumps.filter(t=>t.state==='join').map(t=>t.slot)]),f=[0,1,2,3,4,5,6].filter(i=>!used.has(i));return f.length?pick(f):Math.random()*7|0}
 function tapGrump(t){
-  if(spiky(t)){t.boost=TUNE.hog.bolt;t.pop=1;t.taps=0;mult=1;comboT=0;SND.ouch();buzz(2);kick=Math.max(kick,.35);rings.push({x:t.x,y:t.y,t:0,r:62,col:RED});popUp({s:'OUCH!',x:t.x,y:t.y-58,t:0,m:3,col:RED});return}
+  if(t.sore>0)return; // so a quick double tap only costs one heart
+  if(spiky(t)&&t.clock>TUNE.hog.down+TUNE.hog.warn+TUNE.hog.grace){hearts--;heartPop=1;heat=0;t.sore=TUNE.hog.sore;t.boost=TUNE.hog.bolt;t.pop=1;t.taps=0;mult=1;comboT=0;SND.ouch();buzz(2);kick=Math.max(kick,.35);rings.push({x:t.x,y:t.y,t:0,r:62,col:RED});popUp({s:'OUCH!',x:t.x,y:t.y-58,t:0,m:3,col:RED});scraps(t.x,t.y-20,[RED,PINK,WHITE],10,190);
+    if(hearts<=0)finish(false);else announce('WATCH THE SPIKES!',1.2,hearts===1?'1 HEART LEFT':hearts+' HEARTS LEFT');return}
   hugOne(t);
 }
 function hugOne(t,free){
@@ -305,7 +308,8 @@ function direct(dt){
     for(let i=queue.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[queue[i],queue[j]]=[queue[j],queue[i]]}}}
   else if(!n&&!grumps.length)finish(true);
 }
-const earned=()=>{const n=standing();return n>=TUNE.flowers?3:n>2?2:1}; // every flower standing is three stars
+const earned=()=>{const n=standing();return clamp(Math.min(n>=TUNE.flowers?3:n>2?2:1,hearts),1,3)}; // three stars takes every flower and every heart
+const spikes=()=>LEVELS[level].waves.some(w=>w.hog); // hearts only show in levels where something can prick you
 function finish(win){
   if(endT)return;endT=.001;const best=prog.best[level]||0,record=score>best;if(record)prog.best[level]=score;prog.fails[level]=win?0:(prog.fails[level]||0)+1;
   if(win){prog.stars[level]=Math.max(prog.stars[level]||0,earned());for(const p of crowd)p.pop=1;for(let i=0;i<6;i++){love(rnd(60,330),rnd(H*.4,H*.8),9);scraps(rnd(60,330),rnd(H*.25,H*.6),[RED,YEL,PURPLE,PINK,BLUE,WHITE],12,300)}}save();
@@ -313,12 +317,12 @@ function finish(win){
 }
 function results(){
   const {win,record,best}=finish.info,p=$('opanel'),next=win&&level<LEVELS.length-1,done=win&&!next;mode='over';
-  const els=[win?heading('ALL','HUGGED!',.62):heading('FLOWERS','FLATTENED',.44)];if(win)els.push(stars(earned()));
+  const els=[win?heading('ALL','HUGGED!',.62):hearts>0?heading('FLOWERS','FLATTENED',.44):heading('TOO','PRICKLY!',.56)];if(win)els.push(stars(earned()));
   els.push(own(word(score.toLocaleString('en-US'),.5,PURPLE)));
   const fine=document.createElement('div');fine.className='fine';const l1=own(word(record&&score?'NEW BEST!':'BEST '+best.toLocaleString('en-US'),.2,INK,1)),l2=own(word(done?"HAPPY VALENTINE'S DAY!":hugged+(hugged===1?' HUG':' HUGS')+' GIVEN',done?.17:.2,done?HOT:INK,1));l2.style.marginTop='-16px';fine.append(l1,l2);els.push(fine);
   const row=document.createElement('div');row.style.cssText='display:flex;gap:4px';row.append(btn('menu','LEVELS',.21,INK,'#E9E3F5',()=>picker()));if(next)row.append(btn('retry','REPLAY',.21,INK,'#E9E3F5',start));
   p.replaceChildren(...els,next?btn('again','NEXT LEVEL',.34,WHITE,HOT,()=>{level++;start()}):btn('again',win?'PLAY AGAIN':'TRY AGAIN',.34,WHITE,HOT,start),row);
-  $('say').textContent=(win?'You won. ':'All the flowers were stomped. ')+'Score '+score+'. '+hugged+' hugs given.';
+  $('say').textContent=(win?'You won. ':hearts>0?'All the flowers were stomped. ':'You ran out of hearts. ')+'Score '+score+'. '+hugged+' hugs given.';
   show('over');p.inert=true;setTimeout(()=>{p.inert=false;const b=$('again');if(b)b.focus({preventScroll:true})},650); // ignore leftover frantic taps
 }
 
@@ -381,7 +385,7 @@ addEventListener('blur',pause);document.addEventListener('visibilitychange',()=>
 function step(dt){
   if(mode==='paused')return;if(hold>0){hold-=dt;return}
   time+=dt;if(comboT>0){comboT-=dt;if(comboT<=0)mult=1}
-  kick=Math.max(0,kick-dt*3.2);titleHug=Math.max(0,titleHug-dt/.6);if(titleMood&&time-titleSpot.t>(titleMood===2?2.6:1.8)){titleMood=0;titleSpot.pop=1}titleSpot.pop=Math.max(0,(titleSpot.pop||0)-dt*4);
+  kick=Math.max(0,kick-dt*3.2);heartPop=Math.max(0,heartPop-dt*2);titleHug=Math.max(0,titleHug-dt/.6);if(titleMood&&time-titleSpot.t>(titleMood===2?2.6:1.8)){titleMood=0;titleSpot.pop=1}titleSpot.pop=Math.max(0,(titleSpot.pop||0)-dt*4);
   if(mode==='play')direct(dt);
   const before=grumps;grumps=[];const keep=before.filter(t=>moveGrump(t,dt));grumps=keep.concat(grumps.filter(t=>!keep.includes(t))); // a tantrum can add grumps while the rest are moving
   moveBits(dt);for(const f of flowers)f.pop=Math.max(0,f.pop-dt*3);for(const p of crowd){p.t+=dt;p.pop=Math.max(0,p.pop-dt*4)}
@@ -428,9 +432,11 @@ function draw(){
   for(const m of marks){const t=m.t/.35;cx.globalAlpha=(1-t)*.9;cx.strokeStyle=WHITE;cx.lineWidth=5*(1-t)+1;cx.beginPath();for(let i=0;i<=9;i++)cx.lineTo(m.x+Math.cos(i*TAU/9)*(10+t*20),m.y+Math.sin(i*TAU/9)*(10+t*20));cx.stroke();cx.globalAlpha=1}
   for(const p of pops){const s=back(p.t/.16),a=p.t>.55?1-(p.t-.55)/.3:1;say(p.s,clamp(p.x,55,W-55),Math.max(120,p.y-p.t*26),.27+p.m*.025,p.col,a,s)}
   if(mode==='title'||mode==='over')return;
-  say(score.toLocaleString('en-US'),W/2,48,.5,WHITE);if(mult>1&&comboT>0)say('x'+mult,56,50,.32+mult*.02,YEL,Math.min(1,comboT*4),1+comboT*.08);
+  const H3=spikes();say(score.toLocaleString('en-US'),W/2,H3?37:48,H3?.44:.5,WHITE);
+  if(H3)for(let i=0;i<TUNE.hearts;i++)spr(i<hearts?'pip':'heartGone',W/2+(i-(TUNE.hearts-1)/2)*30,77,.3+(i===hearts?Math.sin(heartPop*Math.PI)*.16:0));
+if(mult>1&&comboT>0)say('x'+mult,56,50,.32+mult*.02,YEL,Math.min(1,comboT*4),1+comboT*.08);
   if(toast){const c=paperStrip(toast.s,.27,WHITE,toast.col),s=back(toast.age/.18),a=toast.age>1?(1.25-toast.age)/.25:1;cx.save();cx.globalAlpha=Math.max(0,a);cx.translate(W/2,146);cx.rotate(-.03);cx.scale(s,s);cx.drawImage(c,-c.lw/2,-c.lh/2,c.lw,c.lh);cx.restore()}
-  if(call&&mode==='play'){const s=back(call.t/.2),a=Math.max(0,call.t>call.d-.25?(call.d-call.t)/.25:1),big=call.s.length>12?.36:call.s.length>9?.42:.5;cx.save();cx.globalAlpha=.9*a;const y=guide?H*.52:H*.3,h=call.s2?50:30;poly(cx,[[20,y-34],[W-18,y-38],[W-22,y+h+24],[24,y+h+28]],HOT);cx.restore();say(call.s,W/2,y,big,WHITE,a,s);if(call.s2&&call.t>.3)say(call.s2,W/2,y+44,.3,YEL,a,back((call.t-.3)/.2))}
+  if(call&&mode==='play'){const s=back(call.t/.2),a=Math.max(0,call.t>call.d-.25?(call.d-call.t)/.25:1),big=call.s.length>15?.32:call.s.length>12?.36:call.s.length>9?.42:.5;cx.save();cx.globalAlpha=.9*a;const y=guide?H*.52:H*.3,h=call.s2?50:30;poly(cx,[[20,y-34],[W-18,y-38],[W-22,y+h+24],[24,y+h+28]],HOT);cx.restore();say(call.s,W/2,y,big,WHITE,a,s);if(call.s2&&call.t>.3)say(call.s2,W/2,y+44,.3,YEL,a,back((call.t-.3)/.2))}
 }
 
 /* ---------- fitting the screen ---------- */
@@ -454,7 +460,7 @@ function ease(ms){if(document.hidden||mode!=='play'||ms>250)return;slow=clamp(sl
 function loop(t){ease(t-last);const dt=Math.min(.05,(t-last)/1000||0);last=t;const n=dt>.02?2:1;for(let i=0;i<n;i++)step(dt/n);draw();requestAnimationFrame(loop)}
 IM=makeArt(2.5);resize();menu();
 addEventListener('resize',resize);for(const ms of[250,900,2500])setTimeout(resize,ms);addEventListener('pageshow',resize);requestAnimationFrame(loop);
-window.hugGrumps={TUNE,LEVELS,prog,step,draw,tap,grump,spiky,picker,menu,begin(l=0){level=l;start()},peek:()=>({mode,level,score,mult,flowers,hugged,time,wave,grumps,crowd,endT,guide,H})}; // for testing from the console
+window.hugGrumps={TUNE,LEVELS,prog,step,draw,tap,grump,spiky,picker,menu,begin(l=0){level=l;start()},peek:()=>({mode,level,score,mult,hearts,flowers,hugged,time,wave,grumps,crowd,endT,guide,H})}; // for testing from the console
 }
 </script>
 <script>if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
