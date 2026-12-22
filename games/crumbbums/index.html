@@ -45,8 +45,6 @@ button:focus-visible{outline:4px solid #2A1B4A;outline-offset:3px;border-radius:
   <div id="ui">
     <div id="title">
       <h1 class="sr">Crumb Bums</h1>
-      <div class="c" id="t1"></div>
-      <div class="c" id="t2"></div>
       <button id="speaker" aria-label="Sound" style="position:absolute;right:10px;top:14px"></button>
       <div class="c" id="tplay"><button id="play" aria-label="Play"></button></div>
     </div>
@@ -59,7 +57,7 @@ button:focus-visible{outline:4px solid #2A1B4A;outline-offset:3px;border-radius:
 </main>
 <script src="capacitor.js"></script>
 <script src="haptics.js"></script>
-<script src="assets.js?v=ab58423e"></script>
+<script src="assets.js?v=d0703099"></script>
 <script>
 {
 'use strict';
@@ -76,11 +74,13 @@ const store={get(k){try{return JSON.parse(localStorage.getItem('crumbbums.'+k))}
 const TUNE={
   // each snack: bites it lasts, size, how close a bug must get to bite, how far it sticks out, and its scraps
   foods:{
-    cone:{name:'ICE CREAM',bites:5,size:.54,reach:29,wide:34,note:'5 BITES',cols:['#FF6FA8','#FFD3E3','#F7B23B','#FFFFFF']},
-    dog:{name:'HOT DOG',bites:7,size:.56,reach:23,wide:58,note:'7 BITES, LONG',need:6,cols:['#F0AC4E','#D8452A','#FFD52E','#F7BE63']},
-    pop:{name:'POPSICLE',bites:4,size:.5,reach:20,wide:26,note:'SMALL, MELTS!',need:12,melt:95,cols:['#FF7A2E','#FFD52E','#FF4F8B','#FFFFFF']} // melt = seconds until it's gone; any power-up cools it down
+    cookie:{name:'COOKIE',bites:5,size:.52,reach:30,wide:42,note:'5 BITES',cols:['#EDB560','#DB9A48','#5F3119','#FBD08C']},
+    cone:{name:'ICE CREAM',bites:5,size:.54,reach:29,wide:34,note:'5 BITES',need:3,cols:['#FF6FA8','#FFD3E3','#F7B23B','#FFFFFF']},
+    dog:{name:'HOT DOG',bites:7,size:.56,reach:23,wide:58,note:'7 BITES',need:6,cols:['#F0AC4E','#D8452A','#FFD52E','#F7BE63']},
+    pop:{name:'POPSICLE',bites:4,size:.5,reach:20,wide:26,note:'MELTS!',need:12,melt:95,cols:['#FF7A2E','#FFD52E','#FF4F8B','#FFFFFF']} // melt = seconds until it's gone; any power-up cools it down
     // need = stars to unlock
   },
+  logo:{bites:8,r:158,bite:34,every:1.5,cols:['#EDB560','#DB9A48','#5F3119','#FFFFFF']}, // the title cookie: bites before a fresh one, its size, bite size, seconds between ants
   power:{foilBites:3,swats:5,swatR:76,jamR:70,jamTime:9,jamSlow:.4,stay:7,palTime:12,palReach:175}, // power-ups
   kick:{shake:11,zoom:.03},                                                 // screen shake and zoom, for praise and dragonfly kills only
   queen:{size:.7,r:54,speed:88,hits:14,points:1500},  // loses her crown and her temper at half
@@ -229,24 +229,44 @@ const SND={
 function buzz(k){try{const h=window.capacitorHaptics;if(h&&window.Capacitor&&Capacitor.isNativePlatform())h.Haptics.impact({style:k>1?'HEAVY':k?'MEDIUM':'LIGHT'});else if(navigator.vibrate)navigator.vibrate(k>1?40:k?18:8)}catch(e){}}
 
 /* ---------- state ---------- */
-let inset=0,mode='title',rules='new',level=0,snack='cone',kick=0;
+let inset=0,mode='title',rules='new',level=0,snack='cookie',kick=0;
 let guide=null,pal=null,cracks=[],look=0,drops=[],jams=[],slaps=[],swats=0,bossAnts=0;
-const prog=Object.assign({stars:[],best:[],fails:[],snack:'cone',seen:[]},store.get('grass')||{});
+const prog=Object.assign({stars:[],best:[],fails:[],snack:'cookie',seen:[]},store.get('grass')||{});
+if(!prog.cookie){prog.cookie=1;prog.snack='cookie'} // everyone meets the cookie once, then their choice sticks
 const everything=location.hash==='#unlocked'; // add #unlocked to the link to open every level and snack
 const starTotal=()=>prog.stars.reduce((a,b)=>a+(b||0),0),opened=i=>everything||i===0||(prog.stars[i-1]||0)>0,has=f=>everything||!TUNE.foods[f].need||starTotal()>=TUNE.foods[f].need;
 if(has(prog.snack))snack=prog.snack;
-const F=()=>TUNE.foods[food.kind];
+const F=()=>food.kind==='logo'?TUNE.logo:TUNE.foods[food.kind];
 let bugs=[],splats=[],bits=[],rings=[],pops=[],marks=[],call=null,ground=null,gcx=null;
 let food,score,mult,comboT,squished,time,wave,waveT,queue,killed,total,best,hold=0,endT=0,nextTitleAnt=0,oldOver=false;
 let toast=null,nextToast=null,lastKill=-9,lastClose=-9,flyRun=0,eggRun=0;const stripCache=new Map();
 const held=new Map(),keys=new Set(); // fingers dragging the snack; arrow keys for playing with a mouse
-const titleTop=()=>H*.115-Math.max(0,780-H)*.35;
-const titleCone=()=>{const a=titleTop()+104+158,b=H-170;return{k:Math.min(1.06,(b-a-14)/212),y:(a+b)/2}};
-const home=()=>mode==='title'?{x:195,y:titleCone().y-12*titleCone().k}:{x:195,y:H*.52};
+const titleK=()=>Math.min(1,(H*.36-34)/TUNE.logo.r);
+const home=()=>mode==='title'?{x:195,y:H*.36}:{x:195,y:H*.52};
+/* The title cookie. Ants bite it wherever they reach it, so the picture is rebuilt after each bite. */
+const logo={cv:null,bites:[]};
+const nibble=(x,y,r)=>({x,y,r,a:Math.random()*TAU});
+function freshLogo(){logo.bites=[{x:117,y:-124,r:40,a:.2}];logo.cv=null}
+function bitePath(g,b,grow=0){g.beginPath();g.arc(b.x,b.y,b.r*.8+grow,0,TAU);for(let i=0;i<7;i++){const a=b.a+i*.9,x=b.x+Math.cos(a)*b.r*.62,y=b.y+Math.sin(a)*b.r*.62,q=b.r*.42+grow;g.moveTo(x+q,y);g.arc(x,y,q,0,TAU)}g.fill()}
+const biteable=(x,y)=>{const k=titleK(),u=(x-food.x)/k,v=(y-food.y)/k;return Math.hypot(u,v)<TUNE.logo.r-6&&logo.bites.every(b=>Math.hypot(u-b.x,v-b.y)>b.r*.85)};
+function drawLogo(){
+  const q=Math.min(3,S*DPR*titleK()),n=Math.ceil(360*q);
+  if(!logo.cv||logo.cv.width!==n){
+    const layer=f=>{const c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d');g.setTransform(q,0,0,q,n/2,n/2);f(g,c);return c},all=g=>{g.setTransform(1,0,0,1,0,0)};
+    const top=layer(g=>{g.drawImage(IM.logoC,-170,-170,340,340);
+      g.globalCompositeOperation='source-atop';g.fillStyle='#DB9A48';for(const b of logo.bites)bitePath(g,b,8); // a baked edge around each bite
+      g.globalCompositeOperation='source-over';g.drawImage(IM.logoT,-170,-170,340,340);
+      g.globalCompositeOperation='destination-out';for(const b of logo.bites)bitePath(g,b)});
+    const side=layer((g,c)=>{all(g);g.drawImage(top,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#7A3E1B';g.fillRect(0,0,n,n)});
+    const under=layer(g=>{all(g);for(let i=9;i>0;i--)g.drawImage(side,0,i*q)});
+    logo.cv=layer(g=>{all(g);g.shadowColor='rgba(11,31,46,.4)';g.shadowBlur=5*q;g.shadowOffsetX=2.5*q;g.shadowOffsetY=4.5*q;g.drawImage(under,0,0);g.shadowColor='transparent';g.drawImage(top,0,0)})}
+  const k=titleK()*(1+food.lift*.03+Math.sin(food.pop*Math.PI)*.035),z=360*k;
+  cx.save();cx.translate(food.x,food.y);cx.rotate(food.tilt*.5+(food.pop?Math.sin(food.pop*18)*.02:0));cx.drawImage(logo.cv,-z/2,-z/2,z,z);cx.restore();
+}
 function reset(){
   bugs=[];splats=[];bits=[];rings=[];pops=[];marks=[];held.clear();call=null;toast=nextToast=null;lastKill=lastClose=-9;flyRun=0;
   guide=null;pal=null;cracks=[];drops=[];jams=[];slaps=[];swats=0;kick=0;bossAnts=0;
-  const kind=mode==='play'&&rules==='new'?snack:'cone';food={kind,foil:0,...home(),hp:TUNE.foods[kind].bites,rest:0,melt:0,lift:0,pop:0,tilt:0};
+  const kind=mode==='title'?'logo':rules==='new'?snack:'cone';if(kind==='logo')freshLogo();food={kind,foil:0,...home(),hp:(kind==='logo'?TUNE.logo:TUNE.foods[kind]).bites,rest:0,melt:0,lift:0,pop:0,tilt:0};
   score=0;mult=1;comboT=0;squished=0;time=0;wave=-1;waveT=0;killed=0;hold=0;endT=0;oldOver=false;newGround();
 }
 function newGround(){ground=document.createElement('canvas');ground.width=view.width;ground.height=view.height;gcx=ground.getContext('2d');gcx.scale(S*DPR,S*DPR);
@@ -258,7 +278,7 @@ const bg=()=>rules==='new'&&level>4?'bgTable':'bg';
 
 /* ---------- bugs ---------- */
 const dogEnds=()=>{const n=TUNE.foods.dog.bites-food.hp;return[-92+(n>>1)*28,92-(n+1>>1)*28].map(v=>v*TUNE.foods.dog.size)};
-function scoop(b){if(food.kind==='dog'){const[l,h]=dogEnds();return{x:clamp(b?b.x:food.x,food.x+Math.min(l,h),food.x+Math.max(l,h)),y:food.y}}return{x:food.x,y:food.y-(mode==='title'?24:32*F().size)}}
+function scoop(b){if(food.kind==='dog'){const[l,h]=dogEnds();return{x:clamp(b?b.x:food.x,food.x+Math.min(l,h),food.x+Math.max(l,h)),y:food.y}}return{x:food.x,y:food.y-(food.kind==='logo'||food.kind==='cookie'?0:32*F().size)}}
 function edge(side=Math.random()*4|0,m=60){return side===0?{x:rnd(40,W-40),y:-m}:side===1?{x:W+m,y:rnd(120,H-80)}:side===2?{x:rnd(40,W-40),y:H+m}:{x:-m,y:rnd(120,H-80)}}
 function add(kind,o){const t=TUNE[kind];bugs.push({kind,x:0,y:0,a:0,t:rnd(0,9),life:0,size:t.size,r:t.r,speed:t.speed,state:'hunt',open:1,hits:kind==='dra'?2:1,max:kind==='dra'?2:1,safe:0,...o});return bugs[bugs.length-1]}
 function antLine(n,speedUp=1,from){const e=edge(from),s=scoop(),a=Math.atan2(s.y-e.y,s.x-e.x),line={left:n,size:n,lost:false};
@@ -322,8 +342,14 @@ function moveNew(b,dt){
     else{b.a=turn(b.a,to,1.5*dt);const v=mad?TUNE.dra.madDive:TUNE.dra.dive;b.x=clamp(b.x+Math.cos(b.a)*v*dt,-30,W+30);b.y=clamp(b.y+Math.sin(b.a)*v*dt,40,H+20);if(b.timer<=0){b.state='orbit';b.ang=Math.atan2(b.y-s.y,b.x-s.x);b.timer=rnd(1,mad?1.5:2.2)}}
   }
   // did it get a bite?
-  if(d<(mode==='title'?38:F().reach+(b.kind==='dra'?8:b.kind==='queen'?36:0))&&leads(b)&&b.state!=='flee'&&food.rest<=0&&(b.kind!=='dra'&&b.kind!=='queen'||b.state==='dive')&&food.hp>0&&!endT)bite(b);
+  if(mode==='title'){const x=b.x+Math.cos(b.a)*30,y=b.y+Math.sin(b.a)*30;if(b.state!=='flee'&&food.rest<=0&&biteable(x,y))biteLogo(b,x,y);return true}
+  if(d<(F().reach+(b.kind==='dra'?8:b.kind==='queen'?36:0))&&leads(b)&&b.state!=='flee'&&food.rest<=0&&(b.kind!=='dra'&&b.kind!=='queen'||b.state==='dive')&&food.hp>0&&!endT)bite(b);
   return true;
+}
+function biteLogo(b,x,y){
+  const k=titleK();food.hp--;food.rest=.5;food.pop=1;SND.bite();buzz(1);b.state='flee';b.a+=Math.PI+rnd(-.5,.5);
+  logo.bites.push(nibble((x-food.x)/k,(y-food.y)/k,TUNE.logo.bite));logo.cv=null;scraps(x,y,F().cols,16,170);nextTitleAnt=time+TUNE.logo.every;
+  if(food.hp<=0){food.hp=F().bites;freshLogo();scraps(food.x,food.y,F().cols,30,320)} // all gone: here's a fresh one
 }
 function bite(b){
   if(food.foil>0){food.foil--;food.rest=.45;food.pop=1;SND.foil();scraps(food.x,food.y-14,['#E9EFF5','#C3CEDA','#94A4B5',WHITE],food.foil?12:24,food.foil?200:300);
@@ -331,10 +357,9 @@ function bite(b){
     if(b.kind==='dra'||b.boss){b.state=b.boss?'walk':'orbit';b.ang=Math.atan2(b.y-food.y,b.x-food.x);b.timer=rnd(1.4,2.2)}else{b.state='flee';b.a+=Math.PI+rnd(-.7,.7)}return}
   if(b.line)b.line.lost=true;if(b.root)b.root.lost=true;if(b.kind==='fly')flyRun=0;b.ate=true;
   food.hp--;food.rest=TUNE.biteRest;food.pop=1;SND.bite();buzz(1);mult=1;comboT=0;
-  scraps(b.x*.4+food.x*.6,food.y-(food.kind==='dog'?0:30),F().cols,14,170);
+  scraps(b.x*.4+food.x*.6,food.y-(food.kind==='dog'||food.kind==='cookie'?0:30),F().cols,14,170);
   if(b.root&&b.root.boss)b.away=1.7;else if(b.kind==='dra'||b.boss){b.state=b.boss?'walk':'orbit';b.ang=Math.atan2(b.y-food.y,b.x-food.x);b.timer=rnd(1.4,2.2)}else{b.state='flee';b.a+=Math.PI+rnd(-.7,.7)}
-  if(mode==='title'){if(food.hp<=0){food.hp=F().bites;food.pop=1}}
-  else{$('say').textContent=food.hp+' bites left';if(food.hp<=0)finish(false)}
+  {$('say').textContent=food.hp+' bites left';if(food.hp<=0)finish(false)}
 }
 // 2016: straight lines, nobody aims, one touch ends it
 function placeOld(){
@@ -564,9 +589,9 @@ function picker(st){ // choose a stage, a level and a snack
   const y2=y1+254+k*30,got=prog.stars.slice(first,first+5).reduce((a,b)=>a+(b||0),0);
   const sn=at(y2,own(word('YOUR SNACK',.28,WHITE,1)),tile(88,34,YEL,3,(g,put)=>{path(g,[starShape(21,18,10)]);g.fillStyle=INK;g.fill();wput(put,got+'/15',53,21,.17,INK)}));sn.style.alignItems='center';
   at(y2+50,...Object.entries(TUNE.foods).map(([f,d],i)=>{const ok=has(f),on=snack===f,b=document.createElement('button');b.id='sn-'+f;b.setAttribute('aria-label',d.name+(ok?', '+d.note.toLowerCase()+(on?', chosen':''):', locked, needs '+d.need+' stars'));b.setAttribute('aria-pressed',on);b.disabled=!ok;
-    b.append(tile(116,122,ok?WHITE:'#DDD6EA',i+8,(g,put)=>{const z=f==='dog'?104:98;if(ok)g.drawImage(IM[f+0],58-z/2,(f==='dog'?46:50)-z/2,z,z);else{put(SHADE[f+0],58,46,z,z);mystery(put,f,58,46,z)}
-      if(ok)wput(put,on?'READY!':d.note,58,104,on?.17:.115,on?RED:INK);else{const l=d.need-starTotal();wput(put,l+(l===1?' MORE STAR':' MORE STARS'),58,103,.115,INK)}},on?RED:null));
-    b.onclick=()=>{wake();SND.tap();snack=prog.snack=f;save();picker(look);$('sn-'+f).focus({preventScroll:true})};return b})).style.gap='4px';
+    b.append(tile(89,122,ok?WHITE:'#DDD6EA',i+8,(g,put)=>{const z=f==='dog'?84:f==='cookie'?108:94;if(ok)g.drawImage(IM[f+0],44.5-z/2,48-z/2,z,z);else{put(SHADE[f+0],44.5,46,z,z);mystery(put,f,44.5,46,z)}
+      if(ok)wput(put,on?'READY!':d.note,44.5,104,on?.15:.115,on?RED:INK);else{const l=d.need-starTotal();path(g,[starShape(57,103,8.5)]);g.fillStyle=INK;g.fill();wput(put,String(l),36,103,.17,INK)}},on?RED:null));
+    b.onclick=()=>{wake();SND.tap();snack=prog.snack=f;save();picker(look);$('sn-'+f).focus({preventScroll:true})};return b})).style.gap='2px';
   at(H-74,btn('back','BACK',.21,INK,'#E9E3F5',menu),btn('retro','2016 VERSION',.21,INK,'#FFE27A',()=>{rules='old';start()}));
   el.replaceChildren(...kids);
 }
@@ -581,15 +606,15 @@ $('speaker').onclick=()=>setMuted(!muted);
 function pause(){if(mode!=='play'||endT)return;mode='paused';held.clear();
   $('ppanel').replaceChildren(own(word('PAUSED',.54,INK)),btn('resume','KEEP GOING',.34,WHITE,RED,()=>{mode='play';show('hud')}),btn('mute',soundLabel(),.23,INK,'#FFE27A',()=>{setMuted(!muted);strip($('mute'),soundLabel(),.23,INK,'#FFE27A');$('mute').setAttribute('aria-label',soundLabel())}),btn('quit',rules==='old'?'MENU':'LEVELS',.23,INK,'#E9E3F5',rules==='old'?menu:()=>picker()));show('paused');$('resume').focus({preventScroll:true})}
 function show(id){for(const e of $('ui').children)e.classList.toggle('on',e.id===id)}
-function paintTitle(){put($('t1'),word('CRUMB',1.12,WHITE));put($('t2'),word('BUMS',1.36,WHITE));strip($('play'),'PLAY',.66,WHITE,RED);paintSpeaker();
-  $('t1').style.top=titleTop()+'px';$('t2').style.top=titleTop()+104+'px';$('tplay').style.top=H-172+'px';
+function paintTitle(){const p=document.createElement('canvas');p.width=600;p.height=270;p.style.width='200px';p.style.height='90px';p.setAttribute('aria-hidden','true');p.getContext('2d').drawImage(IM.btnPlay,0,0,600,270);$('play').replaceChildren(p);paintSpeaker();
+  $('tplay').style.top=H*.77-43+'px';
   const q=Math.min(3,S*DPR),c=document.createElement('canvas');c.width=c.height=40*q;c.style.width=c.style.height='40px';const g=c.getContext('2d');g.scale(q,q);for(const x of[11,23]){const p=[[[x,9],[x+8,8],[x+8,31],[x,32]]];g.save();g.translate(1,3);path(g,p);g.fillStyle='rgba(11,31,46,.4)';g.fill();g.restore();path(g,p);g.fillStyle=WHITE;g.fill()}$('pause').replaceChildren(c)}
 $('play').onclick=()=>{wake();SND.tap();if(!prog.stars[0]&&!everything){level=0;rules='new';start()}else{let l=0;while(l<LEVELS.length-1&&(prog.stars[l]||0)>0)l++;picker(l/5|0)}};$('pause').onclick=e=>{wake();if(e.detail&&mode==='play'&&!endT){const p=at(e),b=bugs.find(b=>b.safe<=0&&Math.hypot(b.x-p.x,b.y-p.y)<b.r+TUNE.tapPad);if(b){squish(b);return}}SND.tap();pause()}; // a bug under the pause button gets squished, not paused
 
 /* ---------- fingers ---------- */
 const at=e=>{const r=view.getBoundingClientRect();return{x:(e.clientX-r.left)/S,y:(e.clientY-r.top)/S}};
 view.addEventListener('pointerdown',e=>{e.preventDefault();wake();if(mode!=='play'&&mode!=='title'||endT)return;const p=at(e);
-  const onFood=mode==='title'?Math.abs(p.x-food.x)<60&&Math.abs(p.y-food.y)<110:food.kind==='dog'?Math.abs(p.x-food.x)<78&&p.y>food.y-40&&p.y<food.y+80:Math.abs(p.x-food.x)<46&&p.y>food.y-66&&p.y<food.y+104; // reaches below the snack so a thumb needn't cover it
+  const onFood=mode==='title'?Math.hypot(p.x-food.x,p.y-food.y)<150*titleK():food.kind==='dog'?Math.abs(p.x-food.x)<78&&p.y>food.y-40&&p.y<food.y+80:Math.abs(p.x-food.x)<46&&p.y>food.y-66&&p.y<food.y+104; // reaches below the snack so a thumb needn't cover it
   // a bug under the finger always wins over the snack
   let hit=null,bd=1e9;for(const b of bugs){const d=Math.hypot(b.x-p.x,b.y-p.y);if(d<b.r+TUNE.tapPad&&d<bd&&b.safe<=0){hit=b;bd=d}}
   if(pal&&mode==='play'&&pal.t<TUNE.power.palTime){const d=Math.hypot(pal.x-p.x,pal.y-p.y);if(d<TUNE.pal.r+7&&d<bd&&!(onFood&&d>18)){squishPal();return}} // careful where you tap
@@ -600,7 +625,7 @@ view.addEventListener('pointerdown',e=>{e.preventDefault();wake();if(mode!=='pla
   marks.push({x:p.x,y:p.y,t:0});SND.miss()});
 view.addEventListener('pointermove',e=>{const h=held.get(e.pointerId);if(!h)return;const p=at(e);place(p.x+h.dx,p.y+h.dy)});
 const drop=e=>held.delete(e.pointerId);view.addEventListener('pointerup',drop);view.addEventListener('pointercancel',drop);
-function place(x,y){const ww=F().wide,nx=clamp(x,ww,W-ww),ny=clamp(y,mode==='title'?home().y-30:120,mode==='title'?home().y+20:H-70);food.tilt=clamp(food.tilt+(nx-food.x)*.012,-.3,.3);food.x=nx;food.y=ny}
+function place(x,y){const ww=mode==='title'?W/2-18:F().wide,nx=clamp(x,ww,W-ww),ny=clamp(y,mode==='title'?home().y-16:120,mode==='title'?home().y+24:H-70);food.tilt=clamp(food.tilt+(nx-food.x)*.012,-.3,.3);food.x=nx;food.y=ny}
 for(const t of['touchstart','touchmove','gesturestart','contextmenu','dblclick'])document.addEventListener(t,e=>{if(!e.target.closest||!e.target.closest('button'))e.preventDefault()},{passive:false});
 const ARROW={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1],a:[-1,0],d:[1,0],w:[0,-1],s:[0,1]},kn=e=>e.key.length===1?e.key.toLowerCase():e.key;
 addEventListener('keydown',e=>{if(mode==='play'&&ARROW[kn(e)]){keys.add(kn(e));e.preventDefault()}else if(e.key==='Escape')mode==='paused'?$('resume').click():pause()});
@@ -616,7 +641,7 @@ function step(dt){
   if(comboT>0){comboT-=dt;if(comboT<=0)mult=1}
   const bd=guide&&guide.t>.4?dt*(held.size||keys.size?.3:.06):dt; // bugs crawl along while the helper is up
   if(mode==='play'){direct(bd);moveDrops(dt)}kick=Math.max(0,kick-dt*3.2);
-  if(mode==='title'&&!bugs.length&&time>nextTitleAnt){add('ant',{x:Math.random()<.5?-50:W+50,y:rnd(food.y-60,food.y+50),a:0,size:.5,r:46,speed:88});const b=bugs[0];b.a=b.x<0?0:Math.PI;nextTitleAnt=time+1}
+  if(mode==='title'&&!bugs.length&&time>nextTitleAnt){const up=Math.random()<.25,b=add('ant',{x:up?rnd(60,W-60):Math.random()<.5?-50:W+50,y:up?-50:food.y+rnd(-150,190)*titleK(),size:.46,r:42,speed:88});b.a=Math.atan2(food.y-b.y,food.x-b.x);nextTitleAnt=time+1}
   if(!endT||endT<.5){for(const b of[...bugs]){b.t+=bd;b.open+=((b.state==='rest'?0:1)-b.open)*Math.min(1,dt*13);if(!(b.state==='line'?moveOld:moveNew)(b,jams.length?bd*sticky(b):bd)){const i=bugs.indexOf(b);if(i>=0)bugs.splice(i,1)}}}
   for(const s of splats)s.t+=dt;splats=splats.filter(s=>s.t<2.4);
   moveBits(dt);for(const m of rings)m.t+=dt;rings=rings.filter(m=>m.t<.26);
@@ -633,7 +658,7 @@ function draw(){
   for(const c of cracks){const o=Math.min(1,c.t*3.5,(c.d-c.t)*4),h=38*(.6+.4*o),w=17*o*(1+Math.sin(c.t*30)*.06*(c.t<.7?1:0)),p=[];for(let i=0;i<14;i++){const a=i*TAU/14,q=i%2?1:.86;p.push([c.x+Math.cos(a)*w*q,c.y+Math.sin(a)*h*q])}
     path(cx,[p.map(([x,y])=>[x+(x-c.x)*.35,y+(y-c.y)*.12-1])]);cx.fillStyle='#A9E3D8';cx.fill();path(cx,[p]);cx.fillStyle='#12343A';cx.fill()}
   for(const j of jams){const left=TUNE.power.jamTime-j.t,k=TUNE.power.jamR/108*back(j.t/.25)*Math.min(1,.4+left*.6);cx.globalAlpha=Math.min(.92,left*1.2);spr('puddle',j.x,j.y,j.r0,k,0);cx.globalAlpha=1}
-  for(const s of splats){const a=s.t>1.6?1-(s.t-1.6)/.8:1,p=back(s.t/.16)*s.big,j=calm.matches?0:Math.exp(-s.t*13)*Math.cos(s.t*42);cx.globalAlpha=a;spr(s.burst,s.x,s.y,s.br,s.size*1.02,2,p,p);if(s.k)spr(s.k,s.x,s.y,s.rot,s.size*.98,2,1+j*.55,1-j*.38);cx.globalAlpha=1}
+  const drawSplats=()=>{for(const s of splats){const a=s.t>1.6?1-(s.t-1.6)/.8:1,p=back(s.t/.16)*s.big,j=calm.matches?0:Math.exp(-s.t*13)*Math.cos(s.t*42);cx.globalAlpha=a;spr(s.burst,s.x,s.y,s.br,s.size*1.02,2,p,p);if(s.k)spr(s.k,s.x,s.y,s.rot,s.size*.98,2,1+j*.55,1-j*.38);cx.globalAlpha=1}};if(mode!=='title')drawSplats();
   for(const p of drops){if(p.wait>0)continue;const end=p===guide?9:TUNE.power.stay-p.t;if(end<2.2&&(end*7|0)%2)continue;const k=.3*(1+p.z/420)*(p.t>.9?1+Math.sin(p.t*5)*.05:1);
     if(p.t>.5){const t=(p.t*.9)%1;cx.save();cx.globalAlpha=(1-t)*.8;cx.strokeStyle=WHITE;cx.lineWidth=5;cx.beginPath();cx.arc(p.x,p.y,34+t*26,0,TAU);cx.stroke();cx.restore()}
     spr('pk'+p.kind,p.x,p.y-p.z*.5,Math.sin(p.t*3)*.08,k,4+p.z*.25)}
@@ -643,8 +668,9 @@ function draw(){
   for(let i=bugs.length-1;i>=0;i--){const b=bugs[i];if(b.kind!=='cent'||b.hole&&!b.out)continue;if(b.fresh)b.fresh=Math.max(0,b.fresh-.05);const h=leads(b);spr((h?'cent':'seg')+(((b.t*9|0)+b.chain.indexOf(b))%2),b.x,b.y,b.a+Math.PI/2,b.size*(h?1.12:1)*(1+(b.fresh||0)*.45),4);if(b.cap!=null){const sh=b.root.boss&&h&&b.next<0&&b.next>-.4&&!calm.matches?rnd(-3,3):0,o=h?-17*b.size/.41:0;spr('cap'+b.cap,b.x+Math.cos(b.a)*o+sh,b.y+Math.sin(b.a)*o,b.a+i,b.size*(h?.37:.46),3)}}
   for(const b of crawl)if(b.state!=='climb')spr('ant'+((b.t*b.speed*.11|0)%2),b.x,b.y,b.a+Math.PI/2,b.size,3);else if(b.timer<=0)spr('ant'+((b.t*14|0)%2),b.x,b.y,b.a+Math.PI/2,b.size*(.35+.65*b.grow),1+b.grow*2);
   if(pal){const p=pal,end=TUNE.power.palTime-p.t,k=1+(p.chew?Math.sin(p.chew*50)*.12:0);if(!p.up){cx.save();cx.globalAlpha=end<2&&(p.t*7|0)%2?.15:.55;cx.strokeStyle=WHITE;cx.lineWidth=4;cx.setLineDash([9,7]);cx.lineDashOffset=-p.t*30;cx.beginPath();cx.arc(p.x,p.y,33,0,TAU);cx.stroke();cx.restore()}spr('lady'+(((p.up?p.t*26:p.step/7)|0)%2),p.x,p.y,p.a+Math.PI/2,TUNE.pal.size*k*(1+(p.up||0)/50),3+(p.up||0))}
-  if(mode!=='levels'){ // the snack
-    const kd=food.kind,hp=rules==='old'&&mode!=='title'?(food.hp<5?1:0):F().bites-food.hp,k=(mode==='title'?titleCone().k:F().size*(1-food.melt*.36))*(1+food.lift*.07+Math.sin(food.pop*Math.PI)*.12),blink=food.rest>0&&mode==='play'&&!endT&&(time*14|0)%2;
+  if(mode==='title'){drawLogo();drawSplats()}
+  else if(mode!=='levels'){ // the snack
+    const kd=food.kind,hp=rules==='old'?(food.hp<5?1:0):F().bites-food.hp,k=F().size*(1-food.melt*.36)*(1+food.lift*.07+Math.sin(food.pop*Math.PI)*.12),blink=food.rest>0&&mode==='play'&&!endT&&(time*14|0)%2;
     cx.globalAlpha=blink?.62:1;const rot=(kd==='dog'?-.12:0)+food.tilt+(food.pop?Math.sin(food.pop*18)*.09:0);spr(kd+hp,food.x,food.y,rot,k,4+food.lift*13);if(food.foil)spr('f'+kd+food.foil,food.x,food.y,rot,k,0);
     if(F().melt&&mode==='play'){const x=food.x+31,y=food.y-26,h=46,l=1-food.melt;path(cx,[[[x-5,y-3],[x+6,y-4],[x+7,y+h+3],[x-6,y+h+4]]]);cx.fillStyle=WHITE;cx.fill();path(cx,[[[x-2,y+h*(1-l)],[x+3,y+h*(1-l)],[x+3.5,y+h],[x-2.5,y+h]]]);cx.fillStyle=l>.28?'#4AA9E0':RED;cx.fill()}cx.globalAlpha=1;
   }
@@ -690,7 +716,7 @@ Promise.all(Object.entries(SRC).map(([k,s])=>new Promise(ok=>{const i=new Image(
   fw=innerWidth;fh=innerHeight;fi=topRoom();ft=tall();fit();menu();paintTitle();addEventListener('resize',resize);for(const ms of[250,900,2500])setTimeout(resize,ms);addEventListener('pageshow',resize);requestAnimationFrame(loop);
 });
 window.crumbBums={TUNE,LEVELS,prog,peek:()=>({mode,rules,level,score,mult,wave,time,squished,killed,food,bugs,drops,jams,swats,kick,pal,cracks,endT}),setLook(n){picker(n)},step,squish,slap,
-  add,centipede,crawlOut,gapAnts,bottleCapper,boss,begin(l=0,f='cone',r='new'){level=l;snack=f;rules=r;start()},drop:drop1,picker,praiseNow:()=>toast&&toast.t}; // for testing from the console
+  add,centipede,crawlOut,gapAnts,bottleCapper,boss,begin(l=0,f='cookie',r='new'){level=l;snack=f;rules=r;start()},drop:drop1,picker,praiseNow:()=>toast&&toast.t}; // for testing from the console
 }
 </script>
 <script>if('serviceWorker'in navigator&&location.protocol==='https:'&&!(window.Capacitor&&Capacitor.isNativePlatform()))navigator.serviceWorker.register('sw.js').catch(()=>{});</script>

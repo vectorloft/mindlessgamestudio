@@ -9,9 +9,9 @@ window.GAMES = [
     folder: 'crumbbums',
     title: 'Crumb Bums',
     line: 'Squish the bugs. Save the snack.',
-    about: 'Drag your ice cream out of reach while you tap ants, flies and one very annoyed queen. Ten levels, two bosses, and a ladybug you should try not to squish.',
+    about: 'Drag your cookie out of reach while you tap ants, flies and one very annoyed queen. Ten levels, two bosses, and a ladybug you should try not to squish.',
     cover: 'assets/crumbbums.webp',
-    coverText: 'An ice cream with a bite taken out, surrounded by paper bugs',
+    coverText: 'Crumb Bums on a big bitten cookie, surrounded by paper bugs',
     color: '#58B368', // the card
     ink: '#14301B',   // text on the card
     button: '#EE2D55',
