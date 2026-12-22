@@ -71,3 +71,9 @@ footer p:first-child { font-family: 'Bagel Fat One', system-ui, sans-serif; font
   .play { display: block; text-align: center; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+
+/* ---- plain pages, like privacy ---- */
+.page { max-width: 760px; padding: 40px 24px 80px; }
+.page h1 { font-size: clamp(52px, 11vw, 96px); margin: 32px 0 20px; }
+.page h2 { font-size: 30px; padding: 0; margin: 40px 0 10px; }
+.page .lead { font-size: 24px; line-height: 1.35; font-weight: 700; }
