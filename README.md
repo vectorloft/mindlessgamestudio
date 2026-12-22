@@ -18,7 +18,14 @@ The studio website and its games. It's plain HTML, CSS and JavaScript, so it run
 
 ## Put it online
 
-Upload everything except `source/`, `.git` and this file. Use an `https://` address so the games work offline and install on phones.
+On GitHub, open **Actions > Deploy the website > Run workflow** and pick one:
+
+- **Practice run** lists what would be uploaded and changes nothing.
+- **Deploy to the live site** uploads the files that differ from the ones on the server. It never deletes anything, so remove old files by hand.
+
+It needs three [repository secrets](https://github.com/vectorloft/mindlessgamestudio/settings/secrets/actions): `FTP_SERVER`, `FTP_USERNAME` and `FTP_PASSWORD`. If it can't find the site on the server, add a repository variable called `FTP_FOLDER` with the site's folder, such as `public_html`. The upload script is `.github/deploy/deploy.py`.
+
+To do it by hand instead, upload everything except `source/`, `.git`, `.github` and this file. Use an `https://` address so the games work offline and install on phones.
 
 ## Add a game
 

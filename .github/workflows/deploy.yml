@@ -1,0 +1,41 @@
+# Sends the website to Bluehost when someone presses "Run workflow" on the Actions tab.
+# Needs three repository secrets: FTP_SERVER, FTP_USERNAME and FTP_PASSWORD.
+name: Deploy the website
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: What should this run do?
+        type: choice
+        default: Practice run (changes nothing)
+        options:
+          - Practice run (changes nothing)
+          - Deploy to the live site
+
+permissions:
+  contents: read
+
+# Never let two deploys upload at once
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: ${{ inputs.mode }}
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Compare with the server and upload what changed
+        run: python3 .github/deploy/deploy.py
+        env:
+          LIVE: ${{ inputs.mode == 'Deploy to the live site' }}
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_FOLDER: ${{ vars.FTP_FOLDER }}
