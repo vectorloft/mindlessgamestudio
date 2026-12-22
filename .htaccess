@@ -1,0 +1,14 @@
+# For Apache servers. Other hosts ignore this file.
+AddType application/manifest+json .webmanifest
+AddType image/webp .webp
+AddType font/woff2 .woff2
+
+# Let phones notice new versions of the games
+<IfModule mod_headers.c>
+  <FilesMatch "(index\.html|sw\.js|games\.js|site\.js|site\.css)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
+
+# The website doesn't need the source files or git history
+RedirectMatch 404 /(\.git|source)(/|$)

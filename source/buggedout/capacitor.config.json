@@ -1,0 +1,7 @@
+{
+  "appId": "com.mindlessgamestudio.bugginout",
+  "appName": "Buggin Out!",
+  "webDir": "www",
+  "backgroundColor": "#58B368",
+  "ios": { "contentInset": "never", "scrollEnabled": false, "allowsLinkPreview": false }
+}

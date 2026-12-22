@@ -1,0 +1,19 @@
+{
+  "name": "buggin-out",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Buggin Out! packaged for iPhone with Capacitor",
+  "scripts": {
+    "sync": "node build.mjs && cap sync ios",
+    "open": "cap open ios",
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "@capacitor/core": "^8.7.1",
+    "@capacitor/haptics": "^8.0.3",
+    "@capacitor/ios": "^8.7.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.7.1"
+  }
+}

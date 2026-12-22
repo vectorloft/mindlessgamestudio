@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mindless Game Studio</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Small, silly games for when your brain needs a minute.">
+<meta property="og:title" content="Mindless Game Studio">
+<meta property="og:description" content="Small, silly games for when your brain needs a minute.">
+<meta property="og:type" content="website">
+<!-- Link previews need a full address. Change this if the site lives somewhere else. -->
+<meta property="og:image" content="https://mindlessgamestudio.com/assets/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#FF9EC7">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/bagel-fat-one.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<header class="hero">
+  <div class="words">
+    <h1>Mindless Game Studio</h1>
+    <p>We make small, silly games for when your brain needs a minute.</p>
+    <a class="go" href="#games">See the games</a>
+  </div>
+
+  <div class="wall">
+    <button class="plate" id="switch" type="button" role="switch" aria-checked="true" aria-label="Brain" aria-describedby="count">
+      <span class="screw"></span>
+      <span class="label" aria-hidden="true">Brain</span>
+      <span class="slot"><span class="lever"><span class="on">On</span><span class="off">Off</span></span></span>
+      <span class="screw"></span>
+    </button>
+    <p id="count" aria-live="polite">This switch does nothing.</p>
+  </div>
+</header>
+
+<main id="games" tabindex="-1">
+  <h2>Games</h2>
+  <div id="list">
+    <!-- Filled in from games/games.js. This link is for browsers with scripts turned off. -->
+    <noscript><p><a href="games/buggedout/">Play Buggin Out!</a></p></noscript>
+  </div>
+</main>
+
+<footer>
+  <p>Mindless Game Studio</p>
+  <p>Thanks for not thinking about it too much.</p>
+</footer>
+
+<script src="games/games.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>
