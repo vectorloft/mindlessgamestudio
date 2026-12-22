@@ -8,6 +8,7 @@ import ftplib
 import io
 import os
 import posixpath
+import re
 import ssl
 import subprocess
 import sys
@@ -51,6 +52,23 @@ class Server:
         ftp.prot_p()
         self.ftp = ftp
 
+    def explain_certificate(self, error):
+        """Says why the certificate was refused and which names it covers. Sends no login."""
+        host, port = self.login[:2]
+        try:
+            hello = subprocess.run(["openssl", "s_client", "-starttls", "ftp", "-connect", f"{host}:{port}", "-servername", host],
+                                   input=b"", capture_output=True, timeout=30).stdout
+            text = subprocess.run(["openssl", "x509", "-noout", "-ext", "subjectAltName"],
+                                  input=hello, capture_output=True, timeout=30).stdout.decode(errors="replace")
+        except (OSError, subprocess.TimeoutExpired):
+            text = ""
+        names = re.findall(r"DNS:([\w.*-]+)", text)
+        covers = f" The certificate covers: {', '.join(names[:20])}." if names else ""
+        if error.verify_code in (62, 64):  # the name or IP address doesn't match
+            return ("The server's security certificate doesn't match FTP_SERVER, so the password was not sent."
+                    f"{covers} Set FTP_SERVER to a name it covers that belongs to this server.")
+        return f"The server's security certificate can't be trusted ({error.verify_message}), so the password was not sent.{covers}"
+
     def retry(self, action):
         """Runs action, reconnecting if the connection drops."""
         for attempt in range(3):
@@ -58,9 +76,8 @@ class Server:
                 if not self.ftp:
                     self.connect()
                 return action(self.ftp)
-            except ssl.SSLCertVerificationError:
-                raise Stop("The server's security certificate doesn't match FTP_SERVER. "
-                           "Use the server hostname shown in Bluehost instead of the domain or an IP address.")
+            except ssl.SSLCertVerificationError as error:
+                raise Stop(self.explain_certificate(error))
             except (OSError, EOFError, ftplib.error_temp, ftplib.error_proto) as error:
                 self.ftp = None
                 if attempt == 2:
