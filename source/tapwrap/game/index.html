@@ -80,7 +80,7 @@ const TUNE={
   // taps: how many to wrap it. speed: in points a second; the screen is 390 wide
   toys:{
     duck:{name:'DUCK',taps:3,speed:46},                     // waddles straight for the door. Trick: drops ducklings
-    duckling:{name:'DUCKLING',taps:1,speed:74,size:.48,tapR:36,points:30}, // one tap, and it costs no heart if it gets out
+    duckling:{name:'DUCKLING',taps:1,speed:64,size:.48,tapR:36,points:30}, // one tap, and it costs half a heart if it gets out
     robot:{name:'ROBOT',taps:3,speed:62},                   // marches in straight lines and turns corners. Trick: zooms off
     teddy:{name:'TEDDY',taps:3,speed:50,wriggle:1.35},      // slow, but wriggles out fast. Trick: hides under the rug
     car:{name:'CAR',taps:3,speed:265,rev:.85,dash:.5},      // stops to rev, then zooms. Trick: spins donuts
@@ -99,10 +99,10 @@ const LOOK={1:[0,3],2:[0,1,3],24:[...Array(8).fill(0),...Array(8).fill(1),...Arr
    ducklings: how many each duck drops. In level 1 they only start at wave `from`, once the player has the hang of it. */
 const LEVELS=[
   {speed:1,meet:'DUCKS',who:'duck',ducklings:1,from:3,waves:[{duck:1,wait:14},{duck:2,wait:10},{duck:3,wait:9},{duck:3,wait:10},{duck:4,wait:14}]},
-  {speed:1.15,meet:'ROBOTS',who:'robot',ducklings:2,waves:[{duck:2,wait:7},{robot:2,wait:7},{robot:2,duck:1,wait:8},{robot:3,wait:8},{robot:3,duck:2,wait:14}]},
-  {speed:1.2,meet:'NOT THE CAT!',who:'cat0',ducklings:2,waves:[{duck:2,cat:1,wait:8},{teddy:2,wait:7},{teddy:2,robot:1,cat:1,wait:9},{robot:3,teddy:1,wait:9},{teddy:2,duck:2,robot:1,cat:1,wait:15}]},
-  {speed:1.05,meet:'FAST CARS',who:'car',ducklings:2,waves:[{teddy:2,duck:1,wait:7},{car:2,wait:8},{car:2,robot:1,cat:1,wait:10},{car:2,teddy:2,wait:11},{duck:2,car:2,cat:1,wait:11},{car:3,robot:2,wait:14}]},
-  {speed:1.2,meet:'THE DINO',who:'dino',ducklings:2,waves:[{robot:2,car:1,wait:9},{dino:1,duck:2,wait:12},{car:2,teddy:2,cat:1,wait:12},{dino:1,robot:3,wait:13},{car:2,duck:2,cat:1,wait:12},{dino:2,teddy:2,car:1,cat:1,wait:18}]},
+  {speed:1.15,meet:'ROBOTS',who:'robot',ducklings:1,waves:[{duck:2,wait:7},{robot:2,wait:7},{robot:2,duck:1,wait:8},{robot:3,wait:8},{robot:3,duck:2,wait:14}]},
+  {speed:1.2,meet:'NOT THE CAT!',who:'cat0',ducklings:1,waves:[{duck:2,cat:1,wait:8},{teddy:2,wait:7},{teddy:2,robot:1,cat:1,wait:9},{robot:3,teddy:1,wait:9},{teddy:2,duck:2,robot:1,cat:1,wait:15}]},
+  {speed:1.05,meet:'FAST CARS',who:'car',ducklings:1,waves:[{teddy:2,duck:1,wait:7},{car:2,wait:8},{car:2,robot:1,cat:1,wait:10},{car:2,teddy:2,wait:11},{duck:2,car:2,cat:1,wait:11},{car:3,robot:2,wait:14}]},
+  {speed:1.2,meet:'THE DINO',who:'dino',ducklings:1,waves:[{robot:2,car:1,wait:9},{dino:1,duck:2,wait:12},{car:2,teddy:2,cat:1,wait:12},{dino:1,robot:3,wait:13},{car:2,duck:2,cat:1,wait:12},{dino:2,teddy:2,car:1,cat:1,wait:18}]},
   // the kitchen: the toys work in teams. Towers are listed from the bottom up, and a train's number is how many wagons it pulls
   {speed:1,meet:'TOY TOWERS',who:['robot','duck'],ducklings:1,waves:[{towers:[['robot','duck']],wait:14},{duck:1,towers:[['teddy','robot']],wait:12},{towers:[['robot','duck'],['robot','teddy']],wait:13},{robot:1,towers:[['teddy','robot','duck']],cat:1,wait:14},{towers:[['robot','teddy','duck'],['teddy','duck']],wait:18}]},
   {speed:1.05,meet:'HELPFUL TEDDIES',who:'teddy',ducklings:2,helpers:true,waves:[{robot:2,teddy:1,wait:11},{duck:2,teddy:1,wait:11},{towers:[['robot','duck']],teddy:1,cat:1,wait:13},{robot:2,teddy:2,wait:13},{towers:[['robot','robot']],duck:1,teddy:2,wait:17}]},
@@ -305,7 +305,7 @@ function moveToy(t,dt){
   return true;
 }
 function escape(t){if(endT)return;
-  if(t.kind==='duckling'){t.state='out';t.k=0;flap=1;mult=1;comboT=0;SND.miss();return}
+  if(t.kind==='duckling'){t.state='out';t.k=0;flap=1;hearts-=.5;heat=0;heartPop=1;mult=1;comboT=0;SND.miss();buzz(1);if(hearts<=0)finish(false);else announce('HALF A HEART!',1.1,'A DUCKLING GOT OUT');return}
   t.state='out';t.k=0;flap=1;hearts--;heat=0;heartPop=1;mult=1;comboT=0;SND.out();buzz(2);kick=Math.max(kick,.5);
   if(guide)guide=null;if(hearts<=0)finish(false);else announce('ONE GOT OUT!',1.1);
 }
@@ -313,7 +313,7 @@ function escape(t){if(endT)return;
 function startTrick(t){
   const L=LEVELS[level];if(mode!=='play'||t.tricked||!t.entered||t===guide||t.ride||t.front||riderOf(t))return;t.tricked=true;
   if(t.kind==='engine'){t.boost=TUNE.toys.engine.toot;t.toot=true;SND.toot();popUp({s:'TOOT!',x:t.x,y:t.y-58,t:0,m:1,col:WHITE});return}
-  if(t.kind==='duck'){const n=wave>=(L.from||0)?L.ducklings:0;if(!n)return;SND.quack();popUp({s:'QUACK!',x:t.x,y:t.y-58,t:0,m:1,col:WHITE});
+  if(t.kind==='duck'){const n=wave>=(L.from||0)?L.ducklings-((prog.fails[level]||0)>2?1:0):0; /* one fewer after three losses in a row */if(!n)return;SND.quack();popUp({s:'QUACK!',x:t.x,y:t.y-58,t:0,m:1,col:WHITE});
     for(let i=0;i<n;i++){const a=rnd(-.5,.5)+i*TAU/n+1;toy('duckling',{x:t.x,y:t.y+8,entered:true,scatter:.38,sa:a,dir:Math.cos(a)<0?-1:1,paper:(t.paper+1+i)%5})}}
   else if(TUNE.tricks[t.kind])t.trick={kind:t.kind,wait:TUNE.tricks.wait,k:0};
 }
@@ -397,7 +397,7 @@ function direct(dt){
     for(let i=queue.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[queue[i],queue[j]]=[queue[j],queue[i]]}}}
   else if(!n&&!toys.length&&(!cat||cat.state!=='box'))finish(true);
 }
-const earned=()=>clamp(hearts,1,3);
+const earned=()=>clamp(Math.ceil(hearts),1,3); // half a heart gone still keeps its star
 function finish(win){
   if(endT)return;endT=.001;const best=prog.best[level]||0,record=score>best;if(record)prog.best[level]=score;prog.fails[level]=win?0:(prog.fails[level]||0)+1;
   if(win){prog.stars[level]=Math.max(prog.stars[level]||0,earned());for(const p of pile)p.pop=1;for(let i=0;i<5;i++)scraps(rnd(60,330),rnd(H*.25,H*.6),[RED,YEL,PURPLE,ORANGE,BLUE,WHITE],20,320)}save();
@@ -553,7 +553,7 @@ function draw(){
   for(const p of pops){const s=back(p.t/.16),a=p.t>.55?1-(p.t-.55)/.3:1;say(p.s,clamp(p.x,55,W-55),p.y-p.t*26,.27+p.m*.025,p.col,a,s)}
   if(mode==='title'||mode==='over')return;
   const text=score.toLocaleString('en-US');say(text,235,40,.44,INK);if(mult>1&&comboT>0)say('x'+mult,318,79,.25+mult*.02,RED,Math.min(1,comboT*4),1+comboT*.08);
-  for(let i=0;i<TUNE.hearts;i++){const on=i<hearts,k=i===hearts?Math.sin(heartPop*Math.PI)*.12:0;spr(on?'heart':'heartGone',207+i*28,79,.27+k)}
+  for(let i=0;i<TUNE.hearts;i++){const left=hearts-i,k=i===Math.floor(hearts)?Math.sin(heartPop*Math.PI)*.12:0,x=207+i*28;if(left<1)spr('heartGone',x,79,.27+k);if(left>=1)spr('heart',x,79,.27+k);else if(left>0){cx.save();cx.beginPath();cx.rect(x-30,49,30,60);cx.clip();spr('heart',x,79,.27+k);cx.restore()}}
   if(toast){const c=paperStrip(toast.s,.27,WHITE,toast.col),s=back(toast.age/.18),a=toast.age>.9?(1.15-toast.age)/.25:1;cx.save();cx.globalAlpha=Math.max(0,a);cx.translate(W/2,140);cx.rotate(-.03);cx.scale(s,s);cx.drawImage(c,-c.lw/2,-c.lh/2,c.lw,c.lh);cx.restore()}
   if(call){const s=back(call.t/.2),a=Math.max(0,call.t>call.d-.25?(call.d-call.t)/.25:1);say(call.s,W/2,H*.3,call.s.length>9?.42:.5,WHITE,a,s);if(call.s2&&call.t>.3)say(call.s2,W/2,H*.3+44,call.s2.length>14?.3:.36,YEL,a,back((call.t-.3)/.2))}
 }
