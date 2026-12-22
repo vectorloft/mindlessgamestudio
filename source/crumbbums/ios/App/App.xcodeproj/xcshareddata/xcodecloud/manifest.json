@@ -1,0 +1,9 @@
+{
+  "id" : "f2caf3ed-4342-43f3-9e35-898dc4565c7e",
+  "targets" : [
+    {
+      "id" : "4a2fb31e-441a-4555-a0c4-c3332b4c9bd0",
+      "name" : "App"
+    }
+  ]
+}
