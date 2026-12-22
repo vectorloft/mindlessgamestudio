@@ -9,8 +9,10 @@ The studio website and its games. It's plain HTML, CSS and JavaScript, so it run
 | `games/games.js` | The list of games on the home page |
 | `games/crumbbums/` | Crumb Bums, ready to play |
 | `games/tapwrap/` | Tap Wrap, ready to play |
+| `games/hugthegrumps/` | Hug the Grumps, ready to play. Not listed on the home page yet |
 | `source/crumbbums/` | Crumb Bums source code and iPhone project |
 | `source/tapwrap/` | Tap Wrap source code |
+| `source/hugthegrumps/` | Hug the Grumps source code |
 
 ## Put it online
 
@@ -36,6 +38,13 @@ Edit the files in `source/tapwrap/game/`. Levels and speeds are at the top of th
 
     cd source/tapwrap
     node build.mjs   # updates games/tapwrap/
+
+## Change Hug the Grumps
+
+This works the same way as Tap Wrap, in `source/hugthegrumps/`:
+
+    cd source/hugthegrumps
+    node build.mjs   # updates games/hugthegrumps/
 
 ## Open Crumb Bums on an iPhone with Xcode
 
