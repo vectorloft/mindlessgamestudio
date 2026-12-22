@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Buggin Out!</title>
-<meta name="claude:search" content="Buggin Out! is a bug-squishing arcade game made of cut paper. Players drag a snack out of reach while tapping ants, flies and dragonflies before they bite it. It has ten levels over a grass stage and a picnic table stage, stars, two bosses, a ladybug helper, power-ups such as foil, jam and a swatter, an ice cream with an unlockable hot dog and popsicle, combos, and the original 2016 version. Similar to a fly swatter or tap-to-squash game.">
+<title>Crumb Bums</title>
+<meta name="claude:search" content="Crumb Bums is a bug-squishing arcade game made of cut paper. Players drag a snack out of reach while tapping ants, flies and dragonflies before they bite it. It has ten levels over a grass stage and a picnic table stage, stars, two bosses, a ladybug helper, power-ups such as foil, jam and a swatter, an ice cream with an unlockable hot dog and popsicle, combos, and the original 2016 version. Similar to a fly swatter or tap-to-squash game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <style>
 *{box-sizing:border-box}
@@ -36,7 +36,7 @@ button:focus-visible{outline:4px solid #2A1B4A;outline-offset:3px;border-radius:
   <canvas class="view" id="view" aria-label="Game area. Tap bugs to squish them and drag the snack away from them."></canvas>
   <div id="ui">
     <div id="title">
-      <h1 class="sr">Buggin Out!</h1>
+      <h1 class="sr">Crumb Bums</h1>
       <div class="c" id="t1"></div>
       <div class="c" id="t2"></div>
       <button id="speaker" aria-label="Sound" style="position:absolute;right:10px;top:14px"></button>
@@ -59,7 +59,8 @@ const view=$('view'),cx=view.getContext('2d');
 const calm=matchMedia('(prefers-reduced-motion: reduce)');
 const INK='#2A1B4A',RED='#EE2D55',YEL='#FFC526',WHITE='#FFFFFF';
 const TAU=Math.PI*2,rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const store={get(k){try{return JSON.parse(localStorage.getItem('bugginout.'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('bugginout.'+k,JSON.stringify(v))}catch(e){}}};
+try{for(const k of Object.keys(localStorage))if(k.startsWith('bugginout.')){const n='crumbbums.'+k.slice(10);if(localStorage.getItem(n)===null)localStorage.setItem(n,localStorage.getItem(k));localStorage.removeItem(k)}}catch(e){} // keep stars earned under the game's old name
+const store={get(k){try{return JSON.parse(localStorage.getItem('crumbbums.'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('crumbbums.'+k,JSON.stringify(v))}catch(e){}}};
 
 /* ---------- tuning: change these to change how the game feels ---------- */
 const TUNE={
@@ -230,7 +231,7 @@ let food,score,mult,comboT,squished,time,wave,waveT,queue,killed,total,best,hold
 let toast=null,nextToast=null,lastKill=-9,lastClose=-9,flyRun=0,eggRun=0;const stripCache=new Map();
 const held=new Map(),keys=new Set(); // fingers dragging the snack; arrow keys for playing with a mouse
 const titleTop=()=>H*.115-Math.max(0,780-H)*.35;
-const titleCone=()=>{const a=titleTop()+96+158,b=H-170;return{k:Math.min(1.06,(b-a-14)/212),y:(a+b)/2}};
+const titleCone=()=>{const a=titleTop()+104+158,b=H-170;return{k:Math.min(1.06,(b-a-14)/212),y:(a+b)/2}};
 const home=()=>mode==='title'?{x:195,y:titleCone().y-12*titleCone().k}:{x:195,y:H*.52};
 function reset(){
   bugs=[];splats=[];bits=[];rings=[];pops=[];marks=[];held.clear();call=null;toast=nextToast=null;lastKill=lastClose=-9;flyRun=0;
@@ -570,8 +571,8 @@ $('speaker').onclick=()=>setMuted(!muted);
 function pause(){if(mode!=='play'||endT)return;mode='paused';held.clear();
   $('ppanel').replaceChildren(own(word('PAUSED',.54,INK)),btn('resume','KEEP GOING',.34,WHITE,RED,()=>{mode='play';show('hud')}),btn('mute',soundLabel(),.23,INK,'#FFE27A',()=>{setMuted(!muted);strip($('mute'),soundLabel(),.23,INK,'#FFE27A');$('mute').setAttribute('aria-label',soundLabel())}),btn('quit',rules==='old'?'MENU':'LEVELS',.23,INK,'#E9E3F5',rules==='old'?menu:()=>picker()));show('paused');$('resume').focus({preventScroll:true})}
 function show(id){for(const e of $('ui').children)e.classList.toggle('on',e.id===id)}
-function paintTitle(){put($('t1'),word('BUGGIN',.98,WHITE));put($('t2'),word('OUT!',1.36,WHITE));strip($('play'),'PLAY',.66,WHITE,RED);paintSpeaker();
-  $('t1').style.top=titleTop()+'px';$('t2').style.top=titleTop()+96+'px';$('tplay').style.top=H-172+'px';
+function paintTitle(){put($('t1'),word('CRUMB',1.12,WHITE));put($('t2'),word('BUMS',1.36,WHITE));strip($('play'),'PLAY',.66,WHITE,RED);paintSpeaker();
+  $('t1').style.top=titleTop()+'px';$('t2').style.top=titleTop()+104+'px';$('tplay').style.top=H-172+'px';
   const q=Math.min(3,S*DPR),c=document.createElement('canvas');c.width=c.height=40*q;c.style.width=c.style.height='40px';const g=c.getContext('2d');g.scale(q,q);for(const x of[11,23]){const p=[[[x,9],[x+8,8],[x+8,31],[x,32]]];g.save();g.translate(1,3);path(g,p);g.fillStyle='rgba(11,31,46,.4)';g.fill();g.restore();path(g,p);g.fillStyle=WHITE;g.fill()}$('pause').replaceChildren(c)}
 $('play').onclick=()=>{wake();SND.tap();if(!prog.stars[0]&&!everything){level=0;rules='new';start()}else{let l=0;while(l<LEVELS.length-1&&(prog.stars[l]||0)>0)l++;picker(l/5|0)}};$('pause').onclick=e=>{wake();if(e.detail&&mode==='play'&&!endT){const p=at(e),b=bugs.find(b=>b.safe<=0&&Math.hypot(b.x-p.x,b.y-p.y)<b.r+TUNE.tapPad);if(b){squish(b);return}}SND.tap();pause()}; // a bug under the pause button gets squished, not paused
 
@@ -678,7 +679,7 @@ function loop(t){ease(t-last);const dt=Math.min(.05,(t-last)/1000||0);last=t;con
 Promise.all(Object.entries(SRC).map(([k,s])=>new Promise(ok=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const g=c.getContext('2d');g.drawImage(i,0,0);IM[k]=c;if(i.width===i.height){const m=document.createElement('canvas');m.width=i.width;m.height=i.height;const q=m.getContext('2d');q.drawImage(i,0,0);q.globalCompositeOperation='source-in';q.fillStyle='#0B1F2E';q.fillRect(0,0,m.width,m.height);SHADE[k]=m}ok()};i.src=s}))).then(()=>{
   fw=innerWidth;fh=innerHeight;fi=topRoom();ft=tall();fit();menu();paintTitle();addEventListener('resize',resize);for(const ms of[250,900,2500])setTimeout(resize,ms);addEventListener('pageshow',resize);requestAnimationFrame(loop);
 });
-window.bugginOut={TUNE,LEVELS,prog,peek:()=>({mode,rules,level,score,mult,wave,time,squished,killed,food,bugs,drops,jams,swats,kick,pal,cracks,endT}),setLook(n){picker(n)},step,squish,slap,
+window.crumbBums={TUNE,LEVELS,prog,peek:()=>({mode,rules,level,score,mult,wave,time,squished,killed,food,bugs,drops,jams,swats,kick,pal,cracks,endT}),setLook(n){picker(n)},step,squish,slap,
   add,centipede,crawlOut,gapAnts,bottleCapper,boss,begin(l=0,f='cone',r='new'){level=l;snack=f;rules=r;start()},drop:drop1,picker,praiseNow:()=>toast&&toast.t}; // for testing from the console
 }
 </script>

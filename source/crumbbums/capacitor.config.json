@@ -1,6 +1,6 @@
 {
-  "appId": "com.mindlessgamestudio.bugginout",
-  "appName": "Buggin Out!",
+  "appId": "com.mindlessgamestudio.crumbbums",
+  "appName": "Crumb Bums",
   "webDir": "www",
   "backgroundColor": "#58B368",
   "ios": { "contentInset": "never", "scrollEnabled": false, "allowsLinkPreview": false }

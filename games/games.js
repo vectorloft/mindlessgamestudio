@@ -6,11 +6,11 @@
 //   3. Copy the block below, change the words, and set `color` to the cover's background.
 window.GAMES = [
   {
-    folder: 'buggedout',
-    title: 'Buggin Out!',
+    folder: 'crumbbums',
+    title: 'Crumb Bums',
     line: 'Squish the bugs. Save the snack.',
     about: 'Drag your ice cream out of reach while you tap ants, flies and one very annoyed queen. Ten levels, two bosses, and a ladybug you should try not to squish.',
-    cover: 'assets/buggedout.webp',
+    cover: 'assets/crumbbums.webp',
     coverText: 'An ice cream with a bite taken out, surrounded by paper bugs',
     color: '#58B368', // the card
     ink: '#14301B',   // text on the card
