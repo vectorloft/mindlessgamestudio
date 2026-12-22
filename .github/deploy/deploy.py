@@ -1,0 +1,192 @@
+"""Uploads the website over encrypted FTP (FTPS). Run by .github/workflows/deploy.yml.
+
+It reads each file back from the server and uploads only the ones that differ.
+It never deletes anything, and changes nothing unless LIVE is "true".
+The repository is public, so its logs are too: don't print server details here.
+"""
+import ftplib
+import io
+import os
+import posixpath
+import ssl
+import subprocess
+import sys
+import time
+
+SITE_NAME = b"Mindless Game Studio"  # must be in the home page already on the server
+FOLDERS = [".", "public_html", "public_html/mindlessgamestudio", "public_html/mindlessgamestudio.com"]
+
+
+class Stop(Exception):
+    """A problem to explain to the person who pressed the button."""
+
+
+class FTPS(ftplib.FTP_TLS):
+    """Reuses the login's TLS session for file transfers, which some servers insist on."""
+
+    def ntransfercmd(self, cmd, rest=None):
+        conn, size = ftplib.FTP.ntransfercmd(self, cmd, rest)
+        if self._prot_p:
+            conn = self.context.wrap_socket(conn, server_hostname=self.host, session=self.sock.session)
+        return conn, size
+
+
+class Server:
+    def __init__(self, host, user, password, port=21):
+        self.login = host, port, user, password
+        self.ftp = None
+
+    def connect(self):
+        host, port, user, password = self.login
+        ftp = FTPS(context=ssl.create_default_context(), timeout=60)
+        ftp.connect(host, port)
+        try:
+            ftp.auth()
+        except ftplib.error_perm:
+            raise Stop("The server refused an encrypted connection, so the password was not sent.")
+        try:
+            ftp.login(user, password)
+        except ftplib.error_perm:
+            raise Stop("The server refused the login. Check FTP_USERNAME (usually the full name@domain) and FTP_PASSWORD.")
+        ftp.prot_p()
+        self.ftp = ftp
+
+    def retry(self, action):
+        """Runs action, reconnecting if the connection drops."""
+        for attempt in range(3):
+            try:
+                if not self.ftp:
+                    self.connect()
+                return action(self.ftp)
+            except ssl.SSLCertVerificationError:
+                raise Stop("The server's security certificate doesn't match FTP_SERVER. "
+                           "Use the server hostname shown in Bluehost instead of the domain or an IP address.")
+            except (OSError, EOFError, ftplib.error_temp, ftplib.error_proto) as error:
+                self.ftp = None
+                if attempt == 2:
+                    raise Stop(f"The connection to the server failed ({type(error).__name__}). Check FTP_SERVER, then try again.")
+                time.sleep(5 * (attempt + 1))
+
+    def read(self, path):
+        """The file's contents, or None if the server doesn't have it."""
+        def action(ftp):
+            data = io.BytesIO()
+            try:
+                ftp.retrbinary(f"RETR {path}", data.write)
+            except ftplib.error_perm as error:
+                if str(error).startswith("550"):
+                    return None
+                raise
+            return data.getvalue()
+        return self.retry(action)
+
+    def write(self, path, data):
+        def action(ftp):
+            folder = posixpath.dirname(path)
+            parts = folder.split("/")
+            for i in range(len(parts)):
+                try:
+                    ftp.mkd("/".join(parts[:i + 1]))
+                except ftplib.error_perm:
+                    pass  # already there
+            ftp.storbinary(f"STOR {path}", io.BytesIO(data))
+        self.retry(action)
+
+
+def site_files():
+    """Everything in the repository that belongs on the website, in upload order."""
+    tracked = subprocess.run(["git", "ls-files", "-z"], check=True, capture_output=True, text=True).stdout
+    files = []
+    for path in filter(None, tracked.split("\0")):
+        top = path.split("/")[0]
+        if top == "source" or (top.startswith(".") and path != ".htaccess") or (top == path and path.endswith(".md")):
+            continue
+        files.append(path)
+
+    # Pages go after the files they use, and the offline copies' update signal goes last
+    def order(path):
+        name = posixpath.basename(path)
+        return (2 if name == "sw.js" else 1 if name.endswith(".html") or name == "games.js" else 0), path
+    return sorted(files, key=order)
+
+
+def find_site(server, folder):
+    found = []
+    for candidate in [folder] if folder else FOLDERS:
+        page = server.read(posixpath.join(candidate, "index.html"))
+        if page and SITE_NAME in page:
+            found.append(candidate)
+    if len(found) == 1:
+        return found[0]
+    if found:
+        raise Stop("The studio site is in more than one folder on the server. "
+                   "Set the repository variable FTP_FOLDER to the right one.")
+    raise Stop("Logged in, but couldn't find the studio's home page there, so nothing was touched. "
+               "Set the repository variable FTP_FOLDER to the site's folder, such as public_html.")
+
+
+def report(lines):
+    text = "\n".join(lines) + "\n"
+    print(text)
+    if os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+            summary.write(text)
+
+
+def main():
+    env = {name: os.environ.get(name, "").strip() for name in ("FTP_SERVER", "FTP_USERNAME", "FTP_FOLDER")}
+    env["FTP_PASSWORD"] = os.environ.get("FTP_PASSWORD", "")
+    missing = [name for name in ("FTP_SERVER", "FTP_USERNAME", "FTP_PASSWORD") if not env[name]]
+    if missing:
+        raise Stop(f"Add these repository secrets first: {', '.join(missing)}.")
+    live = os.environ.get("LIVE") == "true"
+
+    server = Server(env["FTP_SERVER"], env["FTP_USERNAME"], env["FTP_PASSWORD"], int(os.environ.get("FTP_PORT", "21")))
+    folder = find_site(server, env["FTP_FOLDER"].rstrip("/"))
+
+    new, changed, kept, same = [], [], [], 0
+    files = site_files()
+    for path in files:
+        with open(path, "rb") as file:
+            local = file.read()
+        remote = server.read(posixpath.join(folder, path))
+        if remote == local:
+            same += 1
+        elif path == ".htaccess" and remote is not None and set(remote.split()) - set(local.split()):
+            kept.append(path)  # the host adds its own settings to this file
+        else:
+            (new if remote is None else changed).append(path)
+
+    todo = [path for path in files if path in new or path in changed]
+    if live:
+        for path in todo:
+            with open(path, "rb") as file:
+                local = file.read()
+            target = posixpath.join(folder, path)
+            server.write(target, local)
+            if server.read(target) != local:
+                raise Stop(f"{path} didn't arrive intact. Run the deploy again.")
+            print(f"Uploaded {path}", flush=True)
+
+    if not todo:
+        title = "The live site is already up to date"
+    elif live:
+        title = f"Deployed {len(todo)} file(s) to the live site"
+    else:
+        title = f"Practice run: {len(todo)} file(s) would be uploaded, nothing was changed"
+    lines = [f"## {title}", ""]
+    lines += [f"- New: `{path}`" for path in new] + [f"- Changed: `{path}`" for path in changed]
+    lines += ["", f"{same} file(s) already match."]
+    if kept:
+        lines += ["", "`.htaccess` was left alone, because the server's copy has settings that aren't in the repository."]
+    report(lines)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (Stop, ftplib.error_perm) as problem:
+        # Raw server replies can hold account details, so only the reply code is shown
+        message = str(problem) if isinstance(problem, Stop) else f"The server refused a request (code {str(problem)[:3]})."
+        report(["## The deploy stopped", "", message])
+        sys.exit(1)
