@@ -172,7 +172,8 @@ function voice(p,{at=0,vol=.5,mouth=[700,1250],breath=.15,growl=0,wob=0,shut=0,s
   out.gain.setValueAtTime(.0001,t);out.gain.linearRampToValueAtTime(vol,t+soft);out.gain.setValueAtTime(vol,t+Math.max(soft,len*.55));out.gain.exponentialRampToValueAtTime(.001,end);out.connect(OUT);
   for(const n of stop){if(n===o)n.start(t);n.stop(end+.02)}
 }
-const arf=(f=320,at=0,vol=.6)=>voice([[0,f*.76],[.035,f*1.22],[.08,f*1.05],[.15,f*.6]],{at,vol,mouth:[520,1050],breath:.28,growl:46,shut:.5,soft:.007}), // a Frenchie's bark
+const BARK=1.25; // raise or lower every bark
+const arf=(f=320,at=0,vol=.6)=>voice([[0,f*.76],[.035,f*1.22],[.08,f*1.05],[.15,f*.6]].map(([t,p])=>[t,p*BARK]),{at,vol,mouth:[590,1200],breath:.28,growl:46,shut:.5,soft:.007}), // a Frenchie's bark
   woof=(f=170,at=0,vol=.95)=>voice([[0,f*.8],[.04,f*1.3],[.1,f],[.21,f*.55]],{at,vol,mouth:[340,720],breath:.35,growl:36,soft:.008}), // a big dog's bark
   whine=(f=520,at=0,len=.3,vol=.34)=>voice([[0,f*.88],[len*.3,f*1.1],[len,f*.66]],{at,vol,mouth:[520,760],breath:.03,wob:.02,shut:1,soft:.04,type:'triangle'}),
   growl=(f=110,at=0,len=.26,vol=.8,up=1)=>voice([[0,f],[len*.5,f*1.12*up],[len,f*.9*up]],{at,vol,mouth:[320,540],breath:.3,growl:29,shut:1,soft:.02}),
