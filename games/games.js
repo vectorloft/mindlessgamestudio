@@ -30,5 +30,18 @@ window.GAMES = [
     button: '#FFC526',
     buttonInk: '#2A1B4A',
     tip: 'Best on a phone. To keep it there, open it in Safari, tap Share, then Add to Home Screen.'
+  },
+  {
+    folder: 'hugthegrumps',
+    title: 'Hug the Grumps',
+    line: 'Everybody needs a hug. Tap to give one.',
+    about: 'Hug each grump until it cheers up, before it stomps your flowers. Six levels, hedgehogs you should time carefully, a rain cloud with feelings, and a king who needs a lot of hugs.',
+    cover: 'assets/hugthegrumps.webp',
+    coverText: 'Hug the Grumps above a big blue grump smiling in a hug, surrounded by grumpy paper animals',
+    color: '#5B3FC3',
+    ink: '#FFFFFF',
+    button: '#FFC526',
+    buttonInk: '#2A1B4A',
+    tip: 'Best on a phone. To keep it there, open it in Safari, tap Share, then Add to Home Screen.'
   }
 ];

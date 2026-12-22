@@ -9,7 +9,7 @@ The studio website and its games. It's plain HTML, CSS and JavaScript, so it run
 | `games/games.js` | The list of games on the home page |
 | `games/crumbbums/` | Crumb Bums, ready to play |
 | `games/tapwrap/` | Tap Wrap, ready to play |
-| `games/hugthegrumps/` | Hug the Grumps, ready to play. Not listed on the home page yet |
+| `games/hugthegrumps/` | Hug the Grumps, ready to play |
 | `source/crumbbums/` | Crumb Bums source code and iPhone project |
 | `source/tapwrap/` | Tap Wrap source code |
 | `source/hugthegrumps/` | Hug the Grumps source code |
