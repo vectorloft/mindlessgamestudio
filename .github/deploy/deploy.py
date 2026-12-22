@@ -14,8 +14,8 @@ import subprocess
 import sys
 import time
 
-SITE_NAME = b"Mindless Game Studio"  # must be in the home page already on the server
-FOLDERS = [".", "public_html", "public_html/mindlessgamestudio", "public_html/mindlessgamestudio.com"]
+HOME_PAGE = [b"Mindless Game Studio", b"games/games.js"]  # what the home page on the server must contain
+MAX_FOLDERS = 150  # how many to look through before giving up
 
 
 class Stop(Exception):
@@ -100,6 +100,17 @@ class Server:
             return data.getvalue()
         return self.retry(action)
 
+    def list(self, folder):
+        """How many files a folder holds, and the names of the folders in it. Skips hidden ones."""
+        def action(ftp):
+            try:
+                items = [(name, facts.get("type")) for name, facts in ftp.mlsd(folder, ["type"])]
+            except ftplib.error_perm:
+                return 0, []
+            visible = [item for item in items if not item[0].startswith(".")]
+            return sum(kind == "file" for _, kind in visible), sorted(name for name, kind in visible if kind == "dir")
+        return self.retry(action)
+
     def write(self, path, data):
         def action(ftp):
             folder = posixpath.dirname(path)
@@ -131,18 +142,30 @@ def site_files():
 
 
 def find_site(server, folder):
-    found = []
-    for candidate in [folder] if folder else FOLDERS:
-        page = server.read(posixpath.join(candidate, "index.html"))
-        if page and SITE_NAME in page:
-            found.append(candidate)
+    """The site's folder: FTP_FOLDER if it's set, otherwise the one whose home page is the studio's."""
+    found, queue, looked, entries = [], [(folder or ".", 0)], 0, 0
+    while queue and looked < MAX_FOLDERS:
+        current, depth = queue.pop(0)
+        looked += 1
+        page = server.read(posixpath.join(current, "index.html"))
+        if page and all(text in page for text in HOME_PAGE):
+            found.append(current)
+        elif not folder and depth < 3:
+            files, folders = server.list(current)
+            entries += files + len(folders)
+            queue += [(posixpath.normpath(posixpath.join(current, name)), depth + 1) for name in folders]
     if len(found) == 1:
         return found[0]
     if found:
-        raise Stop("The studio site is in more than one folder on the server. "
+        raise Stop(f"The studio site is in more than one folder on the server: {', '.join(found)}. "
                    "Set the repository variable FTP_FOLDER to the right one.")
-    raise Stop("Logged in, but couldn't find the studio's home page there, so nothing was touched. "
-               "Set the repository variable FTP_FOLDER to the site's folder, such as public_html.")
+    if folder:
+        raise Stop("Logged in, but the studio's home page isn't in FTP_FOLDER, so nothing was touched.")
+    if not entries:
+        raise Stop("Logged in, but this FTP account opens in an empty folder, so nothing was touched. "
+                   "Its directory in Bluehost needs to be the site's folder, usually public_html.")
+    raise Stop(f"Logged in and looked through {looked} folder(s), but none has the studio's home page, so nothing was touched. "
+               "The FTP account's directory in Bluehost needs to be the site's folder, usually public_html.")
 
 
 def report(lines):
