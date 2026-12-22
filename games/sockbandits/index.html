@@ -168,39 +168,39 @@ function voice(p,{at=0,vol=.5,mouth=[700,1250],breath=.15,growl=0,wob=0,shut=0,s
   if(breath){const n=AC.createBufferSource(),g=AC.createGain();n.buffer=noise;n.loop=true;n.playbackRate.value=1.6;g.gain.value=breath;n.connect(g);g.connect(src);n.start(t,rnd(0,.3));stop.push(n)}
   const lfo=(hz,amt,to,shape='sine')=>{const l=AC.createOscillator(),g=AC.createGain();l.type=shape;l.frequency.value=hz;g.gain.value=amt;l.connect(g);g.connect(to);l.start(t);stop.push(l)};
   if(wob)lfo(8.5,p[0][1]*wob,o.frequency);if(growl){src.gain.value=.55;lfo(growl,.45,src.gain,'sawtooth')}
-  for(const[k,q,g]of[[1,3.2,1],[2.15,5,shut?.06:.55],[3.3,6,shut?0:.28]]){if(!g)continue;const b=AC.createBiquadFilter(),v=AC.createGain();b.type='bandpass';b.Q.value=q;b.frequency.setValueAtTime(mouth[0]*k,t);b.frequency.linearRampToValueAtTime(mouth[1]*k,t+len*.35);b.frequency.linearRampToValueAtTime(mouth[0]*k,end);v.gain.value=g;src.connect(b);b.connect(v);v.connect(out)}
+  for(const[k,q,g]of[[1,3.2,1],[2.15,5,shut?(1-shut)*.5+.06:.55],[3.3,6,(1-shut)*.28]]){if(!g)continue;const b=AC.createBiquadFilter(),v=AC.createGain();b.type='bandpass';b.Q.value=q;b.frequency.setValueAtTime(mouth[0]*k,t);b.frequency.linearRampToValueAtTime(mouth[1]*k,t+len*.35);b.frequency.linearRampToValueAtTime(mouth[0]*k,end);v.gain.value=g;src.connect(b);b.connect(v);v.connect(out)}
   out.gain.setValueAtTime(.0001,t);out.gain.linearRampToValueAtTime(vol,t+soft);out.gain.setValueAtTime(vol,t+Math.max(soft,len*.55));out.gain.exponentialRampToValueAtTime(.001,end);out.connect(OUT);
   for(const n of stop){if(n===o)n.start(t);n.stop(end+.02)}
 }
-const yap=(f=620,at=0,vol=.6)=>voice([[0,f*.72],[.03,f*1.25],[.07,f*1.1],[.13,f*.6]],{at,vol,mouth:[750,1500],breath:.25,soft:.006}), // a puppy's bark
-  woof=(f=210,at=0,vol=.9)=>voice([[0,f*.8],[.04,f*1.3],[.1,f],[.2,f*.55]],{at,vol,mouth:[380,820],breath:.35,growl:38,soft:.008}), // a big dog's bark
-  whine=(f=980,at=0,len=.3,vol=.34)=>voice([[0,f*.85],[len*.3,f*1.12],[len,f*.62]],{at,vol,mouth:[900,1300],breath:.03,wob:.02,soft:.04,type:'triangle'}),
-  howl=(f=430,at=0,len=.8,vol=.5)=>voice([[0,f*.62],[len*.22,f],[len*.6,f*1.04],[len,f*.6]],{at,vol,mouth:[430,780],breath:.05,wob:.018,soft:.06,shut:1}), // a-roooo
-  grumble=(f=120,at=0,len=.26,vol=.8,up=1)=>voice([[0,f],[len*.5,f*1.15*up],[len,f*.9*up]],{at,vol,mouth:[330,560],breath:.3,growl:31,shut:1,soft:.02}),
-  snort=(at=0,vol=1)=>{for(let i=0;i<2;i++)rustle(i?620:900,.075,vol,at+i*.085,1.6);voice([[0,95],[.13,70]],{at:at+.02,vol:vol*.9,mouth:[300,420],breath:.6,growl:44,shut:1})}, // flat noses are noisy
-  pant=(n=3,at=0,vol=.22)=>{for(let i=0;i<n;i++)rustle(i%2?1500:2100,.07,vol,at+i*.105,1.3)},
-  toy=(k=1,at=0,vol=.2)=>{tone(1150*k,1900*k,.06,vol,'triangle',at);tone(1800*k,1050*k,.08,vol*.7,'triangle',at+.065)}; // a squeaky toy
+const arf=(f=320,at=0,vol=.6)=>voice([[0,f*.76],[.035,f*1.22],[.08,f*1.05],[.15,f*.6]],{at,vol,mouth:[520,1050],breath:.28,growl:46,shut:.5,soft:.007}), // a Frenchie's bark
+  woof=(f=170,at=0,vol=.95)=>voice([[0,f*.8],[.04,f*1.3],[.1,f],[.21,f*.55]],{at,vol,mouth:[340,720],breath:.35,growl:36,soft:.008}), // a big dog's bark
+  whine=(f=520,at=0,len=.3,vol=.34)=>voice([[0,f*.88],[len*.3,f*1.1],[len,f*.66]],{at,vol,mouth:[520,760],breath:.03,wob:.02,shut:1,soft:.04,type:'triangle'}),
+  growl=(f=110,at=0,len=.26,vol=.8,up=1)=>voice([[0,f],[len*.5,f*1.12*up],[len,f*.9*up]],{at,vol,mouth:[320,540],breath:.3,growl:29,shut:1,soft:.02}),
+  snort=(at=0,vol=1)=>{for(let i=0;i<2;i++)rustle(i?520:760,.075,vol,at+i*.085,1.6);voice([[0,90],[.13,66]],{at:at+.02,vol:vol*.9,mouth:[280,400],breath:.6,growl:44,shut:1})}, // flat noses are noisy
+  pant=(n=3,at=0,vol=.2)=>{for(let i=0;i<n;i++)rustle(i%2?1000:1400,.07,vol,at+i*.105,1.3)},
+  notes=(f,vol=.13,gap=.07,at=0,len=.14)=>f.forEach((n,i)=>tone(n,n,len,vol,'triangle',at+i*gap));
+// the usual paper-and-chimes game sounds, with a bark or a growl on top
 const SND={
-  boop(m=0){toy(.8+m*.07,0,.17)},
-  yip(m=1){const now=AC?AC.currentTime:0;if(Math.abs(now-lastYap)<.06)return;lastYap=now;const f=rnd(520,680)*(1+m*.05);yap(f,.04);if(Math.random()<.4)yap(f*1.12,.19,.5);else if(Math.random()<.3)pant(3,.2)},
-  woof(){woof(rnd(185,215))},
-  bark(){yap(560);yap(640,.17)},
-  grab(){voice([[0,260],[.05,390],[.13,300]],{vol:1.1,mouth:[420,650],shut:1,growl:34})}, // "mrff", with a mouth full of sock
-  back(){tone(700,1180,.12,.07,'sine',.1)},
-  zoom(){[0,.1,.2,.32].forEach((s,i)=>yap(640+i*70,s,.45));pant(6,.42,.2)},
-  tug(m=0){toy(.75+m*.09,0,.1);grumble(150+m*26,.02,.2,.85,1.2)},
+  boop(m=0){tone(260+m*24,470+m*36,.1,.42,'sine');rustle(900,.06,.4);tone(470+m*36,600+m*44,.08,.18,'triangle',.075)},
+  yip(m=1){const now=AC?AC.currentTime:0;if(Math.abs(now-lastYap)<.06)return;lastYap=now;const f=rnd(270,350);arf(f,.05,.55);if(Math.random()<.25)arf(f*1.08,.24,.45)},
+  woof(){woof(rnd(155,180))},
+  bark(){arf(290);arf(325,.2)},
+  grab(){rustle(1700,.07,.35);growl(170,0,.15,.75,1.15)}, // with a mouth full of sock
+  back(){tone(420,680,.13,.12,'sine',.08)},
+  zoom(){tone(180,620,.34,.12);rustle(1100,.3,.35);arf(330,.03,.5);arf(360,.2,.5);pant(4,.42)},
+  tug(m=0){growl(105+m*15,0,.24,.95,1.2);rustle(1300,.06,.3)},
   clunk(){tone(210,120,.1,.35);rustle(1300,.06,.6)},
-  hidden(){voice([[0,330],[.04,470],[.13,280]],{at:.07,vol:.36,mouth:[330,480],shut:1})}, // a bark from under the basket
+  hidden(){voice([[0,210],[.04,300],[.15,180]],{at:.07,vol:.45,mouth:[300,430],shut:1})}, // a bark from under the basket
   toot(k=1){if(!AC||muted)return;const n=k>1?9:4,p=k>1?88:rnd(120,170);for(let i=0;i<n;i++)tone(p*rnd(.85,1.15),p*rnd(.6,.8),.06+k*.012,.17,'sawtooth',i*(.045+k*.008));rustle(260,.12*k,.5)},
   snort(){snort()},
-  whimper(){whine(1080,0,.24);whine(960,.27,.24);whine(840,.55,.38)},
-  nope(){grumble(105,0,.42,1);snort(.44,.7)},
-  gone(){whine(900,0,.2,.26);howl(400,.18,.55,.42)},
-  home(){yap(600,0,.5);yap(760,.15,.5);[784,988,1175].forEach((f,i)=>tone(f,f,.13,.07,'triangle',.05+i*.07))},
+  whimper(){whine(560,0,.26);whine(480,.3,.4)},
+  nope(){growl(95,0,.45,1.1);snort(.46,.75)},
+  gone(){tone(330,300,.15,.17);tone(247,220,.15,.17,'triangle',.14);tone(165,118,.32,.2,'triangle',.28);growl(100,.05,.3,.5)},
+  home(){notes([392,494,587]);arf(320,.26,.5)},
   miss(){rustle(900,.05,.22)},
-  praise(p){(p>3?[523,659,784,1047]:[587,784]).forEach((f,i)=>yap(f,.1+i*.11,.4))},
-  win(){[392,494,587,784,784].forEach((f,i)=>yap(f*1.05,i*.14+(i>3?.05:0),.55));howl(588,.85,.85,.45);howl(392,.95,.8,.3)}, // the dogs sing the tune, then have a howl
-  lose(){howl(440,0,.55,.45);howl(370,.45,.55,.45);howl(294,.9,1,.5)},
+  praise(p){notes(p>2?[392,494,659]:[392,494,587],.13,.07,.08,.13);if(p>3)arf(330,.32,.5)},
+  win(){notes([294,370,440,587,740],.19,.11,0,.24);arf(290,.68);arf(325,.88)},
+  lose(){notes([330,277,220,165],.2,.15,0,.28);whine(420,.66,.55,.32)},
   on(){SND.bark()},
   tap(){rustle(1800,.05,.35)}
 };
