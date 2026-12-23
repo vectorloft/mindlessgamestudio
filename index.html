@@ -70,23 +70,22 @@
   <div class="wrap studio-inner ideas-inner">
     <div class="ideas-copy">
       <h2 id="ideas-title">Think for us<span class="period">.</span></h2>
-      <p>Coming up with the next game takes thinking. Not really our thing.</p>
-      <p>Got an idea for a fun, silly game? Send it our way. If we love it, we'll build it.</p>
+      <p>Got a game idea? If we love it, we'll build it.</p>
       <img src="assets/mindless-brain-thinking.svg" alt="" width="550" height="390" loading="lazy" class="ideas-brain">
     </div>
     <form class="idea-form" id="idea-form" action="submit-idea.php" method="post">
       <div class="form-field">
-        <label for="idea">What's your game idea?</label>
+        <label for="idea">Your game idea</label>
         <textarea name="idea" id="idea" placeholder="Imagine a game where..." rows="5" required maxlength="3000"></textarea>
       </div>
       <div class="form-field">
         <label for="idea-email">Email <span class="optional">(optional)</span></label>
-        <input type="email" name="email" id="idea-email" placeholder="So we can get in touch" autocomplete="email" maxlength="254">
+        <input type="email" name="email" id="idea-email" placeholder="Want a reply?" autocomplete="email" maxlength="254">
       </div>
       <div class="form-trap" aria-hidden="true"><label for="idea-website">Leave this blank</label><input type="text" id="idea-website" name="website" tabindex="-1" autocomplete="off"></div>
-      <label class="adult-confirm"><input type="checkbox" name="adult" value="yes" required><span>I'm 18 or older. <span class="optional">Younger players, ask a grown-up to send your idea.</span></span></label>
-      <button type="submit" class="button idea-submit">Send your idea <span aria-hidden="true">↗</span></button>
-      <p class="form-note">Please don't include personal details in your idea. An optional email is only used to follow up. <a href="privacy/">Privacy</a></p>
+      <label class="adult-confirm"><input type="checkbox" name="adult" value="yes" required><span>I'm 18+. <span class="optional">Kids, ask a grown-up.</span></span></label>
+      <button type="submit" class="button idea-submit">Send it <span aria-hidden="true">↗</span></button>
+      <p class="form-note">No personal details in your idea. Email is for follow-up only. <a href="privacy/">Privacy</a></p>
       <p class="form-status" id="idea-status" role="status" aria-live="polite" hidden></p>
     </form>
   </div>
