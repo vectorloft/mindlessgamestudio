@@ -19,13 +19,23 @@
     list.replaceChildren(...cards);
   }
 
+  // The header is kept out of the opening frame and appears as soon as the visitor scrolls.
+  if (document.body.classList.contains('home')) {
+    const body = document.body;
+    const updateNav = () => body.classList.toggle('nav-visible', window.scrollY > 48);
+    body.classList.add('has-scroll-nav');
+    updateNav();
+    window.addEventListener('scroll', updateNav, {passive:true});
+  }
+
   const panel = document.getElementById('brain-panel'), sw = document.getElementById('switch'), count = document.getElementById('count'), state = document.getElementById('switch-state');
   if (!panel || !sw || !count || !state) return;
   const said = {
     1: 'See? Nothing.', 2: 'Still nothing.', 3: 'Three flips. Same result.', 5: 'You can stop any time.', 8: 'Eight flips. Very mindless of you.',
     12: 'Honestly, this is what we were going for.', 20: 'Twenty. There are actual games down there.', 35: 'We are a little worried now.', 50: 'Fifty flips. You win. There is no prize.', 100: 'One hundred. Would you like a job?'
   };
-  let flips = 0, audio = null;
+  let flips = 0, audio = null, messageTimer;
+  const floating = document.getElementById('floating-switch');
   const click = on => {
     try {
       audio = audio || new (window.AudioContext || window.webkitAudioContext)();
@@ -43,6 +53,11 @@
     sw.setAttribute('aria-checked', String(on)); state.textContent = on ? 'On' : 'Off';
     flips++; click(on);
     count.textContent = said[flips] || (flips + ' flips.');
+    if (floating) {
+      floating.classList.add('message-visible');
+      clearTimeout(messageTimer);
+      messageTimer = setTimeout(() => floating.classList.remove('message-visible'), 2300);
+    }
   });
   panel.addEventListener('animationend', () => panel.classList.remove('pop'));
 })();
