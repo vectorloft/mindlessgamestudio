@@ -27,7 +27,7 @@ files.push('manifest.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon
 write(site + '/index.html', html);
 for (const f of ['apple-touch-icon', 'icon-192', 'icon-512', 'icon-maskable-512']) copy(`icons/${f}.png`, `${site}/icons/${f}.png`);
 write(site + '/manifest.webmanifest', JSON.stringify({
-  name: 'Frenchie Bandits', short_name: 'Frenchies', description: 'Boop the Frenchies before they run off with your socks and your dinner.', id: './', start_url: './', scope: './',
+  name: 'Frenchie Bandits', short_name: 'Frenchies', description: 'Boop the Frenchies before they run off with your socks and your dinner, or leave a puddle.', id: './', start_url: './', scope: './',
   display: 'fullscreen', display_override: ['fullscreen', 'standalone'], orientation: 'portrait', background_color: '#1883B4', theme_color: '#1883B4',
   icons: [{src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png'}, {src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png'}, {src: 'icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable'}]
 }, null, 1));

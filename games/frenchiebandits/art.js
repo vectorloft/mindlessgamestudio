@@ -94,6 +94,41 @@ window.makeArt = scale => {
   }
   draw('basket0', () => basket(0)); draw('basket1', () => basket(1)); draw('basketoff', () => basket(null));
 
+  /* ---------- the hallway: a leg lift, a lampshade with legs, and six things that ought to stay dry ---------- */
+  function lift(d) { // from the side, facing right, with a back leg up
+    const {c} = d, f = d.fat ? 6 : 0, leg = (x, col) => card([[x - 8, 18], [x + 8, 18], [x + 9, 43], [x - 7, 44]], col);
+    leg(-22, dark(c, .72)); leg(24, dark(c, .72)); card(round(-50 - f, -14, 8, 7, 8), c);
+    card([[-50 - f, -16], [-34, -26 - f], [10, -21 - f], [34, -8], [34, 22], [8, 30 + f], [-32, 26 + f], [-50 - f, 10]], c);
+    card([[-46, -2], [-28, 6], [-34, 22], [-58, 24], [-78, 14], [-80, 2], [-68, 0], [-60, 7]], dark(c, .88)); leg(13, dark(c, .85));
+    at(32, -8, d.fat ? 1 : .9, d.fat ? 1 : .9, () => { g.rotate(.07); head(d, 'sly'); });
+  }
+  for (const k in coats) if (k !== 'good') draw(k + 'lift', () => lift(coats[k]));
+  function shade(feet) {
+    if (feet !== null) for (const x of [-24, 8]) card(box(x + (feet ? 5 : -3), 28, 16, 17), '#C08A50');
+    card([[-26, -50], [26, -51], [50, 32], [-50, 34]], '#FF9F43', 5); flat([[-10, -48], [9, -48], [16, 31], [-17, 32]], '#FFB66B');
+    card([[-28, -54], [28, -55], [30, -46], [-30, -45]], '#FFF3DF', 2); card([[-52, 26], [52, 25], [54, 36], [-54, 37]], '#FFF3DF', 3); flat([[-30, -10], [30, -11], [33, 11], [-33, 12]], INK);
+    if (feet !== null) for (const q of [-1, 1]) { flat(round(q * 14, 1, 8.5, 9, 14), WHITE); flat(round(q * 14 + 2, 2, 4.2, 4.7, 10), INK); }
+  }
+  draw('shade0', () => shade(0)); draw('shade1', () => shade(1)); draw('shadeoff', () => shade(null));
+  draw('thing0', () => { // a potted plant
+    for (const [a, n, c] of [[-.95, 58, '#3E9A50'], [.95, 58, '#3E9A50'], [-.45, 72, '#58B368'], [.5, 70, '#58B368'], [0, 80, '#6CC67B']]) { g.save(); g.translate(0, 8); g.rotate(a); card([[-4, 0], [-13, -n * .5], [-6, -n * .85], [0, -n], [7, -n * .85], [13, -n * .5], [4, 0]], c, 2); g.restore(); }
+    card([[-27, 6], [27, 5], [20, 43], [-20, 44]], '#E0703F', 4); card([[-32, 0], [32, -1], [31, 12], [-31, 13]], '#F08A55', 2);
+  });
+  draw('thing1', () => { for (const q of [-1, 1]) at(q * 21, 0, 1, 1, () => { card([[-15, -36], [12, -37], [13, 12], [26, 20], [28, 40], [-15, 41]], RED, 4); card([[-18, -42], [15, -43], [15, -30], [-18, -29]], '#FFF3DF', 2); flat([[-15, 33], [28, 32], [28, 41], [-15, 42]], '#A81E3D'); }); });
+  draw('thing2', () => { card(box(-5, -30, 10, 70, 1), '#8A5A3B', 2); card(round(0, 38, 27, 8, 14), '#8A5A3B', 4); card([[-22, -80], [22, -81], [42, -26], [-42, -25]], '#FF7FA3', 4); flat([[-8, -78], [8, -78], [15, -28], [-15, -27]], '#FF9DB8'); });
+  draw('thing3', () => { // a school bag
+    card([[-14, -40], [-10, -54], [10, -54], [14, -40], [8, -40], [5, -47], [-5, -47], [-8, -40]], dark('#1F9BCB', .7), 2); card([[-34, -24], [-22, -44], [22, -44], [34, -24], [36, 36], [28, 43], [-28, 43], [-36, 36]], '#1F9BCB', 4);
+    card([[-25, 6], [25, 5], [26, 36], [-26, 37]], '#4FB7D9', 3); flat(box(-20, 13, 40, 5, 0), '#166F93'); flat([[-27, -20], [27, -21], [27, -15], [-27, -14]], '#166F93'); card(round(0, -30, 7), YEL, 1);
+  });
+  draw('thing4', () => { // umbrellas in a stand
+    for (const [x, r, c] of [[-10, -.22, RED], [12, .2, '#6A4BD1']]) { g.save(); g.translate(x, 10); g.rotate(r); line([[0, 0], [0, -76], [5, -84], [13, -82], [14, -74]], 5, '#8A5A3B'); card([[-4, -64], [4, -64], [13, -4], [-13, -4]], c, 2); g.restore(); }
+    card([[-27, -4], [27, -5], [23, 42], [-23, 43]], '#39B8A6', 4); flat([[-26, 8], [26, 7], [25, 16], [-25, 17]], '#7ED8CB');
+  });
+  draw('thing5', () => { card(round(0, 6, 37), WHITE, 4); const star = (x, y, r) => flat(Array.from({length: 5}, (_, i) => [x + Math.cos(i * TAU / 5 - 1.57) * r, y + Math.sin(i * TAU / 5 - 1.57) * r]), INK); star(0, 6, 13); for (let i = 0; i < 5; i++) { const a = i * TAU / 5 - 1.57; line([[Math.cos(a) * 13, 6 + Math.sin(a) * 13], [Math.cos(a) * 26, 6 + Math.sin(a) * 26]], 3); star(Math.cos(a) * 30, 6 + Math.sin(a) * 30, 6); } });
+  draw('puddle', () => { const p = k => Array.from({length: 22}, (_, i) => { const a = i / 22 * TAU, r = 1 + Math.sin(a * 3 + 1) * .1 + Math.sin(a * 5) * .07; return [Math.cos(a) * 66 * k * r, 30 + Math.sin(a) * 21 * k * r]; }); card(p(1), '#FFD23F', 2); flat(p(.72).map(([x, y]) => [x + 3, y + 1]), '#FFE27A'); flat(round(-28, 22, 9, 3.5, 9), '#FFF6CF'); });
+  draw('drop', () => card([[0, -40], [16, -10], [25, 10], [20, 28], [0, 36], [-20, 28], [-25, 10], [-16, -10]], '#FFD23F', 4));
+  draw('towel', () => { card([[-30, -20], [30, -22], [33, 26], [-32, 28]], WHITE, 4); flat([[-30, 8], [32, 7], [32, 15], [-31, 16]], '#39B8A6'); flat([[-30, -8], [30, -9], [31, -5], [-31, -4]], '#39B8A6'); });
+
   /* ---------- socks ---------- */
   const socks = [[RED, WHITE], [YEL, '#6A4BD1'], ['#39B8A6', WHITE], ['#FF7FA3', RED], ['#6A4BD1', YEL], ['#FFD84D', '#FFF3B8']];
   socks.forEach(([c, t], i) => {

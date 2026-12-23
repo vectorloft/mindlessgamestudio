@@ -48,7 +48,7 @@ window.GAMES = [
     folder: 'frenchiebandits',
     title: 'Frenchie Bandits',
     line: 'Boop the bandits. Save the socks and the snacks.',
-    about: 'Masked Frenchies are raiding the washing line, then popping up behind the dinner table. Boop them before they get away. Twelve levels, two stages, a case of the zoomies, one good dog you should leave alone, and a very large boss who will not budge.',
+    about: 'Masked Frenchies are raiding the washing line, popping up behind the dinner table and lifting a leg in the hallway. Boop them in time. Eighteen levels, three stages, a case of the zoomies, one good dog you should leave alone, and a very large boss who will not budge.',
     cover: 'assets/frenchiebandits.webp',
     coverText: 'Frenchie Bandits above a French bulldog in a bandit mask with a red sock and a slice of pizza, surrounded by more paper Frenchies',
     color: '#14719C',
