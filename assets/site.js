@@ -19,6 +19,39 @@
     list.replaceChildren(...cards);
   }
 
+  // Native form validation first, then submit to the same-origin mail endpoint.
+  const ideaForm = document.getElementById('idea-form');
+  if (ideaForm) {
+    const status = document.getElementById('idea-status');
+    const submit = ideaForm.querySelector('button[type=submit]');
+    const showStatus = (message, state) => {
+      status.hidden = false;
+      status.textContent = message;
+      status.dataset.state = state;
+    };
+    ideaForm.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (!ideaForm.reportValidity()) return;
+      if (!['mindlessgamestudio.com','www.mindlessgamestudio.com'].includes(window.location.hostname)) {
+        showStatus('Preview only — your idea hasn’t been sent. Submissions will be enabled on the live site.', 'preview');
+        return;
+      }
+      submit.disabled = true;
+      showStatus('Sending your idea…', 'pending');
+      try {
+        const response = await fetch(ideaForm.action, {method:'POST', body:new URLSearchParams(new FormData(ideaForm)), headers:{Accept:'application/json'}});
+        const result = await response.json();
+        if (!response.ok || result.ok !== true) throw new Error(result.message || 'Could not send your idea. Please try again.');
+        ideaForm.reset();
+        showStatus('Idea received! Thanks for doing the thinking.', 'success');
+      } catch (error) {
+        showStatus('Could not send your idea right now. Try again or email info@mindlessgamestudio.com.', 'error');
+      } finally {
+        submit.disabled = false;
+      }
+    });
+  }
+
   // The header is kept out of the opening frame and appears as soon as the visitor scrolls.
   if (document.body.classList.contains('home')) {
     const body = document.body;

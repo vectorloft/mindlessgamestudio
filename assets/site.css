@@ -59,3 +59,35 @@
   .home .footer-inner{padding-right:58px}
 }
 @media (max-height:540px) and (orientation:landscape){.splash-lockup{width:min(66vw,80svh)}.splash{padding:22px 24px 80px}.signature{font-size:15px;margin-top:8px}}
+
+/* Ideas: let our players do the thinking. */
+.ideas-inner{grid-template-columns:1fr 1fr;align-items:center;gap:clamp(35px,6vw,86px);padding-block:78px}
+.ideas-copy h2{font-size:clamp(48px,6.5vw,94px);line-height:1.02}
+.ideas-copy p{margin:20px 0 0;max-width:460px}
+.ideas-copy .ideas-brain{width:clamp(150px,20vw,245px);height:auto;margin:28px 0 0;justify-self:start;transform:rotate(-8deg)}
+.idea-form{min-width:0;display:flex;flex-direction:column;gap:18px;padding:30px;background:var(--cream);border:var(--line);border-radius:20px;box-shadow:5px 6px 0 var(--ink)}
+.form-field{display:flex;flex-direction:column;gap:8px;min-width:0}
+.form-field label{font-weight:700;font-size:15px;letter-spacing:-.01em}
+.optional{font-weight:400;color:#55534c}
+.idea-form textarea,.idea-form input[type=email]{display:block;width:100%;background:#fffdf7;border:1.5px solid var(--ink);border-radius:9px;padding:13px 14px;font:400 16px/1.5 Inter,system-ui,sans-serif;color:var(--ink);outline:none}
+.idea-form textarea{min-height:145px;resize:vertical}
+.idea-form textarea:focus,.idea-form input[type=email]:focus,.adult-confirm input:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.idea-form input::placeholder,.idea-form textarea::placeholder{color:#77736b}
+.form-trap{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+.adult-confirm{display:flex;align-items:flex-start;gap:8px;font-size:13px;line-height:1.45;cursor:pointer}
+.adult-confirm input{flex:0 0 17px;width:17px;height:17px;margin:1px 0 0;accent-color:var(--ink)}
+.ideas-inner .idea-submit{background:var(--ink);color:var(--cream);width:100%;cursor:pointer;box-shadow:3px 4px 0 #a4ae2f}
+.ideas-inner .idea-submit:hover{box-shadow:5px 6px 0 #a4ae2f}
+.ideas-inner .idea-submit[disabled]{opacity:.65;cursor:wait;transform:none;box-shadow:none}
+.idea-form .form-note{margin:0;font-size:12px;line-height:1.5;color:#55534c}
+.idea-form .form-note a{text-underline-offset:3px}
+.form-status{border:var(--line);border-radius:8px;padding:12px;background:var(--lime);font-weight:700;font-size:14px}
+.form-status[data-state=error]{background:#ffd3c9}
+@media(max-width:650px){
+  .ideas-inner{grid-template-columns:1fr;gap:26px;padding-block:45px 70px}
+  .ideas-copy h2{font-size:clamp(44px,11vw,62px)}
+  .ideas-copy p{margin-top:14px}
+  .ideas-copy .ideas-brain{display:none}
+  .idea-form{padding:22px 19px;gap:16px;box-shadow:3px 4px 0 var(--ink)}
+  .ideas-inner .idea-submit{width:100%;padding-right:22px}
+}
