@@ -94,3 +94,24 @@
   .idea-form{padding:22px 19px;gap:16px;box-shadow:3px 4px 0 var(--ink)}
   .ideas-inner .idea-submit{width:100%;padding-right:22px}
 }
+
+/* A little surprise hidden in every studio brain. */
+.brain-fart{position:relative;appearance:none;display:block;overflow:visible;border:0;background:none;padding:0;margin:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;isolation:isolate;--puff-size:24px}
+.brain-fart img{display:block;width:100%;height:auto}
+.brain-fart.brand-icon{flex-shrink:0}
+.brand-word-link{display:block;text-decoration:none;border-radius:4px}
+.brain-stage.brain-fart{display:grid;place-items:center;margin-bottom:clamp(-4px,1.2vw,10px);--puff-size:clamp(28px,6vw,75px)}
+.ideas-copy .ideas-brain.brain-fart{--puff-size:36px}
+.brain-fart::after{content:"";pointer-events:none;position:absolute;z-index:2;top:66%;left:72%;width:var(--puff-size);height:var(--puff-size);background:radial-gradient(circle at 31% 46%,#F5F1E7 0 22%,transparent 23%),radial-gradient(circle at 54% 32%,#F5F1E7 0 28%,transparent 29%),radial-gradient(circle at 72% 61%,#F5F1E7 0 28%,transparent 29%),radial-gradient(circle at 40% 76%,#F5F1E7 0 24%,transparent 25%);filter:drop-shadow(1px 1px 0 #181818) drop-shadow(-1px -1px 0 #181818);opacity:0;transform:scale(.25)}
+.brain-fart.farting::after{animation:brain-puff .65s ease-out both}
+.brain-fart.farting>img,.brain-fart.farting>svg{animation:fart-wiggle .48s ease-in-out both}
+@keyframes brain-puff{0%{opacity:0;transform:translate(0,0) scale(.25)}18%{opacity:1;transform:translate(18%,8%) scale(.72)}70%{opacity:.9;transform:translate(90%,25%) scale(1.2)}100%{opacity:0;transform:translate(145%,34%) scale(1.5)}}
+@keyframes fart-wiggle{0%,100%{transform:none}20%{transform:translate(-2%,0) rotate(-4deg) scale(1.05,.94)}42%{transform:translate(2%,-2%) rotate(3deg) scale(.98,1.04)}65%{transform:rotate(-2deg)}82%{transform:rotate(1deg)}}
+@media(max-width:650px){
+ .brain-stage.brain-fart{margin-bottom:4px}
+ .ideas-copy .ideas-brain.brain-fart{--puff-size:23px}
+}
+@media(prefers-reduced-motion:reduce){
+ .brain-fart.farting::after{animation:none!important;opacity:1;transform:translate(45%,15%)}
+ .brain-fart.farting>img,.brain-fart.farting>svg{animation:none!important}
+}

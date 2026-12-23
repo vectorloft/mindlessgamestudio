@@ -19,6 +19,49 @@
     list.replaceChildren(...cards);
   }
 
+  // Completely unnecessary, therefore completely on brand.
+  let mascotAudio = null, lastFart = null;
+  const fart = () => {
+    try {
+      const Audio = window.AudioContext || window.webkitAudioContext;
+      if (!Audio) return;
+      mascotAudio = mascotAudio || new Audio();
+      const ctx = mascotAudio;
+      if (ctx.state === 'suspended') ctx.resume().catch(()=>{});
+      if (lastFart) { try { lastFart.stop(); } catch (_) {} }
+      const duration = .43 + Math.random() * .2;
+      const rate = ctx.sampleRate, buffer = ctx.createBuffer(1, Math.ceil(rate * duration), rate);
+      const data = buffer.getChannelData(0);
+      let phase = 0, noise = 0;
+      const pitch = 110 + Math.random()*35;
+      for (let i=0; i<data.length; i++) {
+        const t = i/rate, x = t/duration;
+        phase += 2*Math.PI*(pitch*(1-x*.58)+12*Math.sin(t*64))/rate;
+        noise = .86*noise + .14*(Math.random()*2-1);
+        const flutter = .62 + .38*Math.sin(2*Math.PI*(18*t+4*t*t));
+        const envelope = Math.min(1,t/.025) * Math.pow(1-x,1.25);
+        const buzz = Math.tanh(2.5*Math.sin(phase)+.72*Math.sin(phase*2)+.35*Math.sin(phase*3));
+        data[i] = envelope * flutter * (.74*buzz + .42*noise);
+      }
+      const source = ctx.createBufferSource(), filter = ctx.createBiquadFilter(), gain = ctx.createGain();
+      source.buffer=buffer;filter.type='lowpass';filter.frequency.value=950;filter.Q.value=.7;gain.gain.value=.19;
+      source.connect(filter);filter.connect(gain);gain.connect(ctx.destination);lastFart=source;
+      source.onended=()=>{if(lastFart===source)lastFart=null;source.disconnect();filter.disconnect();gain.disconnect();};
+      source.start();
+    } catch (_) { /* The gag still works visually on silent or unsupported devices. */ }
+  };
+  document.querySelectorAll('.brain-fart').forEach(brain => {
+    let timer;
+    brain.addEventListener('click', () => {
+      clearTimeout(timer);
+      brain.classList.remove('farting');
+      void brain.offsetWidth;
+      brain.classList.add('farting');
+      fart();
+      timer = setTimeout(()=>brain.classList.remove('farting'), 680);
+    });
+  });
+
   // Native form validation first, then submit to the same-origin mail endpoint.
   const ideaForm = document.getElementById('idea-form');
   if (ideaForm) {
