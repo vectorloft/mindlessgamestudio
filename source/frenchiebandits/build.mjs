@@ -1,7 +1,7 @@
 // Turns game/ into the version that installs on a phone and works offline.
-// It goes to games/frenchiebandits/ (for the website). There's no iPhone project yet.
-// Run "node build.mjs" after changing anything in game/.
-import {readFileSync as read, writeFileSync as write, mkdirSync, copyFileSync as copy, rmSync} from 'node:fs';
+// It goes to games/frenchiebandits/ (for the website) and, once "npm install" has been run, to www/ (for the iPhone app).
+// They're the same game, but only the app sells the later stages. Run "node build.mjs" after changing anything in game/.
+import {readFileSync as read, writeFileSync as write, mkdirSync, copyFileSync as copy, rmSync, cpSync, existsSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 const site = '../../games/frenchiebandits';
 rmSync(site, {recursive: true, force: true}); mkdirSync(site + '/icons', {recursive: true});
@@ -42,3 +42,16 @@ addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!
     return(await c.match(e.request))||fetch(e.request)})())});
 `);
 console.log('games/frenchiebandits/ is ready, version', version);
+
+// The app: the same files, plus the iPhone's own parts for vibration and purchases
+rmSync('www', {recursive: true, force: true});
+if (existsSync('node_modules/@capacitor/core')) {
+  cpSync(site, 'www', {recursive: true}); rmSync('www/sw.js'); rmSync('www/manifest.webmanifest');
+  const parts = {'capacitor.js': 'core/dist/capacitor.js', 'haptics.js': 'haptics/dist/plugin.js'};
+  for (const f in parts) copy('node_modules/@capacitor/' + parts[f], 'www/' + f);
+  copy('node_modules/@capgo/native-purchases/dist/plugin.js', 'www/purchases.js');
+  swap('<script src="letters.js', '<script src="capacitor.js"></script>\n<script src="haptics.js"></script>\n<script src="purchases.js"></script>\n<script src="letters.js');
+  swap('<link rel="manifest" href="manifest.webmanifest">\n', '');
+  write('www/index.html', html);
+  console.log('www/ is ready for the iPhone app');
+} else console.log('Skipped the iPhone app. Run "npm install" first to build it');

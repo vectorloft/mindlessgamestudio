@@ -1,0 +1,7 @@
+{
+  "appId": "com.mindlessgamestudio.frenchiebandits",
+  "appName": "Frenchie Bandits",
+  "webDir": "www",
+  "backgroundColor": "#1883B4",
+  "ios": { "contentInset": "never", "scrollEnabled": false, "allowsLinkPreview": false }
+}

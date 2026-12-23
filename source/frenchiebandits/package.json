@@ -1,0 +1,20 @@
+{
+  "name": "frenchie-bandits",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Frenchie Bandits packaged for iPhone with Capacitor",
+  "scripts": {
+    "sync": "node build.mjs && cap sync ios",
+    "open": "cap open ios",
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "@capacitor/core": "^8.7.1",
+    "@capacitor/haptics": "^8.0.3",
+    "@capacitor/ios": "^8.7.1",
+    "@capgo/native-purchases": "8.11.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.7.1"
+  }
+}

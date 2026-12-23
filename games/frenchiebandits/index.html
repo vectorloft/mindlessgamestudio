@@ -50,13 +50,14 @@ button:focus-visible{outline:4px solid #2A1B4A;outline-offset:3px;border-radius:
       <div class="c" id="tplay"></div>
     </div>
     <div id="levels"></div>
+    <div id="unlock"></div>
     <div id="hud"><button id="skip" aria-label="Skip the practice" style="position:absolute;left:50%;top:22px;transform:translateX(-50%)"></button><button id="pause" aria-label="Pause" style="position:absolute;right:10px;top:22px"></button></div>
     <div id="paused"><div class="panel" id="ppanel" role="dialog" aria-label="Paused"></div></div>
     <div id="over"><div class="panel" id="opanel" role="dialog" aria-label="Round over"></div></div>
   </div>
   <p class="sr" id="say" role="status"></p>
 </main>
-<script src="letters.js?v=58f22abf"></script>
+<script src="letters.js?v=e2b28de8"></script>
 <script src="art.js?v=11a89798"></script>
 <script>
 {
@@ -265,7 +266,12 @@ let dogs=[],line=[],toots=[],bits=[],pops=[],marks=[],rings=[],call=null,toast=n
 let score,mult,comboT,streak,lastBoop,quietT,lastToast,booped,time,wave,waveT,queue,queueT,hold=0,kick=0,endT=0,heat=0,titleBoop=0,titleMood=0;
 const prog=Object.assign({stars:[],best:[],fails:[]},store.get('progress')||{});
 const everything=location.hash==='#unlocked'; // add #unlocked to the link to open every level
-const save=()=>store.set('progress',prog),opened=i=>everything||i%6===0||(prog.stars[i-1]||0)>0;
+/* ---------- the iPhone app sells every stage after the first, in one purchase. The website never locks them ----------
+   Apple keeps the record. `owned` is a copy, so the stages open right away and without the internet */
+const SHOP={id:'com.mindlessgamestudio.frenchiebandits.allstages',free:6,price:'',note:'',busy:false,on:!!(window.Capacitor&&Capacitor.isNativePlatform())};
+let owned=!!store.get('owned');
+const shut=i=>SHOP.on&&!owned&&i>=SHOP.free;
+const save=()=>store.set('progress',prog),opened=i=>!shut(i)&&(everything||i%6===0||(prog.stars[i-1]||0)>0);
 const ease01=t=>t<0?0:t>1?1:t*t*(3-2*t);
 const back=t=>{t=Math.min(1,t);return 1+2.7*Math.pow(t-1,3)+1.7*Math.pow(t-1,2)};
 const pegX=i=>43+i*76,pegY=i=>122+Math.sin((i+.5)/5*Math.PI)*9,sockY=i=>pegY(i)+33,REACH=252; // the washing line, and how high a dog gets before it hops for a sock
@@ -643,7 +649,7 @@ function drawLesson(){
 /* ---------- a round ---------- */
 const announce=(s,d=1.5,s2)=>call={s,s2,t:0,d,small:time>2.5}; // once the round is going, words go up by the fence or on a tablecloth, out of the way
 
-function start(){if(level%6===0&&!(prog.taught||[])[level/6]&&!prog.stars[level]){teach();return}mode='play';reset();show('hud');SND.bark();announce('LEVEL '+(level+1),1.7,LEVELS[level].meet)}
+function start(){if(shut(level)){unlockScreen();return}if(level%6===0&&!(prog.taught||[])[level/6]&&!prog.stars[level]){teach();return}mode='play';reset();show('hud');SND.bark();announce('LEVEL '+(level+1),1.7,LEVELS[level].meet)}
 function direct(dt){
   if(lesson){runLesson(dt);return}
   if(endT||time<1.05)return;const L=LEVELS[level].waves;waveT+=dt;
@@ -691,13 +697,55 @@ function picker(n){
   const title=document.createElement('h2');title.className='sr';title.textContent=R.name+'. Choose a level';kids.push(title);
   const arrow=d=>{const b=document.createElement('button');b.id='go'+(d<0?'L':'R');b.setAttribute('aria-label',d<0?'Previous stage':'Next stage');b.append(tile(46,44,YEL,d+4,g=>poly(g,d<0?[[29,10],[29,32],[14,21]]:[[17,10],[17,32],[32,21]],INK)));b.style.visibility=STAGES[look+d]?'visible':'hidden';b.onclick=()=>{wake();SND.tap();picker(look+d)};return b};
   const hd=at(16+k*22,arrow(-1),own(word(R.name,R.name.length>12?.31:.4,WHITE,1.5)),arrow(1));hd.style.alignItems='center';hd.style.height='72px';hd.style.gap='4px';
-  const lv=j=>{const i=first+j,open=opened(i),b=document.createElement('button'),n=prog.stars[i]||0,L=LEVELS[i];b.id='lv'+i;b.disabled=!open;b.setAttribute('aria-label','Level '+(i+1)+', '+L.meet.toLowerCase()+(open?', '+n+' of 3 stars':', locked'));
+  const lv=j=>{const i=first+j,open=opened(i),sale=shut(i),b=document.createElement('button'),n=prog.stars[i]||0,L=LEVELS[i];b.id='lv'+i;b.disabled=!open&&!sale;b.setAttribute('aria-label','Level '+(i+1)+', '+L.meet.toLowerCase()+(open?', '+n+' of 3 stars':sale?', locked. Tap to unlock':', locked'));
     b.append(tile(152,162,open?R.tiles[j]:'#8CC8E4',j+1,(g,put)=>{if(!open){lock(g,76,76);return}
       const z=L.who==='tug0'?132:L.who==='links'?124:L.who==='bunny'?118:138;put(IM[L.who],L.who==='tug0'||L.who==='links'?84:/lift|run/.test(L.who)?74:86,L.who==='tug0'||L.who==='links'?74:78,z,z);wput(put,String(i+1),i>8?31:27,33,.36,WHITE);
       for(let s=0;s<3;s++){const x=48+s*28,y=136;path(g,[starShape(x,y+1.5,12.5,(s-1)*.12)]);g.fillStyle='rgba(11,31,46,.35)';g.fill();path(g,[starShape(x,y,12.5,(s-1)*.12)]);g.fillStyle=s<n?'#FFE27A':'rgba(255,255,255,.35)';g.fill()}}));
     b.onclick=()=>{wake();SND.tap();level=i;start()};return b};
   const y=104+k*40,gap=174+k*10;at(y,lv(0),lv(1));at(y+gap,lv(2),lv(3));at(y+gap*2,lv(4),lv(5));
   at(H-62,btn('back','BACK',.21,INK,'#E9E3F5',menu)).style.zIndex=1;$('levels').replaceChildren(...kids);
+}
+
+/* ---------- the unlock screen ---------- */
+const shopKit=()=>window.capacitorNativePurchases.NativePurchases;
+const DOWN="CAN'T REACH THE APP STORE";
+const refresh=()=>{if($('unlock').classList.contains('on')&&(owned||!$('back3')))unlockScreen()}; // leaves the sum alone while someone is answering it
+function own1(yes){if(yes===owned)return;owned=yes;store.set('owned',yes);SHOP.note='';if(yes){SND.win();buzz(2)}if(mode==='levels')refresh()}
+async function checkOwned(){ // only a refund takes the stages away. An empty answer might just mean Apple can't be reached
+  const {purchases}=await shopKit().getPurchases({productType:'inapp'}),mine=purchases.filter(p=>p.productIdentifier===SHOP.id);
+  if(mine.length)own1(mine.some(p=>!p.revocationDate));return owned}
+async function loadPrice(){if(SHOP.price)return;try{const {product}=await shopKit().getProduct({productIdentifier:SHOP.id,productType:'inapp'});SHOP.price=product.priceString.replace(/\s/g,' ');refresh()}catch(e){}}
+async function trade(fn){if(SHOP.busy)return;SHOP.busy=true;SHOP.note='ONE MOMENT...';refresh();let note='';try{note=await fn()||''}catch(e){const m=String(e&&e.message);note=/cancel/i.test(m)?'':/pending/i.test(m)?'WAITING FOR A GROWN-UP TO SAY OK':DOWN}SHOP.busy=false;SHOP.note=note;refresh()}
+const buy=()=>trade(async()=>{const r=await shopKit().purchaseProduct({productIdentifier:SHOP.id,productType:'inapp',quantity:1});if(r.productIdentifier===SHOP.id&&!r.revocationDate)own1(true)});
+const restore=()=>trade(async()=>{await shopKit().restorePurchases();return await checkOwned()?'':'NOTHING TO RESTORE'});
+if(SHOP.on)try{shopKit().addListener('transactionUpdated',()=>checkOwned().catch(()=>{}));checkOwned().catch(()=>{});loadPrice()}catch(e){} // the listener hears about a parent's OK that comes later
+const rowOf=(kids,top,gap,...c)=>{const d=document.createElement('div');d.className='tiles';d.style.top=top+'px';d.style.gap=gap+'px';d.append(...c);kids.push(d)};
+function unlockScreen(){
+  mode='levels';reset();show('unlock');const kids=[],k=clamp((H-690)/150,0,1),row=(...a)=>rowOf(kids,...a),h=document.createElement('h2');if(SHOP.on)loadPrice();
+  h.className='sr';h.textContent=owned?'All the stages are unlocked':'Unlock four more stages, 24 more levels';kids.push(h);
+  row(k*6,0,own(word(owned?'ALL':'MORE',.5,WHITE)));row(44+k*8,0,own(word(owned?'UNLOCKED!':'BANDITS!',owned?.62:.72,YEL)));
+  const card=(name,col,seed,fn)=>tile(166,164+k*12,col,seed,(g,put)=>{fn((n,x,y,s,r=0)=>{g.save();g.translate(x,y+k*9);g.rotate(r);g.drawImage(IM[n],-90*s,-90*s,180*s,180*s);g.restore()});wput(put,name,82,140+k*10,.185,WHITE)});
+  const y=126+k*20,gap=172+k*14;
+  row(y,8,card('DINNER TIME','#D9661F',1,z=>{z('dog3sly',66,74,.86);z('food0',122,100,.5,.12)}),card('PUDDLE PATROL','#6A4BD1',2,z=>{z('puddle',34,94,.34);z('dog0lift',90,72,.8)}));
+  row(y+gap,8,card('LIVING ROOM','#2C8C86',7,z=>{z('zoomsly',66,76,.86);z('loot1',126,92,.5,.1)}),card('SNUGGLE TIME','#C93A66',5,z=>{z('cap2beg',80,80,.88);z('light',137,42,.24,.15)}));
+  const b=y+gap*2;
+  if(owned){row(b+30,0,btn('go','PLAY',.62,INK,YEL,()=>{level=SHOP.free;start()}));row(H-70,0,btn('back2','LEVELS',.21,INK,'#E9E3F5',()=>picker(1)))}
+  else{
+    row(b-2+k*4,0,own(word('24 MORE LEVELS',.3,WHITE,1.5)));
+    const cut=[...SHOP.price].every(c=>c===' '||GLYPH[c]),t='UNLOCK'+(SHOP.price&&cut?' '+SHOP.price:''),w=word(t,.42,INK,1.5).lw,buyIt=btn('buy',t,w>300?.42*300/w:.42,INK,YEL,()=>gate(buy));
+    buyIt.disabled=SHOP.busy;row(b+38+k*12,0,buyIt);
+    const note=SHOP.note||'PAY ONCE. NO ADS.',nw=word(note,.23,WHITE,1).lw;
+    if(SHOP.price&&!cut&&!SHOP.note){const p=document.createElement('p');p.textContent=SHOP.price+' · Pay once. No ads.';p.style.cssText='margin:12px 0 0;color:#fff;font:800 19px/1.2 system-ui,sans-serif';row(b+110+k*18,0,p)} // a currency we have no paper letters for
+    else row(b+110+k*18,0,own(word(note,nw>350?.23*350/nw:.23,SHOP.note?'#FFE27A':WHITE,1)));
+    const no=btn('no','NOT NOW',.21,INK,'#E9E3F5',()=>{SHOP.note='';picker(0)}),re=btn('restore','RESTORE',.21,INK,'#E9E3F5',restore);no.disabled=re.disabled=SHOP.busy;row(H-70-k*20,12,no,re)}
+  $('unlock').replaceChildren(...kids);if(SHOP.note)$('say').textContent=SHOP.note.toLowerCase();
+}
+function gate(then){ // a sum that little kids can't do, before anything that costs money
+  SHOP.note='';const a=6+(Math.random()*4|0),b=6+(Math.random()*4|0),right=a*b,set=new Set([right]);while(set.size<6){const n=right+(Math.random()*29|0)-14;if(n>9)set.add(n)}
+  const kids=[],row=(...x)=>rowOf(kids,...x),y=H*.16,all=[...set].sort((p,q)=>p-q),h=document.createElement('h2');h.className='sr';h.textContent='Grown-ups only. What is '+a+' times '+b+'?';kids.push(h);
+  row(y,0,own(word('GROWN-UPS ONLY',.36,WHITE)));row(y+66,0,own(word(a+' x '+b+'?',.8,YEL)));
+  for(let r=0;r<2;r++)row(y+200+r*104,14,...all.slice(r*3,r*3+3).map(n=>btn('n'+n,String(n),.5,INK,'#FFE27A',()=>{unlockScreen();if(n===right)then()})));
+  row(H-90,0,btn('back3','BACK',.21,INK,'#E9E3F5',unlockScreen));$('unlock').replaceChildren(...kids);
 }
 function menu(){mode='title';level=0;reset();show('title')}
 const soundLabel=()=>muted?'SOUND: OFF':'SOUND: ON';
@@ -713,7 +761,7 @@ function pause(){if(mode!=='play'||endT)return;mode='paused';
   $('ppanel').replaceChildren(own(word('PAUSED',.54,INK)),btn('resume','KEEP GOING',.34,WHITE,HOT,()=>{mode='play';show('hud')}),btn('mute',soundLabel(),.23,INK,'#FFE27A',()=>{setMuted(!muted);strip($('mute'),soundLabel(),.23,INK,'#FFE27A');$('mute').setAttribute('aria-label',soundLabel())}),btn('how','HOW TO PLAY',.23,INK,'#FFE27A',()=>teach()),btn('quit','LEVELS',.23,INK,'#E9E3F5',()=>picker()));show('paused');$('resume').focus({preventScroll:true})}
 function show(id){$('skip').style.display=lesson?'':'none';for(const e of $('ui').children)e.classList.toggle('on',e.id===id)}
 function paintButtons(){
-  $('tplay').replaceChildren(btn('play','PLAY',.62,INK,YEL,()=>{if(!prog.stars[0]&&!everything){level=0;start()}else{let l=0;while(l<LEVELS.length-1&&(prog.stars[l]||0)>0)l++;picker(l/6|0)}}));$('tplay').style.top=H*.8-43+'px';paintSpeaker();
+  $('tplay').replaceChildren(btn('play','PLAY',.62,INK,YEL,()=>{if(!prog.stars[0]&&!everything){level=0;start()}else{let l=0;while(l<LEVELS.length-1&&(prog.stars[l]||0)>0)l++;picker(shut(l)?0:l/6|0)}}));$('tplay').style.top=H*.8-43+'px';paintSpeaker();
   const q=Math.min(3,S*DPR),c=document.createElement('canvas');c.width=c.height=40*q;c.style.width=c.style.height='40px';const g=c.getContext('2d');g.scale(q,q);for(const x of[11,23])poly(g,[[x,9],[x+8,8],[x+8,31],[x,32]],WHITE);$('pause').replaceChildren(c)}
 $('pause').onclick=()=>{wake();SND.tap();pause()};
 
@@ -816,14 +864,14 @@ function fit(){
   view.width=Math.round(W*S*DPR);view.height=Math.round(H*S*DPR);const u=$('ui').style;u.height=H+'px';u.transform=`scale(${S})`;words.clear();
 }
 let sharp=3,slow=0,seen=''; // sharpness steps down if a phone can't keep up
-function resize(){if(!innerWidth||!innerHeight)return;const now=[innerWidth,innerHeight,topRoom(),tall()].join();if(now===seen)return;seen=now;fit();newGround();paintButtons();if(mode==='levels')picker();if(mode==='play')pause()}
+function resize(){if(!innerWidth||!innerHeight)return;const now=[innerWidth,innerHeight,topRoom(),tall()].join();if(now===seen)return;seen=now;fit();newGround();paintButtons();if(mode==='levels'){if($('unlock').classList.contains('on'))unlockScreen();else picker(look)}if(mode==='play')pause()}
 let last=0;
 function ease(ms){if(document.hidden||mode!=='play'||ms>250)return;slow=clamp(slow+(ms>25?1:-.5),0,60);
   if(slow>=45&&Math.min(sharp,devicePixelRatio||1)>1.3){slow=0;sharp=Math.max(1.25,Math.min(sharp,devicePixelRatio||1)*.72);fit();newGround()}}
 function loop(t){ease(t-last);const dt=Math.min(.05,(t-last)/1000||0);last=t;const n=dt>.02?2:1;for(let i=0;i<n;i++)step(dt/n);draw();requestAnimationFrame(loop)}
 IM=makeArt(2.5);resize();menu();
 addEventListener('resize',resize);for(const ms of[250,900,2500])setTimeout(resize,ms);addEventListener('pageshow',resize);requestAnimationFrame(loop);
-window.frenchieBandits={SND,TUNE,LEVELS,prog,step,draw,tap,dog,head,pull(x,y,far=90){finger={id:99,y};tap(x,y);for(let i=1;i<4;i++)drag(99,y-far*i/3);drop(99)},toot,picker,menu,teach,begin(l=0){level=l;start()},peek:()=>({mode,level,score,mult,line,booped,time,wave,dogs,toots,endT,lesson,H,toast,streak,naps})}; // for testing from the console
+window.frenchieBandits={SHOP,unlockScreen,SND,TUNE,LEVELS,prog,step,draw,tap,dog,head,pull(x,y,far=90){finger={id:99,y};tap(x,y);for(let i=1;i<4;i++)drag(99,y-far*i/3);drop(99)},toot,picker,menu,teach,begin(l=0){level=l;start()},peek:()=>({mode,level,score,mult,line,booped,time,wave,dogs,toots,endT,lesson,H,toast,streak,naps})}; // for testing from the console
 }
 </script>
 <script>if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});</script>

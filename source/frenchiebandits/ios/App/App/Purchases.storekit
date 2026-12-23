@@ -1,0 +1,33 @@
+{
+  "identifier" : "5B0D9C11",
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
+    {
+      "displayPrice" : "2.99",
+      "familyShareable" : true,
+      "internalID" : "4F2A7C90",
+      "localizations" : [
+        {
+          "description" : "Unlock 24 more levels in four more stages.",
+          "displayName" : "All the Stages",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.mindlessgamestudio.frenchiebandits.allstages",
+      "referenceName" : "All the Stages",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : {
+
+  },
+  "subscriptionGroups" : [
+
+  ],
+  "version" : {
+    "major" : 3,
+    "minor" : 0
+  }
+}

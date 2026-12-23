@@ -14,7 +14,7 @@ The studio website and its games. It's plain HTML, CSS and JavaScript, so it run
 | `source/crumbbums/` | Crumb Bums source code and iPhone project |
 | `source/tapwrap/` | Tap Wrap source code |
 | `source/hugthegrumps/` | Hug the Grumps source code |
-| `source/frenchiebandits/` | Frenchie Bandits source code |
+| `source/frenchiebandits/` | Frenchie Bandits source code and iPhone project |
 
 ## Put it online
 
@@ -62,11 +62,22 @@ This works the same way too, in `source/frenchiebandits/`:
     cd source/frenchiebandits
     node build.mjs   # updates games/frenchiebandits/
 
+The iPhone app sells every stage after the first in one purchase, `com.mindlessgamestudio.frenchiebandits.allstages`. The website never locks them. The settings are in `SHOP` in `index.html`.
+
 The game used to be called Sock Bandits. `games/sockbandits/` only sends old links to the new address.
 
 ## Change the how-to-play practice
 
 Every game opens with a short practice the first time someone plays, and the `?` on the title screen replays it. The steps are in `lessons` in each game's `index.html`: what to say, what to put on the screen, and how to tell it's done.
+
+## Open Frenchie Bandits on an iPhone with Xcode
+
+    cd source/frenchiebandits
+    npm install
+    npm run sync
+    npm run open
+
+Press Play with the phone plugged in. Runs from Xcode use a pretend store (`ios/App/App/Purchases.storekit`), so buying is free and needs nothing set up with Apple. To lock the stages again, refund the purchase in **Debug > StoreKit > Manage Transactions**. TestFlight and the App Store use the purchase in App Store Connect instead.
 
 ## Open Crumb Bums on an iPhone with Xcode
 
