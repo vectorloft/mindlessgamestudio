@@ -64,6 +64,10 @@ This works the same way too, in `source/frenchiebandits/`:
 
 The game used to be called Sock Bandits. `games/sockbandits/` only sends old links to the new address.
 
+## Change the how-to-play practice
+
+Every game opens with a short practice the first time someone plays, and the `?` on the title screen replays it. The steps are in `lessons` in each game's `index.html`: what to say, what to put on the screen, and how to tell it's done.
+
 ## Open Crumb Bums on an iPhone with Xcode
 
     cd source/crumbbums
