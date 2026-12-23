@@ -129,6 +129,21 @@ window.makeArt = scale => {
   draw('drop', () => card([[0, -40], [16, -10], [25, 10], [20, 28], [0, 36], [-20, 28], [-25, 10], [-16, -10]], '#FFD23F', 4));
   draw('towel', () => { card([[-30, -20], [30, -22], [33, 26], [-32, 28]], WHITE, 4); flat([[-30, 8], [32, 7], [32, 15], [-31, 16]], '#39B8A6'); flat([[-30, -8], [30, -9], [31, -5], [-31, -4]], '#39B8A6'); });
 
+  /* ---------- the living room: six things worth stealing, a blanket with somebody under it, and a pair of slippers with ears ---------- */
+  draw('loot0', () => { for (const q of [-1, 1]) at(q * 21, 0, 1, 1, () => { card([[-15, 4], [-8, -10], [10, -10], [17, 6], [18, 38], [10, 43], [-10, 43], [-17, 38]], '#1F9BCB', 4); flat(round(0, 2, 10, 6, 12), '#0F5E80'); card(round(0, 14, 6), WHITE, 1); }); }); // slippers
+  draw('loot1', () => { g.translate(0, 10); g.rotate(.32); card([[-16, -50], [16, -50], [18, 34], [-18, 34]], '#3B3154', 4); card(round(0, -36, 6), RED, 1); for (const [x, y] of [[-8, -18], [8, -18], [-8, -4], [8, -4], [-8, 10], [8, 10]]) flat(round(x, y, 4.2, 4.2, 8), '#C9C2DD'); flat(box(-9, 20, 18, 6, 0), YEL); });
+  draw('loot2', () => { for (const q of [-1, 1]) { card(round(q * 19, -38, 11), '#C98A56'); flat(round(q * 19, -38, 6), '#F3C9A0'); card(round(q * 25, 8, 10, 13), '#C98A56'); card(round(q * 16, 36, 13, 10), '#C98A56'); } card(round(0, 14, 25, 26), '#C98A56'); flat(round(0, 17, 15, 16), '#F3C9A0'); card(round(0, -20, 26, 23), '#C98A56', 2); flat(round(0, -12, 11, 8), '#F3C9A0'); for (const q of [-1, 1]) flat(round(q * 10, -25, 3.2, 3.8, 8), INK); flat(round(0, -15, 4.5, 3.2, 8), INK); }); // a teddy
+  draw('loot3', () => { g.lineWidth = 13; g.strokeStyle = '#B01E40'; g.beginPath(); g.arc(0, 4, 31, Math.PI, 0); g.stroke(); g.lineWidth = 9; g.strokeStyle = RED; g.beginPath(); g.arc(0, 2, 31, Math.PI, 0); g.stroke(); for (const q of [-1, 1]) { card(box(q * 31 - 11, 2, 22, 36, 2), RED, 4); flat(box(q * 24 - 5, 6, 10, 27, 1), INK); } }); // headphones
+  draw('loot4', () => { card([[-40, -4], [-24, -18], [24, -18], [40, -4], [44, 30], [32, 38], [18, 18], [-18, 18], [-32, 38], [-44, 30]], '#6A4BD1', 4); flat(box(-30, -5, 16, 5, 0), WHITE); flat(box(-24.5, -10.5, 5, 16, 0), WHITE); for (const [x, y, c] of [[19, -8, YEL], [28, 0, RED], [19, 8, '#58B368']]) flat(round(x, y, 4.2, 4.2, 9), c); }); // a game controller
+  draw('loot5', () => { card([[-38, 8], [36, 6], [38, 40], [-37, 42]], '#2E9E8F', 3); flat([[-33, 15], [38, 13], [38, 33], [-33, 35]], '#FFF3DF'); card([[-31, -22], [33, -20], [32, 7], [-32, 9]], YEL, 3); flat([[-33, -15], [28, -14], [27, 1], [-34, 3]], '#FFF3DF'); }); // books
+  draw('dust', () => { g.setLineDash([8, 7]); line([[-26, -8], [26, -8], [30, 36], [-30, 36], [-26, -8]], 3, 'rgba(42,27,74,.32)'); });
+  draw('blanket', () => { // stands as tall as the silver cover, and does the same job
+    card([[-56, 38], [-50, 0], [-40, -34], [-30, -48], [-14, -42], [12, -43], [29, -50], [40, -34], [50, 0], [57, 38], [40, 32], [24, 39], [6, 32], [-12, 39], [-30, 32]], '#F56A2A', 4);
+    g.save(); trace([[-54, 33], [-50, 0], [-40, -34], [-30, -48], [-14, -42], [12, -43], [29, -50], [40, -34], [50, 0], [54, 33]]); g.clip(); for (const x of [-36, 0, 36]) flat(box(x - 5, -60, 10, 100, 0), 'rgba(255,243,223,.55)'); for (const y of [-22, 24]) flat(box(-60, y, 120, 9, 0), 'rgba(255,243,223,.55)'); g.restore();
+    for (const q of [-1, 1]) { flat(round(q * 14, -3, 12, 12.5, 14), INK); flat(round(q * 14, -3, 8, 8.5, 14), WHITE); flat(round(q * 14 + 1, -2, 4, 4.5, 10), INK); }
+  });
+  draw('bunny', () => { for (const q of [-1, 1]) at(q * 25, 0, 1, 1, () => { g.rotate(q * .05); for (const e of [-1, 1]) { card([[e * 4, -18], [e * 3, -58], [e * 9, -72], [e * 16, -58], [e * 15, -16]], '#FF9DB8', 3); flat([[e * 7, -22], [e * 6, -54], [e * 9, -63], [e * 12.5, -54], [e * 12, -22]], '#FFE3EB'); } card([[-20, -14], [-10, -24], [10, -24], [20, -14], [23, 36], [12, 44], [-12, 44], [-23, 36]], '#FF9DB8', 4); for (const e of [-1, 1]) flat(round(e * 8, -4, 3.2, 4, 8), INK); flat(round(0, 5, 4.5, 3.4, 8), '#C93A66'); line([[-6, 12], [0, 16], [6, 12]], 2.6); }); });
+
   /* ---------- socks ---------- */
   const socks = [[RED, WHITE], [YEL, '#6A4BD1'], ['#39B8A6', WHITE], ['#FF7FA3', RED], ['#6A4BD1', YEL], ['#FFD84D', '#FFF3B8']];
   socks.forEach(([c, t], i) => {
