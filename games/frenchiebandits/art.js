@@ -1,4 +1,4 @@
-// Every picture in Sock Bandits, drawn as pieces of cut card. Each Frenchie is about 100 units across and stands on y = 45.
+// Every picture in Frenchie Bandits, drawn as pieces of cut card. Each Frenchie is about 100 units across and stands on y = 45.
 // makeArt(scale) returns a canvas for each name, 180 units square, with 0,0 in the middle.
 window.makeArt = scale => {
   'use strict';
@@ -108,6 +108,25 @@ window.makeArt = scale => {
   });
   draw('gone', () => at(-8, 0, 1.5, 1.5, () => { g.setLineDash([7, 6]); line([[-13, -36], [13, -36], [13, 8], [36, 20], [37, 34], [26, 40], [-6, 32], [-14, 20], [-13, -36]], 3, 'rgba(42,27,74,.35)'); }));
   draw('peg', () => { card([[-13, -40], [13, -41], [11, 40], [-11, 41]], '#C98A56', 5); flat([[-13, -8], [13, -9], [13, 2], [-13, 3]], '#8E5C36'); });
+
+  /* ---------- dinner: everything here stands on y = 45 ---------- */
+  const food = (name, fn) => draw(name, () => at(0, 43, 1.5, 1.5, fn));
+  food('food0', () => { card([[-31, -10], [31, -10], [27, 2], [-27, 2]], '#D98E3F', 2); card([[-34, -19], [34, -19], [32, -10], [-32, -10]], '#7A4327', 2); card([[-37, -26], [37, -26], [26, -16], [12, -22], [0, -15], [-14, -22], [-28, -15]], '#58B368', 2); card([[-32, -26], [-26, -46], [-8, -54], [10, -54], [27, -46], [33, -26]], '#E8A24E', 2); for (const [x, y] of [[-12, -42], [4, -46], [16, -38]]) flat(round(x, y, 3, 2, 7), '#FFF3DF'); });
+  food('food1', () => { card(round(0, -26, 31, 28), '#D99A4E', 3); flat(round(0, -29, 28, 24, 14), '#FF7FA3'); flat(round(0, -27, 10, 9), '#7A4B2A'); [[-17, -36, .5], [-6, -46, 1.4], [14, -42, .2], [19, -24, 1], [-18, -18, 2], [4, -13, .3]].forEach(([x, y, r], i) => { g.save(); g.translate(x, y); g.rotate(r); flat(box(-4, -1.5, 8, 3, 0), [YEL, WHITE, '#1F9BCB'][i % 3]); g.restore(); }); });
+  food('food2', () => { card([[-34, -34], [34, -34], [34, 2], [-34, 2]], '#F6DDB4', 3); flat([[-34, -20], [34, -20], [34, -12], [-34, -12]], RED); card([[-37, -46], [37, -46], [37, -30], [24, -24], [12, -31], [0, -23], [-14, -31], [-26, -24], [-37, -31]], '#FFB3C6', 2); card(round(0, -50, 8), RED, 2); });
+  food('food3', () => { g.translate(0, -2); g.rotate(-.12); card([[-34, -50], [34, -46], [2, 4]], '#F7C04A', 3); card([[-38, -54], [37, -50], [34, -40], [-34, -44]], '#C9803B', 2); for (const [x, y, r] of [[-9, -32, 7.5], [11, -30, 7], [1, -15, 6]]) card(round(x, y, r), '#D9392F', 1); });
+  food('food4', () => { g.translate(-4, -20); g.rotate(-.5); card(box(18, -5, 26, 10, 1), '#FFF3DF', 2); card(round(45, -6, 7), '#FFF3DF', 2); card(round(45, 5, 7), '#FFF3DF', 2); card([[-34, -6], [-22, -24], [4, -22], [26, -6], [26, 6], [4, 20], [-24, 20]], '#B9692F', 3); flat([[-22, -12], [-12, -17], [0, -15], [-14, -7]], '#D98E4F'); });
+  food('food5', () => { card([[-38, -34], [38, -34], [26, -8], [0, 2], [-26, -8]], '#3E9A50', 3); flat([[-33, -35], [33, -35], [22, -13], [0, -5], [-22, -13]], '#FF5A6B'); for (const [x, y] of [[-14, -26], [0, -18], [14, -26]]) flat(round(x, y, 2.5, 4, 7), INK); });
+  food('bone', () => { g.translate(0, -20); g.rotate(-.25); for (const q of [-1, 1]) for (const p of [-1, 1]) card(round(q * 27, p * 7, 10, 9), '#FFD84D', 3); card(box(-26, -7, 52, 14, 1), '#FFD84D', 3); flat(box(-18, -4, 30, 3, 0), '#FFF3B8'); });
+  draw('plate', () => { card(round(0, 40, 62, 11, 18), WHITE, 5); flat(round(0, 39, 40, 6, 16), '#E3E9F2'); });
+  draw('crumbs', () => { for (const [x, y, r] of [[-20, 38, 4], [-6, 42, 3], [8, 36, 5], [22, 41, 3.5]]) flat(round(x, y, r, r * .7, 7), '#C98A56'); });
+  draw('cloche', () => { // a silver dish cover with somebody under it
+    card([...Array.from({length: 15}, (_, i) => [Math.cos(Math.PI + i * Math.PI / 14) * 50, 30 + Math.sin(Math.PI + i * Math.PI / 14) * 66])], '#B9C6D8', 4); card([[-57, 27], [57, 26], [58, 38], [-58, 39]], '#DCE5F0', 4); card(round(0, -42, 9), '#DCE5F0', 3);
+    flat([[-36, 6], [-28, -14], [-18, -24], [-14, -20], [-24, -8], [-29, 8]], '#E9F0F8'); flat([[-29, -1], [29, -2], [31, 19], [-31, 20]], INK);
+    for (const q of [-1, 1]) { flat(round(q * 13, 9, 8, 8.5, 14), WHITE); flat(round(q * 13 + 1, 10, 4, 4.5, 10), INK); }
+  });
+  draw('links', () => { for (let i = 0; i < 4; i++) { const x = -57 + i * 38, y = Math.sin((i + .5) / 4 * Math.PI) * 14 - 8; card(round(x, y, 21, 11, 14), '#D9583B', 4); flat(box(x - 10, y - 6, 15, 3.5, 0), '#F08A68'); } });
+  for (const k in coats) draw('paw' + k, () => { card(round(0, 0, 14, 10, 11), coats[k].c, 4); for (const x of [-4, 4]) line([[x, 1], [x, 6]], 2, dark(coats[k].c, .7)); });
 
   /* ---------- odds and ends ---------- */
   draw('toot', () => {

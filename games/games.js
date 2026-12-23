@@ -45,12 +45,12 @@ window.GAMES = [
     tip: 'Best on a phone. To keep it there, open it in Safari, tap Share, then Add to Home Screen.'
   },
   {
-    folder: 'sockbandits',
-    title: 'Sock Bandits',
-    line: 'Boop the bandits. Save the socks.',
-    about: 'Masked Frenchies are raiding the washing line. Boop them before they get away. Six levels, a case of the zoomies, one good dog you should leave alone, and a very large boss who will not budge.',
-    cover: 'assets/sockbandits.webp',
-    coverText: 'Sock Bandits above a French bulldog in a bandit mask holding a red sock, surrounded by more paper Frenchies',
+    folder: 'frenchiebandits',
+    title: 'Frenchie Bandits',
+    line: 'Boop the bandits. Save the socks and the snacks.',
+    about: 'Masked Frenchies are raiding the washing line, then popping up behind the dinner table. Boop them before they get away. Twelve levels, two stages, a case of the zoomies, one good dog you should leave alone, and a very large boss who will not budge.',
+    cover: 'assets/frenchiebandits.webp',
+    coverText: 'Frenchie Bandits above a French bulldog in a bandit mask with a red sock and a slice of pizza, surrounded by more paper Frenchies',
     color: '#14719C',
     ink: '#FFFFFF',
     button: '#FFC526',

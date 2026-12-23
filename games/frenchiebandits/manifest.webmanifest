@@ -1,7 +1,7 @@
 {
- "name": "Sock Bandits",
- "short_name": "Sock Bandits",
- "description": "Boop the Frenchies before they run off with your socks.",
+ "name": "Frenchie Bandits",
+ "short_name": "Frenchies",
+ "description": "Boop the Frenchies before they run off with your socks and your dinner.",
  "id": "./",
  "start_url": "./",
  "scope": "./",

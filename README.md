@@ -10,11 +10,11 @@ The studio website and its games. It's plain HTML, CSS and JavaScript, so it run
 | `games/crumbbums/` | Crumb Bums, ready to play |
 | `games/tapwrap/` | Tap Wrap, ready to play |
 | `games/hugthegrumps/` | Hug the Grumps, ready to play |
-| `games/sockbandits/` | Sock Bandits, ready to play |
+| `games/frenchiebandits/` | Frenchie Bandits, ready to play |
 | `source/crumbbums/` | Crumb Bums source code and iPhone project |
 | `source/tapwrap/` | Tap Wrap source code |
 | `source/hugthegrumps/` | Hug the Grumps source code |
-| `source/sockbandits/` | Sock Bandits source code |
+| `source/frenchiebandits/` | Frenchie Bandits source code |
 
 ## Put it online
 
@@ -55,12 +55,14 @@ This works the same way as Tap Wrap, in `source/hugthegrumps/`:
     cd source/hugthegrumps
     node build.mjs   # updates games/hugthegrumps/
 
-## Change Sock Bandits
+## Change Frenchie Bandits
 
-This works the same way too, in `source/sockbandits/`:
+This works the same way too, in `source/frenchiebandits/`:
 
-    cd source/sockbandits
-    node build.mjs   # updates games/sockbandits/
+    cd source/frenchiebandits
+    node build.mjs   # updates games/frenchiebandits/
+
+The game used to be called Sock Bandits. `games/sockbandits/` only sends old links to the new address.
 
 ## Open Crumb Bums on an iPhone with Xcode
 
