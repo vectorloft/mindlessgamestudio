@@ -87,7 +87,10 @@
   .ideas-inner{grid-template-columns:1fr;gap:26px;padding-block:45px 70px}
   .ideas-copy h2{font-size:clamp(44px,11vw,62px)}
   .ideas-copy p{margin-top:14px}
-  .ideas-copy .ideas-brain{display:none}
+  .ideas-copy{display:grid;grid-template-columns:minmax(0,1fr) 76px;column-gap:12px;align-items:center}
+  .ideas-copy h2{grid-column:1;grid-row:1}
+  .ideas-copy p{grid-column:1/-1}
+  .ideas-copy .ideas-brain{display:block;grid-column:2;grid-row:1;width:76px;height:auto;margin:0;justify-self:end}
   .idea-form{padding:22px 19px;gap:16px;box-shadow:3px 4px 0 var(--ink)}
   .ideas-inner .idea-submit{width:100%;padding-right:22px}
 }
