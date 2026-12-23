@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="270 25 550 390" role="img"><title>Mindless — Derpy hero brain</title><g id="brain" stroke="#181818" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+  <path id="silhouette" fill="#E8F44C" d="M 341,207 C 326,160 365,108 426,116 C 441,66 503,48 546,96 C 588,58 659,88 669,150 C 722,154 740,201 714,247 C 751,292 716,352 656,331 C 640,355 609,360 586,343 C 568,367 540,381 519,360 C 492,397 444,394 431,351 C 405,377 370,365 357,332 C 300,330 275,268 319,224 Q 330,213 341,207 Z"/>
+  <path id="folds" fill="none" d="M 341,207 L 352,206 M 357,332 C 350,305 359,281 384,264 M 431,351 Q 431,336 441,324 M 656,331 Q 666,315 651,298 M 714,247 Q 700,232 677,226 M 669,150 Q 657,148 645,153"/>
+  <g id="eyebrows" fill="none" stroke-width="14"><path d="M403,169 Q418,148 438,146"/><path d="M578,114 Q597,109 614,126"/></g>
+  <g id="eyes" fill="#F5F1E7" stroke-width="14"><circle cx="456" cy="220" r="46"/><circle cx="571" cy="189" r="49"/></g>
+  <g id="pupils" fill="#181818" stroke="none"><circle cx="465" cy="198" r="8.5"/><circle cx="594" cy="185" r="11"/></g>
+  <path id="mouth" fill="#181818" stroke-width="10" d="M 485,280 Q 529,275 586,258 C 607,251 617,263 612,285 C 605,313 572,341 530,334 C 489,329 470,310 474,295 Q 476,284 485,280 Z"/>
+  <g id="teeth" fill="#F5F1E7" stroke="none"><path d="M521 284 L544 278 L546 286 Q548 294 537 296 Q526 298 524 292Z"/><path d="M553 276 L568 272 L569 280 Q570 287 564 288 L557 289Z"/></g>
+  <path id="tongue" fill="#FF7657" stroke-width="13" d="M 510,309 Q 526,300 542,306 Q 556,297 574,291 C 583,306 597,341 589,357 C 580,383 548,389 529,370 C 515,357 504,329 510,309 Z"/>
+  <path id="tongue-line" fill="none" stroke-width="10" d="M541,305 Q547,317 550,332"/>
+  <g id="rays" fill="none" stroke-width="18"><path d="M701,95 L722,52"/><path d="M731,120 L773,86"/><path d="M751,150 L789,143"/></g>
+</g></svg>

@@ -2,55 +2,101 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Mindless Game Studio</title>
+<title>Mindless Game Studio — Brain off. Game on.</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Small, silly games for when your brain needs a minute.">
+<meta name="description" content="Small, silly games for when your brain needs a minute. Play free browser games from Mindless Game Studio.">
 <meta property="og:title" content="Mindless Game Studio">
 <meta property="og:description" content="Small, silly games for when your brain needs a minute.">
 <meta property="og:type" content="website">
-<!-- Link previews need a full address. Change this if the site lives somewhere else. -->
+<meta property="og:url" content="https://mindlessgamestudio.com/">
 <meta property="og:image" content="https://mindlessgamestudio.com/assets/share.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#FF9EC7">
+<meta name="theme-color" content="#F5F1E7">
+<link rel="canonical" href="https://mindlessgamestudio.com/">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
-<link rel="preload" href="assets/fonts/bagel-fat-one.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/site.css">
+<link rel="preload" href="assets/fonts/montserrat-bold.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="assets/site.css?v=5">
 </head>
-<body>
-
-<header class="hero">
-  <div class="words">
-    <h1>Mindless Game Studio</h1>
-    <p>We make small, silly games for when your brain needs a minute.</p>
-    <a class="go" href="#games">See the games</a>
+<body class="home">
+<a class="skip-link" href="#games">Skip to games</a>
+<header class="site-header"><div class="nav-wrap">
+  <div class="brand"><button type="button" class="brain-fart brand-icon" aria-label="Brain mascot — tap for a surprise"><img src="assets/mindless-brain.svg" alt="" width="58" height="42"></button><a class="brand-word-link" href="./" aria-label="Mindless Game Studio home"><img class="brand-word" src="assets/mindless-wordmark.svg" alt="Mindless Game Studio" width="165" height="49"></a></div>
+  <nav aria-label="Main navigation"><a href="#games">Games</a><a href="#studio">Ideas</a><a href="support/">Help</a></nav>
+</div></header>
+<main>
+<section class="hero splash" aria-labelledby="hero-title">
+  <div class="splash-lockup" id="brain-panel">
+    <button type="button" class="brain-stage brain-fart" aria-label="Brain mascot — tap for a surprise"><svg xmlns="http://www.w3.org/2000/svg" viewBox="270 25 550 390" class="brain-art" aria-hidden="true" focusable="false"><g id="brain" stroke="#181818" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+  <path id="silhouette" fill="#E8F44C" d="M 341,207 C 326,160 365,108 426,116 C 441,66 503,48 546,96 C 588,58 659,88 669,150 C 722,154 740,201 714,247 C 751,292 716,352 656,331 C 640,355 609,360 586,343 C 568,367 540,381 519,360 C 492,397 444,394 431,351 C 405,377 370,365 357,332 C 300,330 275,268 319,224 Q 330,213 341,207 Z"/>
+  <path id="folds" fill="none" d="M 341,207 L 352,206 M 357,332 C 350,305 359,281 384,264 M 431,351 Q 431,336 441,324 M 656,331 Q 666,315 651,298 M 714,247 Q 700,232 677,226 M 669,150 Q 657,148 645,153"/>
+  <g id="derpy-face"><g id="eyebrows" fill="none" stroke-width="14"><path d="M403,169 Q418,148 438,146"/><path d="M578,114 Q597,109 614,126"/></g>
+  <g id="eyes" fill="#F5F1E7" stroke-width="14"><circle cx="456" cy="220" r="46"/><circle cx="571" cy="189" r="49"/></g>
+  <g id="pupils" fill="#181818" stroke="none"><circle cx="465" cy="198" r="8.5"/><circle cx="594" cy="185" r="11"/></g>
+  <path id="mouth" fill="#181818" stroke-width="10" d="M 485,280 Q 529,275 586,258 C 607,251 617,263 612,285 C 605,313 572,341 530,334 C 489,329 470,310 474,295 Q 476,284 485,280 Z"/>
+  <g id="teeth" fill="#F5F1E7" stroke="none"><path d="M521 284 L544 278 L546 286 Q548 294 537 296 Q526 298 524 292Z"/><path d="M553 276 L568 272 L569 280 Q570 287 564 288 L557 289Z"/></g>
+  <path id="tongue" fill="#FF7657" stroke-width="13" d="M 510,309 Q 526,300 542,306 Q 556,297 574,291 C 583,306 597,341 589,357 C 580,383 548,389 529,370 C 515,357 504,329 510,309 Z"/>
+  <path id="tongue-line" fill="none" stroke-width="10" d="M541,305 Q547,317 550,332"/>
+  </g><g id="thinking-face" fill="none" stroke="#181818" stroke-width="15" stroke-linecap="round" stroke-linejoin="round">
+<path d="M409 174 Q435 172 468 198 M575 191 Q599 164 621 163"/>
+<path d="M408 226 Q442 199 477 227 M505 218 Q540 188 572 218"/>
+<path fill="#F5F1E7" d="M458 303 Q465 278 510 278 H547 Q581 278 587 303 Q589 325 567 325 H478 Q455 325 458 303 Z"/>
+<path stroke-width="7" d="M487 282 V321 M512 280 V323 M537 280 V323 M560 282 V320"/>
+<path fill="#8585F5" stroke-width="8" d="M648 232 C642 244 628 255 633 268 C638 281 651 283 660 270 C668 259 659 245 648 232Z"/>
+</g><g id="rays" fill="none" stroke-width="18"><path d="M701,95 L722,52"/><path d="M731,120 L773,86"/><path d="M751,150 L789,143"/></g>
+</g></svg></button>
+    <h1 id="hero-title"><img src="assets/mindless-wordmark.svg" width="920" height="275" alt="Mindless Game Studio"></h1>
+    <p class="signature">Mindless by design.</p>
   </div>
-
-  <div class="wall">
-    <button class="plate" id="switch" type="button" role="switch" aria-checked="true" aria-label="Brain" aria-describedby="count">
-      <span class="screw"></span>
-      <span class="label" aria-hidden="true">Brain</span>
-      <span class="slot"><span class="lever"><span class="on">On</span><span class="off">Off</span></span></span>
-      <span class="screw"></span>
-    </button>
-    <p id="count" aria-live="polite">This switch does nothing.</p>
-  </div>
-</header>
-
-<main id="games" tabindex="-1">
-  <h2>Games</h2>
-  <div id="list">
-    <!-- Filled in from games/games.js. This link is for browsers with scripts turned off. -->
+  <a class="scroll-cue" href="#games">Scroll to play <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v15m-6-6 6 6 6-6"/></svg></a>
+</section>
+<div class="floating-switch" id="floating-switch">
+  <p class="switch-message" id="count" aria-live="polite">This switch does nothing.</p>
+  <button class="brain-switch" id="switch" type="button" role="switch" aria-checked="false" aria-label="Brain on or off" aria-describedby="count">
+    <span class="switch-screw" aria-hidden="true"></span>
+    <span class="switch-label" aria-hidden="true">Brain</span>
+    <span class="switch-slot" aria-hidden="true"><span class="switch-rocker"><span class="rocker-on">On</span><span class="rocker-off">Off</span></span></span>
+    <span class="switch-screw" aria-hidden="true"></span>
+    <span class="visually-hidden" id="switch-state">Off</span>
+  </button>
+</div>
+<section id="games" class="games-section wrap" tabindex="-1" aria-labelledby="games-title">
+  <div class="section-head"><h2 id="games-title">Pick your nonsense<span class="period">.</span></h2><p>Free to play in your browser.<br>No downloads. No accounts.</p></div>
+  <div id="list" class="game-grid">
     <noscript><p><a href="games/crumbbums/">Play Crumb Bums</a></p><p><a href="games/tapwrap/">Play Tap Wrap</a></p><p><a href="games/hugthegrumps/">Play Hug the Grumps</a></p><p><a href="games/frenchiebandits/">Play Frenchie Bandits</a></p></noscript>
   </div>
+  <p class="phone-note">Playing on iPhone? Open a game in Safari, then tap Share → Add to Home Screen to keep it handy.</p>
+</section>
+<section class="studio-section ideas-section" id="studio" aria-labelledby="ideas-title">
+  <div class="wrap studio-inner ideas-inner">
+    <div class="ideas-copy">
+      <h2 id="ideas-title">Think for us<span class="period">.</span></h2>
+      <p>Got a game idea? If we love it, we'll build it.</p>
+      <button type="button" class="ideas-brain brain-fart" aria-label="Thinking brain — tap for a surprise"><img src="assets/mindless-brain-thinking.svg" alt="" width="550" height="390" loading="lazy"></button>
+    </div>
+    <form class="idea-form" id="idea-form" action="submit-idea.php" method="post">
+      <div class="form-field">
+        <label for="idea">Your game idea</label>
+        <textarea name="idea" id="idea" placeholder="Imagine a game where..." rows="5" required maxlength="3000"></textarea>
+      </div>
+      <div class="form-field">
+        <label for="idea-email">Email <span class="optional">(optional)</span></label>
+        <input type="email" name="email" id="idea-email" placeholder="Want a reply?" autocomplete="email" maxlength="254">
+      </div>
+      <div class="form-trap" aria-hidden="true"><label for="idea-website">Leave this blank</label><input type="text" id="idea-website" name="website" tabindex="-1" autocomplete="off"></div>
+      <label class="adult-confirm"><input type="checkbox" name="adult" value="yes" required><span>I'm 18+. <span class="optional">Kids, ask a grown-up.</span></span></label>
+      <button type="submit" class="button idea-submit">Send it <span aria-hidden="true">↗</span></button>
+      <p class="form-note">No personal details in your idea. Email is for follow-up only. <a href="privacy/">Privacy</a></p>
+      <p class="form-status" id="idea-status" role="status" aria-live="polite" hidden></p>
+    </form>
+  </div>
+</section>
 </main>
-
-<footer>
-  <p>Mindless Game Studio</p>
+<footer class="footer"><div class="wrap footer-inner">
+  <div class="brand footer-brand"><button type="button" class="brain-fart brand-icon" aria-label="Brain mascot — tap for a surprise"><img src="assets/mindless-brain.svg" alt="" width="58" height="42"></button><a class="brand-word-link" href="./" aria-label="Mindless Game Studio home"><img class="brand-word" src="assets/mindless-wordmark.svg" alt="Mindless Game Studio" width="165" height="49"></a></div>
   <p>Thanks for not thinking about it too much.</p>
-  <p><a href="support/">Help</a> &nbsp; <a href="privacy/">Privacy</a></p>
-</footer>
-
+  <nav aria-label="Footer navigation"><a href="support/">Help</a><a href="privacy/">Privacy</a></nav>
+</div></footer>
 <script src="games/games.js"></script>
-<script src="assets/site.js"></script>
+<script src="assets/site.js?v=5"></script>
 </body>
 </html>
