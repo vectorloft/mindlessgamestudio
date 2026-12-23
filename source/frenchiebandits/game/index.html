@@ -69,6 +69,9 @@ const TUNE={
   grab:.34,           // seconds a dog spends hopping up for a sock
   flee:1.12,          // how much quicker a dog runs once it has a sock
   comboTime:1.9,comboMax:5,
+  // toasts. A streak is boops in a row without a pause, and each of these shows once per streak. `quiet` is how many seconds the smaller toasts leave between them,
+  // so they stay a surprise, and `double` is how close together two boops must land to count as a double
+  streaks:{5:'BOOP STAR!',10:'PAWSOME!',15:'TOP DOG!',20:'UNSTOPPABULL!',25:'BEST IN SHOW!'},quiet:2.2,double:.4,
   points:{tap:10,boop:100,save:50,good:250}, // `save` is extra for a boop that gets a sock back
   heat:{step:.15,max:.9}, // dogs speed up this much for each wave cleared quickly, so good players get a chase. A lost sock cools it off
   helpAfterLoss:.12,  // dogs slow down this much for each loss in a row, up to three
@@ -216,7 +219,7 @@ function buzz(k){try{const h=window.capacitorHaptics;if(h&&window.Capacitor&&Cap
 const HOT='#1883B4',PINK='#FF7FA3';
 let inset=0,mode='title',level=0,ground=null;
 let dogs=[],line=[],toots=[],bits=[],pops=[],marks=[],rings=[],call=null,toast=null;
-let score,mult,comboT,booped,time,wave,waveT,queue,queueT,hold=0,kick=0,endT=0,guide=null,heat=0,titleBoop=0,titleMood=0;
+let score,mult,comboT,streak,lastBoop,quietT,lastToast,booped,time,wave,waveT,queue,queueT,hold=0,kick=0,endT=0,guide=null,heat=0,titleBoop=0,titleMood=0;
 const prog=Object.assign({stars:[],best:[],fails:[],met:false},store.get('progress')||{});
 const everything=location.hash==='#unlocked'; // add #unlocked to the link to open every level
 const save=()=>store.set('progress',prog),opened=i=>everything||i%6===0||(prog.stars[i-1]||0)>0;
@@ -227,7 +230,7 @@ const pegX=i=>43+i*76,pegY=i=>122+Math.sin((i+.5)/5*Math.PI)*9,sockY=i=>pegY(i)+
 const goods=()=>dine()?6:TUNE.socks,left=()=>line.filter(s=>s.is!=='lost').length;
 function reset(){
   dogs=[];toots=[];bits=[];pops=[];marks=[];rings=[];call=toast=guide=null;line=Array.from({length:goods()},(_,i)=>({i,is:'up',pop:0,sway:rnd(0,6)}));
-  score=0;mult=1;comboT=0;booped=0;time=0;wave=-1;waveT=0;queue=[];queueT=0;hold=0;kick=0;endT=0;heat=0;titleBoop=titleMood=0;newGround();
+  score=0;mult=1;comboT=0;streak=0;lastBoop=-9;quietT=0;lastToast='';booped=0;time=0;wave=-1;waveT=0;queue=[];queueT=0;hold=0;kick=0;endT=0;heat=0;titleBoop=titleMood=0;newGround();
 }
 function newGround(){
   ground=document.createElement('canvas');ground.width=view.width;ground.height=view.height;const g=ground.getContext('2d');g.scale(S*DPR,S*DPR);
@@ -414,15 +417,21 @@ function tapDog(t){
   const close=t.has.length&&(t.x<30||t.x>W-30||t.y>H-70),got=letGo(t);t.state='sit';t.k=0;t.z=0;scoreBoop(t,got,close,t.y);
 }
 function scoreBoop(t,got,close,y){ // the boop that sends it packing
-  const q=K(t);booped++;mult=comboT>0?Math.min(TUNE.comboMax,mult+1):1;comboT=TUNE.comboTime;
+  const q=K(t);booped++;streak=comboT>0?streak+1:1;mult=comboT>0?Math.min(TUNE.comboMax,mult+1):1;comboT=TUNE.comboTime;
   const pts=((q.points||TUNE.points.boop*(q.taps>1?2:1))+(got?TUNE.points.save:0))*mult;score+=pts;SND.boop(mult);t.kind==='chonk'?SND.woof():SND.yip(mult);buzz(1);hold=calm.matches?0:.04;love(t.x,y-46*(q.size||1),q.taps>5?16:3);
   popUp({s:mult>1||got||q.taps>1?'+'+pts:'BOOP!',x:t.x,y:y-58*(q.size||1),t:0,m:mult,col:mult>1?YEL:WHITE});
   for(const d of t.kind==='tug'?[-1,1]:[0])bits.push({x:t.x+d*((t.head?q.seat:q.wide)||0),y:y-22,z:0,vx:rnd(-80,80),vy:0,vz:260,a:0,va:rnd(-8,8),t:0,d:.8,img:t.kind==='zoom'?'maskzoom':t.kind==='chonk'?'maskchonk':'mask',s:TUNE.size*(q.size||1)}); // off comes the mask
   if(guide===t){guide=null;if(dine())prog.met2=true;else prog.met=true;save()}
-  if(t.kind==='chonk'){praise('WHO\'S A GOOD CHONK?',500,PURPLE,5);SND.toot(2);for(const o of dogs)if(o!==t&&busy(o)&&o.kind!=='good')o.quick=.7}else if(mult===TUNE.comboMax)praise('BOOP STAR!',0,PURPLE,3);else if(close)praise('SO CLOSE!',75,PURPLE,1);
+  if(t.kind==='chonk'){praise('WHO\'S A GOOD CHONK?',500,PURPLE,5);SND.toot(2);for(const o of dogs)if(o!==t&&busy(o)&&o.kind!=='good')o.quick=.7}else if(TUNE.streaks[streak])praise(TUNE.streaks[streak],0,PURPLE,3);else treat(t,got,close);
+  lastBoop=time;
 }
 const love=(x,y,n)=>{for(let i=0;i<n&&bits.length<150;i++)bits.push({x:x+rnd(-36,36),y:y+rnd(-14,6),z:0,vx:rnd(-60,60),vy:rnd(-120,-50),vz:0,a:rnd(-.4,.4),va:rnd(-1,1),t:0,d:rnd(.6,1.1),heart:rnd(.1,.2)})};
-function praise(s,pts,col,pri){if(toast&&toast.age<.8&&toast.pri>=pri)return;score+=pts;toast={s:s+(pts?' +'+pts:''),col,pri,age:0};SND.praise(pri)}
+function treat(t,got,close){ // a small toast for whatever was clever about this boop, best one first
+  const a=close?['SO CLOSE!',75,PURPLE]:time-lastBoop<TUNE.double?['DOUBLE BOOP!',100,HOT]:t.kind==='tug'?[t.head?'SAUSAGE SNAPPED!':'TUG OVER!',100,RED]:t.kind==='basket'?[t.head?'DINNER IS SERVED!':'LAUNDRY DAY!',100,HOT]
+    :t.head&&!got&&(t.state==='ears'||t.up<.6)?['NOT SO SNEAKY!',75,'#2E7D46']:t.kind==='zoom'?['SIT! STAY!',75,'#B9770A']:got?['DROP IT!',50,RED]:null;
+  if(a&&quietT<=0&&a[0]!==lastToast)praise(...a,1);
+}
+function praise(s,pts,col,pri){if(toast&&toast.age<.8&&toast.pri>=pri)return;score+=pts;quietT=TUNE.quiet;lastToast=s;toast={s:s+(pts?' +'+pts:''),col,pri,age:0};SND.praise(pri)}
 function popUp(p){pops=pops.filter(o=>Math.hypot(o.x-p.x,o.y-p.y)>45);pops.push(p)} // a new word replaces the old one
 
 /* ---------- scraps of paper ---------- */
@@ -512,7 +521,7 @@ const titleSpot=()=>({x:W/2,y:H*.575,k:Math.min(2.35,H/350)});
 view.addEventListener('pointerdown',e=>{e.preventDefault();wake();if(mode!=='play'&&mode!=='title'||endT)return;const r=view.getBoundingClientRect(),x=(e.clientX-r.left)/S,y=(e.clientY-r.top)/S;tap(x,y)});
 function tap(x,y){
   if(mode==='title'){const b=titleSpot();if(Math.abs(x-b.x)<48*b.k&&Math.abs(y-b.y+12*b.k)<60*b.k){titleBoop=1;titleSpot.t=time;SND.boop(titleMood?3:0);SND.yip(2);buzz(0);if(!titleMood)bits.push({x:b.x,y:b.y-34*b.k,z:0,vx:rnd(-90,90),vy:0,vz:380,a:0,va:rnd(-5,5),t:0,d:1.1,img:'mask',s:b.k*1.1});titleMood=1;love(b.x,b.y-60,6)}return}
-  for(const c of toots)if(c.t<TUNE.toot.life&&Math.hypot(c.x-x,c.y-y)<TUNE.toot.r*.85){c.taps++;c.pop=1;rustle(700,.14,.6);if(c.taps>=TUNE.toot.taps){c.t=TUNE.toot.life;for(let i=0;i<9;i++)puff(c.x+rnd(-50,50),c.y+rnd(-30,30),'#B5DC52');popUp({s:'PHEW!',x:c.x,y:c.y-40,t:0,m:1,col:WHITE})}return} // the stink is in the way
+  for(const c of toots)if(c.t<TUNE.toot.life&&Math.hypot(c.x-x,c.y-y)<TUNE.toot.r*.85){c.taps++;c.pop=1;rustle(700,.14,.6);if(c.taps>=TUNE.toot.taps){c.t=TUNE.toot.life;for(let i=0;i<9;i++)puff(c.x+rnd(-50,50),c.y+rnd(-30,30),'#B5DC52');praise('FRESH AIR!',75,'#2E7D46',2)}return} // the stink is in the way
   let hit=null,bd=1e9;for(const t of dogs){if(!busy(t)||t.head&&t.up<.2)continue;const q=K(t),wide=t.kind==='tug'?t.head?q.seat:q.wide*.8:0,dx=Math.max(0,Math.abs(t.x-x)-wide),d=Math.hypot(dx,((t.head?t.y-(8+34*t.up)*(t.kind==='chonk'?1.4:1):t.y-10-t.z)-y)*(t.head?.8:.9))+(t.kind==='good'?16:t.kind==='chonk'?14:t.has.length?-8:0);if(d<(q.tapR||TUNE.tapR)&&d<bd){hit=t;bd=d}} // a bandit wins a close call with a good dog
   if(hit){tapDog(hit);return}
   marks.push({x,y,t:0});SND.miss()}
@@ -530,7 +539,7 @@ function step(dt){
   for(const s of line){s.pop=Math.max(0,s.pop-dt*3);if(s.is==='fly'&&(s.k+=dt/.55)>=1){s.is='up';s.pop=1}}
   for(const c of toots){c.t+=dt;c.pop=Math.max(0,c.pop-dt*4);c.x+=(c.tx-c.x)*dt*1.6;c.y+=(c.ty-c.y)*dt*1.6}toots=toots.filter(c=>c.t<TUNE.toot.life+.3);
   moveBits(dt);for(const p of pops)p.t+=dt;pops=pops.filter(p=>p.t<.85);for(const m of marks)m.t+=dt;marks=marks.filter(m=>m.t<.35);for(const m of rings)m.t+=dt;rings=rings.filter(m=>m.t<.35);
-  if(toast&&(toast.age+=dt)>1.25)toast=null;if(call&&(call.t+=dt)>call.d)call=null;
+  quietT-=dt;if(toast&&(toast.age+=dt)>1.25)toast=null;if(call&&(call.t+=dt)>call.d)call=null;
   if(endT){endT+=dt;if(endT>1.5&&mode==='play')results()}
 }
 const coatOf=(t,n)=>t.kind==='zoom'||t.kind==='good'||t.kind==='chonk'?t.kind:'dog'+(n?t.coat2:t.coat);
@@ -609,7 +618,7 @@ function ease(ms){if(document.hidden||mode!=='play'||ms>250)return;slow=clamp(sl
 function loop(t){ease(t-last);const dt=Math.min(.05,(t-last)/1000||0);last=t;const n=dt>.02?2:1;for(let i=0;i<n;i++)step(dt/n);draw();requestAnimationFrame(loop)}
 IM=makeArt(2.5);resize();menu();
 addEventListener('resize',resize);for(const ms of[250,900,2500])setTimeout(resize,ms);addEventListener('pageshow',resize);requestAnimationFrame(loop);
-window.frenchieBandits={SND,TUNE,LEVELS,prog,step,draw,tap,dog,head,toot,picker,menu,begin(l=0){level=l;start()},peek:()=>({mode,level,score,mult,line,booped,time,wave,dogs,toots,endT,guide,H})}; // for testing from the console
+window.frenchieBandits={SND,TUNE,LEVELS,prog,step,draw,tap,dog,head,toot,picker,menu,begin(l=0){level=l;start()},peek:()=>({mode,level,score,mult,line,booped,time,wave,dogs,toots,endT,guide,H,toast,streak})}; // for testing from the console
 }
 </script>
 </body>
