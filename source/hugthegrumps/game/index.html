@@ -61,6 +61,8 @@ const INK='#2A1B4A',RED='#EE2D55',YEL='#FFC526',WHITE='#FFFFFF',BLUE='#1F9BCB',P
 const TAU=Math.PI*2,rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const store={get(k){try{return JSON.parse(localStorage.getItem('hugthegrumps.'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('hugthegrumps.'+k,JSON.stringify(v))}catch(e){}}};
 
+const HOT='#E8386D',PINK='#FF7FA3',CREAM='#FFF3DF';
+
 /* ---------- tuning: change these to change how the game feels ---------- */
 const TUNE={
   flowers:5,          // grumps that can stomp a flower before the round is lost
@@ -71,7 +73,28 @@ const TUNE={
   cool:3,             // seconds before a half-hugged grump gets grumpy again
   slow:[1,.62],       // speed when grumpy, and when half hugged
   comboTime:2.2,comboMax:5,
-  points:{tap:10,hug:100,close:75},
+  points:{tap:10,hug:100},
+  // toasts. A streak is hugs in a row without a pause, and each of these shows once per streak
+  streaks:{5:['HUG STAR!','ON A ROLL!','ALL THE HUGS!'],10:['SQUEEZE MACHINE!','HUG STORM!'],15:['CUDDLE CHAMP!','SO MUCH LOVE!'],20:['HUGS FOR DAYS!','UNSTOPPABLE!'],25:['HUG LEGEND!']},
+  quiet:1.8,double:.45, // seconds the smaller toasts leave between them, and between two hugs for a double
+  // [words, bonus points, colour, shape, importance]. The words take turns, so none comes back until the rest have had a go
+  toasts:{
+    close:[['SO CLOSE!','JUST IN TIME!','FLOWER POWER!','PETAL SAVER!'],75,'#2E7D46','flowers',1], // hugged right by the flowers
+    double:[['DOUBLE HUG!','TWO FOR ONE!','HUGS ALL ROUND!'],100,'#C2415F','hearts',1],
+    match:[['MATCHING SET!','THREE OF A KIND!'],150,'#6A4BD1','ribbon',1],                  // three grumps of one colour in a row
+    hog:[['NOT SO PRICKLY!','SPIKE TAMER!','SOFT INSIDE!','WELL TIMED!'],50,'#8A4F2A','burst',1],
+    air:[['AIR HUG!','WHAT A CATCH!'],100,'#1777A0','cloud',1],                             // a bunny, in the middle of a hop
+    bunny:[['NOT SO SHY!','GOTCHA, BUNNY!','SOME BUNNY LOVES YOU!'],50,'#8E5BC0','cloud',1], // a bunny, soon after it leaps away
+    rain:[['RAIN OR SHINE!','WARM AND DRY!'],75,'#1777A0','cloud',1],                       // hugged under the rain cloud
+    again:[['SECOND CHANCE!','GRUMP NO MORE!','THAT DID IT!'],50,'#B4481A','ribbon',1],     // hugged after it had gone grumpy again
+    alone:[['BIG SOFTIE!','BIG SQUEEZE!','TEDDY SIZED!'],0,PURPLE,'hearts',2],
+    group:[['GROUP HUG!','EVERYBODY IN!','CUDDLE PUDDLE!'],0,HOT,'hearts',4],
+    rainbow:[['RAINBOW!','SILVER LINING!','SUNNY SIDE UP!'],150,PURPLE,'cloud',3],
+    bloom:[['A FLOWER GREW BACK!','BACK IN BLOOM!'],0,'#2E7D46','flowers',4],
+    king:[['LONG LIVE THE HUG!'],500,PURPLE,'ribbon',5]
+  },
+  // the not so good news takes turns too
+  oops:{ouch:['OUCH!','YOWCH!','EEK!'],spikes:['WATCH THE SPIKES!','TOO SPIKY!','PRICKLY!'],stomp:['STOMPED!','POOR PETALS!','FLATTENED!','OH NO!'],grr:['GRR!','HMPH!','BAH!','HARUMPH!']},
   heat:{step:.16,max:.8}, // grumps speed up this much for each wave cleared quickly, so good players get a chase. A stomped flower cools it off
   helpAfterLoss:.12,  // grumps slow down this much for each loss in a row, up to three
   hog:{down:1.5,warn:.4,up:1.25,grace:.15,sore:.8,bolt:.6}, // how long the spikes stay down, shake, and stay up. A tap within `grace` of them going up is still a hug. After an OUCH, taps do nothing for `sore` seconds and it runs for `bolt`
@@ -178,9 +201,10 @@ const SND={
 function buzz(k){try{const h=window.capacitorHaptics;if(h&&window.Capacitor&&Capacitor.isNativePlatform())h.Haptics.impact({style:k>1?'HEAVY':k?'MEDIUM':'LIGHT'});else if(navigator.vibrate)navigator.vibrate(k>1?40:k?18:8)}catch(e){}}
 
 /* ---------- state ---------- */
-const HOT='#E8386D',PINK='#FF7FA3',CREAM='#FFF3DF';
 let inset=0,mode='title',level=0,ground=null,gcx=null;
 let grumps=[],flowers=[],crowd=[],bits=[],pops=[],marks=[],rings=[],call=null,toast=null;
+let streak=0,quietT=0,lastHug=-9,colours=[];const turns={},used={};
+const turn=(k,a)=>a[(turns[k]=(turns[k]??-1)+1)%a.length]; // the next words in the list
 let ouches=0,ouchT=0,ouchAt=null,score,mult,comboT,hugged,time,wave,waveT,queue,queueT,hold=0,kick=0,endT=0,heat=0,titleHug=0,titleMood=0;
 const prog=Object.assign({stars:[],best:[],fails:[]},store.get('progress')||{});
 const everything=location.hash==='#unlocked'; // add #unlocked to the link to open every level
@@ -190,7 +214,7 @@ const back=t=>{t=Math.min(1,t);return 1+2.7*Math.pow(t-1,3)+1.7*Math.pow(t-1,2)}
 const flowerX=i=>47+i*74,flowerY=()=>H-50,LINE=()=>H-122; // the flowers, and how far down a grump gets before it stomps one
 const standing=()=>flowers.filter(f=>f.up).length;
 function reset(){
-  grumps=[];crowd=[];bits=[];pops=[];marks=[];rings=[];call=toast=lesson=null;flowers=Array.from({length:TUNE.flowers},()=>({up:true,pop:0}));
+  grumps=[];crowd=[];bits=[];pops=[];marks=[];rings=[];call=toast=lesson=null;streak=quietT=0;lastHug=-9;colours=[];flowers=Array.from({length:TUNE.flowers},()=>({up:true,pop:0}));
   ouches=0;ouchT=0;score=0;mult=1;comboT=0;hugged=0;time=0;wave=-1;waveT=0;queue=[];queueT=0;hold=0;kick=0;endT=0;heat=0;titleHug=titleMood=0;newGround();
 }
 function newGround(){
@@ -248,11 +272,11 @@ function moveGrump(t,dt){
   return true;
 }
 function leap(t,x,y,d,h){t.leap={k:0,x0:t.x,y0:t.y,x:clamp(x,EDGE,W-EDGE),y:Math.min(y,LINE()),d,h};t.dir=x<t.x?-1:1}
-function sulk(t,s='GRR!'){t.taps=Math.max(0,t.taps-1);t.since=0;t.pop=1;SND.grr();popUp({s,x:t.x,y:t.y-54*(K(t).size||1),t:0,m:0,col:WHITE})}
+function sulk(t,s=turn('grr',TUNE.oops.grr)){t.sulked=true;t.taps=Math.max(0,t.taps-1);t.since=0;t.pop=1;SND.grr();popUp({s,x:t.x,y:t.y-54*(K(t).size||1),t:0,m:0,col:WHITE})}
 function trample(t){if(endT)return;const f=flowers[t.aim];if(!f.up){target(t);if(!flowers[t.aim].up)return;t.x=clamp(t.x,EDGE,W-EDGE);if(Math.abs(flowerX(t.aim)-t.x)>12)return}
-  const F=flowers[t.aim];F.up=false;F.pop=1;heat=0;mult=1;comboT=0;SND.stomp();buzz(2);kick=Math.max(kick,.7);scraps(flowerX(t.aim),flowerY()-10,['#FF5C8A',YEL,WHITE,'#3E9A50'],14,200);
+  const F=flowers[t.aim];F.up=false;F.pop=1;heat=0;mult=1;comboT=0;streak=0;SND.stomp();buzz(2);kick=Math.max(kick,.7);scraps(flowerX(t.aim),flowerY()-10,['#FF5C8A',YEL,WHITE,'#3E9A50'],14,200);
   if(t.kind==='king'){t.back=1.5;t.pop=1}else{t.state='leave';t.dir=t.x<W/2?-1:1}
-  if(!standing())finish(false);else announce('STOMPED!',1.1,standing()+(standing()===1?' FLOWER LEFT':' FLOWERS LEFT'))}
+  if(!standing())finish(false);else announce(turn('stomp',TUNE.oops.stomp),1.1,standing()+(standing()===1?' FLOWER LEFT':' FLOWERS LEFT'))}
 function tantrum(t){SND.roar();buzz(1);kick=Math.max(kick,.5);t.pop=1;const R=K(t).stompR;rings.push({x:t.x,y:t.y+30,t:0,r:R,col:YEL});popUp({s:'HMPH!',x:t.x,y:t.y-92,t:0,m:4,col:YEL});
   for(const o of grumps)if(o!==t&&o.state==='run'&&o.taps&&Math.hypot(o.x-t.x,o.y-t.y)<R)sulk(o);
   if(running()<6)for(const q of[-1,1])if(Math.random()<.65){const g=grump(Math.random()<.3?'bunny':'grump',{x:t.x,y:t.y+20,stun:0,clock:0});leap(g,t.x+q*rnd(70,120),t.y+rnd(20,60),.4,60)}}
@@ -262,25 +286,53 @@ const SLOTS=()=>[...Array(7)].map((_,i)=>[28+i*56,H-84]); // the happy crowd sta
 function freeSlot(){const used=new Set([...crowd.map(c=>c.slot),...grumps.filter(t=>t.state==='join').map(t=>t.slot)]),f=[0,1,2,3,4,5,6].filter(i=>!used.has(i));return f.length?pick(f):Math.random()*7|0}
 function tapGrump(t){
   if(t.sore>0)return; // so a quick double tap only adds one unhappy face
-  if(spiky(t)&&t.clock>TUNE.hog.down+TUNE.hog.warn+TUNE.hog.grace){ouches++;ouchT=1;ouchAt={x:t.x,y:t.y-20};heat=0;t.sore=TUNE.hog.sore;t.boost=TUNE.hog.bolt;t.pop=1;t.taps=0;mult=1;comboT=0;SND.ouch();buzz(2);kick=Math.max(kick,.35);rings.push({x:t.x,y:t.y,t:0,r:62,col:RED});popUp({s:'OUCH!',x:t.x,y:t.y-58,t:0,m:3,col:RED});scraps(t.x,t.y-20,[RED,PINK,WHITE],10,190);
-    if(ouches>=TUNE.ouches)finish(false);else announce('WATCH THE SPIKES!',1.2,ouches===TUNE.ouches-1?'ONE MORE ENDS IT!':ouches+' OF '+TUNE.ouches+' SAD FACES');return}
+  if(spiky(t)&&t.clock>TUNE.hog.down+TUNE.hog.warn+TUNE.hog.grace){ouches++;ouchT=1;ouchAt={x:t.x,y:t.y-20};heat=0;t.sore=TUNE.hog.sore;t.boost=TUNE.hog.bolt;t.pop=1;t.taps=0;mult=1;comboT=0;streak=0;SND.ouch();buzz(2);kick=Math.max(kick,.35);rings.push({x:t.x,y:t.y,t:0,r:62,col:RED});popUp({s:turn('ouch',TUNE.oops.ouch),x:t.x,y:t.y-58,t:0,m:3,col:RED});scraps(t.x,t.y-20,[RED,PINK,WHITE],10,190);
+    if(ouches>=TUNE.ouches)finish(false);else announce(turn('spikes',TUNE.oops.spikes),1.2,ouches===TUNE.ouches-1?'ONE MORE ENDS IT!':ouches+' OF '+TUNE.ouches+' SAD FACES');return}
   hugOne(t);
 }
 function hugOne(t,free){
-  const q=K(t);t.taps++;t.hug=1;t.pop=1;t.since=0;t.stun=q.stun||TUNE.stun;t.boost=0;if(t.kind==='hog')t.clock=0;if(!free)score+=TUNE.points.tap;love(t.x,t.y-46*(q.size||1),t.taps>=q.taps?8:2);
+  const q=K(t),air=t.z>12,wet=t.wet>0;t.taps++;t.hug=1;t.pop=1;t.since=0;t.stun=q.stun||TUNE.stun;t.boost=0;if(t.kind==='hog')t.clock=0;if(!free)score+=TUNE.points.tap;love(t.x,t.y-46*(q.size||1),t.taps>=q.taps?8:2);
   if(t.taps<q.taps){SND.hug(Math.min(4,t.taps));buzz(0);if(level===0&&hugged<3||t.kind==='big'&&t.taps===1)popUp({s:t.kind==='big'?'MORE!':'AGAIN!',x:t.x,y:t.y-56*(q.size||1),t:0,m:1,col:WHITE});
-    if(t.kind==='bunny'&&!free&&!t.shy){t.shy=true;t.stun=0;const p=openSpot(t,110,190);leap(t,p.x,p.y,.42,70);SND.boing();popUp({s:'EEP!',x:t.x,y:t.y-62,t:0,m:1,col:WHITE})}return}
+    if(t.kind==='bunny'&&!free&&!t.shy){t.shy=true;t.shyAt=time;t.stun=0;const p=openSpot(t,110,190);leap(t,p.x,p.y,.42,70);SND.boing();popUp({s:'EEP!',x:t.x,y:t.y-62,t:0,m:1,col:WHITE})}return}
   // happy!
-  t.taps=q.taps;t.leap=null;t.wind=false;hugged++;mult=comboT>0?Math.min(TUNE.comboMax,mult+1):1;comboT=TUNE.comboTime;const pts=(q.points||TUNE.points.hug)*mult*(t.kind==='big'?2:1);score+=pts;
+  t.taps=q.taps;t.leap=null;t.wind=false;hugged++;streak=comboT>0?streak+1:1;mult=comboT>0?Math.min(TUNE.comboMax,mult+1):1;comboT=TUNE.comboTime;const pts=(q.points||TUNE.points.hug)*mult*(t.kind==='big'?2:1);score+=pts;
   SND.happy(mult);buzz(1);hold=calm.matches?0:.05;rings.push({x:t.x,y:t.y,t:0,r:76*(q.size||1),col:WHITE});popUp({s:'+'+pts,x:t.x,y:t.y-58*(q.size||1),t:0,m:mult,col:mult>1?YEL:WHITE});
   const near=t.kind!=='cloud'&&LINE()-t.y<95;
-  if(t.kind==='cloud'){t.state='rise';t.k=0;SND.sun();const i=flowers.findIndex(f=>!f.up);if(i>=0){flowers[i]={up:true,pop:1};scraps(flowerX(i),flowerY()-10,[PINK,YEL,WHITE],14,200);praise('A FLOWER GREW BACK!',0,'#2E7D46',4)}else praise('RAINBOW!',150,PURPLE,3)}
+  if(t.kind==='cloud'){t.state='rise';t.k=0;SND.sun();const i=flowers.findIndex(f=>!f.up);if(i>=0){flowers[i]={up:true,pop:1};scraps(flowerX(i),flowerY()-10,[PINK,YEL,WHITE],14,200);praise('bloom')}else praise('rainbow')}
   else Object.assign(t,{state:'join',k:0,wait:.5,x0:t.x,y0:t.y-t.z,slot:freeSlot()});
-  if(t.kind==='big'){SND.group();rings.push({x:t.x,y:t.y,t:0,r:q.ripple,col:PINK});kick=Math.max(kick,.4);let n=0;for(const o of[...grumps])if(o!==t&&o.state==='run'&&o.kind!=='king'&&Math.hypot(o.x-t.x,o.y-t.y)<q.ripple){hugOne(o,true);n++}if(n)praise('GROUP HUG!',n*50,HOT,4);else praise('BIG SOFTIE!',0,PURPLE,2)}
-  else if(t.kind==='king')praise('LONG LIVE THE HUG!',500,PURPLE,5);else if(mult===TUNE.comboMax)praise('HUG STAR!',0,HOT,3);else if(near)praise('SO CLOSE!',TUNE.points.close,BLUE,1);
+  if(t.kind==='big'){SND.group();rings.push({x:t.x,y:t.y,t:0,r:q.ripple,col:PINK});kick=Math.max(kick,.4);let n=0;for(const o of[...grumps])if(o!==t&&o.state==='run'&&o.kind!=='king'&&Math.hypot(o.x-t.x,o.y-t.y)<q.ripple){hugOne(o,true);n++}if(n)praise('group',n*50);else praise('alone')}
+  else if(t.kind==='king')praise('king');else if(TUNE.streaks[streak])showToast(turn('streak'+streak,TUNE.streaks[streak]),0,HOT,'star',3);else if(!free&&t.kind!=='cloud')clever(t,{near,air,wet});
+  if(t.kind==='grump')colours=[...colours,t.col].slice(-3);lastHug=time;
+}
+function clever(t,{near,air,wet}){ // a small toast for whatever was good about this hug. The one seen longest ago goes first
+  if(quietT>0||endT)return;const now={close:near,air:t.kind==='bunny'&&air,bunny:t.kind==='bunny'&&time-t.shyAt<1.3,rain:wet,double:time-lastHug<TUNE.double,again:t.sulked,hog:t.kind==='hog',
+    match:t.kind==='grump'&&colours.length>1&&colours.slice(-2).every(c=>c===t.col)};
+  const k=Object.keys(now).filter(k=>now[k]).sort((a,b)=>(used[a]||0)-(used[b]||0))[0];if(k){praise(k);if(k==='match')colours=[]}
 }
 const love=(x,y,n)=>{for(let i=0;i<n&&bits.length<150;i++)bits.push({x:x+rnd(-42,42),y:y+rnd(-14,6),z:0,vx:rnd(-60,60),vy:rnd(-120,-50),vz:0,a:rnd(-.4,.4),va:rnd(-1,1),t:0,d:rnd(.6,1.1),heart:rnd(.1,.2),pink:Math.random()<.5})};
-function praise(s,pts,col,pri){if(toast&&toast.age<.8&&toast.pri>=pri)return;score+=pts;toast={s:s+(pts?' +'+pts:''),col,pri,age:0};SND.praise(pri)}
+function praise(k,pts){const [say,bonus,col,shape,pri]=TUNE.toasts[k];if(!canToast(pri))return;used[k]=used.n=(used.n||0)+1;showToast(turn(k,say),pts??bonus,col,shape,pri)}
+const canToast=pri=>!lesson&&!(toast&&toast.age<.8&&toast.pri>=pri);
+function showToast(s,pts,col,shape,pri){if(!canToast(pri))return;score+=pts;quietT=TUNE.quiet;toast={s,pts,col,shape,pri,age:0,side:Math.random()<.5?-1:1};SND.praise(pri)}
+// each kind of toast is cut to its own shape. Drawn once, then moved about
+function cutToast(n){
+  const w=word(n.s,.27,WHITE,1.5),q=Math.min(3,S*DPR),R=seeded(n.s.length*13+5),j=k=>(R()*2-1)*k,ends={hearts:['heart','heartPink'],flowers:['flower0','flower4'],star:['star','star']}[n.shape];
+  const a=w.lw/2+(ends?24:16),b=n.shape==='strip'?20:23,pw=a*2+80,ph=150,c=document.createElement('canvas');c.width=pw*q;c.height=ph*q;c.lw=pw;c.lh=ph;const g=c.getContext('2d');g.scale(q,q);g.translate(pw/2,ph/2);
+  const card=(p,col,t=5)=>{g.save();g.shadowColor='rgba(11,31,46,.4)';g.shadowBlur=6*q;g.shadowOffsetY=4*q;g.translate(0,t);poly(g,p,shadeCol(col,.74));g.restore();poly(g,p,col)};
+  let p=[[-a,-b+3],[a-4,-b],[a,b-2],[-a+4,b]];
+  if(n.shape==='ribbon'){const e=a-6;for(const d of[-1,1])card([[d*(e-10),-b+9],[d*(e+27),-b+9],[d*(e+15),5],[d*(e+27),b+7],[d*(e-10),b+7]],shadeCol(n.col,.8),4);p=[[-e,-b],[e,-b+2],[e,b],[-e,b-2]]}
+  if(n.shape==='burst'){p=[];const step=17,m=Math.round(a*2/step);for(let i=0;i<=m;i++)p.push([-a+i*a*2/m,-b-(i%2?11:0)+j(2)]);p.push([a+13,-b/2],[a+2,0],[a+13,b/2]);for(let i=m;i>=0;i--)p.push([-a+i*a*2/m,b+(i%2?11:0)+j(2)]);p.push([-a-13,b/2],[-a-2,0],[-a-13,-b/2])}
+  if(n.shape==='cloud'){p=[];const m=Math.max(4,Math.round(a*2/42)),r=a/m,arc=(x,y,R1,f,t,k=7)=>{for(let i=0;i<=k;i++){const A=f+(t-f)*i/k;p.push([x+Math.cos(A)*R1,y+Math.sin(A)*R1*.72])}};for(let i=0;i<m;i++)arc(-a+r*(2*i+1),-b+6,r*(1+j(.06)),Math.PI,TAU);arc(a,0,b,-Math.PI/2.4,Math.PI/2.4);for(let i=m-1;i>=0;i--)arc(-a+r*(2*i+1),b-6,r*(1+j(.06)),0,Math.PI);arc(-a,0,b,Math.PI/2+.3,Math.PI*1.5-.3)}
+  card(p,n.col);g.drawImage(w,-w.lw/2,-w.lh/2,w.lw,w.lh);
+  if(ends)ends.forEach((k,i)=>{const x=(i?1:-1)*(a+2);if(k==='star')card(starShape(x,0,21,(i?1:-1)*.15),YEL,3);else{const z=IM.SIZE*(k[0]==='f'?.62:.36);g.save();g.translate(x,k[0]==='f'?9:0);g.rotate((i?1:-1)*.2);g.drawImage(IM[k],-z/2,-z/2,z,z);g.restore()}});
+  if(n.pts){const t=paperStrip('+'+n.pts,.17,INK,'#FFE27A');g.drawImage(t,a-t.lw+8,b-7,t.lw,t.lh)}
+  return c;
+}
+function drawToast(){ // and each shape has its own way in
+  const n=toast,c=n.cut||(n.cut=cutToast(n)),t=Math.min(1,n.age/.24),k=back(t),fit=Math.min(1,(W-4)/(c.lw-24)),still=calm.matches;let x=W/2,y=152,a=-.03*n.side,s=fit;
+  if(still)s=fit;else if(n.shape==='ribbon')x+=(1-k)*W*.8*n.side;else if(n.shape==='cloud'){y+=(1-k)*-70+Math.sin(n.age*5)*3;a=0}else if(n.shape==='burst'){s*=.3+k*.7;a+=Math.sin(n.age*40)*.05*Math.max(0,1-n.age*2.4)}
+  else if(n.shape==='flowers')y+=(1-k)*60,s*=.6+.4*k;else if(n.shape==='star'){a+=(1-k)*2.4*n.side;s*=Math.max(.05,k)}else s*=Math.max(.05,k)*(1+Math.sin(n.age*11)*.035); // hearts beat
+  const out=n.age>1.05?(n.age-1.05)/.25:0;cx.save();cx.globalAlpha=Math.max(0,Math.min(1,t*3)*(1-out));cx.translate(x,y-out*14);cx.rotate(a);cx.scale(s,s);cx.drawImage(c,-c.lw/2,-c.lh/2,c.lw,c.lh);cx.restore();
+}
 function popUp(p){pops=pops.filter(o=>Math.hypot(o.x-p.x,o.y-p.y)>45);pops.push(p)} // a new word replaces the old one
 
 /* ---------- scraps of paper ---------- */
@@ -410,7 +462,7 @@ function step(dt){
   const before=grumps;grumps=[];const keep=before.filter(t=>moveGrump(t,dt));grumps=keep.concat(grumps.filter(t=>!keep.includes(t))); // a tantrum can add grumps while the rest are moving
   moveBits(dt);for(const f of flowers)f.pop=Math.max(0,f.pop-dt*3);for(const p of crowd){p.t+=dt;p.pop=Math.max(0,p.pop-dt*4)}
   for(const p of pops)p.t+=dt;pops=pops.filter(p=>p.t<.85);for(const m of marks)m.t+=dt;marks=marks.filter(m=>m.t<.35);for(const m of rings)m.t+=dt;rings=rings.filter(m=>m.t<.35);
-  if(toast&&(toast.age+=dt)>1.25)toast=null;if(call&&(call.t+=dt)>call.d)call=null;
+  quietT-=dt;if(toast&&(toast.age+=dt)>1.3)toast=null;if(call&&(call.t+=dt)>call.d)call=null;
   if(endT){endT+=dt;if(endT>1.5&&mode==='play')results()}
 }
 const look0=(t,m)=>t.kind==='grump'?'grump'+t.col+m:(spiky(t)&&m<2?'hogUp':t.kind)+m;
@@ -456,7 +508,7 @@ function draw(){
   if(spots)for(let i=0;i<TUNE.ouches;i++){const x=W/2+(i-(TUNE.ouches-1)/2)*34,y=75;spr('spot',x,y,.36);if(i>=ouches)continue;
     if(i===ouches-1&&ouchT>0&&!calm.matches){const k=ease01(1-ouchT);spr('sad',ouchAt.x+(x-ouchAt.x)*k,ouchAt.y+(y-ouchAt.y)*k,.36+Math.sin(k*Math.PI)*.5,(1-k)*-.5)}else spr('sad',x,y,.36)} // a new face flies up from the hedgehog
   if(mult>1&&comboT>0)say('x'+mult,56,50,.32+mult*.02,YEL,Math.min(1,comboT*4),1+comboT*.08);
-  if(toast){const c=paperStrip(toast.s,.27,WHITE,toast.col),s=back(toast.age/.18),a=toast.age>1?(1.25-toast.age)/.25:1;cx.save();cx.globalAlpha=Math.max(0,a);cx.translate(W/2,146);cx.rotate(-.03);cx.scale(s,s);cx.drawImage(c,-c.lw/2,-c.lh/2,c.lw,c.lh);cx.restore()}
+  if(toast)drawToast();
   if(call&&mode==='play'){const s=back(call.t/.2),a=Math.max(0,call.t>call.d-.25?(call.d-call.t)/.25:1),big=call.s.length>15?.32:call.s.length>12?.36:call.s.length>9?.42:.5;cx.save();cx.globalAlpha=.9*a;const y=H*.3,h=call.s2?50:30;poly(cx,[[20,y-34],[W-18,y-38],[W-22,y+h+24],[24,y+h+28]],HOT);cx.restore();say(call.s,W/2,y,big,WHITE,a,s);if(call.s2&&call.t>.3)say(call.s2,W/2,y+44,.3,YEL,a,back((call.t-.3)/.2))}
 }
 
@@ -481,7 +533,7 @@ function ease(ms){if(document.hidden||mode!=='play'||ms>250)return;slow=clamp(sl
 function loop(t){ease(t-last);const dt=Math.min(.05,(t-last)/1000||0);last=t;const n=dt>.02?2:1;for(let i=0;i<n;i++)step(dt/n);draw();requestAnimationFrame(loop)}
 IM=makeArt(2.5);resize();menu();
 addEventListener('resize',resize);for(const ms of[250,900,2500])setTimeout(resize,ms);addEventListener('pageshow',resize);requestAnimationFrame(loop);
-window.hugGrumps={TUNE,LEVELS,prog,step,draw,tap,grump,spiky,picker,menu,teach,begin(l=0){level=l;start()},peek:()=>({mode,level,score,mult,ouches,flowers,hugged,time,wave,grumps,crowd,endT,lesson,H})}; // for testing from the console
+window.hugGrumps={praise,showToast,TUNE,LEVELS,prog,step,draw,tap,grump,spiky,picker,menu,teach,begin(l=0){level=l;start()},peek:()=>({mode,level,score,mult,ouches,flowers,hugged,time,wave,grumps,crowd,endT,lesson,H,toast,streak})}; // for testing from the console
 }
 </script>
 </body>
