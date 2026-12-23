@@ -434,7 +434,7 @@ function drawGuide(){const p=guide;if(p.t<.5)return;dragHand(p,p.x-food.x,p.y-fo
 function dragHand(p,dx,dy,n){
   for(let i=1;i<n;i++){const t=i/n;path(cx,[starShape(food.x+dx*t,food.y+dy*t,((time*1.4+1-t)%1)<.25?7:4.5)]);cx.fillStyle=INK;cx.fill()}
   if(!held.size&&!keys.size){const t=(time*.55)%1,m=clamp((t-.15)/.6,0,1),e=m*m*(3-2*m),x=food.x+dx*e,y=food.y+dy*e,a=t<.1?t*10:t>.88?(1-t)/.12:1;cx.save();cx.globalAlpha=a*.6;spr(food.kind+(F().bites-food.hp),x,y,0,F().size,8);cx.globalAlpha=a;spr('hand',x+6,y+22,-.25,.62*(t<.15?1.25-t*1.6:1),7);cx.restore()}}
-function grab(p){if(p===guide){guide=null;prog.seen.push('helper');save()}SND.grab();rings.push({x:p.x,y:p.y,t:0,size:80,c:WHITE});
+function grab(p){if(p===guide||lesson&&!prog.seen.includes('helper')){guide=null;prog.seen.push('helper');save()}SND.grab();rings.push({x:p.x,y:p.y,t:0,size:80,c:WHITE});
   if(p.kind==='foil'){food.foil=TUNE.power.foilBites;food.pop=1;SND.foil();scraps(food.x,food.y,['#E9EFF5','#C3CEDA',WHITE],16,240);noteToast('BLOCKS '+food.foil+' BITES!','#5F7288')}
   if(p.kind==='swat'){swats=TUNE.power.swats;noteToast('BIG SWATTER x'+swats+'!','#F56A2A')}
   if(food.melt)food.melt=Math.max(0,food.melt-.3),food.warned=food.melt>.72;
@@ -457,7 +457,7 @@ const ellish=(x,y,r)=>Array.from({length:8},(_,i)=>[x+Math.cos(i*TAU/8)*r*1.2,y+
 function moveDrops(dt){
   if(pal)movePal(dt);for(const c of cracks)c.t+=dt;cracks=cracks.filter(c=>c.t<c.d);melt(dt);
   drops=drops.filter(p=>{if(p.wait>0){p.wait-=dt;return true}p.t+=dt;p.z=p.t<.45?300*(1-Math.pow(p.t/.45,2)):Math.abs(Math.sin((p.t-.45)*9))*26*Math.exp(-(p.t-.45)*5);
-    const near=food.kind==='dog'?scoop(p):{x:food.x,y:food.y-6};if(p.t>.4&&!endT&&food.hp>0&&Math.hypot(near.x-p.x,near.y-p.y)<52){grab(p);return false}return p===guide||p.t<TUNE.power.stay});
+    const near=food.kind==='dog'?scoop(p):{x:food.x,y:food.y-6};if(p.t>.4&&!endT&&food.hp>0&&Math.hypot(near.x-p.x,near.y-p.y)<52){grab(p);return false}return p===guide||lesson||p.t<TUNE.power.stay});
   if(guide&&guide.t>10&&!held.size&&!keys.size)guide=null; // ignored: carry on, and show the helper again next time
   for(const j of jams)j.t+=dt;jams=jams.filter(j=>j.t<TUNE.power.jamTime);for(const m of slaps)m.t+=dt;slaps=slaps.filter(m=>m.t<.24);
 }
@@ -513,7 +513,8 @@ const lessons=()=>[
   {say:()=>['TAP THE ANT','TO SQUISH IT'],set:()=>add('ant',{x:W/2-70,y:-20,a:Math.PI/2}),done:()=>!bugs.length,point:()=>bugs[0]&&bugs[0].y>0&&bugs[0]},
   {say:()=>['DRAG YOUR SNACK','AWAY FROM THE BUGS'],set:()=>{const right=food.x<=W/2;lessonAnts(right?-1:1);return{x:right?W-80:80,y:food.y<H*.6?H*.74:H*.45}},
     done:()=>{if(!bugs.length)lessonAnts(lesson.who.x>W/2?-1:1);return Math.hypot(food.x-lesson.who.x,food.y-lesson.who.y)<46}},
-  {say:()=>['NOW SQUISH THEM ALL','BEFORE THEY BITE'],set:()=>{if(!bugs.length)lessonAnts(food.x>W/2?-1:1)},done:()=>!bugs.length,point:()=>bugs.find(b=>b.x>20&&b.x<W-20)}
+  {say:()=>['NOW SQUISH THEM ALL','BEFORE THEY BITE'],set:()=>{if(!bugs.length)lessonAnts(food.x>W/2?-1:1)},done:()=>!bugs.length,point:()=>bugs.find(b=>b.x>20&&b.x<W-20)},
+  {say:()=>['GRAB THE POWER-UP','DRAG YOUR SNACK ONTO IT'],yay:'FOIL BLOCKS '+TUNE.power.foilBites+' BITES!',set:()=>{const p={kind:'foil',x:food.x>W/2?84:W-84,y:food.y>H*.6?H*.42:H*.68,z:300,t:0,wait:0};drops.push(p);return p},done:()=>food.foil>0}
 ];
 function lessonBug(b,dt){const s=scoop(),d=Math.hypot(s.x-b.x,s.y-b.y);b.a=turn(b.a,Math.atan2(s.y-b.y,s.x-b.x),4*dt); // they creep up on the snack but never bite
   const v=b.x<30||b.x>W-30||b.y<270?130:26;if(d>96&&!bugs.some(o=>o!==b&&Math.hypot(o.x-b.x,o.y-b.y)<46&&Math.hypot(s.x-o.x,s.y-o.y)<d)){b.x+=Math.cos(b.a)*v*dt;b.y+=Math.sin(b.a)*v*dt}return true}
@@ -528,8 +529,8 @@ function endLesson(){const go=lesson.then;prog.taught=true;save();go()}
 function drawLesson(){
   const l=lesson,all=lessons(),s=all[l.n],y=cardY(),p=!l.ok&&l.t>.3&&s.point&&s.point();
   if(p){const tap=calm.matches?.5:(time*1.5)%1,b=calm.matches?0:Math.abs(Math.sin(tap*Math.PI))*13;if(tap<.5){cx.save();cx.globalAlpha=1-tap*2;cx.strokeStyle=WHITE;cx.lineWidth=5;cx.beginPath();cx.arc(p.x,p.y,20+tap*52,0,TAU);cx.stroke();cx.restore()}spr('hand',p.x+20,p.y+38+b,-.25,.62,7)}
-  if(l.n===1&&!l.ok&&l.t>.3)drawDrag(l.who);
-  const fit=(t,y,k,col)=>{const w=word(t,k,col).lw;say(t,W/2,y,w>326?k*326/w:k,col)},z=back(l.t/.22),[a,b]=l.ok?[l.n<all.length-1?'NICE!':'YOU GOT IT!']:s.say();
+  if(!l.ok&&l.t>.3){if(l.n===1)drawDrag(l.who);if(l.n===3)dragHand(l.who,l.who.x-food.x,l.who.y-food.y,9)}
+  const fit=(t,y,k,col)=>{const w=word(t,k,col).lw;say(t,W/2,y,w>326?k*326/w:k,col)},z=back(l.t/.22),[a,b]=l.ok?[s.yay||(l.n<all.length-1?'NICE!':'YOU GOT IT!')]:s.say();
   cx.save();cx.translate(W/2,y);cx.scale(z,z);cx.translate(-W/2,-y);cx.save();cx.shadowColor='rgba(11,31,46,.4)';cx.shadowBlur=8*S*DPR;cx.shadowOffsetY=5*S*DPR;path(cx,[[[19,y-52],[W-16,y-55],[W-20,y+53],[22,y+56]]]);cx.fillStyle=WHITE;cx.fill();cx.restore();
   if(b){fit(a,y-22,.38,INK);fit(b,y+14,.27,RED)}else fit(a,y-6,.5,'#2E9E57');
   if(all.length>1)for(let i=0;i<all.length;i++){path(cx,[starShape(W/2+(i-(all.length-1)/2)*22,y+39,i===l.n?9:7)]);cx.fillStyle=i<l.n||i===l.n&&l.ok?YEL:i===l.n?INK:'#D3CBE3';cx.fill()}cx.restore();
@@ -693,7 +694,7 @@ function draw(){
     path(cx,[p.map(([x,y])=>[x+(x-c.x)*.35,y+(y-c.y)*.12-1])]);cx.fillStyle='#A9E3D8';cx.fill();path(cx,[p]);cx.fillStyle='#12343A';cx.fill()}
   for(const j of jams){const left=TUNE.power.jamTime-j.t,k=TUNE.power.jamR/108*back(j.t/.25)*Math.min(1,.4+left*.6);cx.globalAlpha=Math.min(.92,left*1.2);spr('puddle',j.x,j.y,j.r0,k,0);cx.globalAlpha=1}
   const drawSplats=()=>{for(const s of splats){const a=s.t>1.6?1-(s.t-1.6)/.8:1,p=back(s.t/.16)*s.big,j=calm.matches?0:Math.exp(-s.t*13)*Math.cos(s.t*42);cx.globalAlpha=a;spr(s.burst,s.x,s.y,s.br,s.size*1.02,2,p,p);if(s.k)spr(s.k,s.x,s.y,s.rot,s.size*.98,2,1+j*.55,1-j*.38);cx.globalAlpha=1}};if(mode!=='title')drawSplats();
-  for(const p of drops){if(p.wait>0)continue;const end=p===guide?9:TUNE.power.stay-p.t;if(end<2.2&&(end*7|0)%2)continue;const k=.3*(1+p.z/420)*(p.t>.9?1+Math.sin(p.t*5)*.05:1);
+  for(const p of drops){if(p.wait>0)continue;const end=p===guide||lesson?9:TUNE.power.stay-p.t;if(end<2.2&&(end*7|0)%2)continue;const k=.3*(1+p.z/420)*(p.t>.9?1+Math.sin(p.t*5)*.05:1);
     if(p.t>.5){const t=(p.t*.9)%1;cx.save();cx.globalAlpha=(1-t)*.8;cx.strokeStyle=WHITE;cx.lineWidth=5;cx.beginPath();cx.arc(p.x,p.y,34+t*26,0,TAU);cx.stroke();cx.restore()}
     spr('pk'+p.kind,p.x,p.y-p.z*.5,Math.sin(p.t*3)*.08,k,4+p.z*.25)}
   const crawl=bugs.filter(b=>b.kind==='ant'),air=bugs.filter(b=>b.kind==='fly'||b.kind==='dra');
