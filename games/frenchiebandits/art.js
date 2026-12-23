@@ -144,6 +144,37 @@ window.makeArt = scale => {
   });
   draw('bunny', () => { for (const q of [-1, 1]) at(q * 25, 0, 1, 1, () => { g.rotate(q * .05); for (const e of [-1, 1]) { card([[e * 4, -18], [e * 3, -58], [e * 9, -72], [e * 16, -58], [e * 15, -16]], '#FF9DB8', 3); flat([[e * 7, -22], [e * 6, -54], [e * 9, -63], [e * 12.5, -54], [e * 12, -22]], '#FFE3EB'); } card([[-20, -14], [-10, -24], [10, -24], [20, -14], [23, 36], [12, 44], [-12, 44], [-23, 36]], '#FF9DB8', 4); for (const e of [-1, 1]) flat(round(e * 8, -4, 3.2, 4, 8), INK); flat(round(0, 5, 4.5, 3.4, 8), '#C93A66'); line([[-6, 12], [0, 16], [6, 12]], 2.6); }); });
 
+  /* ---------- bedtime: no masks, just nightcaps ---------- */
+  const sleepy = {0: ['dog0', '#6A4BD1', YEL], 1: ['dog1', '#FF7FA3', '#8C1F3B'], 2: ['dog2', '#39B8A6', YEL], 3: ['dog3', '#1F9BCB', '#FFF3DF'], zoom: ['zoom', YEL, '#6A4BD1'], chonk: ['chonk', '#6A4BD1', '#FF7FA3']};
+  function cap(c, trim) { // sits between the ears and flops to one side
+    card([[-23, -46], [-16, -68], [2, -84], [24, -82], [45, -64], [40, -58], [26, -66], [18, -60], [23, -45]], c, 2); flat([[-19, -60], [-14, -70], [21, -63], [18, -58], [20, -53]], trim);
+    card([[-27, -54], [26, -55], [27, -43], [-27, -42]], trim, 2); card(round(45, -58, 7.5), trim, 2);
+  }
+  function nap(x, y, k, col = INK) { line([[x - 8 * k, y - 2 * k], [x, y + 4 * k], [x + 8 * k, y - 2 * k]], 4 * k, col); }
+  function dozy(d, mood) { // 'beg' has big hopeful eyes, 'nap' is fast asleep
+    head(d, mood === 'nap' || mood === 'beg' ? 'plain' : mood);
+    for (const q of [-1, 1]) {
+      if (mood === 'nap') { flat(round(q * 22, -28, 12.5, 13, 14), d.c); nap(q * 22, -28, 1); }
+      if (mood === 'beg') { flat(round(q * 22, -28, 12.5, 13.3, 16), WHITE); flat(round(q * 22, -29, 9.3, 10, 14), INK); flat(round(q * 22 - 3, -33, 3.6, 3.8, 9), WHITE); flat(round(q * 22 + 4, -25, 1.9, 2, 7), WHITE); line([[q * 13, -45], [q * 25, -48 + 6]], 3, dark(d.c, .7)); }
+    }
+  }
+  for (const k in sleepy) {
+    const [n, c, trim] = sleepy[k], d = {...coats[n], mask: null};
+    for (const m of ['beg', 'nap', 'sad', 'happy']) draw('cap' + k + m, () => {
+      const b = d.fat ? 47 : 35; for (const x of [-b + 7, b - 24]) card(box(x, 30, 17, 16), dark(d.c, .85));
+      card(round(0, d.fat ? 16 : 14, b, d.fat ? 31 : 26), d.c); flat(round(0, 20, b * .6, d.fat ? 21 : 16), d.l);
+      at(0, -6, d.fat ? 1.14 : 1.1, 1, () => { dozy(d, m); cap(c, trim); });
+    });
+    draw('curl' + k, () => { // rolled up on the mattress
+      card(round(10, 14, 60, 31, 20), d.c, 4); card([[62, 6], [72, -2], [76, 8], [66, 18]], d.c, 2); flat(round(22, 24, 34, 15, 14), d.l);
+      at(-26, 24, .86, .86, () => { g.rotate(-.08); dozy(d, 'nap'); cap(c, trim); });
+    });
+  }
+  const bulb = c => { card(box(-9, -44, 18, 16, 1), '#3B3154', 2); card([[0, 36], [-34, 4], [-38, -14], [-27, -28], [-12, -28], [0, -16], [12, -28], [27, -28], [38, -14], [34, 4]], c, 4); };
+  draw('light', () => { flat(round(0, 0, 62, 60, 24), 'rgba(255,196,110,.22)'); flat(round(0, 0, 50, 48, 22), 'rgba(255,196,110,.28)'); bulb('#FF7FA3'); flat([[-24, -14], [-16, -22], [-10, -20], [-20, -4]], '#FFD6E1'); });
+  draw('lightoff', () => bulb('#5B6296'));
+  draw('zed', () => card([[-20, -22], [20, -22], [20, -11], [-2, 11], [20, 11], [20, 22], [-20, 22], [-20, 11], [2, -11], [-20, -11]], WHITE, 4));
+
   /* ---------- socks ---------- */
   const socks = [[RED, WHITE], [YEL, '#6A4BD1'], ['#39B8A6', WHITE], ['#FF7FA3', RED], ['#6A4BD1', YEL], ['#FFD84D', '#FFF3B8']];
   socks.forEach(([c, t], i) => {
