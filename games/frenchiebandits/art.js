@@ -165,9 +165,15 @@ window.makeArt = scale => {
       card(round(0, d.fat ? 16 : 14, b, d.fat ? 31 : 26), d.c); flat(round(0, 20, b * .6, d.fat ? 21 : 16), d.l);
       at(0, -6, d.fat ? 1.14 : 1.1, 1, () => { dozy(d, m); cap(c, trim); });
     });
-    draw('curl' + k, () => { // rolled up on the mattress
-      card(round(10, 14, 60, 31, 20), d.c, 4); card([[62, 6], [72, -2], [76, 8], [66, 18]], d.c, 2); flat(round(22, 24, 34, 15, 14), d.l);
-      at(-26, 24, .86, .86, () => { g.rotate(-.08); dozy(d, 'nap'); cap(c, trim); });
+    draw('curl' + k, () => { // the sploot: flat on the belly, legs straight out front and back
+      const far = dark(d.c, .8), h = d.fat ? 13 : 0, leg = (x, y, w, c, q) => { card(box(x, y, w, 12, 1), c, 2); card(round(x + (q > 0 ? w : 0), y + 6, 8.5, 8, 10), c === far ? far : d.l, 2); };
+      leg(40, 23, 32, far, 1); leg(-72, 23, 40, far, -1); // the far side
+      card([[-30, 18], [-8, 12 - h], [22, 10 - h], [44, 14 - h], [54, 24], [52, 36], [40, 43], [-30, 43]], d.c, 4); // flat as a pancake
+      card([[48, 19], [55, 9], [61, 14], [55, 25]], d.c, 2); // tail
+      leg(36, 32, 41, d.c, 1); card(round(36, 31, 15, 12, 14), d.c, 2); // a round thigh, with the leg kicked out behind
+      for (const [x, y] of [[74, 35], [74, 41], [80, 38]]) flat(round(x, y, 2.2, 2.2, 7), '#F7A6B5'); // toe beans
+      leg(-77, 32, 50, d.c, -1);
+      at(-23, 28, .78, .74, () => { g.rotate(-.06); dozy(d, 'nap'); cap(c, trim); }); // chin on the mattress
     });
   }
   const bulb = c => { card(box(-9, -44, 18, 16, 1), '#3B3154', 2); card([[0, 36], [-34, 4], [-38, -14], [-27, -28], [-12, -28], [0, -16], [12, -28], [27, -28], [38, -14], [34, 4]], c, 4); };

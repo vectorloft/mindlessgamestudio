@@ -1,5 +1,5 @@
 // Keeps the game playable with no internet. Newest version wins when online.
-const CACHE='frenchiebandits-5ad0746dee',FILES=["./","index.html","letters.js?v=58f22abf","art.js?v=a5fae43b","manifest.webmanifest","icons/icon-192.png","icons/apple-touch-icon.png"];
+const CACHE='frenchiebandits-cb129fa250',FILES=["./","index.html","letters.js?v=58f22abf","art.js?v=11a89798","manifest.webmanifest","icons/icon-192.png","icons/apple-touch-icon.png"];
 addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>skipWaiting())));
 addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('frenchiebandits-')&&n!==CACHE).map(n=>caches.delete(n)))).then(()=>clients.claim())));
 addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
