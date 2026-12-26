@@ -2,6 +2,6 @@
   "appId": "com.mindlessgamestudio.crumbbums",
   "appName": "Crumb Bums",
   "webDir": "www",
-  "backgroundColor": "#58B368",
+  "backgroundColor": "#F5F1E7",
   "ios": { "contentInset": "never", "scrollEnabled": false, "allowsLinkPreview": false }
 }

@@ -29,7 +29,7 @@ copy('node_modules/@capacitor/haptics/dist/plugin.js', 'www/haptics.js');
 for (const f of ['apple-touch-icon', 'icon-192', 'icon-512', 'icon-maskable-512']) copy(`icons/${f}.png`, `www/icons/${f}.png`);
 write('www/manifest.webmanifest', JSON.stringify({
   name: 'Crumb Bums', short_name: 'Crumb Bums', description: 'Squish the bugs. Save the snack.', id: './', start_url: './', scope: './',
-  display: 'fullscreen', display_override: ['fullscreen', 'standalone'], orientation: 'portrait', background_color: '#58B368', theme_color: '#58B368',
+  display: 'fullscreen', display_override: ['fullscreen', 'standalone'], orientation: 'portrait', background_color: '#F5F1E7', theme_color: '#58B368',
   icons: [{src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png'}, {src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png'}, {src: 'icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable'}]
 }, null, 1));
 const files = ['./', 'index.html', `assets.js?v=${v}`, 'capacitor.js', 'haptics.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png'];
