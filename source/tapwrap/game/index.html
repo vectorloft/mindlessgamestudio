@@ -160,7 +160,7 @@ const TUNE={
   ice:{push:235,drag:1.15,grip:2.1},                         // Snow Day: how hard a tap shoves a toy on the pond, how fast it slows down, and how well feet grip
   snowball:{r:78,melt:6.5,most:4,wipe:30},                  // how big a splat is, seconds before it melts by itself, how many at once, and how wide a finger wipes
   wind:{every:[3.6,5],lasts:1.6,push:105},
-  tricks:{wait:.16,penguin:{for:.5,speed:430,lean:1.3},jack:{for:.7},robot:{for:.42,speed:520,lean:.22},teddy:{for:2.3,speed:150},car:{for:1.5,r:50,turns:2.2}},
+  tricks:{wait:.16,penguin:{for:.6,speed:430,lean:1.3},jack:{for:.7},robot:{for:.42,speed:520,lean:.22},teddy:{for:2.3,speed:150},car:{for:1.5,r:50,turns:2.2}},
   // taps: how many to wrap it. speed: in points a second; the screen is 390 wide
   toys:{
     duck:{name:'DUCK',taps:3,speed:46},                     // waddles straight for the door. Trick: drops ducklings
@@ -173,7 +173,7 @@ const TUNE={
     wagon:{name:'WAGON',taps:2,speed:40},
     jack:{name:'JACK',taps:3,speed:0,wait:1.05,leap:92},    // sits still, then springs forward. Trick: boings right across the room
     nut:{name:'NUTCRACKER',taps:24,boss:true,stun:.1,speed:30,size:1.6,wriggle:2.6,stomp:4.4,roarR:150,points:1000}, // the boss: too big for the door
-    penguin:{name:'PENGUIN',taps:3,speed:40,waddle:1,slide:330,belly:.75},  // waddles, then slides on its belly. Trick: slides right across the pond
+    penguin:{name:'PENGUIN',taps:3,speed:40,waddle:1,slide:330,belly:1,crouch:.18},  // waddles, then slides on its belly. Trick: slides right across the pond
     snowkid:{name:'SNOWMAN',taps:3,speed:36,throws:3.4},     // stops to throw snowballs at the screen. Trick: throws one right back
     snowman:{name:'BIG SNOWMAN',taps:24,boss:true,stun:.1,speed:27,size:1.6,wriggle:2.8,stomp:5,roarR:150,points:1000} // the second boss: two snowballs at a time
   },
@@ -418,8 +418,9 @@ function moveToy(t,dt){
   if(t.kind==='jack'){t.clock+=dt;const L=.42;if(t.clock>q.wait/bright()&&!t.leap){t.leap={k:0,x0:t.x,y0:t.y,a:to+rnd(-.6,.6)*Math.min(1,d/200),d:Math.min(d,q.leap*TUNE.slow[on])};SND.boing()}
     if(t.leap){const l=t.leap;l.k=Math.min(1,l.k+dt/L);t.x=l.x0+Math.cos(l.a)*l.d*l.k;t.y=l.y0+Math.sin(l.a)*l.d*l.k;t.z=Math.sin(l.k*Math.PI)*46;t.dir=Math.cos(l.a)<0?-1:1;if(l.k>=1){t.leap=null;t.z=0;t.clock=0;t.pop=1;SND.land()}}}
   else if(t.kind==='penguin'){const b=t.belly;t.clock+=dt;
-    if(b){b.k+=dt/q.belly;const s=q.slide*(1-b.k*.8)*TUNE.slow[on]*bright();t.x+=Math.cos(b.a)*s*dt;t.y+=Math.sin(b.a)*s*dt;t.lean=t.dir*1.3*Math.min(1,b.k*6,(1-b.k)*6);if(b.k>=1){t.belly=null;t.lean=0;t.clock=0;t.vx=t.vy=0}}
-    else if(t.clock>q.waddle/bright()&&!riderOf(t)){t.belly={k:0,a:to+rnd(-.65,.65)*Math.min(1,d/220)};t.dir=Math.cos(t.belly.a)<0?-1:1;SND.slide()}
+    if(b){b.k+=dt/q.belly;const k=(b.k-q.crouch)/(1-q.crouch);if(k>0){if(!b.off){b.off=true;SND.slide()} // crouch, dive, then glide to a stop
+        const s=q.slide*Math.min(1,k*6)*(1-ease01(k)*.86)*TUNE.slow[on]*bright();t.vx=Math.cos(b.a)*s;t.vy=Math.sin(b.a)*s;t.x+=t.vx*dt;t.y+=t.vy*dt;if(Math.random()<dt*14)puff(t.x-Math.cos(b.a)*34,t.y+30-Math.sin(b.a)*20)}if(b.k>=1){t.belly=null;t.clock=0}}
+    else if(t.clock>q.waddle/bright()&&!riderOf(t)){t.belly={k:0,a:to+rnd(-.65,.65)*Math.min(1,d/220)};t.dir=Math.cos(t.belly.a)<0?-1:1}
     else go(t,to+Math.sin(t.t*2)*.5,v,dt)}
   else if(t.kind==='snowkid'){t.roarT-=dt;t.wind=t.roarT<.5&&!on&&!riderOf(t);if(t.roarT<=0){t.roarT=q.throws;if(t.wind)throwSnow(t);t.wind=false}if(t.wind)return true;go(t,to+Math.sin(t.t*1.3)*.6*Math.min(1,d/220),v,dt)}
   else if(t.kind==='teddy'&&LEVELS[level].helpers&&!on&&!riderOf(t)&&help(t,v,dt)){}
@@ -461,7 +462,7 @@ function doTrick(t,dt){
     if(c.kind==='teddy'){const R=onRug(t.x,t.y);c.hop={x0:t.x,y0:t.y,...R};SND.rustle()}
     if(c.kind==='car'){c.cx=clamp(t.x,EDGE+q.r,W-EDGE-q.r);c.cy=clamp(t.y,190,H-170);c.x0=t.x-c.cx;c.y0=t.y-c.cy;c.a=rnd(0,TAU);SND.skid()}}
   c.k+=dt;
-  if(q.speed&&q.lean){const dx=c.x-t.x,dy=c.y-t.y,d=Math.hypot(dx,dy);t.dir=dx<0?-1:1;const m=Math.min(d,q.speed*dt);if(d>1){t.x+=dx/d*m;t.y+=dy/d*m}t.lean=t.dir*q.lean;if(Math.random()<dt*30)puff(t.x-t.dir*26,t.y+34);if(d<3||c.k>q.for*1.5){t.trick=null;t.lean=0;t.stun=.25}}
+  if(q.speed&&q.lean){const dx=c.x-t.x,dy=c.y-t.y,d=Math.hypot(dx,dy);t.dir=dx<0?-1:1;const m=Math.min(d,(c.kind==='penguin'?clamp(d*5,70,q.speed):q.speed)*dt);if(d>1){t.x+=dx/d*m;t.y+=dy/d*m}t.lean=t.dir*q.lean;if(Math.random()<dt*30)puff(t.x-t.dir*26,t.y+34);if(d<3||c.k>q.for*1.5){t.trick=null;t.lean=0;t.stun=.25}}
   if(c.kind==='jack'){const k=Math.min(1,c.k/q.for);t.x=c.x0+(c.x-c.x0)*k;t.y=c.y0+(c.y-c.y0)*k;t.z=Math.sin(k*Math.PI)*110;t.dir=c.x<c.x0?-1:1;t.lean=k*TAU*t.dir;if(k>=1){t.trick=null;t.z=0;t.lean=0;t.stun=.3;t.pop=1;SND.land()}}
   if(c.kind==='car'){const a=c.a+c.k/q.for*q.turns*TAU,r=q.r*Math.min(1,c.k*5),h=Math.max(0,1-c.k*5);t.x=c.cx+c.x0*h+Math.cos(a)*r;t.y=c.cy+c.y0*h+Math.sin(a)*r*.62;t.dir=Math.sin(a)>0?-1:1;t.lean=Math.cos(a)*.16;if(Math.random()<dt*26)puff(t.x-t.dir*34,t.y+30);if(c.k>q.for){t.trick=null;t.lean=0;t.stun=.3;t.clock=0}}
   if(c.kind==='teddy'){
@@ -482,7 +483,7 @@ function freeSlot(){const used=new Set([...pile.map(p=>p.slot),...toys.filter(t=
 function tapToy(t){
   shine(t.x,t.y,t);if(hiding(t)){popOut(t,true);return}
   if(riderOf(t)){let top=t;while(riderOf(top))top=riderOf(top);rootOf(t).pop=1;SND.miss();popUp({s:'TOP FIRST!',x:top.x,y:top.y-58,t:0,m:1,col:WHITE});return}
-  if(t.leap){t.leap=null;t.z=0}if(t.belly){t.belly=null;t.lean=0}if(!t.ride&&!t.front&&slippery(t))shove(t);if(t.ride)rootOf(t).stun=Math.max(rootOf(t).stun,.3);
+  if(t.leap){t.leap=null;t.z=0}t.belly=null;if(!t.ride&&!t.front&&slippery(t))shove(t);if(t.ride)rootOf(t).stun=Math.max(rootOf(t).stun,.3);
   const before=wearing(t);t.taps++;t.stun=T(t).stun||TUNE.stun;t.since=0;t.pop=1;if(!T(t).boss)t.wind=false;t.clock=0;t.revved=false;if(t.taps===1){t.first=time;if(!t.tricked)startTrick(t)}const on=wearing(t);score+=TUNE.points.tap;
   const cols=[IM.papers[t.paper][0],IM.papers[t.paper][2]];
   if(on<3){on===1?SND.paper():SND.tape();buzz(0);scraps(t.x,t.y+10,on===1?cols:['#FFF6D8',cols[0]],on===before?4:7,130);
@@ -738,7 +739,7 @@ function step(dt){
   kick=Math.max(0,kick-dt*3.2);flap=Math.max(0,flap-dt*1.6);heartPop=Math.max(0,heartPop-dt*2);wiggle=Math.max(0,wiggle-dt*1.8);
   if(mode==='play')direct(dt);
   if(mode==='title'&&!toys.length&&time>nextTitleToy){const d=Math.random()<.5?1:-1;const t=toy(pick(['duck','robot','teddy','car','dino']),{x:d>0?-60:W+60,y:H*.62,dir:d});t.title=true;nextTitleToy=time+1}
-  toys=toys.filter(t=>{if(!t.title||t.state!=='run')return moveToy(t,t.state==='fly'&&t.title?dt*1.4:dt);t.t+=dt;t.pop=Math.max(0,t.pop-dt*4);t.stun-=dt;if(t.stun<=0){t.x+=t.dir*70*TUNE.slow[wearing(t)]*dt;t.walk=(t.walk||0)+70*dt}return t.x>-70&&t.x<W+70});
+  toys=toys.filter(t=>{if(!t.title||t.state!=='run'){const stay=moveToy(t,t.state==='fly'&&t.title?dt*1.4:dt);if(t.kind==='penguin')pose(t,dt);return stay}t.t+=dt;t.pop=Math.max(0,t.pop-dt*4);t.stun-=dt;if(t.stun<=0){t.x+=t.dir*70*TUNE.slow[wearing(t)]*dt;t.walk=(t.walk||0)+70*dt}return t.x>-70&&t.x<W+70});
   if(mode==='title')pile=[];if(cat)moveCat(dt);
   if(dark)dark=Math.min(1,dark+dt*3);if(endT)dark=Math.max(0,dark-dt*5);for(const l of lights){l.t+=dt;if(l.on&&l.on.state==='run'){l.x=l.on.x;l.y=l.on.y-(l.on.z||0)}}lights=lights.filter(l=>l.t<TUNE.dark.time);
   if(room().ice&&mode==='play'){moveSnow(dt);gust.drift+=blow()*420*dt}moveBits(dt);for(const p of pile)p.pop=Math.max(0,p.pop-dt*4);for(const p of pops)p.t+=dt;pops=pops.filter(p=>p.t<.85);for(const l of lost)l.t+=dt;lost=lost.filter(l=>l.t<.9);for(const m of marks)m.t+=dt;marks=marks.filter(m=>m.t<.35);for(const m of rings)m.t+=dt;rings=rings.filter(m=>m.t<.35);
@@ -751,6 +752,25 @@ function drawLump(t){ // a teddy on the move under the rug
   for(const x of[-17,19]){ear(x,-27,12,L[1]);ear(x,-30,12,L[0])}
   const top=[[-47,20],[-36,-14],[-12,-35],[20,-34],[41,-12],[48,20],[0,26]];poly(cx,top.map(([x,y])=>[x,y+7]),L[1]);poly(cx,top,L[0]);poly(cx,[[-33,-8],[-12,-27],[14,-27],[-8,-19]],L[2]);cx.restore()}
 const WHEELS={car:1,engine:1,wagon:1}; // these roll along, and their faces are low down
+/* ---------- the penguin moves in pieces. pose() eases it from one pose to the next, so nothing snaps ----------
+   prone: 0 standing, 1 on its belly. squat: ready to dive. gait: how much it waddles. flail: arms out for balance on the ice */
+function pose(t,dt){
+  const p=t.pose||(t.pose={prone:0,squat:0,gait:0,flail:0,pitch:0,face:t.dir,step:0,x:t.x,y:t.y,walk:0}),to=(k,v,rate)=>p[k]+=(v-p[k])*(1-Math.exp(-rate*dt)),vx=(t.x-p.x)/dt,vy=(t.y-p.y)/dt,v=Math.hypot(vx,vy),walked=(t.walk||0)-p.walk;p.x=t.x;p.y=t.y;p.walk=t.walk||0;
+  const q=TUNE.toys.penguin,dive=t.trick?t.trick.on:t.belly&&t.belly.k>q.crouch,down=dive&&(t.trick||t.belly.k<.86);
+  to('prone',down?1:0,down?13:9);to('squat',t.trick&&!t.trick.on||t.belly&&!dive?1:0,20);to('gait',walked>0&&!dive?1:0,8);to('flail',!t.trick&&!t.belly&&t.stun>0&&v>45?1:0,10);to('face',t.dir,16);
+  if(down&&v>40)to('pitch',clamp(Math.atan2(vy,Math.abs(vx)),-.65,.5),12);p.step+=walked/6.5}
+function drawPenguin(t,x,y,s,on,sx,sy){
+  const p=t.pose||{prone:0,squat:0,gait:0,flail:0,pitch:0,face:t.dir,step:0},mad=on?'Mad':'',k=p.prone,flat=k>.5,a=Math.sin(p.step),rock=a*.13*p.gait+Math.sin(t.t*17)*.1*p.flail,hop=Math.sin(k*Math.PI)*13,face=Math.abs(p.face)<.3?(p.face<0?-.3:.3):p.face;
+  cx.save();cx.translate(x,y-hop);cx.scale(face*Math.abs(sx)*s,sy*s);if(t.ride)cx.rotate((t.lean||0)*t.dir);
+  if(on===2){cx.translate(0,44);cx.rotate(rock);cx.scale(1+p.squat*.1,1-p.squat*.16);cx.translate(0,-44-Math.abs(a)*7*p.gait);spr('taped'+t.paper,0,0,1,k*(1.25+p.pitch*.6))}
+  else if(flat){const g=Math.sin(t.t*13)*.05*k;cx.rotate(p.pitch*k-(1-k)*1.1+g);cx.scale(1+k*.05,1-k*.03);spr('penguinSlide'+mad,0,0,1);if(on===1)spr('half'+t.paper,-6,19,1,Math.PI/2,.62,.8);spr('penguinWing',-12,10,1,.75+Math.sin(t.t*13+1)*.16+(1-k)*1.2,1,.95)} // wings swept back
+  else{
+    cx.rotate(k*1.3);const up=p.flail*(1.5+Math.sin(t.t*24)*.35)+p.squat*.9+k*1.8,lift=n=>Math.max(0,n*a)*8*p.gait,swing=.1+.16*p.gait;
+    spr('penguinFoot',-14,42-lift(1),1,lift(1)*-.03);spr('penguinFoot',16,42-lift(-1),1,lift(-1)*.03);
+    cx.translate(a*2.5*p.gait,42);cx.rotate(rock);cx.scale(1+p.squat*.1,1-p.squat*.17+Math.sin(t.t*3)*.012);cx.translate(0,-42);
+    for(const d of[-1,1])spr('penguinWing',d*30,-8,1,-d*(up+swing*(1+d*a)),d,1);
+    spr('penguinBody'+mad,0,0,1);if(on===1)spr('half'+t.paper,0,0,1)}
+  cx.restore()}
 function drawToy(t){
   if(hiding(t)){drawLump(t);return}const skin=t.kind==='duckling'?'duck':t.kind;
   const s=TUNE.size*(T(t).size||1),on=wearing(t),pop=Math.sin(t.pop*Math.PI)*.16,shadow=(y,k=1)=>{cx.save();cx.globalAlpha*=.2;cx.fillStyle='#0B1F2E';cx.beginPath();cx.ellipse(t.x+3,y+44*s,40*s*k,9*s*k,0,0,TAU);cx.fill();cx.restore()};
@@ -759,6 +779,7 @@ function drawToy(t){
   const moving=t.stun<=0&&!t.ride&&t.kind!=='jack',walk=(t.walk||0)/(WHEELS[t.kind]?60:t.kind==='duckling'?9:15),hop=moving&&!WHEELS[t.kind]?Math.abs(Math.sin(walk))*(on===2?9:5):0,tilt=moving&&!WHEELS[t.kind]?Math.sin(walk)*(on===2?.13:.08):0;
   let x=t.x,y=t.y-hop-(t.trick&&t.trick.z||t.z||0);if(t.trick&&t.trick.kind==='robot'&&t.trick.on)for(const i of[-1,0,1]){const l=i?44:70;poly(cx,[[x-t.dir*34,y+i*17-3],[x-t.dir*(34+l),y+i*17],[x-t.dir*34,y+i*17+3]],'rgba(255,255,255,.75)')}const lim=T(t).wriggle||TUNE.wriggle,shake=on&&lim-t.since<.75||t.wind||t.kind==='car'&&t.revved&&t.stun<=0;if(shake&&!calm.matches){x+=rnd(-2,2);y+=rnd(-1.2,1.2)}
   if(!t.ride)shadow(t.y,1-hop*.02);if(t.front&&t.front.state==='run'){cx.strokeStyle=INK;cx.lineWidth=5;cx.beginPath();cx.moveTo(t.x,t.y+20);cx.lineTo(t.front.x,t.front.y+20);cx.stroke()}const sx=t.dir*(1+pop),sy=1-pop+(t.wind?.06:0);
+  if(t.kind==='penguin'){drawPenguin(t,x,t.y-(t.z||0),s,on,sx,sy);return}
   if(on===2)spr('taped'+t.paper,x,y,s,tilt+(t.lean||0),sx,sy);else{spr(skin+(on||t.wind?'Mad':''),x,y,s,tilt+(t.lean||0),sx,sy);if(on===1){const k=WHEELS[t.kind]?.62:1;spr('half'+t.paper,x,y+46*s*(1-k),s,tilt+(t.lean||0),sx,sy*k)}}
 }
 function drawDark(){ // a sheet of night with a hole for each light, then eyes for everyone still in it

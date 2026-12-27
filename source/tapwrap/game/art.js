@@ -88,12 +88,8 @@ window.makeArt = scale => {
       card(round(0, -44, 26, 22), '#FFE3C4'); eyes(0, -48, 11, 8.5, .6, .2, '#F2BE8E', m); card(round(0, -37, 5, 5, 9), RED, 1); flat([[-12, -31], [12, -32], [6, -26], [-6, -26]], INK);
     },
     penguin(m) {
-      card(round(-14, 42, 14, 7), ORG); card(round(16, 42, 14, 7), ORG);
-      card([[-30, -8], [-50, 18], [-44, 26], [-26, 14]], '#2E3A66'); card([[30, -8], [50, 18], [44, 26], [26, 14]], '#2E3A66');
-      card(round(0, 0, 33, 41, 20), '#3B4A80'); card(round(4, 12, 23, 27, 18), WHITE, 0);
-      card(round(-6, -22, 13, 13, 14), WHITE, 0); card(round(14, -22, 13, 13, 14), WHITE, 0);
-      eyes(4, -23, 10, 8.5, .6, .15, '#3B4A80', m); card([[-2, -14], [24, -9], [0, -3]], ORG, 2);
-      card([[-30, 0], [31, -3], [32, 8], [-30, 11]], RED, 2); card([[-24, 6], [-10, 6], [-12, 28], [-25, 27]], RED, 2);
+      for (const d of [-1, 1]) { at(d < 0 ? -14 : 16, 42, 1, penguinFoot); at(d * 30, -8, d, penguinWing); }
+      penguinBody(m);
     },
     snowkid(m) {
       const s = '#F4FAFE';
@@ -124,6 +120,26 @@ window.makeArt = scale => {
       for (const x of [-7, 0, 7]) flat(box(x - .8, -27, 1.6, 9, 0), INK); card([[-16, -17], [16, -17], [0, -4]], WHITE, 1);
     }
   };
+  /* ---------- the penguin in pieces, so it can waddle, flap, dive and slide ---------- */
+  function at(x, y, flip, fn) { g.save(); g.translate(x, y); g.scale(flip, 1); fn(); g.restore(); }
+  function penguinFoot() { card(round(0, 0, 14, 7), ORG); }
+  function penguinWing() { card([[-3, -3], [5, -4], [21, 25], [14, 34], [-4, 22]], '#2E3A66'); } // hinged at the shoulder
+  function penguinBody(m) {
+    card(round(0, 0, 33, 41, 20), '#3B4A80'); card(round(4, 12, 23, 27, 18), WHITE, 0);
+    card(round(-6, -22, 13, 13, 14), WHITE, 0); card(round(14, -22, 13, 13, 14), WHITE, 0);
+    eyes(4, -23, 10, 8.5, .6, .15, '#3B4A80', m); card([[-2, -14], [24, -9], [0, -3]], ORG, 2);
+    card([[-30, 0], [31, -3], [32, 8], [-30, 11]], RED, 2); card([[-24, 6], [-10, 6], [-12, 28], [-25, 27]], RED, 2);
+  }
+  function penguinSlide(m) { // flat on its belly, heading right, chin up
+    card(round(-49, 26, 13, 6), ORG, 2); card(round(-45, 35, 13, 6), ORG, 2);
+    card(round(-7, 20, 44, 23, 22), '#3B4A80'); card(round(0, 31, 34, 11, 18), WHITE, 0);
+    card(round(28, -2, 25, 24, 18), '#3B4A80'); card(round(24, -5, 12, 12, 14), WHITE, 0); card(round(42, -5, 11, 12, 14), WHITE, 0);
+    eyes(34, -6, 9, 8, .7, .1, '#3B4A80', m); card([[36, 3], [66, 7], [37, 14]], ORG, 2);
+    card([[-46, 0], [-20, 3], [-18, 12], [-49, 13]], RED, 2); card([[-22, 1], [6, 12], [22, 19], [18, 28], [-2, 24], [-24, 12]], RED, 2);
+  }
+  draw('penguinFoot', penguinFoot); draw('penguinWing', penguinWing);
+  for (const m of [false, true]) { draw('penguinBody' + (m ? 'Mad' : ''), () => penguinBody(m)); draw('penguinSlide' + (m ? 'Mad' : ''), () => penguinSlide(m)); }
+
   for (const k in toys) { draw(k, () => toys[k](false)); draw(k + 'Mad', () => toys[k](true)); }
 
   /* ---------- the cat ---------- */
