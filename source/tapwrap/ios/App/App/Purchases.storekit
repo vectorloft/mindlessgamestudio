@@ -1,0 +1,33 @@
+{
+  "identifier" : "7D31E8A4",
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
+    {
+      "displayPrice" : "2.99",
+      "familyShareable" : true,
+      "internalID" : "6C48B2F5",
+      "localizations" : [
+        {
+          "description" : "Unlock 14 more levels in all three rooms.",
+          "displayName" : "All the Levels",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.mindlessgamestudio.tapwrap.alllevels",
+      "referenceName" : "All the Levels",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : {
+
+  },
+  "subscriptionGroups" : [
+
+  ],
+  "version" : {
+    "major" : 3,
+    "minor" : 0
+  }
+}

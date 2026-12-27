@@ -1,0 +1,7 @@
+{
+  "appId": "com.mindlessgamestudio.tapwrap",
+  "appName": "Tap Wrap",
+  "webDir": "www",
+  "backgroundColor": "#F5F1E7",
+  "ios": { "contentInset": "never", "scrollEnabled": false, "allowsLinkPreview": false }
+}

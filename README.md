@@ -12,7 +12,7 @@ The studio website and its games. It's plain HTML, CSS and JavaScript, so it run
 | `games/hugthegrumps/` | Hug the Grumps, ready to play |
 | `games/frenchiebandits/` | Frenchie Bandits, ready to play |
 | `source/crumbbums/` | Crumb Bums source code and iPhone project |
-| `source/tapwrap/` | Tap Wrap source code |
+| `source/tapwrap/` | Tap Wrap source code and iPhone project |
 | `source/hugthegrumps/` | Hug the Grumps source code |
 | `source/frenchiebandits/` | Frenchie Bandits source code and iPhone project |
 
@@ -43,10 +43,12 @@ Edit the files in `source/crumbbums/game/`, not the ones in `games/crumbbums/`, 
 
 ## Change Tap Wrap
 
-Edit the files in `source/tapwrap/game/`. Levels and speeds are at the top of the script in `index.html`, and the drawings are in `art.js`. There's nothing to install:
+Edit the files in `source/tapwrap/game/`. Levels and speeds are at the top of the script in `index.html`, and the drawings are in `art.js`. There's nothing to install for the website version:
 
     cd source/tapwrap
     node build.mjs   # updates games/tapwrap/
+
+The iPhone app gives away level 1 and sells the rest in one purchase, `com.mindlessgamestudio.tapwrap.alllevels`. The website never locks them. The settings are in `SHOP` in `index.html`; `free` is how many levels come free.
 
 ## Change Hug the Grumps
 
@@ -78,6 +80,15 @@ Every game opens with a short practice the first time someone plays, and the `?`
     npm run open
 
 Press Play with the phone plugged in. Runs from Xcode use a pretend store (`ios/App/App/Purchases.storekit`), so buying is free and needs nothing set up with Apple. To lock the stages again, refund the purchase in **Debug > StoreKit > Manage Transactions**. TestFlight and the App Store use the purchase in App Store Connect instead.
+
+## Open Tap Wrap on an iPhone with Xcode
+
+This works the same way as Frenchie Bandits, pretend store included, in `source/tapwrap/`:
+
+    cd source/tapwrap
+    npm install
+    npm run sync
+    npm run open
 
 ## Open Crumb Bums on an iPhone with Xcode
 
