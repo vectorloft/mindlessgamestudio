@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Tap Wrap</title>
-<meta name="claude:search" content="Tap Wrap is a Christmas arcade game made of cut paper. Runaway toys dash for the pet door, and players tap each one three times to add paper, tape and a bow before it escapes. It has twenty levels in a living room, a kitchen where toys team up in towers and trains, a bedroom with the lights out, and a frozen pond where toys slide and snowballs have to be wiped off the screen, plus a cat that should not be wrapped, Nutcracker and snowman bosses, stars, hearts and combos. It opens with a short Mindless Game Studio loading screen. Similar to a tap-to-catch or whack-a-mole game.">
+<meta name="claude:search" content="Tap Wrap is a Christmas arcade game made of cut paper. Runaway toys dash for the pet door, and players tap each one three times to add paper, tape and a bow before it escapes. It has twenty-five levels in a living room, a kitchen where toys team up in towers and trains, a bedroom with the lights out, a frozen pond where toys slide and snowballs have to be wiped off the screen, and a toy workshop where conveyor belts carry the toys along and switch direction, plus a cat that should not be wrapped, Nutcracker, snowman and runaway sleigh bosses, stars, hearts and combos. It opens with a short Mindless Game Studio loading screen. Similar to a tap-to-catch or whack-a-mole game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -137,7 +137,7 @@ const intro=(()=>{
   <p class="sr" id="say" role="status"></p>
 </main>
 <script src="letters.js?v=e2b28de8"></script>
-<script src="art.js?v=3d587789"></script>
+<script src="art.js?v=ee8a90b0"></script>
 <script>
 {
 'use strict';
@@ -168,7 +168,8 @@ const TUNE={
   ice:{push:235,drag:1.15,grip:2.1},                         // Snow Day: how hard a tap shoves a toy on the pond, how fast it slows down, and how well feet grip
   snowball:{r:78,melt:6.5,most:4,wipe:30},                  // how big a splat is, seconds before it melts by itself, how many at once, and how wide a finger wipes
   wind:{every:[3.6,5],lasts:1.6,push:105},
-  tricks:{wait:.16,penguin:{for:.6,speed:430,lean:1.3},jack:{for:.7},robot:{for:.42,speed:520,lean:.22},teddy:{for:2.3,speed:150},car:{for:1.5,r:50,turns:2.2}},
+  belts:{half:44,ease:4,warn:1.1,rush:2.1,rushFor:2.6,rushEvery:8.5}, // Workshop: half a belt's height, how quickly it changes speed, seconds of warning before it turns, and the speed-ups
+  tricks:{wait:.16,mouse:{for:1.25,r:62},penguin:{for:.6,speed:430,lean:1.3},jack:{for:.7},robot:{for:.42,speed:520,lean:.22},teddy:{for:2.3,speed:150},car:{for:1.5,r:50,turns:2.2}},
   // taps: how many to wrap it. speed: in points a second; the screen is 390 wide
   toys:{
     duck:{name:'DUCK',taps:3,speed:46},                     // waddles straight for the door. Trick: drops ducklings
@@ -183,7 +184,9 @@ const TUNE={
     nut:{name:'NUTCRACKER',taps:24,boss:true,stun:.1,speed:30,size:1.6,wriggle:2.6,stomp:4.4,roarR:150,points:1000}, // the boss: too big for the door
     penguin:{name:'PENGUIN',taps:3,speed:40,waddle:1,slide:330,belly:1,crouch:.18},  // waddles, then slides on its belly. Trick: slides right across the pond
     snowkid:{name:'SNOWMAN',taps:3,speed:36,throws:3.4},     // stops to throw snowballs at the screen. Trick: throws one right back
-    snowman:{name:'BIG SNOWMAN',taps:24,boss:true,stun:.1,speed:27,size:1.6,wriggle:2.8,stomp:5,roarR:150,points:1000} // the second boss: two snowballs at a time
+    snowman:{name:'BIG SNOWMAN',taps:24,boss:true,stun:.1,speed:27,size:1.6,wriggle:2.8,stomp:5,roarR:150,points:1000}, // the second boss: two snowballs at a time
+    mouse:{name:'MOUSE',taps:3,speed:205,wind:.75,run:1.15}, // winds up its key, then scurries until it runs down. Trick: a figure eight
+    sleigh:{name:'SLEIGH',taps:24,boss:true,stun:.08,speed:128,size:1.5,wriggle:2.8,rise:66,drops:4.6,points:1000} // the third boss: back and forth, a little higher each time, and toys fall off
   },
   cat:{speed:62,sulk:1.25,tapR:30}
 };
@@ -215,7 +218,13 @@ const LEVELS=[
   {speed:1.05,meet:'PENGUINS',who:'penguin',ducklings:1,waves:[{penguin:1,wait:10},{penguin:2,wait:11},{penguin:2,duck:1,cat:1,wait:12},{penguin:2,robot:2,wait:13},{penguin:3,teddy:2,wait:18}]},
   {speed:1,meet:'SNOWBALL FIGHT',who:'snowkid',ducklings:1,waves:[{snowkid:1,wait:11},{snowkid:1,duck:2,wait:12},{penguin:2,snowkid:1,cat:1,wait:13},{snowkid:2,robot:1,wait:13},{snowkid:2,penguin:2,car:1,wait:20}]},
   {speed:1,meet:'WINDY DAY',who:'jack',ducklings:1,wind:true,waves:[{duck:2,robot:1,wait:12},{penguin:3,wait:12},{jack:2,snowkid:1,cat:1,wait:13},{train:2,penguin:1,wait:15},{towers:[['car','duck']],snowkid:1,penguin:2,wait:20}]},
-  {speed:1,meet:'THE BIG SNOWMAN',who:'snowman',ducklings:1,waves:[{penguin:2,snowkid:1,wait:12},{towers:[['robot','duck']],car:1,cat:1,wait:13},{snowman:1,wait:8},{penguin:1,duck:1,wait:12},{snowkid:1,wait:12},{penguin:2,wait:30}]}
+  {speed:1,meet:'THE BIG SNOWMAN',who:'snowman',ducklings:1,waves:[{penguin:2,snowkid:1,wait:12},{towers:[['robot','duck']],car:1,cat:1,wait:13},{snowman:1,wait:8},{penguin:1,duck:1,wait:12},{snowkid:1,wait:12},{penguin:2,wait:30}]},
+  // the workshop: belts carry everybody along. v: how fast. flip: seconds between turns. rush: they speed up now and then
+  {speed:1,meet:'RUSH HOUR',who:'belt',ducklings:1,belts:{v:62},waves:[{duck:2,wait:12},{robot:2,duck:1,wait:12},{car:2,teddy:1,wait:12},{duck:2,robot:2,cat:1,wait:13},{car:2,robot:2,duck:1,wait:18}]},
+  {speed:1,meet:'WIND-UP MICE',who:'mouse',ducklings:1,belts:{v:62},waves:[{mouse:1,wait:10},{mouse:2,wait:11},{mouse:2,duck:1,cat:1,wait:12},{mouse:2,teddy:2,wait:13},{mouse:3,robot:2,wait:18}]},
+  {speed:1.08,meet:'SWITCHEROO',who:['car','mouse'],ducklings:1,belts:{v:85,flip:4.2},waves:[{robot:2,duck:1,wait:12},{mouse:2,car:1,wait:12},{towers:[['robot','duck']],duck:1,cat:1,wait:13},{jack:2,mouse:1,wait:13},{towers:[['car','mouse']],mouse:2,robot:1,wait:19}]},
+  {speed:1.15,meet:'FULL SPEED',who:'engine',ducklings:2,belts:{v:80,flip:5,rush:true},waves:[{duck:2,mouse:1,wait:12},{train:2,mouse:1,wait:12},{mouse:2,jack:1,robot:1,cat:1,wait:13},{towers:[['teddy','robot','duck']],mouse:2,wait:14},{train:3,mouse:2,car:1,wait:21}]},
+  {speed:1,meet:'RUNAWAY SLEIGH',who:'sleigh',ducklings:1,belts:{v:70,flip:5},waves:[{mouse:2,duck:1,wait:12},{towers:[['robot','duck']],car:1,cat:1,wait:13},{sleigh:1,wait:9},{mouse:1,duck:1,wait:12},{robot:1,wait:12},{mouse:2,wait:30}]}
 ];
 
 /* ---------- rooms: five levels each ----------
@@ -224,7 +233,8 @@ const ROOMS=[
   {name:'LIVING ROOM',floor:'#2C8C86',line:'#1F736E',wall:'#F4D9A8',rug:['#FFF3DF','#D93A55','#FFF3DF','#E65069'],lump:['#F0788C','#A92340','#FBAFBB'],tiles:[BLUE,ORANGE,PURPLE,'#2C8C86',INK]},
   {name:'KITCHEN',floor:'#4F9FCE',check:'#4391C0',wall:'#F9BECB',rug:['#FFF3DF','#5A3DBB','#FFC526','#6F52D3'],lump:['#9C84EE','#3D278C','#C6B7FA'],tiles:[PURPLE,'#2C8C86',BLUE,ORANGE,INK],lock:'BEAT LEVEL 5'},
   {name:'BEDROOM',floor:'#7A5596',line:'#674583',wall:'#CDBFF3',rug:['#FFF3DF','#1B7C93','#FFF3DF','#2A97AD'],lump:['#5FC3D4','#0F5364','#A5E3EC'],tiles:[INK,ORANGE,'#4A3A8C','#2C8C86','#8C1F3B'],lock:'BEAT LEVEL 10'},
-  {name:'SNOW DAY',go:'GO OUTSIDE!',ice:true,floor:'#D9E9F4',line:'#C6DCEB',wall:'#8CC3E8',rug:['#FFFFFF','#A6DBF2','#FFFFFF','#A6DBF2'],lump:['#FFFFFF','#AFC9DC','#FFFFFF'],tiles:[BLUE,INK,'#2C8C86',PURPLE,RED],lock:'BEAT LEVEL 15'}
+  {name:'SNOW DAY',go:'GO OUTSIDE!',ice:true,floor:'#D9E9F4',line:'#C6DCEB',wall:'#8CC3E8',rug:['#FFFFFF','#A6DBF2','#FFFFFF','#A6DBF2'],lump:['#FFFFFF','#AFC9DC','#FFFFFF'],tiles:[BLUE,INK,'#2C8C86',PURPLE,RED],lock:'BEAT LEVEL 15'},
+  {name:'WORKSHOP',belts:true,floor:'#B9793F',line:'#A0642F',wall:'#F3C98B',rug:['#FFF3DF','#C08A4E','#FFF3DF','#C08A4E'],lump:['#D9A566','#A8743A','#EBC38D'],tiles:['#62549A','#2C8C86',ORANGE,BLUE,INK],lock:'BEAT LEVEL 20'}
 ];
 const room=()=>ROOMS[level/5|0];
 
@@ -313,6 +323,11 @@ const SND={
   splat(){tone(210,80,.12,.35,'sine');rustle(700,.2,.9);rustle(2600,.1,.4,.03)},
   wipe(){rustle(rnd(2600,3600),.06,.28,0,1.4)},
   wind(){for(let i=0;i<6;i++)rustle(420+Math.sin(i)*160,.4,.42,i*.24,2.4)},
+  ding(){[0,.16].forEach(at=>tone(1180,1160,.16,.1,'triangle',at))},
+  clunk(){tone(130,60,.12,.35,'square');rustle(900,.09,.6);rustle(2200,.05,.35,.07)},
+  crank(){for(let i=0;i<5;i++)rustle(2100+i*160,.03,.3,i*.1,5)},
+  whirr(){for(let i=0;i<6;i++)tone(420-i*28,400-i*28,.05,.05,'square',i*.06)},
+  bells(){[0,.09,.18,.27].forEach((at,i)=>tone(2093+(i%2)*260,2093,.09,.07,'triangle',at))},
   tap(){rustle(1800,.05,.35)}
 };
 function buzz(k){try{const h=window.capacitorHaptics;if(h&&window.Capacitor&&Capacitor.isNativePlatform())h.Haptics.impact({style:k>1?'HEAVY':k?'MEDIUM':'LIGHT'});else if(navigator.vibrate)navigator.vibrate(k>1?40:k?18:8)}catch(e){}}
@@ -322,7 +337,7 @@ const DOOR={x:80,y:98}; // the bottom middle of the pet door
 let inset=0,mode='title',level=0,ground=null,gcx=null;
 let lights=[],dark=0,darkCv=null;
 let toys=[],cat=null,pile=[],bits=[],pops=[],marks=[],rings=[],call=null,toast=null;
-let score,mult,comboT,hearts,wrapped,time,wave,waveT,queue,queueT,hold=0,kick=0,endT=0,heat=0,flap=0,heartPop=0,lost=[],splats=[],gust={t:0,on:0,dir:1},nextTitleToy=0,wiggle=0;
+let score,mult,comboT,hearts,wrapped,time,wave,waveT,queue,queueT,hold=0,kick=0,endT=0,heat=0,flap=0,heartPop=0,lost=[],splats=[],gust={t:0,on:0,dir:1},belts=[],rush=0,rushT=0,told={},nextTitleToy=0,wiggle=0;
 const prog=Object.assign({stars:[],best:[],fails:[]},store.get('progress')||{});
 const everything=location.hash==='#unlocked'; // add #unlocked to the link to open every level
 /* ---------- the iPhone app sells every level after the first, in one purchase. The website never locks them ----------
@@ -337,7 +352,7 @@ const back=t=>{t=Math.min(1,t);return 1+2.7*Math.pow(t-1,3)+1.7*Math.pow(t-1,2)}
 function reset(){
   lights=[];dark=0;
   toys=[];cat=null;pile=[];bits=[];pops=[];marks=[];rings=[];call=toast=lesson=null;
-  score=0;mult=1;comboT=0;hearts=TUNE.hearts;wrapped=0;time=0;wave=-1;waveT=0;queue=[];queueT=0;hold=0;kick=0;endT=0;heat=0;flap=0;heartPop=0;lost=[];splats=[];gust={t:0,on:0,dir:Math.random()<.5?1:-1,drift:0};newGround();
+  score=0;mult=1;comboT=0;hearts=TUNE.hearts;wrapped=0;time=0;wave=-1;waveT=0;queue=[];queueT=0;hold=0;kick=0;endT=0;heat=0;flap=0;heartPop=0;lost=[];splats=[];gust={t:0,on:0,dir:Math.random()<.5?1:-1,drift:0};told={};setBelts();newGround();
 }
 const saw=(y,up,step,n=9,seed=5)=>{const r=seeded(seed),p=[[-10,H+20]];for(let x=-10,i=0;x<W+step;x+=step/2,i++)p.push([x,y-(i%2?up*(.7+r()*.5):0)]);p.push([W+10,H+20]);return p};
 const rug=()=>({x:W/2,y:(96+H-60)/2,rx:184,ry:Math.min(262,(H-190)/2)});
@@ -354,6 +369,26 @@ function paintPond(g,R){
   g.strokeStyle='#FFFFFF';g.lineWidth=3;g.lineJoin='round';for(const p of[[[-96,-.42],[-58,-.36],[-40,-.45]],[[-58,-.36],[-50,-.27]],[[60,.4],[96,.33],[88,.22]],[[96,.33],[120,.36]],[[-104,.42],[-72,.36]],[[40,-.6],[74,-.53]]]){g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(mx+x,my+y*ry):g.moveTo(mx+x,my+y*ry));g.stroke()}
   g.restore();
 }
+/* ---------- the workshop's belts. Each one runs left or right and carries whoever is standing on it ---------- */
+const beltsAt=()=>[.39,.58,.77].map(k=>H*k);
+function setBelts(){const q=mode==='play'&&LEVELS[level].belts;rush=0;rushT=5;belts=q?beltsAt().map((y,i)=>({y,dir:i%2?-1:1,v:0,at:0,t:q.flip?q.flip*(1+i*.34):1e9})):[]}
+const beltUnder=(x,y)=>belts.find(b=>Math.abs(y+28-b.y)<TUNE.belts.half);
+function moveBelts(dt){
+  const q=TUNE.belts,L=LEVELS[level].belts;if(!L)return;
+  if(L.rush&&!lesson&&!endT){rushT-=dt;if(rushT<=0){rushT=q.rushEvery;rush=q.rushFor;SND.zoom();if(!told.rush){told.rush=true;announce('FULL SPEED!',1.3,'THE BELTS ARE RACING')}}rush=Math.max(0,rush-dt)}
+  for(const b of belts){
+    if(lesson){const t=lesson.who;if(t&&t.x>W-80)b.dir=-1;else if(t&&t.x<80)b.dir=1}
+    else if(!endT){const was=b.t;b.t-=dt;if(was>q.warn&&b.t<=q.warn)SND.ding();if(b.t<=0){b.dir*=-1;b.t=L.flip*rnd(1,1.5);SND.clunk();if(!told.flip){told.flip=true;announce('SWITCHEROO!',1.3,'THE BELTS CHANGE WAY')}}}
+    b.v+=(b.dir*L.v*(rush>0?q.rush:1)-b.v)*(1-Math.exp(-q.ease*dt));b.at+=b.v*dt}
+  for(const t of toys)if(t.state==='run'&&(t.entered||lesson)&&!t.ride&&!t.front&&!t.trick&&!t.leap&&!T(t).boss){const b=beltUnder(t.x,t.y);if(b)t.x=clamp(t.x+b.v*dt,EDGE,W-EDGE)}
+  if(cat&&cat.state==='box'){const b=beltUnder(cat.x,cat.y);if(b)cat.x=clamp(cat.x+b.v*dt,EDGE,W-EDGE)}
+}
+function paintBelts(g){for(const y of beltsAt()){const h=TUNE.belts.half;lit(g,[[-9,y-h],[W+9,y-h-2],[W+9,y+h],[-9,y+h+2]],'#4B3F72',8);poly(g,[[-9,y-h+9],[W+9,y-h+8],[W+9,y+h-10],[-9,y+h-9]],'#62549A')}}
+function drawBelts(){ // arrows ride along on the belt, and lean over as it slows down to turn. They flash yellow before a turn
+  for(const b of belts){const gap=64,d=clamp(b.v/45,-1,1),warn=b.t<TUNE.belts.warn&&!lesson,col=warn&&(b.t*5%1<.55||calm.matches)?YEL:rush>0?'#9C8BE0':'#7A6BB8';
+    for(let i=-1;i<8;i++){const x=((b.at%gap)+gap)%gap+i*gap-10;poly(cx,[[x-d*8,b.y-22],[x+d*12,b.y],[x-d*8,b.y+22],[x-d*8+13,b.y+22],[x+d*12+13,b.y],[x-d*8+13,b.y-22]],col)}
+    for(let i=0;i<8;i++){const x=22+i*50,a=b.at/7;poly(cx,Array.from({length:8},(_,j)=>[x+Math.cos(a+j*.785)*6,b.y+38+Math.sin(a+j*.785)*6]),warn?YEL:'#E3A92A');cx.fillStyle='#4B3F72';cx.save();cx.translate(x,b.y+38);cx.rotate(a);cx.fillRect(-5,-1,10,2);cx.restore()}}
+}
 function newGround(){
   ground=document.createElement('canvas');ground.width=view.width;ground.height=view.height;const g=gcx=ground.getContext('2d');g.scale(S*DPR,S*DPR);
   if(mode==='title'||mode==='levels'){
@@ -363,7 +398,7 @@ function newGround(){
     const R=room();g.fillStyle=R.floor;g.fillRect(0,0,W,H);
     if(R.check){g.fillStyle=R.check;for(let y=98,j=0;y<H;y+=65,j++)for(let x=j%2*65;x<W;x+=130)g.fillRect(x,y,65,65)}
     else if(!R.ice){g.fillStyle=R.line;for(let y=94,i=0;y<H;y+=94,i++){g.fillRect(0,y,W,3);g.fillRect(40+i*167%310,y,3,94)}}
-    if(R.ice)paintPond(g,R);else{const{y:mid,rx,ry}=rug(),oval=(k,n=64,z=1)=>Array.from({length:n},(_,i)=>{const a=i/n*TAU,q=k*(i%2?1:z);return[W/2+Math.cos(a)*rx*q,mid+Math.sin(a)*ry*q]});
+    if(R.belts)paintBelts(g);else if(R.ice)paintPond(g,R);else{const{y:mid,rx,ry}=rug(),oval=(k,n=64,z=1)=>Array.from({length:n},(_,i)=>{const a=i/n*TAU,q=k*(i%2?1:z);return[W/2+Math.cos(a)*rx*q,mid+Math.sin(a)*ry*q]});
     lit(g,oval(1,60,.94),R.rug[0]);poly(g,oval(.89),R.rug[1]);poly(g,oval(.74),R.rug[2]);poly(g,oval(.68),R.rug[3])}
     lit(g,saw(H-44,26,46,9,11),'#1C7A50',4);lit(g,saw(H-20,24,38,9,23),'#2BA46A',4); // the bottom of the tree
     lit(g,[[-9,-9],[W+9,-9],[W+9,97],[-9,99]],R.wall,7);
@@ -399,8 +434,15 @@ function help(t,v,dt){ // a teddy with nothing on goes to unwrap a friend
 /* ---------- the Nutcracker ---------- */
 const for2=f=>{f();f()};
 function stomp(t){roar(t,'CRACK!');const p=pile.pop();if(!p)return;const[x,y]=SLOTS()[p.slot];toy(p.kind,{x,y:Math.min(y,H-62),paper:p.paper,stun:.4,entered:true,tricked:true});wrapped=Math.max(0,wrapped-1);scraps(x,y,[IM.papers[p.paper][0],WHITE],10,190)}
-function bonk(t){loseHeart(1);heat=0;mult=1;comboT=0;flap=1;SND.out();buzz(2);kick=1;t.back=1.5;t.pop=1;scraps(DOOR.x+20,DOOR.y+10,['#A65F33','#C97B45',WHITE],14,220);if(hearts<=0)finish(false);else announce('TOO BIG!',1.4,'HERE HE COMES AGAIN')}
+function bonk(t){if(endT)return;loseHeart(1);heat=0;mult=1;comboT=0;flap=1;SND.out();buzz(2);kick=1;t.back=1.5;t.pop=1;scraps(DOOR.x+20,DOOR.y+10,['#A65F33','#C97B45',WHITE],14,220);if(hearts<=0)finish(false);else announce('TOO BIG!',1.4,'HERE HE COMES AGAIN')}
 
+function runSleigh(t,q,to,v,d,dt){ // across the room and back, a little higher every time, until it's level with the door
+  if(t.ly===undefined)t.ly=Math.min(t.y,H*.74);t.sv=t.sv||0;
+  if(t.ly<200){go(t,to,v,dt);if(d<92){bonk(t);t.sv=0}return}
+  if(t.x<95&&t.dir<0||t.x>W-95&&t.dir>0){t.dir*=-1;t.ly-=q.rise;SND.bells()}
+  t.sv+=(t.dir*v-t.sv)*(1-Math.exp(-4*dt));t.x+=t.sv*dt;t.y+=(t.ly-t.y)*(1-Math.exp(-3*dt));t.lean=(t.face||t.dir)*(Math.sin(t.t*7)*.035+clamp((t.ly-t.y)/300,-.16,0));if(Math.random()<dt*18)puff(t.x-t.dir*70,t.y+50);
+  t.dropT=(t.dropT===undefined?2:t.dropT)-dt;if(t.dropT<=0){t.dropT=q.drops;if(running()<5){t.pop=1;SND.boing();popUp({s:'WHOOPS!',x:t.x,y:t.y-96,t:0,m:1,col:WHITE});toy(pick(['duck','mouse','robot']),{x:t.x,y:t.y+10,entered:true,scatter:.45,sa:rnd(.5,2.6),tricked:true})}}
+}
 const slippery=t=>!!room().ice&&!T(t).boss&&onPond(t.x,t.y+30);
 function shove(t){let a,n=0;do a=rnd(0,TAU);while((t.y+Math.sin(a)*90<200||t.x+Math.cos(a)*70<EDGE||t.x+Math.cos(a)*70>W-EDGE)&&n++<20);t.vx=Math.cos(a)*TUNE.ice.push;t.vy=Math.sin(a)*TUNE.ice.push;SND.slide()} // a tap sends it off across the ice
 function coast(t,dt){if(!t.vx&&!t.vy)return;if(!slippery(t)){t.vx=t.vy=0;return}
@@ -421,7 +463,8 @@ function moveToy(t,dt){
   if(t.scatter>0){t.scatter-=dt;t.x=clamp(t.x+Math.cos(t.sa)*230*dt,EDGE,W-EDGE);t.y=clamp(t.y+Math.sin(t.sa)*200*dt,150,H-70);t.walk=(t.walk||0)+230*dt;return true}
   if(!t.entered){ // come straight in, so nobody lingers half off the screen
     if(t.x<EDGE||t.x>W-EDGE)go(t,t.x<W/2?0:Math.PI,Math.max(150,v),dt);else if(t.y>H-70)go(t,-Math.PI/2,Math.max(150,v),dt);else t.entered=true;return true}
-  if(q.boss){if(t.back>0){t.back-=dt;go(t,Math.atan2(H*.72-t.y,W*.62-t.x),240,dt);return true}
+  if(t.kind==='sleigh'&&!(t.back>0)){runSleigh(t,q,to,v,d,dt);return true}
+  if(q.boss){if(t.back>0){t.ly=H*.72;t.back-=dt;go(t,Math.atan2(H*.72-t.y,W*.62-t.x),240,dt);return true}
     t.roarT-=dt;t.wind=t.roarT<.5;if(t.roarT<=0){t.wind=false;t.roarT=q.stomp;t.kind==='nut'?stomp(t):for2(()=>throwSnow(t))}if(t.wind)return true;go(t,to,v,dt);if(Math.hypot(dx,dy)<92)bonk(t);return true}
   if(t.kind==='jack'){t.clock+=dt;const L=.42;if(t.clock>q.wait/bright()&&!t.leap){t.leap={k:0,x0:t.x,y0:t.y,a:to+rnd(-.6,.6)*Math.min(1,d/200),d:Math.min(d,q.leap*TUNE.slow[on])};SND.boing()}
     if(t.leap){const l=t.leap;l.k=Math.min(1,l.k+dt/L);t.x=l.x0+Math.cos(l.a)*l.d*l.k;t.y=l.y0+Math.sin(l.a)*l.d*l.k;t.z=Math.sin(l.k*Math.PI)*46;t.dir=Math.cos(l.a)<0?-1:1;if(l.k>=1){t.leap=null;t.z=0;t.clock=0;t.pop=1;SND.land()}}}
@@ -430,6 +473,10 @@ function moveToy(t,dt){
         const s=q.slide*Math.min(1,k*6)*(1-ease01(k)*.86)*TUNE.slow[on]*bright();t.vx=Math.cos(b.a)*s;t.vy=Math.sin(b.a)*s;t.x+=t.vx*dt;t.y+=t.vy*dt;if(Math.random()<dt*14)puff(t.x-Math.cos(b.a)*34,t.y+30-Math.sin(b.a)*20)}if(b.k>=1){t.belly=null;t.clock=0}}
     else if(t.clock>q.waddle/bright()&&!riderOf(t)){t.belly={k:0,a:to+rnd(-.65,.65)*Math.min(1,d/220)};t.dir=Math.cos(t.belly.a)<0?-1:1}
     else go(t,to+Math.sin(t.t*2)*.5,v,dt)}
+  else if(t.kind==='mouse'){t.clock+=dt;
+    if(t.clock<q.wind){if(!t.wound){t.wound=true;SND.crank();t.aim=to+rnd(-.5,.5)*Math.min(1,d/220)}t.key=(t.key||0)-dt*9}
+    else if(t.clock<q.wind+q.run){if(t.wound){t.wound=false;SND.whirr()}const k=(t.clock-q.wind)/q.run,s=Math.min(1,k*7)*(1-ease01(k)*.9);t.key=(t.key||0)+dt*26*s;go(t,t.aim+Math.sin(k*7.5)*.75*Math.min(1,d/160),v*s,dt)}
+    else{t.clock=0;t.wound=false}}
   else if(t.kind==='snowkid'){t.roarT-=dt;t.wind=t.roarT<.5&&!on&&!riderOf(t);if(t.roarT<=0){t.roarT=q.throws;if(t.wind)throwSnow(t);t.wind=false}if(t.wind)return true;go(t,to+Math.sin(t.t*1.3)*.6*Math.min(1,d/220),v,dt)}
   else if(t.kind==='teddy'&&LEVELS[level].helpers&&!on&&!riderOf(t)&&help(t,v,dt)){}
   else if(t.kind==='robot'&&d>70){t.legs-=dt;if(t.legs<=0){t.legs=rnd(.7,1.4);t.axis=Math.abs(dx)<20?1:Math.abs(dy)<20?0:1-t.axis}
@@ -468,11 +515,13 @@ function doTrick(t,dt){
     if(q.speed&&q.lean){Object.assign(c,openSpot(t,130,220));c.kind==='robot'?SND.zoom():SND.slide();popUp({s:c.kind==='robot'?'ZOOM!':'WHEE!',x:t.x,y:t.y-58,t:0,m:1,col:WHITE})}
     if(c.kind==='jack'){Object.assign(c,openSpot(t,140,230),{x0:t.x,y0:t.y});t.leap=null;t.clock=0;SND.boing();popUp({s:'BOING!',x:t.x,y:t.y-58,t:0,m:1,col:WHITE})}
     if(c.kind==='teddy'){const R=onRug(t.x,t.y);c.hop={x0:t.x,y0:t.y,...R};SND.rustle()}
+    if(c.kind==='mouse'){c.x0=t.x;c.y0=t.y;c.cx=clamp(t.x,EDGE+q.r,W-EDGE-q.r);c.cy=clamp(t.y,200,H-140);SND.whirr();popUp({s:'WHIRR!',x:t.x,y:t.y-58,t:0,m:1,col:WHITE})}
     if(c.kind==='car'){c.cx=clamp(t.x,EDGE+q.r,W-EDGE-q.r);c.cy=clamp(t.y,190,H-170);c.x0=t.x-c.cx;c.y0=t.y-c.cy;c.a=rnd(0,TAU);SND.skid()}}
   c.k+=dt;
   if(q.speed&&q.lean){const dx=c.x-t.x,dy=c.y-t.y,d=Math.hypot(dx,dy);t.dir=dx<0?-1:1;const m=Math.min(d,(c.kind==='penguin'?clamp(d*5,70,q.speed):q.speed)*dt);if(d>1){t.x+=dx/d*m;t.y+=dy/d*m}t.lean=t.dir*q.lean;if(Math.random()<dt*30)puff(t.x-t.dir*26,t.y+34);if(d<3||c.k>q.for*1.5){t.trick=null;t.lean=0;t.stun=.25}}
   if(c.kind==='jack'){const k=Math.min(1,c.k/q.for);t.x=c.x0+(c.x-c.x0)*k;t.y=c.y0+(c.y-c.y0)*k;t.z=Math.sin(k*Math.PI)*110;t.dir=c.x<c.x0?-1:1;t.lean=k*TAU*t.dir;if(k>=1){t.trick=null;t.z=0;t.lean=0;t.stun=.3;t.pop=1;SND.land()}}
   if(c.kind==='car'){const a=c.a+c.k/q.for*q.turns*TAU,r=q.r*Math.min(1,c.k*5),h=Math.max(0,1-c.k*5);t.x=c.cx+c.x0*h+Math.cos(a)*r;t.y=c.cy+c.y0*h+Math.sin(a)*r*.62;t.dir=Math.sin(a)>0?-1:1;t.lean=Math.cos(a)*.16;if(Math.random()<dt*26)puff(t.x-t.dir*34,t.y+30);if(c.k>q.for){t.trick=null;t.lean=0;t.stun=.3;t.clock=0}}
+  if(c.kind==='mouse'){const k=Math.min(1,c.k/q.for),a=ease01(k)*TAU,x=t.x;t.x=c.cx+Math.sin(a)*q.r+(c.x0-c.cx)*(1-k);t.y=c.cy+Math.sin(a*2)*34+(c.y0-c.cy)*(1-k);if(Math.abs(t.x-x)>.4)t.dir=t.x<x?-1:1;t.key=(t.key||0)+dt*28;t.walk=(t.walk||0)+230*dt;if(Math.random()<dt*22)puff(t.x-t.dir*30,t.y+32);if(k>=1){t.trick=null;t.stun=.25;t.clock=0;t.wound=false}}
   if(c.kind==='teddy'){
     if(c.k<.32){const k=c.k/.32,p=c.hop;t.x=p.x0+(p.x-p.x0)*k;t.y=p.y0+(p.y-p.y0)*k;c.z=Math.sin(k*Math.PI)*46;return true}
     if(!c.under){c.under=true;c.z=0;c.a=rnd(0,TAU);SND.land();scraps(t.x,t.y+20,[room().rug[1],'#FFF3DF'],6,110)}
@@ -492,7 +541,7 @@ function tapToy(t){
   shine(t.x,t.y,t);if(hiding(t)){popOut(t,true);return}
   if(riderOf(t)){let top=t;while(riderOf(top))top=riderOf(top);rootOf(t).pop=1;SND.miss();popUp({s:'TOP FIRST!',x:top.x,y:top.y-58,t:0,m:1,col:WHITE});return}
   if(t.leap){t.leap=null;t.z=0}t.belly=null;if(!t.ride&&!t.front&&slippery(t))shove(t);if(t.ride)rootOf(t).stun=Math.max(rootOf(t).stun,.3);
-  const before=wearing(t);t.taps++;t.stun=T(t).stun||TUNE.stun;t.since=0;t.pop=1;if(!T(t).boss)t.wind=false;t.clock=0;t.revved=false;if(t.taps===1){t.first=time;if(!t.tricked)startTrick(t)}const on=wearing(t);score+=TUNE.points.tap;
+  const before=wearing(t);t.taps++;t.stun=T(t).stun||TUNE.stun;t.since=0;t.pop=1;if(!T(t).boss)t.wind=false;t.clock=0;t.revved=t.wound=false;if(t.taps===1){t.first=time;if(!t.tricked)startTrick(t)}const on=wearing(t);score+=TUNE.points.tap;
   const cols=[IM.papers[t.paper][0],IM.papers[t.paper][2]];
   if(on<3){on===1?SND.paper():SND.tape();buzz(0);scraps(t.x,t.y+10,on===1?cols:['#FFF6D8',cols[0]],on===before?4:7,130);
     if((level===0||on===before)&&!(t.taps===1&&t.tricked&&wave>=(LEVELS[level].from||0)))popUp({s:on===before?(T(t).boss?'TAP!':'MORE!'):on===1?'PAPER':'TAPE',x:t.x,y:t.y-58*(T(t).size>1.5?2.2:1),t:0,m:1,col:WHITE});return}
@@ -502,7 +551,7 @@ function tapToy(t){
   popUp({s:'+'+pts,x:t.x,y:t.y-56,t:0,m:mult,col:mult>1?YEL:WHITE});
   if(mode==='play'){
     const quick=time-t.first<TUNE.quick*(T(t).taps/3)&&T(t).taps/3;
-    if(mult===TUNE.comboMax&&!toast)praise('WRAP STAR!',0,RED,3);else if(t.kind==='nut')praise('CASE CLOSED!',500,'#8C1F3B',5);else if(t.kind==='snowman')praise('SNOW PROBLEM!',500,BLUE,5);else if(t.kind==='wagon'&&mult>2)praise('END OF THE LINE!',100,ORANGE,2);else if(t.kind==='dino')praise('DINO-MITE!',150,'#3E9A50',3);else if(t.near&&t.kind!=='duckling')praise('SO CLOSE!',TUNE.points.close,BLUE,1);else if(quick&&mult>2&&t.kind!=='duckling')praise('SPEED WRAP!',TUNE.points.quick,PURPLE,2);
+    if(mult===TUNE.comboMax&&!toast)praise('WRAP STAR!',0,RED,3);else if(t.kind==='nut')praise('CASE CLOSED!',500,'#8C1F3B',5);else if(t.kind==='sleigh')praise('SLEIGHED IT!',500,RED,5);else if(t.kind==='snowman')praise('SNOW PROBLEM!',500,BLUE,5);else if(t.kind==='wagon'&&mult>2)praise('END OF THE LINE!',100,ORANGE,2);else if(t.kind==='dino')praise('DINO-MITE!',150,'#3E9A50',3);else if(t.near&&t.kind!=='duckling')praise('SO CLOSE!',TUNE.points.close,BLUE,1);else if(quick&&mult>2&&t.kind!=='duckling')praise('SPEED WRAP!',TUNE.points.quick,PURPLE,2);
   }
   Object.assign(t,{state:'fly',k:0,x0:t.x,y0:t.y,slot:mode!=='play'?0:t.kind==='duckling'?Math.random()*7|0:freeSlot()});t.lean=0;t.z=0;
 }
@@ -558,6 +607,7 @@ function drawBit(b){cx.save();cx.globalAlpha=Math.min(1,(b.d-b.t)*4);cx.translat
    Each step puts something on the screen, says what to do, and waits until it's done. `point` is where the hand goes. */
 const lessonDuck=o=>toy('duck',{dir:-1,entered:true,paper:lesson.n,...o}),tapsLeft=()=>{const n=TUNE.toys.duck.taps-lesson.who.taps;return n===3?'3 TAPS WRAP IT UP':n>1?n+' MORE TAPS':'1 MORE TAP'};
 const LESSON={ // practices for later levels, by level
+  20:()=>[{say:()=>['TAP THE DUCK','THE BELT CARRIES IT'],set:()=>lessonDuck({x:W*.3,y:beltsAt()[0]-28}),done:()=>lesson.who.state==='fly',point:()=>lesson.who}],
   15:()=>[{say:()=>['TAP THE DUCK','IT SLIDES ON THE ICE!'],set:()=>lessonDuck({x:W/2,y:H*.46}),done:()=>lesson.who.state==='fly',point:()=>lesson.who}],
   17:()=>[{say:()=>['WIPE OFF THE SNOW','RUB IT WITH YOUR FINGER'],set:()=>{splats=[splat(W/2,H*.2,W/2,H*.45,TUNE.snowball.r*1.25)];return{}},done:()=>!splats.length,rub:true,point:()=>splats[0]&&splats[0].k>=1&&{x:W/2+Math.sin(time*4)*62,y:H*.45+Math.cos(time*2)*26}}]
 };
@@ -637,8 +687,9 @@ function picker(n){
   const lv=j=>{const i=first+j,open=opened(i),sale=shut(i),b=document.createElement('button'),n=prog.stars[i]||0,L=LEVELS[i];b.id='lv'+i;b.disabled=!open&&!sale;b.setAttribute('aria-label','Level '+(i+1)+', '+L.meet.toLowerCase()+(open?', '+n+' of 3 stars':sale?', locked. Tap to unlock':', locked'));
     b.append(tile(152,162,open?R.tiles[j]:'#F3C3CC',j+1,(g,put)=>{if(!open){lock(g,76,76);return}
       if(L.who==='dark')for(const[x,y,z]of[[62,62,1],[108,48,.8],[96,98,.9]])for(const o of[-1,1]){g.fillStyle=WHITE;g.beginPath();g.arc(x+o*11*z,y,9*z,0,TAU);g.fill();g.fillStyle=INK;g.beginPath();g.arc(x+o*11*z+2,y,4.5*z,0,TAU);g.fill()}
+      else if(L.who==='belt'){g.save();path(g,[[[8,72],[143,70],[143,112],[8,113]]]);g.clip();g.fillStyle='#3F3465';g.fillRect(0,60,160,60);for(let x=-10;x<160;x+=34)poly(g,[[x,76],[x+14,91],[x,106],[x+10,106],[x+24,91],[x+10,76]],'#9C8BE0');g.restore();put(IM.duck,82,66,112,112)}
       else if(Array.isArray(L.who))L.who.forEach((w,u)=>put(IM[w],80,92-u*46,118,118));
-      else put(IM[L.who],L.who==='cat0'?80:77,/nut|snowman/.test(L.who)?80:76,/nut|snowman/.test(L.who)?138:150,/nut|snowman/.test(L.who)?138:150);
+      else put(IM[L.who],L.who==='cat0'?80:77,TUNE.toys[L.who]&&TUNE.toys[L.who].boss?80:76,TUNE.toys[L.who]&&TUNE.toys[L.who].boss?138:150,TUNE.toys[L.who]&&TUNE.toys[L.who].boss?138:150);
       wput(put,String(i+1),i>8?31:27,33,.36,WHITE);
       for(let s=0;s<3;s++){const x=48+s*28,y=136;path(g,[starShape(x,y+1.5,12.5,(s-1)*.12)]);g.fillStyle='rgba(11,31,46,.35)';g.fill();path(g,[starShape(x,y,12.5,(s-1)*.12)]);g.fillStyle=s<n?YEL:'rgba(255,255,255,.35)';g.fill()}}));
     b.onclick=()=>{wake();SND.tap();level=i;start()};return b};
@@ -666,8 +717,8 @@ function unlockScreen(){
   row(k*6,0,own(word(owned?'ALL':'MORE',.5,WHITE)));row(44+k*8,0,own(word(owned?'UNLOCKED!':'TOYS!',owned?.62:.8,YEL)));
   const card=(name,col,seed,fn)=>tile(166,164+k*12,col,seed,(g,put)=>{fn((n,x,y,s,r=0)=>{g.save();g.translate(x,y+k*9);g.rotate(r);g.drawImage(IM[n],-90*s,-90*s,180*s,180*s);g.restore()});wput(put,name,82,140+k*10,.185,WHITE)});
   const y=126+k*20,gap=172+k*14;
-  row(y,8,card('LIVING ROOM','#2C8C86',7,z=>{z('car',83,76,.9)}),card('KITCHEN',PURPLE,2,z=>{z('robot',82,92,.62);z('duck',82,42,.62)}));
-  row(y+gap,8,card('BEDROOM','#4A3A8C',5,z=>{z('jack',82,72,.8)}),card('SNOW DAY',BLUE,1,z=>{z('snowkid',58,76,.72);z('penguin',116,80,.68)}));
+  row(y,8,card('KITCHEN',PURPLE,2,z=>{z('robot',82,92,.62);z('duck',82,42,.62)}),card('BEDROOM','#4A3A8C',5,z=>{z('jack',82,72,.8)}));
+  row(y+gap,8,card('SNOW DAY',BLUE,1,z=>{z('snowkid',58,76,.72);z('penguin',116,80,.68)}),card('WORKSHOP','#A0642F',7,z=>{z('mouse',84,80,.86)}));
   const b=y+gap*2;
   if(owned){row(b+30,0,btn('go','PLAY',.62,INK,YEL,()=>{level=SHOP.free;start()}));row(H-70,0,btn('back2','LEVELS',.21,INK,'#E9E3F5',()=>picker(0)))}
   else{
@@ -747,29 +798,35 @@ function step(dt){
   kick=Math.max(0,kick-dt*3.2);flap=Math.max(0,flap-dt*1.6);heartPop=Math.max(0,heartPop-dt*2);wiggle=Math.max(0,wiggle-dt*1.8);
   if(mode==='play')direct(dt);
   if(mode==='title'&&!toys.length&&time>nextTitleToy){const d=Math.random()<.5?1:-1;const t=toy(pick(['duck','robot','teddy','car','dino']),{x:d>0?-60:W+60,y:H*.62,dir:d});t.title=true;nextTitleToy=time+1}
-  toys=toys.filter(t=>{if(!t.title||t.state!=='run'){const stay=moveToy(t,t.state==='fly'&&t.title?dt*1.4:dt);if(t.kind==='penguin')pose(t,dt);return stay}t.t+=dt;t.pop=Math.max(0,t.pop-dt*4);t.stun-=dt;if(t.stun<=0){t.x+=t.dir*70*TUNE.slow[wearing(t)]*dt;t.walk=(t.walk||0)+70*dt}return t.x>-70&&t.x<W+70});
+  toys=toys.filter(t=>{if(!t.title||t.state!=='run'){const stay=moveToy(t,t.state==='fly'&&t.title?dt*1.4:dt);turn(t,dt);if(t.kind==='penguin')pose(t,dt);return stay}t.t+=dt;t.pop=Math.max(0,t.pop-dt*4);t.stun-=dt;if(t.stun<=0){t.x+=t.dir*70*TUNE.slow[wearing(t)]*dt;t.walk=(t.walk||0)+70*dt}return t.x>-70&&t.x<W+70});
   if(mode==='title')pile=[];if(cat)moveCat(dt);
   if(dark)dark=Math.min(1,dark+dt*3);if(endT)dark=Math.max(0,dark-dt*5);for(const l of lights){l.t+=dt;if(l.on&&l.on.state==='run'){l.x=l.on.x;l.y=l.on.y-(l.on.z||0)}}lights=lights.filter(l=>l.t<TUNE.dark.time);
-  if(room().ice&&mode==='play'){moveSnow(dt);gust.drift+=blow()*420*dt}moveBits(dt);for(const p of pile)p.pop=Math.max(0,p.pop-dt*4);for(const p of pops)p.t+=dt;pops=pops.filter(p=>p.t<.85);for(const l of lost)l.t+=dt;lost=lost.filter(l=>l.t<.9);for(const m of marks)m.t+=dt;marks=marks.filter(m=>m.t<.35);for(const m of rings)m.t+=dt;rings=rings.filter(m=>m.t<.35);
+  if(belts.length&&mode==='play')moveBelts(dt);if(room().ice&&mode==='play'){moveSnow(dt);gust.drift+=blow()*420*dt}moveBits(dt);for(const p of pile)p.pop=Math.max(0,p.pop-dt*4);for(const p of pops)p.t+=dt;pops=pops.filter(p=>p.t<.85);for(const l of lost)l.t+=dt;lost=lost.filter(l=>l.t<.9);for(const m of marks)m.t+=dt;marks=marks.filter(m=>m.t<.35);for(const m of rings)m.t+=dt;rings=rings.filter(m=>m.t<.35);
   if(toast&&(toast.age+=dt)>1.15)toast=null;if(call&&(call.t+=dt)>call.d)call=null;
   if(endT){endT+=dt;if(endT>1.5&&mode==='play')results()}
 }
-function drawLump(t){ // a teddy on the move under the rug
+function drawCarton(t){ // the workshop has no rug, so a teddy sneaks about under a cardboard box
+  const k=t.trick,w=Math.sin(k.k*14)*.05;cx.save();cx.translate(t.x,t.y+34-Math.abs(Math.sin(k.k*9))*5);cx.rotate(w);cx.scale(facing(t),1);
+  for(const x of[-15,15])lit(cx,[[x-9,2],[x+9,2],[x+10,11],[x-10,11]],'#9B5A2B',2);
+  lit(cx,[[-38,-46],[39,-48],[41,4],[-40,5]],'#D9A566',5);poly(cx,[[-6,-47],[7,-47],[7,-22],[-6,-22]],'#EBC38D');poly(cx,[[-4,-17],[33,-18],[33,-5],[-4,-4]],INK);for(const x of[7,23]){cx.fillStyle=WHITE;cx.beginPath();cx.arc(x,-11,5.5,0,TAU);cx.fill();cx.fillStyle=INK;cx.beginPath();cx.arc(x+2,-11,2.6,0,TAU);cx.fill()}cx.restore()}
+function drawLump(t){if(room().belts){drawCarton(t);return} // a teddy on the move under the rug
   const k=t.trick,L=room().lump,w=1+Math.sin(k.k*14)*.06,ear=(x,y,r,c)=>poly(cx,Array.from({length:10},(_,i)=>[x+Math.cos(i*.628)*r,y+Math.sin(i*.628)*r]),c);cx.save();cx.translate(t.x,t.y+14);cx.scale(t.dir*w,2-w);
   cx.save();cx.globalAlpha=.34;poly(cx,[[-46,28],[-34,-6],[-8,-26],[24,-24],[48,-2],[60,30],[6,40]],'#0B1F2E');cx.restore();
   for(const x of[-17,19]){ear(x,-27,12,L[1]);ear(x,-30,12,L[0])}
   const top=[[-47,20],[-36,-14],[-12,-35],[20,-34],[41,-12],[48,20],[0,26]];poly(cx,top.map(([x,y])=>[x,y+7]),L[1]);poly(cx,top,L[0]);poly(cx,[[-33,-8],[-12,-27],[14,-27],[-8,-19]],L[2]);cx.restore()}
-const WHEELS={car:1,engine:1,wagon:1}; // these roll along, and their faces are low down
+const turn=(t,dt)=>{t.face=(t.face===undefined?t.dir:t.face)+(t.dir-(t.face===undefined?t.dir:t.face))*(1-Math.exp(-(T(t).boss?9:18)*dt))}; // swings round like a card on a string
+const facing=t=>{const f=t.face===undefined?t.dir:t.face;return Math.abs(f)<.3?(f<0?-.3:.3):f};
+const WHEELS={car:1,engine:1,wagon:1,mouse:1,sleigh:1}; // these roll along, and their faces are low down
 /* ---------- the penguin moves in pieces. pose() eases it from one pose to the next, so nothing snaps ----------
    prone: 0 standing, 1 on its belly. squat: ready to dive. gait: how much it waddles. flail: arms out for balance on the ice */
 function pose(t,dt){
-  const p=t.pose||(t.pose={prone:0,squat:0,gait:0,flail:0,pitch:0,face:t.dir,step:0,x:t.x,y:t.y,walk:0}),to=(k,v,rate)=>p[k]+=(v-p[k])*(1-Math.exp(-rate*dt)),vx=(t.x-p.x)/dt,vy=(t.y-p.y)/dt,v=Math.hypot(vx,vy),walked=(t.walk||0)-p.walk;p.x=t.x;p.y=t.y;p.walk=t.walk||0;
+  const p=t.pose||(t.pose={prone:0,squat:0,gait:0,flail:0,pitch:0,step:0,x:t.x,y:t.y,walk:0}),to=(k,v,rate)=>p[k]+=(v-p[k])*(1-Math.exp(-rate*dt)),vx=(t.x-p.x)/dt,vy=(t.y-p.y)/dt,v=Math.hypot(vx,vy),walked=(t.walk||0)-p.walk;p.x=t.x;p.y=t.y;p.walk=t.walk||0;
   const q=TUNE.toys.penguin,dive=t.trick?t.trick.on:t.belly&&t.belly.k>q.crouch,down=dive&&(t.trick||t.belly.k<.86);
-  to('prone',down?1:0,down?13:9);to('squat',t.trick&&!t.trick.on||t.belly&&!dive?1:0,20);to('gait',walked>0&&!dive?1:0,8);to('flail',!t.trick&&!t.belly&&t.stun>0&&v>45?1:0,10);to('face',t.dir,16);
+  to('prone',down?1:0,down?13:9);to('squat',t.trick&&!t.trick.on||t.belly&&!dive?1:0,20);to('gait',walked>0&&!dive?1:0,8);to('flail',!t.trick&&!t.belly&&t.stun>0&&v>45?1:0,10);
   if(down&&v>40)to('pitch',clamp(Math.atan2(vy,Math.abs(vx)),-.65,.5),12);p.step+=walked/6.5}
 function drawPenguin(t,x,y,s,on,sx,sy){
-  const p=t.pose||{prone:0,squat:0,gait:0,flail:0,pitch:0,face:t.dir,step:0},mad=on?'Mad':'',k=p.prone,flat=k>.5,a=Math.sin(p.step),rock=a*.13*p.gait+Math.sin(t.t*17)*.1*p.flail,hop=Math.sin(k*Math.PI)*13,face=Math.abs(p.face)<.3?(p.face<0?-.3:.3):p.face;
-  cx.save();cx.translate(x,y-hop);cx.scale(face*Math.abs(sx)*s,sy*s);if(t.ride)cx.rotate((t.lean||0)*t.dir);
+  const p=t.pose||{prone:0,squat:0,gait:0,flail:0,pitch:0,step:0},mad=on?'Mad':'',k=p.prone,flat=k>.5,a=Math.sin(p.step),rock=a*.13*p.gait+Math.sin(t.t*17)*.1*p.flail,hop=Math.sin(k*Math.PI)*13;
+  cx.save();cx.translate(x,y-hop);cx.scale(sx*s,sy*s);if(t.ride)cx.rotate((t.lean||0)*t.dir);
   if(on===2){cx.translate(0,44);cx.rotate(rock);cx.scale(1+p.squat*.1,1-p.squat*.16);cx.translate(0,-44-Math.abs(a)*7*p.gait);spr('taped'+t.paper,0,0,1,k*(1.25+p.pitch*.6))}
   else if(flat){const g=Math.sin(t.t*13)*.05*k;cx.rotate(p.pitch*k-(1-k)*1.1+g);cx.scale(1+k*.05,1-k*.03);spr('penguinSlide'+mad,0,0,1);if(on===1)spr('half'+t.paper,-6,19,1,Math.PI/2,.62,.8);spr('penguinWing',-12,10,1,.75+Math.sin(t.t*13+1)*.16+(1-k)*1.2,1,.95)} // wings swept back
   else{
@@ -786,9 +843,10 @@ function drawToy(t){
   if(t.state==='out'){const k=1-t.k*.55;cx.save();cx.beginPath();cx.rect(DOOR.x-44,13,88,96);cx.clip();spr(on===2?'taped'+t.paper:skin,t.x,t.y+(1-k)*20,s*k,0,-1);cx.restore();return}
   const moving=t.stun<=0&&!t.ride&&t.kind!=='jack',walk=(t.walk||0)/(WHEELS[t.kind]?60:t.kind==='duckling'?9:15),hop=moving&&!WHEELS[t.kind]?Math.abs(Math.sin(walk))*(on===2?9:5):0,tilt=moving&&!WHEELS[t.kind]?Math.sin(walk)*(on===2?.13:.08):0;
   let x=t.x,y=t.y-hop-(t.trick&&t.trick.z||t.z||0);if(t.trick&&t.trick.kind==='robot'&&t.trick.on)for(const i of[-1,0,1]){const l=i?44:70;poly(cx,[[x-t.dir*34,y+i*17-3],[x-t.dir*(34+l),y+i*17],[x-t.dir*34,y+i*17+3]],'rgba(255,255,255,.75)')}const lim=T(t).wriggle||TUNE.wriggle,shake=on&&lim-t.since<.75||t.wind||t.kind==='car'&&t.revved&&t.stun<=0;if(shake&&!calm.matches){x+=rnd(-2,2);y+=rnd(-1.2,1.2)}
-  if(!t.ride)shadow(t.y,1-hop*.02);if(t.front&&t.front.state==='run'){cx.strokeStyle=INK;cx.lineWidth=5;cx.beginPath();cx.moveTo(t.x,t.y+20);cx.lineTo(t.front.x,t.front.y+20);cx.stroke()}const sx=t.dir*(1+pop),sy=1-pop+(t.wind?.06:0);
+  if(!t.ride)shadow(t.y,1-hop*.02);if(t.front&&t.front.state==='run'){cx.strokeStyle=INK;cx.lineWidth=5;cx.beginPath();cx.moveTo(t.x,t.y+20);cx.lineTo(t.front.x,t.front.y+20);cx.stroke()}const sx=facing(t)*(1+pop),sy=1-pop+(t.wind?.06:0);
   if(t.kind==='penguin'){drawPenguin(t,x,t.y-(t.z||0),s,on,sx,sy);return}
-  if(on===2)spr('taped'+t.paper,x,y,s,tilt+(t.lean||0),sx,sy);else{spr(skin+(on||t.wind?'Mad':''),x,y,s,tilt+(t.lean||0),sx,sy);if(on===1){const k=WHEELS[t.kind]?.62:1;spr('half'+t.paper,x,y+46*s*(1-k),s,tilt+(t.lean||0),sx,sy*k)}}
+  if(t.kind==='mouse'){const sway=t.wound&&!calm.matches?Math.sin(t.t*50)*.05:0;spr('mouseKey',x+(on===2?0:-14)*s*sx,y+(on===2?-30:-14)*s,s,sway,sx*(Math.cos(t.key||0)*.85+.15),sy)} // the key turns
+  if(on===2)spr('taped'+t.paper,x,y,s,tilt+(t.lean||0),sx,sy);else{spr((skin==='mouse'?'mouseBody':skin)+(on||t.wind?'Mad':''),x,y,s,tilt+(t.lean||0),sx,sy);if(on===1){const k=WHEELS[t.kind]?.62:1;spr('half'+t.paper,x,y+46*s*(1-k),s,tilt+(t.lean||0),sx,sy*k)}}
 }
 function drawDark(){ // a sheet of night with a hole for each light, then eyes for everyone still in it
   const q=S*DPR*.5,w=Math.ceil(W*q),h=Math.ceil(H*q);if(!darkCv)darkCv=document.createElement('canvas');if(darkCv.width!==w||darkCv.height!==h){darkCv.width=w;darkCv.height=h}
@@ -820,7 +878,7 @@ const onSnow=c=>mode==='title'||!room().ice?c:c===WHITE?INK:c===YEL?RED:c; // wh
 function draw(){
   cx.setTransform(S*DPR,0,0,S*DPR,0,0);
   if(kick>0&&!calm.matches){const z=1+.025*kick,k=9*kick*kick*.5;cx.translate(W/2+rnd(-k,k),H/2+rnd(-k,k));cx.scale(z,z);cx.translate(-W/2,-H/2)}
-  cx.drawImage(ground,0,0,W,H);if(mode==='levels')return;
+  cx.drawImage(ground,0,0,W,H);if(mode==='levels')return;if(belts.length)drawBelts();
   if(mode==='title'){drawTitle();for(const t of toys)drawToy(t)}
   else{
     for(const t of toys)if(t.state==='out')drawToy(t);

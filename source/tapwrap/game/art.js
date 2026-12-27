@@ -110,6 +110,17 @@ window.makeArt = scale => {
       eyes(1, -44, 9, 7, .4, .1, s, m); card([[1, -38], [28, -32], [1, -29]], ORG, 2);
       if (m) { flat([[-16, -52], [-3, -47], [-4, -44], [-17, -49]], INK); flat([[18, -53], [6, -47], [7, -44], [19, -50]], INK); }
     },
+    mouse(m) { g.save(); g.translate(-14, -14); mouseKey(); g.restore(); mouseBody(m); },
+    sleigh(m) {
+      for (const [x, y, w, h, c, r] of [[-22, -52, 26, 22, '#6A4BD1', YEL], [-44, -34, 28, 26, '#1F9BCB', WHITE], [-14, -34, 30, 28, YEL, RED], [18, -30, 24, 24, GRN, WHITE]]) {
+        card(box(x, y, w, h), c); flat(box(x + w / 2 - 2.5, y, 5, h, 0), r); card([[x + w / 2, y + 1], [x + w / 2 - 9, y - 7], [x + w / 2 - 9, y + 2]], r, 1); card([[x + w / 2, y + 1], [x + w / 2 + 9, y - 7], [x + w / 2 + 9, y + 2]], r, 1);
+      }
+      for (const x of [-38, -2, 32]) card(box(x - 3, 20, 6, 20, 0), YEL, 1);
+      card([[-64, 36], [48, 36], [60, 22], [66, 27], [54, 44], [-64, 44]], YEL);
+      card([[-62, -18], [-34, -21], [-22, -9], [26, -10], [44, -30], [60, -27], [48, 26], [-52, 28]], RED, 5);
+      flat([[-57, -13], [-36, -16], [-25, -4], [28, -5], [46, -24], [53, -22], [47, 0], [-54, 1]], '#C41F43');
+      eyes(8, 10, 13, 10.5, .5, .35, '#A91C3C', m);
+    },
     nut(m) {
       card(box(-20, 20, 16, 24), WHITE); card(box(4, 20, 16, 24), WHITE); card(box(-23, 36, 20, 10), INK); card(box(3, 36, 20, 10), INK);
       card(box(-40, -14, 13, 34), '#C41F43'); card(box(27, -14, 13, 34), '#C41F43'); card(round(-34, 23, 7, 7, 10), '#FBD0A6', 2); card(round(34, 23, 7, 7, 10), '#FBD0A6', 2);
@@ -130,6 +141,19 @@ window.makeArt = scale => {
     eyes(4, -23, 10, 8.5, .6, .15, '#3B4A80', m); card([[-2, -14], [24, -9], [0, -3]], ORG, 2);
     card([[-30, 0], [31, -3], [32, 8], [-30, 11]], RED, 2); card([[-24, 6], [-10, 6], [-12, 28], [-25, 27]], RED, 2);
   }
+  function mouseKey() { // sticks up out of its back and turns
+    card(box(-3, -8, 6, 24, 0), '#D79A12', 1);
+    for (const d of [-1, 1]) { card(round(d * 11, -17, 11, 10, 12), YEL); flat(round(d * 11, -17, 5, 4.5, 10), '#B97F0C'); }
+  }
+  function mouseBody(m) {
+    g.strokeStyle = '#D9688C'; g.lineWidth = 5; g.lineCap = 'round'; g.beginPath(); g.moveTo(-34, 24); g.quadraticCurveTo(-52, 30, -54, 14); g.quadraticCurveTo(-56, 2, -66, 6); g.stroke();
+    card(round(-4, -16, 13, 14, 14), '#E27C9E');
+    card([[-38, 34], [-39, 12], [-28, -5], [-8, -14], [14, -10], [36, 6], [55, 27], [46, 35]], PINK, 4);
+    card(round(12, -15, 15, 16, 16), PINK); flat(round(13, -14, 9, 10, 14), '#E27C9E');
+    for (const x of [-20, 24]) { card(round(x, 37, 10, 9, 14), INK, 1); flat(round(x, 37, 4, 4, 8), YEL); }
+    eyes(25, 7, 9.5, 8, .6, .1, '#E27C9E', m); card(round(55, 25, 6, 6, 10), RED, 2);
+  }
+  draw('mouseKey', mouseKey); for (const m of [false, true]) draw('mouseBody' + (m ? 'Mad' : ''), () => mouseBody(m));
   function penguinSlide(m) { // flat on its belly, heading right, chin up
     card(round(-49, 26, 13, 6), ORG, 2); card(round(-45, 35, 13, 6), ORG, 2);
     card(round(-7, 20, 44, 23, 22), '#3B4A80'); card(round(0, 31, 34, 11, 18), WHITE, 0);
@@ -200,7 +224,7 @@ window.makeArt = scale => {
   /* ---------- the title: a present with something in it ---------- */
   draw('lid', () => { pattern([[-88, -8], [87, -11], [88, 14], [-87, 16]], papers[0]); card(box(-9, -10, 18, 25, 1), YEL, 0); bow(0, -21, 1.35, YEL); });
   // where each face is, for the eyes that shine in the dark: x, y, gap, size
-  out.faces = {duck: [20, -30, 9, 8.5], robot: [0, -36, 12, 9.5], teddy: [0, -34, 12, 8.5], car: [24, 3, 11, 9], dino: [4, -53, 10, 9.5], engine: [20, 1, 11, 9], wagon: [0, 5, 12, 9], jack: [0, -48, 11, 8.5], nut: [0, -42, 11, 8.5], cat: [29, -33, 12, 10], taped: [3, -1, 13, 9]};
+  out.faces = {duck: [20, -30, 9, 8.5], robot: [0, -36, 12, 9.5], teddy: [0, -34, 12, 8.5], car: [24, 3, 11, 9], dino: [4, -53, 10, 9.5], engine: [20, 1, 11, 9], wagon: [0, 5, 12, 9], jack: [0, -48, 11, 8.5], nut: [0, -42, 11, 8.5], mouse: [25, 7, 9.5, 8], sleigh: [8, 10, 13, 10.5], cat: [29, -33, 12, 10], taped: [3, -1, 13, 9]};
   out.papers = papers; out.SIZE = SIZE;
   return out;
 };
