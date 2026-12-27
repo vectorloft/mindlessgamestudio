@@ -56,7 +56,7 @@ button:focus-visible{outline:4px solid #2A1B4A;outline-offset:3px;border-radius:
 </head>
 <body>
 <div id="load" role="img" aria-label="Mindless Game Studio is loading">
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="65 38 950 950" aria-hidden="true">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="65 -35 950 950" aria-hidden="true">
     <g transform="translate(-6 -18)"><g data-on="5" display="none" id="ld-burst"><path fill="#E8F44C" stroke="#E8F44C" stroke-width="10" stroke-linejoin="round" d="M234 204L141 205L149 159L238 181ZM261 126L172 101L200 60L274 105ZM334 48L266 -3L311 -31L357 34ZM431 4L391 -64L447 -77L459 -2ZM621 4L642 -68L696 -51L648 13ZM717 49L771 -12L812 20L738 65ZM794 134L876 98L896 142L804 156ZM817 221L910 213L908 259L816 245Z"/></g><g id="ld-brain" stroke="#181818" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
     <path id="ld-skin" fill="#F5F1E7" d="M 341,207 C 326,160 365,108 426,116 C 441,66 503,48 546,96 C 588,58 659,88 669,150 C 722,154 740,201 714,247 C 751,292 716,352 656,331 C 640,355 609,360 586,343 C 568,367 540,381 519,360 C 492,397 444,394 431,351 C 405,377 370,365 357,332 C 300,330 275,268 319,224 Q 330,213 341,207 Z"/>
     <path fill="none" d="M 341,207 L 352,206 M 357,332 C 350,305 359,281 384,264 M 431,351 Q 431,336 441,324 M 656,331 Q 666,315 651,298 M 714,247 Q 700,232 677,226 M 669,150 Q 657,148 645,153"/>
@@ -91,20 +91,23 @@ button:focus-visible{outline:4px solid #2A1B4A;outline-offset:3px;border-radius:
    Parts of the picture with data-on="4 5" show on those beats. */
 const intro=(()=>{
   const BEATS=[[.35,12],[.35,28],[.4,45],[.4,60],[.75,88],[.4,100],[.6,100],[.5,100]]; // seconds, how full the bar is
-  const POP=5,el=document.getElementById('load'),svg=el.querySelector('svg');let beat=-1,timer=0,since=0,game=null,hurry=false;
+  const POP=5,el=document.getElementById('load'),svg=el.querySelector('svg');let beat=-1,timer=0,since=0,pic=null,game=null,hurry=false;
   const pose=(s,i)=>{s.dataset.beat=i;for(const e of s.querySelectorAll('[data-on]'))e.dataset.on.split(' ').includes(String(i))?e.removeAttribute('display'):e.setAttribute('display','none');
     s.querySelector('#ld-skin').setAttribute('fill',i<POP?'#F5F1E7':'#E8F44C');s.querySelector('#ld-bar').setAttribute('stroke-dasharray',BEATS[i][1]+' 200')};
+  // The logo stays in the middle and the bar sits near the bottom of the screen. MID is the logo's middle and BAR the bar's height, in the drawing's own units.
+  const MID=440,BAR=950,prog=svg.querySelector('#ld-progress');let drop=0;
+  const place=()=>{const k=svg.getBoundingClientRect().width/950,y=innerHeight-el.offsetHeight/2-Math.max(84,innerHeight*.13);drop=Math.max(0,Math.min(y,330)/k-(BAR-MID));prog.setAttribute('transform','translate(0 '+drop.toFixed(1)+')')};
   const wait=(f,s)=>{clearTimeout(timer);timer=setTimeout(f,s*1000)};
   const go=i=>{if(i===POP&&!game)return; // ready() picks it up from here
     if(i===BEATS.length){end();return}beat=i;since=performance.now();pose(svg,i);if(i===POP&&game.pop)game.pop();wait(()=>go(i+1),hurry&&i<POP?0:BEATS[i][0])};
-  const end=()=>{if(beat<0)return;clearTimeout(timer);beat=-1;document.documentElement.classList.remove('loading');game.leave(el,svg)};
-  const still=()=>{const c=svg.cloneNode(true),p=new Image();pose(c,BEATS.length-1);c.setAttribute('width',900);c.setAttribute('height',900);p.src='data:image/svg+xml,'+encodeURIComponent(new XMLSerializer().serializeToString(c));return p};
+  const end=()=>{if(beat<0)return;clearTimeout(timer);beat=-1;document.documentElement.classList.remove('loading');game.leave(el,svg,pic)};
+  const still=()=>{const c=svg.cloneNode(true),p=new Image();pose(c,BEATS.length-1);const tall=Math.ceil(1050+drop);c.setAttribute('viewBox','65 -35 950 '+tall);c.setAttribute('width',900);c.setAttribute('height',900*tall/950);p.src='data:image/svg+xml,'+encodeURIComponent(new XMLSerializer().serializeToString(c));return p};
   el.addEventListener('pointerup',e=>{if(beat<0)return;const b=svg.querySelector('#ld-brain').getBoundingClientRect(),on=e.clientX>b.left&&e.clientX<b.right&&e.clientY>b.top&&e.clientY<b.bottom;
     if(beat<POP){hurry=true;if(game)go(POP)}
     else if(on&&game.toot){game.toot();svg.classList.remove('toot');void el.offsetWidth;svg.classList.add('toot');wait(end,.5)}
     else end()});
-  go(0);
-  return{still,ready(g){game=g;if(hurry||beat===POP-1&&performance.now()-since>=BEATS[beat][0]*1000)go(POP)}};
+  place();addEventListener('resize',place);go(0);
+  return{ready(g){game=g;pic=still();addEventListener('resize',()=>{if(beat>=0)pic=still()});if(hurry||beat===POP-1&&performance.now()-since>=BEATS[beat][0]*1000)go(POP)}};
 })();
 </script>
 <div id="sa"></div><div id="fh"></div>
@@ -742,13 +745,13 @@ function eatPage(pic,el,svg){
   const r=el.getBoundingClientRect(),v=svg.getBoundingClientRect(),q=Math.min(2,devicePixelRatio||1),k=document.createElement('canvas');k.width=r.width*q;k.height=r.height*q;const g=k.getContext('2d');g.scale(q,q);
   const w=r.width,h=r.height,R=Math.hypot(w,h)*.27,list=[];
   for(let i=0;i<BITES-1;i++){const a=i*2.4+.5;list.push({x:w/2+Math.cos(a)*w*.52,y:h/2+Math.sin(a)*h*.46,r:R,a:rnd(0,TAU)})} // all round the edge, then the middle goes in one
-  const paint=n=>{g.globalCompositeOperation='source-over';g.fillStyle='#F5F1E7';g.fillRect(0,0,w,h);g.drawImage(pic,v.left-r.left,v.top-r.top,v.width,v.height);
+  const paint=n=>{g.globalCompositeOperation='source-over';g.fillStyle='#F5F1E7';g.fillRect(0,0,w,h);g.drawImage(pic,v.left-r.left,v.top-r.top,v.width,v.width*pic.naturalHeight/pic.naturalWidth);
     g.globalCompositeOperation='source-atop';g.fillStyle='#CFC8B4';for(const b of list.slice(0,n))bitePath(g,b,7);
     g.globalCompositeOperation='destination-out';for(const b of list.slice(0,n))bitePath(g,b)};
   let eaten=0,start=0;paint(0);el.replaceChildren(k);el.style.background='none';
   const go=t=>{start=start||t;const n=1+((t-start)/1000/CHOMP|0);if(n>=BITES){SND.bite();done();return}if(n>eaten){eaten=n;paint(n);if(n%2)SND.munch()}requestAnimationFrame(go)};requestAnimationFrame(go);
 }
-function meetStudio(){const pic=intro.still();$('stage').inert=true;intro.ready({pop(){SND.grab();buzz(1)},toot(){toot();buzz(1)},leave:(el,svg)=>eatPage(pic,el,svg)})}
+function meetStudio(){$('stage').inert=true;intro.ready({pop(){SND.grab();buzz(1)},toot(){toot();buzz(1)},leave:(el,svg,pic)=>eatPage(pic,el,svg)})}
 
 /* ---------- step and draw ---------- */
 function step(dt){
