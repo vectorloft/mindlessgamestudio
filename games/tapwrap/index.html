@@ -50,14 +50,14 @@ button:focus-visible{outline:4px solid #2A1B4A;outline-offset:3px;border-radius:
 [data-beat="5"] #ld-brain{animation:ld-pop .4s cubic-bezier(.18,1.1,.38,1)}
 [data-beat="5"] #ld-burst{animation:ld-burst .3s cubic-bezier(.2,1.4,.4,1)}
 [data-beat="6"] #ld-brain{animation:ld-ahh .6s ease-out}
-#load .toot #ld-brain{animation:ld-toot .4s}
+#load .squeak #ld-brain{animation:ld-squeak .4s}
 @keyframes ld-shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
 @keyframes ld-strain{0%,100%{transform:scale(1.03,.96)}25%{transform:translate(-6px,2px) scale(1.03,.96) rotate(-1deg)}75%{transform:translate(6px,-2px) scale(1.03,.96) rotate(1deg)}}
 @keyframes ld-drip{from{transform:translateY(-8px)}to{transform:translateY(16px)}}
 @keyframes ld-pop{0%{transform:scale(.86,.9)}40%{transform:scale(1.16,1.12)}100%{transform:none}}
 @keyframes ld-burst{from{transform:scale(.6)}}
 @keyframes ld-ahh{0%{transform:scale(1.08,.9)}40%{transform:scale(.96,1.05) rotate(-2deg)}70%{transform:rotate(1.5deg)}100%{transform:none}}
-@keyframes ld-toot{20%{transform:scale(1.1,.88) rotate(-4deg)}45%{transform:scale(.95,1.06) rotate(4deg)}70%{transform:rotate(-2deg)}}
+@keyframes ld-squeak{20%{transform:scale(1.1,.88) rotate(-4deg)}45%{transform:scale(.95,1.06) rotate(4deg)}70%{transform:rotate(-2deg)}}
 @media(prefers-reduced-motion:reduce){#load *{animation:none!important;transition:none!important}}
 </style>
 <script>document.documentElement.classList.add('loading')</script>
@@ -112,7 +112,7 @@ const intro=(()=>{
   const still=()=>{const c=svg.cloneNode(true),p=new Image();pose(c,BEATS.length-1);const tall=Math.ceil(1050+drop);c.setAttribute('viewBox','65 -35 950 '+tall);c.setAttribute('width',900);c.setAttribute('height',900*tall/950);p.src='data:image/svg+xml,'+encodeURIComponent(new XMLSerializer().serializeToString(c));return p};
   el.addEventListener('pointerup',e=>{if(beat<0)return;const b=svg.querySelector('#ld-brain').getBoundingClientRect(),on=e.clientX>b.left&&e.clientX<b.right&&e.clientY>b.top&&e.clientY<b.bottom;
     if(beat<POP){hurry=true;if(game)go(POP)}
-    else if(on&&game.toot){game.toot();svg.classList.remove('toot');void el.offsetWidth;svg.classList.add('toot');wait(end,.5)}
+    else if(on&&game.squeak){game.squeak();svg.classList.remove('squeak');void el.offsetWidth;svg.classList.add('squeak');wait(end,.5)}
     else end()});
   place();addEventListener('resize',place);go(0);
   return{ready(g){game=g;pic=still();addEventListener('resize',()=>{if(beat>=0)pic=still()});if(hurry||beat===POP-1&&performance.now()-since>=BEATS[beat][0]*1000)go(POP)}};
@@ -981,7 +981,7 @@ addEventListener('blur',pause);document.addEventListener('visibilitychange',()=>
 /* ---------- from the loading screen to the title ---------- */
 let opening=true; // the title screen waits behind the loading screen, which then rips down the middle like wrapping paper
 const RIP=.24,FALL=.6; // seconds to rip from top to bottom, and for the halves to fall away
-const toot=()=>{tone(150,58,.42,.3,'sawtooth');tone(118,46,.42,.22,'square',.01);rustle(420,.36,.4)}; // the website's joke: tap the brain
+const squeak=()=>{tone(620,1500,.09,.2);tone(1500,980,.13,.16,'triangle',.08);tone(760,1750,.08,.17,'triangle',.24);tone(1750,900,.16,.13,'triangle',.31);rustle(3200,.1,.12,.02)}; // tap the brain and it squeaks like a bath toy. The website's fart stays out, because it would cost the 4+ age rating
 function ripPage(pic,el,svg){
   const done=()=>el.remove();opening=false;$('stage').inert=false;el.style.pointerEvents='none';SND.rip();buzz(1);
   if(calm.matches||!pic.complete||!pic.naturalWidth){done();return}
@@ -995,7 +995,7 @@ function ripPage(pic,el,svg){
   paint(0);el.replaceChildren(k);el.style.background='none';
   const go=t=>{start=start||t;const s=(t-start)/1000;if(s>=RIP+FALL){done();return}paint(s);requestAnimationFrame(go)};requestAnimationFrame(go);
 }
-function meetStudio(){$('stage').inert=true;intro.ready({pop(){SND.on();buzz(1)},toot(){toot();buzz(1)},leave:(el,svg,pic)=>ripPage(pic,el,svg)})}
+function meetStudio(){$('stage').inert=true;intro.ready({pop(){SND.on();buzz(1)},squeak(){squeak();buzz(1)},leave:(el,svg,pic)=>ripPage(pic,el,svg)})}
 
 /* ---------- step and draw ---------- */
 function step(dt){
