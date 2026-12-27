@@ -461,8 +461,8 @@ function movePile(dt){
     if(P.w>.62&&!P.told){P.told=true;popUp({s:'WOBBLY!',x:P.x,y:P.y-pileR()-34,t:0,m:2,col:RED});SND.drip()}
     P.who.forEach((t,i)=>{const[a,b]=spotIn(i),h=(60-b)/60,sway=calm.matches?0:Math.sin(P.t*9)*P.w*P.w*15*h;const k=Math.min(1,dt*16);t.x+=(P.x+a+sway+P.lean*h*40-t.x)*k;t.y+=(P.y+b-t.y)*k;t.t+=dt;t.pop=Math.max(0,t.pop-dt*4);t.hug=Math.max(0,t.hug-dt/HUGTIME)});
     const y=P.who.find(t=>t.kind==='grump'&&t.col===4&&!lesson&&(t.wr+=dt)>T.wriggle);if(y&&P.who.length>1){P.who.splice(P.who.indexOf(y),1);fall(y);popUp({s:'WRIGGLED OUT!',x:y.x,y:y.y-44,t:0,m:0,col:YEL});SND.boing()}
-    // home on the heart?
-    if(Math.hypot(P.x-m.x,P.y-m.y)<T.mat+pileR()*.25){if((P.home+=dt)>T.home*(grumps.some(t=>t.kind==='rare'&&t.state==='run')?3:1)){bringHome();return}}else P.home=0;
+    // home on the heart? In the practice it isn't there until its own step, or it would take the grumps that step one needs
+    if((!lesson||lesson.n===1&&lesson.t>.8)&&Math.hypot(P.x-m.x,P.y-m.y)<T.mat+pileR()*.25){if((P.home+=dt)>T.home*(grumps.some(t=>t.kind==='rare'&&t.state==='run')?3:1)){bringHome();return}}else P.home=0;
     if(P.w>=1){topple(T.drop,turn('topple',TUNE.oops.topple));if(!pile)return}
     // rain makes them slip off, one at a time
     const c=grumps.find(c=>c.kind==='cloud'&&c.state==='run'&&Math.abs(c.x-P.x)<TUNE.rain.w&&P.y>c.y&&P.y-c.y<230);if(c){if((P.rain+=dt)>T.rain&&P.who.length>1){P.rain=0;const t=P.who.pop();fall(t);popUp({s:'SLIP!',x:t.x,y:t.y-40,t:0,m:0,col:WHITE});SND.drip()}}else P.rain=0;
@@ -540,8 +540,8 @@ const lessons=()=>[
   {say:()=>['SAVE YOUR FLOWERS','HUG GRUMPS BEFORE THEY STOMP'],set:()=>lessonGrump({x:W/2+90,y:60}),done:()=>lesson.who.state!=='run',point:()=>lesson.who.y>270&&lesson.who}
 ];
 const quiltLessons=()=>[
-  {say:()=>['DRAG YOUR FINGER',pile?'NOW BUMP THE OTHERS':'BUMP GRUMPS TO HUG THEM'],set:()=>{[[95,.5],[195,.62],[300,.52]].forEach(([x,y],i)=>grump('grump',{x,y:H*y,col:i}));return null},done:()=>many()>=3,point:()=>{const t=grumps.find(t=>t.state==='run');return finger?null:t&&{x:t.x,y:t.y,drag:true}}},
-  {say:()=>['BIG PILES WOBBLE','TAKE THEM TO THE HEART'],set:()=>{Object.assign(mat,{x:W/2,y:H*.42,pop:1});return null},done:()=>!pile,point:()=>finger?null:{x:mat.x,y:mat.y}}
+  {say:()=>[mouse?'MOVE YOUR MOUSE':'DRAG YOUR FINGER',pile?'NOW BUMP THE OTHERS':'BUMP GRUMPS TO HUG THEM'],set:()=>{[[95,.5],[195,.62],[300,.52]].forEach(([x,y],i)=>grump('grump',{x,y:H*y,col:i}));return null},done:()=>many()>=3,point:()=>{const t=grumps.find(t=>t.state==='run');return finger&&pile?null:t&&{x:t.x,y:t.y,drag:true}}},
+  {say:()=>['BIG PILES WOBBLE','TAKE THEM TO THE HEART'],set:()=>{Object.assign(mat,{x:W/2,y:Math.max(H*.42,335),pop:1});return null},done:()=>!pile,point:()=>finger&&lesson.t<3?null:{x:mat.x,y:mat.y}}
 ];
 const steps=()=>piling()?quiltLessons():lessons();
 function drawPath(t){const x=flowerX(2),y=flowerY()-34;for(let i=2;i<9;i++){const k=i/9;path(cx,[starShape(t.x+(x-t.x)*k,t.y+(y-t.y)*k,((time*1.4+1-k)%1)<.25?8:5)]);cx.fillStyle=HOT;cx.fill()}} // the way to the flowers
@@ -574,6 +574,7 @@ function direct(dt){
   if(wave<L.length-1){if(wave<0||n===0&&waveT>1||n===1&&waveT>3||n===2&&heat>.3&&waveT>2||waveT>L[wave].wait){if(wave>=0)heat=waveT<L[wave].wait?Math.min(TUNE.heat.max,heat+TUNE.heat.step):Math.max(0,heat-TUNE.heat.step);wave++;waveT=0;queueT=0;for(const k in L[wave])if(k!=='wait'&&!(piling()&&k==='cloud'&&grumps.some(t=>t.kind==='cloud')))for(let i=0;i<L[wave][k];i++)queue.push(k);
     for(let i=queue.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[queue[i],queue[j]]=[queue[j],queue[i]]}}}
   else if(!n&&!grumps.length)finish(true);
+  if(pile&&!n&&wave>=L.length-1&&!queue.length){if((mat.wait=(mat.wait||0)+dt)>1.2&&!mat.said){mat.said=true;announce('LAST PILE!',2,'TAKE IT TO THE HEART')}}else mat.wait=0; // nobody else is coming, so say what's left to do
 }
 const earned=()=>{const n=standing();return clamp(Math.min(n>=TUNE.flowers?3:n>2?2:1,3-ouches),1,3)}; // three stars takes every flower and no unhappy faces
 const spikes=()=>LEVELS[level].waves.some(w=>w.hog); // the spots for unhappy faces only show in levels where something can prick you
@@ -817,13 +818,15 @@ function paintButtons(){
 $('pause').onclick=()=>{wake();SND.tap();pause()};
 
 /* ---------- fingers ---------- */
+let mouse=matchMedia('(hover:hover) and (pointer:fine)').matches; // a mouse steers the pile without holding the button down
 const titleSpot=()=>({x:W/2,y:H*.535,k:Math.min(2.5,H/330)});
-view.addEventListener('pointerdown',e=>{e.preventDefault();wake();if(mode!=='play'&&mode!=='title'&&mode!=='pet'||endT)return;const r=view.getBoundingClientRect(),x=(e.clientX-r.left)/S,y=(e.clientY-r.top)/S;if(mode==='play'&&piling()){finger={x,y,id:e.pointerId};return}if(mode==='pet'){finger={x,y,id:e.pointerId,far:0};petDown(x,y);return}tap(x,y)});
-addEventListener('pointermove',e=>{if(!finger&&mode==='play'&&piling()&&!endT&&e.buttons&&e.target===view)finger={id:e.pointerId}; // a finger that never lifted, as when the practice ends
+view.addEventListener('pointerdown',e=>{e.preventDefault();wake();mouse=e.pointerType==='mouse';try{view.setPointerCapture(e.pointerId)}catch{} // so a drag still counts past the edge of the game
+  if(mode!=='play'&&mode!=='title'&&mode!=='pet'||endT)return;const r=view.getBoundingClientRect(),x=(e.clientX-r.left)/S,y=(e.clientY-r.top)/S;if(mode==='play'&&piling()){finger={x,y,id:e.pointerId};return}if(mode==='pet'){finger={x,y,id:e.pointerId,far:0};petDown(x,y);return}tap(x,y)});
+addEventListener('pointermove',e=>{if(!finger&&mode==='play'&&piling()&&!endT&&(e.buttons||e.pointerType==='mouse')&&e.target===view){mouse=e.pointerType==='mouse';finger={id:e.pointerId}} // a mouse, or a finger that never lifted, as when the practice ends
   if(!finger||finger.id!==e.pointerId)return;const r=view.getBoundingClientRect(),x=(e.clientX-r.left)/S,y=(e.clientY-r.top)/S;
   if(mode==='pet'){const d=Math.hypot(x-finger.x,y-finger.y);finger.far+=d;if(finger.grab&&pet.item&&pet.item.held){pet.item.x=x;pet.item.y=y+16}else if(pet.mud)scrub(x,y,d/90);else if(!finger.used&&onPet(x,y))rubPet(d)}finger.x=x;finger.y=y});
 const onPet=(x,y)=>{const P=petSpot();return Math.abs(x-P.x)<58*P.k&&y>P.y-66*P.k&&y<P.y+54*P.k};
-for(const t of['pointerup','pointercancel'])addEventListener(t,e=>{if(!finger||finger.id!==e.pointerId)return;const f=finger;finger=null;if(mode==='pet'){if(t==='pointerup')petUp(f);else if(pet.item)pet.item.held=false}}); // in its room, a tap hugs and a rub tickles
+for(const t of['pointerup','pointercancel'])addEventListener(t,e=>{if(!finger||finger.id!==e.pointerId||mode==='play'&&e.pointerType==='mouse')return;const f=finger;finger=null;if(mode==='pet'){if(t==='pointerup')petUp(f);else if(pet.item)pet.item.held=false}}); // in its room, a tap hugs and a rub tickles
 function tap(x,y){
   if(mode==='title'){const b=titleSpot();if(Math.abs(x-b.x)<48*b.k&&Math.abs(y-b.y)<52*b.k){titleHug=titleHug>0?.7:1;titleMood=Math.min(2,titleMood+1);titleSpot.t=time;titleMood===2?SND.happy(2):SND.hug(1);buzz(0);love(b.x,b.y-60,titleMood===2?14:4)}return}
   const chef=grumps.find(t=>t.id==='chef'&&t.state==='run');if(chef&&tapDish(chef,x,y))return;
@@ -899,12 +902,13 @@ function draw(){
   cx.drawImage(ground,0,0,W,H);if(mode==='levels'||mode==='book')return;
   if(mode==='title')drawTitle();else if(mode==='pet')drawPet();
   else{
-    if(piling())drawMat();
+    if(piling()&&!(lesson&&lesson.n<1))drawMat();
     const slots=SLOTS();for(const c of crowd){const[x,y]=slots[c.slot],k=Math.sin(c.pop*Math.PI)*.18,j=calm.matches?0:Math.abs(Math.sin(c.t*(endT?7:2.4)))*(endT?12:2.5);sprHat(c.img,c.hat,c.kind,x,y-j,.5,0,1+k,1-k)}
     flowers.forEach((f,i)=>{const k=Math.sin(f.pop*Math.PI)*.25,x=flowerX(i),y=flowerY();if(f.up)spr('flower'+i,x,y+14,.72,calm.matches?0:Math.sin(time*1.6+i)*.05,1+k,1+k*.6);else spr('flat',x,y+4,.72,0,1+k,1-k)});
     const run=grumps.filter(t=>t.kind!=='cloud'&&t.state!=='join'&&t.state!=='pile').sort((a,b)=>a.y-b.y);
     cx.save();cx.beginPath();cx.rect(-20,101,W+40,H);cx.clip();run.forEach(drawGrump);cx.restore(); // they walk in from under the header
     if(pile)drawPile();
+    if(pile&&mat.wait>1.2&&!endT)spr('hand',mat.x+26,mat.y+58+(calm.matches?0:Math.abs(Math.sin(time*4.7))*13),.8);
     for(const t of grumps)if(t.kind==='cloud'||t.state==='join')drawGrump(t);
     const N=grumps.find(t=>t.kind==='king'&&t.state==='run');if(N){const w=170,x=W/2-w/2,y=112,left=N.taps/K(N).taps;poly(cx,[[x-3,y-3],[x+w+3,y-4],[x+w+4,y+11],[x-4,y+12]],INK);if(left)poly(cx,[[x,y],[x+w*left,y],[x+w*left,y+8],[x,y+8]],PINK);spr('heart',x+w*left,y+4,.24)}
   }
@@ -940,7 +944,7 @@ function resize(){if(!innerWidth||!innerHeight)return;const now=[innerWidth,inne
 let last=0;
 function ease(ms){if(document.hidden||mode!=='play'||ms>250)return;slow=clamp(slow+(ms>25?1:-.5),0,60);
   if(slow>=45&&Math.min(sharp,devicePixelRatio||1)>1.3){slow=0;sharp=Math.max(1.25,Math.min(sharp,devicePixelRatio||1)*.72);fit();newGround()}}
-function loop(t){ease(t-last);const dt=Math.min(.05,(t-last)/1000||0);last=t;const n=dt>.02?2:1;for(let i=0;i<n;i++)step(dt/n);draw();requestAnimationFrame(loop)}
+function loop(t){requestAnimationFrame(loop);ease(t-last);const dt=Math.min(.05,(t-last)/1000||0);last=t;const n=dt>.02?2:1;for(let i=0;i<n;i++)step(dt/n);draw()}
 IM=makeArt(2.5);resize();menu();
 addEventListener('resize',resize);$('stage').addEventListener('scroll',e=>{e.target.scrollTop=e.target.scrollLeft=0}); // tapping a button low down can nudge the screen up
 for(const ms of[250,900,2500])setTimeout(resize,ms);addEventListener('pageshow',resize);requestAnimationFrame(loop);
