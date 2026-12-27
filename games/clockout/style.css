@@ -415,3 +415,94 @@ button{font-family:var(--ui)}
 .fight-card[data-fight="16"] .level-tag{color:#e8ca84}
 .game[data-boost="pressure"] .special{background:#472d54;color:#f3caff;border-color:#e5aaff;opacity:1}
 .game[data-boost="armor"] .special{background:#4c3c1e;color:#ffde9c;border-color:#fbcf75;opacity:1}
+
+/* MOBILE MENU RHYTHM — content determines card height; artwork may crop, text never does. */
+.game{--menu-gutter:clamp(16px,5.2cqw,28px);--menu-gap:clamp(10px,2.8cqw,16px);--card-gap:clamp(10px,3cqw,16px)}
+.game:has(.overlay:not([hidden])){touch-action:pan-y}
+.overlay:not(.fight-select):not(.loadout){
+  justify-content:flex-start;gap:var(--menu-gap);overflow-y:auto;overscroll-behavior:contain;
+  touch-action:pan-y;padding:max(18px,env(safe-area-inset-top)) var(--menu-gutter) max(20px,env(safe-area-inset-bottom));
+  -webkit-overflow-scrolling:touch;
+}
+.overlay:not(.fight-select):not(.loadout)>*{flex:none;max-width:100%}
+.overlay:not(.fight-select):not(.loadout)>:first-child{margin-top:auto}
+.overlay:not(.fight-select):not(.loadout)>:last-child{margin-bottom:auto}
+.overlay:not(.fight-select):not(.loadout) :is(.eyebrow,h2,p,.rules,.primary,.secondary,.menu-link){margin-block:0}
+.overlay:not(.fight-select):not(.loadout)>:first-child{margin-top:auto}
+.overlay:not(.fight-select):not(.loadout)>:last-child{margin-bottom:auto}
+.overlay .eyebrow{font-size:clamp(13px,3.6cqw,19px);line-height:1.15;text-align:center}
+.overlay:not(.fight-select):not(.loadout) p{font-size:clamp(14px,3.7cqw,19px);line-height:1.38;max-width:35ch}
+.overlay .primary,.overlay .secondary,.overlay .menu-link{min-height:44px;box-sizing:border-box}
+.overlay .primary{padding:12px 16px;font-size:clamp(20px,5cqw,30px);line-height:1.12}
+.overlay .secondary{padding:10px 14px;font-size:clamp(16px,4.25cqw,23px);line-height:1.15}
+.overlay .menu-link{padding:10px 4px;font-size:clamp(15px,4cqw,22px);line-height:1.15}
+.overlay .logo.title-mark,.overlay.victory h2.victory-title{
+  width:94%;margin:0;max-width:100%;line-height:0;
+}
+.overlay .logo.title-mark img,.overlay.victory .victory-title img{max-height:34dvh;object-fit:contain}
+.overlay.victory{gap:clamp(9px,2.55cqw,14px)}
+.overlay.victory .victory-title img{max-height:29dvh}
+.overlay.victory .award{
+  max-width:100%;width:100%;padding:clamp(10px,3cqw,16px);
+  font-size:clamp(13px,3.55cqw,18px);line-height:1.25;
+}
+.overlay.victory .award strong{margin-top:5px;font-size:clamp(19px,4.8cqw,26px);line-height:1.12}
+.overlay.victory .perk-unlock{max-width:100%;font-size:clamp(15px,4.15cqw,22px)!important;line-height:1.25;margin:0!important}
+.overlay.victory .next-opponent{font-size:clamp(14px,3.8cqw,20px);line-height:1.22;color:#f3bf69;margin:0}
+.overlay.victory .primary,.overlay.victory .secondary{margin:0}
+.overlay .rules{padding-top:12px;line-height:1.45;font-size:clamp(13px,3.4cqw,18px)}
+
+/* Keep the header fixed and allow the roster/loadout to own the scroll area. */
+.overlay.fight-select,.overlay.loadout{
+  padding:max(14px,env(safe-area-inset-top)) var(--menu-gutter) max(12px,env(safe-area-inset-bottom));
+  gap:0;overflow:hidden;
+}
+.overlay :is(.roster-top,.roster-header,.load-header,.roster-tabs){flex:0 0 auto}
+.overlay.fight-select .roster-top,.overlay.loadout .roster-top{margin:0 0 clamp(14px,3.8cqw,20px)}
+.roster-back{min-height:44px;padding:9px 13px}
+.roster-brand{font-size:clamp(16px,4.1cqw,22px)}
+.fight-select .roster-header{margin:0 0 clamp(12px,3.4cqw,19px);gap:12px}
+.fight-select .roster-header h2{font-size:clamp(27px,8.6cqw,46px);line-height:1.03}
+.roster-progress{font-size:clamp(12px,3.1cqw,17px);padding-bottom:2px}
+.roster-progress strong{font-size:clamp(23px,6cqw,32px)}
+.roster-tabs{margin:0 0 var(--menu-gap);gap:clamp(8px,2cqw,12px)}
+.roster-tabs button{min-width:0;min-height:44px;padding:9px 5px;font-size:clamp(12px,3.65cqw,20px);line-height:1.15}
+.roster-list,.loadout-list{
+  display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;
+  flex:1 1 0px;min-height:0;gap:var(--card-gap);overflow-x:hidden;overflow-y:auto;
+  padding:2px 1px 16px;-webkit-overflow-scrolling:touch;
+}
+.fight-card,.fight-card.preview,.perk-card{
+  flex:0 0 auto;min-width:0;height:auto;box-sizing:border-box;
+}
+.fight-card,.fight-card.preview{
+  min-height:48cqw;padding:clamp(14px,3.7cqw,22px);
+  justify-content:flex-start;gap:clamp(5px,1.5cqw,9px);
+}
+.fight-card.no-portrait{min-height:39cqw}
+.fight-card>*:not(.portrait){flex:0 0 auto}
+.fight-card .level-tag{line-height:1.2;font-size:clamp(12px,3cqw,16px)}
+.fight-card strong{font-size:clamp(24px,7.7cqw,41px);line-height:1.04;max-width:60%;margin:0;overflow-wrap:anywhere}
+.fight-card .fight-desc{font-size:clamp(13px,3.2cqw,17px);line-height:1.35;max-width:57%;overflow-wrap:break-word}
+.fight-card .card-bottom{align-items:center;gap:8px;margin-top:auto;padding-top:clamp(9px,2.5cqw,15px);min-width:0}
+.fight-card .card-cta{min-height:44px;max-width:67%;padding:9px 14px;line-height:1.12;flex:0 1 auto;text-align:center;white-space:normal;font-size:clamp(15px,3.9cqw,21px)}
+.fight-card.preview .card-cta{font-size:clamp(12px,3.2cqw,17px)}
+.fight-card .status{flex:0 1 auto;max-width:48%;padding:6px 8px;text-align:center;font-size:clamp(11px,2.9cqw,16px);line-height:1.15;overflow-wrap:break-word}
+.loadout .load-header{margin-bottom:var(--menu-gap)}
+.overlay.loadout .load-header h2{font-size:clamp(28px,8.5cqw,46px)!important;line-height:1.06!important;margin:0 0 6px!important}
+.loadout .load-header p{font-size:clamp(13px,3.4cqw,18px);line-height:1.35}
+.loadout-list{gap:clamp(8px,2.4cqw,14px)}
+.perk-card{min-height:0;grid-template-columns:24% minmax(0,1fr);gap:clamp(12px,3cqw,18px);padding:clamp(11px,3cqw,16px)}
+.perk-copy{min-width:0;gap:5px}
+.perk-copy b{font-size:clamp(18px,4.6cqw,24px);line-height:1.13;overflow-wrap:anywhere}
+.perk-copy small{font-size:clamp(13px,3.25cqw,17px);line-height:1.32;overflow-wrap:break-word}
+.perk-copy i{font-size:clamp(11px,2.9cqw,16px);line-height:1.2}
+.loadout .primary{margin-top:var(--menu-gap)}
+@media(max-height:570px){
+  .overlay:not(.fight-select):not(.loadout){gap:8px;padding-top:12px;padding-bottom:12px}
+  .overlay.victory .victory-title img{max-height:25dvh}
+  .overlay .logo.title-mark img{max-height:30dvh}
+  .overlay.fight-select .roster-top,.overlay.loadout .roster-top{margin-bottom:10px}
+  .fight-select .roster-header{margin-bottom:9px}
+  .fight-select .roster-header h2{font-size:clamp(24px,7.5cqw,39px)}
+}
