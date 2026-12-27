@@ -1,6 +1,7 @@
 // Every picture in Hug the Grumps, drawn as pieces of cut card. Each grump is about 90 units across and stands on y = 45.
 // makeArt(scale) returns a canvas for each name, 180 units square, with 0,0 in the middle.
-window.makeArt = scale => {
+// `only` can list the few names that are wanted.
+window.makeArt = (scale, only) => {
   'use strict';
   const INK = '#2A1B4A', RED = '#EE2D55', YEL = '#FFC526', ORG = '#F56A2A', WHITE = '#FFFFFF', PINK = '#FF7FA3', TAU = Math.PI * 2;
   const SIZE = 180, out = {};
@@ -19,6 +20,7 @@ window.makeArt = scale => {
   const box = (x, y, w, h, j = 2) => [[x + jit(j), y + jit(j)], [x + w + jit(j), y + jit(j)], [x + w + jit(j), y + h + jit(j)], [x + jit(j), y + h + jit(j)]];
   const round = (x, y, rx, ry = rx, n = 18) => Array.from({length: n}, (_, i) => { const a = i / n * TAU + .1, k = 1 + jit(.02); return [x + Math.cos(a) * rx * k, y + Math.sin(a) * ry * k]; });
   function draw(name, fn) {
+    if (only && !only.includes(name)) return;
     const c = document.createElement('canvas'); c.width = c.height = SIZE * scale; g = c.getContext('2d');
     g.setTransform(scale, 0, 0, scale, SIZE / 2 * scale, SIZE / 2 * scale); seed = 7 + name.length * 31; fn(); out[name] = c;
   }
@@ -130,6 +132,15 @@ window.makeArt = scale => {
     heart(0, 4, 3.3, '#F4A3BC', 3); heart(0, 3, 2.85, RED, 0); g.save(); g.setLineDash([7, 6]); g.lineWidth = 3; g.strokeStyle = '#FFD3DF';
     trace([[0, 20], [-20, 1], [-23, -10], [-16, -19], [-7, -19], [0, -11], [7, -19], [16, -19], [23, -10], [20, 1]].map(([x, y]) => [x * 2.45, 3 + y * 2.45])); g.stroke(); g.restore();
   });
+  // things for the grumps in the book: treats, a ball, a sponge and bedtime
+  draw('cookie', () => { card(round(0, 0, 40, 39, 15), '#DB9A54', 6); for (const [x, y, r] of [[-15, -13, 6], [13, -17, 5], [2, 4, 7], [20, 10, 5], [-18, 15, 5]]) flat(round(x, y, r, r, 8), '#5A3020'); });
+  draw('berry', () => { card([[-32, -16], [-14, -26], [14, -26], [32, -16], [28, 10], [0, 42], [-28, 10]], RED, 5); for (const [x, y] of [[-15, -6], [4, -10], [18, 2], [-6, 12], [9, 20]]) flat(round(x, y, 2.6, 4, 8), YEL); card([[-26, -22], [-8, -24], [0, -40], [8, -24], [26, -22], [8, -12], [0, -16], [-8, -12]], '#3E9A50', 2); });
+  draw('cupcake', () => { card([[-28, 4], [28, 4], [20, 40], [-20, 40]], '#3FA9DC', 4); for (const x of [-12, 0, 12]) line([[x, 10], [x * .8, 36]], 3, '#2C87B5'); card(round(0, -2, 36, 16, 12), '#F7A6C4', 4); card(round(0, -18, 25, 14, 11), '#F9BDD3', 3); card(round(0, -35, 8, 8, 9), RED, 2); });
+  draw('melon', () => { card([[-42, -14], [42, -14], [32, 14], [14, 30], [-14, 30], [-32, 14]], '#3E9A50', 4); flat([[-34, -14], [34, -14], [25, 9], [11, 21], [-11, 21], [-25, 9]], RED); for (const [x, y] of [[-15, -4], [0, 6], [15, -4]]) flat(round(x, y, 3, 4.5, 8), INK); });
+  draw('ball', () => { card(round(0, 0, 38, 38, 20), RED, 6); flat([[-37, -8], [37, -12], [37, 6], [-37, 10]], WHITE); flat(star(0, -1, 17), YEL); });
+  draw('sponge', () => { card(box(-36, -22, 72, 44, 3), YEL, 7); for (const [x, y, r] of [[-20, -8, 5], [2, 6, 6], [20, -9, 4], [-10, 12, 3], [24, 11, 4]]) flat(round(x, y, r, r, 8), '#D9A012'); for (const [x, y, r] of [[-30, -24, 11], [-10, -30, 13], [12, -26, 10]]) card(round(x, y, r, r, 12), WHITE, 2); });
+  draw('mud', () => { for (const [x, y, a, b] of [[0, 0, 26, 19], [-24, 8, 10, 8], [23, -9, 11, 9]]) flat(round(x, y, a, b, 11), '#7A5238'); flat(round(-6, -5, 9, 5, 9), '#946A4C'); });
+  draw('moon', () => card([...Array.from({length: 13}, (_, i) => { const t = -1.9 + i / 12 * 4.6; return [Math.cos(t + 1.4) * 38, Math.sin(t + 1.4) * 38]; }), ...Array.from({length: 9}, (_, i) => { const t = 1.95 - i / 8 * 3.1; return [14 + Math.cos(t + 1.4) * 27, -9 + Math.sin(t + 1.4) * 27]; })], '#FFD667', 5));
   draw('dish', () => { // the chef's silver dish cover
     card(round(0, -28, 8, 8, 10), YEL, 3); card([[-46, 34], [-44, 6], [-32, -14], [-14, -24], [14, -24], [32, -14], [44, 6], [46, 34]], '#C9D3E6', 4); flat([[-32, 22], [-30, 4], [-20, -8], [-14, -8], [-22, 6], [-23, 22]], WHITE); card(box(-54, 32, 108, 11, 1), '#9FAECB', 3);
   });
