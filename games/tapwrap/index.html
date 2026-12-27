@@ -304,7 +304,7 @@ const DOOR={x:80,y:98}; // the bottom middle of the pet door
 let inset=0,mode='title',level=0,ground=null,gcx=null;
 let lights=[],dark=0,darkCv=null;
 let toys=[],cat=null,pile=[],bits=[],pops=[],marks=[],rings=[],call=null,toast=null;
-let score,mult,comboT,hearts,wrapped,time,wave,waveT,queue,queueT,hold=0,kick=0,endT=0,heat=0,flap=0,heartPop=0,nextTitleToy=0,wiggle=0;
+let score,mult,comboT,hearts,wrapped,time,wave,waveT,queue,queueT,hold=0,kick=0,endT=0,heat=0,flap=0,heartPop=0,lost=[],nextTitleToy=0,wiggle=0;
 const prog=Object.assign({stars:[],best:[],fails:[]},store.get('progress')||{});
 const everything=location.hash==='#unlocked'; // add #unlocked to the link to open every level
 /* ---------- the iPhone app sells every level after the first, in one purchase. The website never locks them ----------
@@ -319,7 +319,7 @@ const back=t=>{t=Math.min(1,t);return 1+2.7*Math.pow(t-1,3)+1.7*Math.pow(t-1,2)}
 function reset(){
   lights=[];dark=0;
   toys=[];cat=null;pile=[];bits=[];pops=[];marks=[];rings=[];call=toast=lesson=null;
-  score=0;mult=1;comboT=0;hearts=TUNE.hearts;wrapped=0;time=0;wave=-1;waveT=0;queue=[];queueT=0;hold=0;kick=0;endT=0;heat=0;flap=0;heartPop=0;newGround();
+  score=0;mult=1;comboT=0;hearts=TUNE.hearts;wrapped=0;time=0;wave=-1;waveT=0;queue=[];queueT=0;hold=0;kick=0;endT=0;heat=0;flap=0;heartPop=0;lost=[];newGround();
 }
 const saw=(y,up,step,n=9,seed=5)=>{const r=seeded(seed),p=[[-10,H+20]];for(let x=-10,i=0;x<W+step;x+=step/2,i++)p.push([x,y-(i%2?up*(.7+r()*.5):0)]);p.push([W+10,H+20]);return p};
 const rug=()=>({x:W/2,y:(96+H-60)/2,rx:184,ry:Math.min(262,(H-190)/2)});
@@ -366,7 +366,7 @@ function help(t,v,dt){ // a teddy with nothing on goes to unwrap a friend
 
 /* ---------- the Nutcracker ---------- */
 function stomp(t){roar(t,'CRACK!');const p=pile.pop();if(!p)return;const[x,y]=SLOTS()[p.slot];toy(p.kind,{x,y:Math.min(y,H-62),paper:p.paper,stun:.4,entered:true,tricked:true});wrapped=Math.max(0,wrapped-1);scraps(x,y,[IM.papers[p.paper][0],WHITE],10,190)}
-function bonk(t){hearts--;heat=0;heartPop=1;mult=1;comboT=0;flap=1;SND.out();buzz(2);kick=1;t.back=1.5;t.pop=1;scraps(DOOR.x+20,DOOR.y+10,['#A65F33','#C97B45',WHITE],14,220);if(hearts<=0)finish(false);else announce('TOO BIG!',1.4,'HERE HE COMES AGAIN')}
+function bonk(t){loseHeart(1);heat=0;mult=1;comboT=0;flap=1;SND.out();buzz(2);kick=1;t.back=1.5;t.pop=1;scraps(DOOR.x+20,DOOR.y+10,['#A65F33','#C97B45',WHITE],14,220);if(hearts<=0)finish(false);else announce('TOO BIG!',1.4,'HERE HE COMES AGAIN')}
 
 function go(t,a,v,dt){t.x+=Math.cos(a)*v*dt;t.y+=Math.sin(a)*v*dt;if(Math.abs(Math.cos(a))>.15)t.dir=Math.cos(a)<0?-1:1;t.walk=(t.walk||0)+v*dt}
 function moveToy(t,dt){
@@ -399,9 +399,11 @@ function moveToy(t,dt){
   t.near=d<120;if(Math.hypot(DOOR.x-t.x,DOOR.y+4-t.y)<36){escape(t)}
   return true;
 }
+const HEART={x:202,y:78,gap:35,s:.37}; // the row of hearts under the score
+function loseHeart(n,x=DOOR.x+88,y=132){for(let k=0;k<n*2;k++){const h=hearts-.5*(k+1);if(h>=0)lost.push({x:HEART.x+Math.floor(h)*HEART.gap,right:h%1>0,t:0})}hearts-=n;heartPop=1;pops.push({s:n<1?'-1/2':'-1',x,y,t:0,m:3,col:WHITE})} // the piece that's gone drops off the row
 function escape(t){if(endT)return;
-  if(t.kind==='duckling'){t.state='out';t.k=0;flap=1;hearts-=.5;heat=0;heartPop=1;mult=1;comboT=0;SND.miss();buzz(1);if(hearts<=0)finish(false);else announce('HALF A HEART!',1.1,'A DUCKLING GOT OUT');return}
-  t.state='out';t.k=0;flap=1;hearts--;heat=0;heartPop=1;mult=1;comboT=0;SND.out();buzz(2);kick=Math.max(kick,.5);
+  if(t.kind==='duckling'){t.state='out';t.k=0;flap=1;loseHeart(.5);heat=0;mult=1;comboT=0;SND.out();buzz(2);kick=Math.max(kick,.35);if(hearts<=0)finish(false);else announce('HALF A HEART!',1.1,'A DUCKLING GOT OUT');return}
+  t.state='out';t.k=0;flap=1;loseHeart(1);heat=0;mult=1;comboT=0;SND.out();buzz(2);kick=Math.max(kick,.5);
   if(hearts<=0)finish(false);else announce('ONE GOT OUT!',1.1);
 }
 /* ---------- tricks: what each toy does after its first tap ---------- */
@@ -471,7 +473,7 @@ function moveCat(dt){const c=cat,q=TUNE.cat;c.t+=dt;c.pop=Math.max(0,c.pop-dt*4)
     const p=pile.pop();if(p&&!endT){const[x,y]=SLOTS()[p.slot];toy(p.kind,{x,y,dir:-1,paper:p.paper,stun:.5,entered:true});wrapped=Math.max(0,wrapped-1);scraps(x,y,[IM.papers[p.paper][0],WHITE],12,200);announce('THE CAT LET',1.6,'ONE OUT!')}}}
   else c.x+=c.dir*330*dt;
   if(c.x<-80||c.x>W+80)cat=null}
-function tapCat(){const c=cat;shine(c.x,c.y);c.state='box';c.wait=TUNE.cat.sulk;c.pop=1;SND.meow();buzz(2);score=Math.max(0,score+TUNE.points.cat);mult=1;comboT=0;kick=Math.max(kick,.35);scraps(c.x,c.y,[IM.papers[c.paper][0],WHITE],10,170);popUp({s:'MEOW!',x:c.x,y:c.y-64,t:0,m:3,col:WHITE});hearts--;heat=0;heartPop=1;if(hearts<=0){finish(false)}}
+function tapCat(){const c=cat;shine(c.x,c.y);c.state='box';c.wait=TUNE.cat.sulk;c.pop=1;SND.meow();buzz(2);score=Math.max(0,score+TUNE.points.cat);mult=1;comboT=0;kick=Math.max(kick,.35);scraps(c.x,c.y,[IM.papers[c.paper][0],WHITE],10,170);popUp({s:'MEOW!',x:c.x,y:c.y-64,t:0,m:3,col:WHITE});loseHeart(1,c.x,c.y-22);heat=0;if(hearts<=0){finish(false)}}
 
 /* ---------- scraps of paper ---------- */
 function scraps(x,y,cols,n,v){if(bits.length>150)return;for(let i=0;i<n;i++){const a=rnd(0,TAU),k=v*rnd(.35,1),r=rnd(3,7);bits.push({x,y,z:rnd(6,26),vx:Math.cos(a)*k,vy:Math.sin(a)*k*.75,vz:rnd(90,300),a:rnd(0,TAU),va:rnd(-9,9),c:pick(cols),t:0,d:rnd(.7,1.3),p:[[-r,-r*rnd(.3,.9)],[r*rnd(.6,1),-r*.5],[r*rnd(.4,1),r*.6],[-r*.7,r*rnd(.3,.8)]]})}}
@@ -668,7 +670,7 @@ function step(dt){
   toys=toys.filter(t=>{if(!t.title||t.state!=='run')return moveToy(t,t.state==='fly'&&t.title?dt*1.4:dt);t.t+=dt;t.pop=Math.max(0,t.pop-dt*4);t.stun-=dt;if(t.stun<=0){t.x+=t.dir*70*TUNE.slow[wearing(t)]*dt;t.walk=(t.walk||0)+70*dt}return t.x>-70&&t.x<W+70});
   if(mode==='title')pile=[];if(cat)moveCat(dt);
   if(dark)dark=Math.min(1,dark+dt*3);if(endT)dark=Math.max(0,dark-dt*5);for(const l of lights){l.t+=dt;if(l.on&&l.on.state==='run'){l.x=l.on.x;l.y=l.on.y-(l.on.z||0)}}lights=lights.filter(l=>l.t<TUNE.dark.time);
-  moveBits(dt);for(const p of pile)p.pop=Math.max(0,p.pop-dt*4);for(const p of pops)p.t+=dt;pops=pops.filter(p=>p.t<.85);for(const m of marks)m.t+=dt;marks=marks.filter(m=>m.t<.35);for(const m of rings)m.t+=dt;rings=rings.filter(m=>m.t<.35);
+  moveBits(dt);for(const p of pile)p.pop=Math.max(0,p.pop-dt*4);for(const p of pops)p.t+=dt;pops=pops.filter(p=>p.t<.85);for(const l of lost)l.t+=dt;lost=lost.filter(l=>l.t<.9);for(const m of marks)m.t+=dt;marks=marks.filter(m=>m.t<.35);for(const m of rings)m.t+=dt;rings=rings.filter(m=>m.t<.35);
   if(toast&&(toast.age+=dt)>1.15)toast=null;if(call&&(call.t+=dt)>call.d)call=null;
   if(endT){endT+=dt;if(endT>1.5&&mode==='play')results()}
 }
@@ -734,7 +736,9 @@ function draw(){
   if(mode==='title'||mode==='over')return;
   if(lesson){drawLesson();return} // no score, hearts or toasts in the practice
   const text=score.toLocaleString('en-US');say(text,235,40,.44,INK);if(mult>1&&comboT>0)say('x'+mult,318,79,.25+mult*.02,RED,Math.min(1,comboT*4),1+comboT*.08);
-  for(let i=0;i<TUNE.hearts;i++){const left=hearts-i,k=i===Math.floor(hearts)?Math.sin(heartPop*Math.PI)*.12:0,x=207+i*28;if(left<1)spr('heartGone',x,79,.27+k);if(left>=1)spr('heart',x,79,.27+k);else if(left>0){cx.save();cx.beginPath();cx.rect(x-30,49,30,60);cx.clip();spr('heart',x,79,.27+k);cx.restore()}}
+  const halfHeart=(x,y,right,rot=0)=>{const w=40*HEART.s+2;cx.save();cx.translate(x,y);cx.rotate(rot);cx.beginPath();cx.rect(right?0:-w,-30,w,60);cx.clip();spr('heart',0,0,HEART.s);cx.restore()};
+  for(let i=0;i<TUNE.hearts;i++){const left=hearts-i,k=i===Math.floor(hearts)?Math.sin(heartPop*Math.PI)*.12:0,x=HEART.x+i*HEART.gap;if(left<1)spr('heartGone',x,HEART.y,HEART.s+k);if(left>=1)spr('heart',x,HEART.y,HEART.s);else if(left>0)halfHeart(x,HEART.y,false)}
+  for(const l of lost){const d=l.right?1:-1;cx.save();cx.globalAlpha=Math.min(1,(.9-l.t)*3);halfHeart(l.x+d*l.t*34,HEART.y-l.t*70+l.t*l.t*330,l.right,d*l.t*2.4);cx.restore()}
   if(toast){const c=paperStrip(toast.s,.27,WHITE,toast.col),s=back(toast.age/.18),a=toast.age>.9?(1.15-toast.age)/.25:1;cx.save();cx.globalAlpha=Math.max(0,a);cx.translate(W/2,140);cx.rotate(-.03);cx.scale(s,s);cx.drawImage(c,-c.lw/2,-c.lh/2,c.lw,c.lh);cx.restore()}
   if(call){const s=back(call.t/.2),a=Math.max(0,call.t>call.d-.25?(call.d-call.t)/.25:1);say(call.s,W/2,H*.3,call.s.length>9?.42:.5,WHITE,a,s);if(call.s2&&call.t>.3)say(call.s2,W/2,H*.3+44,call.s2.length>14?.3:.36,YEL,a,back((call.t-.3)/.2))}
 }
