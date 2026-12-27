@@ -395,3 +395,23 @@ button{font-family:var(--ui)}
 .fight-card[data-fight="8"] .level-tag{color:#ffbe80}
 .fight-card[data-fight="14"] .level-tag{color:#e9f77d}
 .game[data-boost="rapid"] .special{background:#4e5423;color:#f4ff9a;border-color:#e6ff69;opacity:1}
+
+
+/* Upper management: adaptive defenses and two-phase executive power */
+.game[data-level="15"] .scene{background-image:url('assets/director-arena.webp')}
+.game[data-level="16"] .scene{background-image:url('assets/vp-arena.webp')}
+.game[data-level="15"] .chef,.fight-card[data-fight="15"] .portrait,.perk-card[data-perk="15"] .perk-art{background-image:url('assets/director-sprites.webp');background-size:300% 200%;background-position:0 0}
+.game[data-level="16"] .chef,.fight-card[data-fight="16"] .portrait,.perk-card[data-perk="16"] .perk-art{background-image:url('assets/vp-sprites.webp');background-size:300% 200%;background-position:0 0}
+.game:is([data-level="15"],[data-level="16"]) .chef[data-pose=jabwind]{background-position:50% 0;transform:translate(0,-1%) rotate(1deg)}
+.game:is([data-level="15"],[data-level="16"]) .chef[data-pose=wind]{background-position:100% 0;transform:translate(0,-1%) rotate(-1deg)}
+.game:is([data-level="15"],[data-level="16"]) .chef[data-pose=strike]{background-position:0 100%}
+.game:is([data-level="15"],[data-level="16"]) .chef[data-pose=stun]{background-position:50% 100%}
+.game:is([data-level="15"],[data-level="16"]) .chef[data-pose=watch]{background-position:100% 100%;animation:none}
+.game:is([data-level="15"],[data-level="16"]) .chef[data-direction="left"][data-pose=jabwind]{transform:translate(0,-1%) scaleX(-1) rotate(1deg)}
+.game:is([data-level="15"],[data-level="16"]) .chef[data-direction="left"][data-pose=strike]{transform:scaleX(-1)}
+.fight-card[data-fight="15"]{background-image:linear-gradient(90deg,#271623fc,#271623dc 42%,#27162310),url('assets/director-arena.webp');border-color:#b77fbb}
+.fight-card[data-fight="16"]{background-image:linear-gradient(90deg,#14271ffc,#14271fdc 42%,#14271f10),url('assets/vp-arena.webp');border-color:#88ad87}
+.fight-card[data-fight="15"] .level-tag{color:#f9c9f5}
+.fight-card[data-fight="16"] .level-tag{color:#e8ca84}
+.game[data-boost="pressure"] .special{background:#472d54;color:#f3caff;border-color:#e5aaff;opacity:1}
+.game[data-boost="armor"] .special{background:#4c3c1e;color:#ffde9c;border-color:#fbcf75;opacity:1}
