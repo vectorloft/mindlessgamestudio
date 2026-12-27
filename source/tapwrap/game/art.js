@@ -121,6 +121,8 @@ window.makeArt = scale => {
       flat([[-57, -13], [-36, -16], [-25, -4], [28, -5], [46, -24], [53, -22], [47, 0], [-54, 1]], '#C41F43');
       eyes(8, 10, 13, 10.5, .5, .35, '#A91C3C', m);
     },
+    sub(m) { g.save(); g.translate(-52, 14); subProp(); g.restore(); subBody(m); },
+    mama(m) { mamaBody(); g.save(); g.translate(-22, 8); mamaWing(); g.restore(); g.save(); g.translate(12, -6); mamaHead(m); g.restore(); },
     nut(m) {
       card(box(-20, 20, 16, 24), WHITE); card(box(4, 20, 16, 24), WHITE); card(box(-23, 36, 20, 10), INK); card(box(3, 36, 20, 10), INK);
       card(box(-40, -14, 13, 34), '#C41F43'); card(box(27, -14, 13, 34), '#C41F43'); card(round(-34, 23, 7, 7, 10), '#FBD0A6', 2); card(round(34, 23, 7, 7, 10), '#FBD0A6', 2);
@@ -154,6 +156,25 @@ window.makeArt = scale => {
     eyes(25, 7, 9.5, 8, .6, .1, '#E27C9E', m); card(round(55, 25, 6, 6, 10), RED, 2);
   }
   draw('mouseKey', mouseKey); for (const m of [false, true]) draw('mouseBody' + (m ? 'Mad' : ''), () => mouseBody(m));
+  function subProp() { card([[-4, -20], [4, -18], [6, 0], [4, 18], [-4, 20], [-6, 0]], YEL, 1); }
+  function subBody(m) { // the periscope is what shows when it dives
+    card(box(6, -66, 8, 36, 0), '#C9502A', 2); card(box(6, -70, 24, 11, 1), '#C9502A', 2); flat(round(29, -64, 4, 5, 10), '#BFEAF7');
+    card([[-22, -10], [-18, -35], [16, -36], [22, -10]], '#C9502A'); flat(round(-3, -22, 6, 6, 12), '#BFEAF7');
+    card([[-46, 30], [-52, 12], [-43, -6], [-20, -15], [26, -15], [47, -5], [55, 12], [47, 30], [24, 40], [-24, 40]], ORG, 4);
+    flat([[-49, 14], [54, 13], [52, 20], [-49, 21]], '#FFC526');
+    card(round(8, 6, 14, 14), '#C9502A', 0); card(round(34, 6, 14, 14), '#C9502A', 0); eyes(21, 6, 13, 10, .6, .1, '#C9502A', m);
+  }
+  function mamaBody() { card([[-56, -14], [-32, 0], [30, -4], [50, 14], [38, 38], [-30, 38], [-52, 18]], YEL, 4); }
+  function mamaWing() { card([[-6, -4], [32, -6], [26, 16], [4, 20], [-14, 8]], '#F2A71B'); } // hinged at the front of the back
+  function mamaHead(m) { // hinged at the neck
+    card(round(6, -20, 28, 27, 20), '#FFD24D'); card([[26, -20], [56, -15], [52, -5], [24, -4]], ORG); flat([[26, -13], [53, -11], [52, -9], [26, -10]], '#C9502A');
+    eyes(9, -23, 10.5, 9.5, .6, .15, '#F2B52B', m); g.strokeStyle = INK; g.lineWidth = 2.6; g.lineCap = 'round';
+    for (const x of [-9, -5, 20, 25]) { g.beginPath(); g.moveTo(x, -31); g.lineTo(x + (x < 5 ? -4 : 4), -36); g.stroke(); }
+    card([[-24, -35], [-25, -50], [-13, -63], [7, -68], [26, -62], [37, -48], [35, -35]], '#F59AB5'); for (const [x, y] of [[-13, -49], [3, -57], [20, -52], [4, -43], [28, -42]]) flat(round(x, y, 3.6, 3.6, 9), WHITE);
+    card(Array.from({length: 22}, (_, i) => i < 11 ? [-28 + i * 6.8, -40 + (i % 2) * 3] : [-28 + (21 - i) * 6.8, -31 - (i % 2) * 3]), WHITE, 1);
+  }
+  draw('subProp', subProp); draw('mamaBody', mamaBody); draw('mamaWing', mamaWing);
+  for (const m of [false, true]) { draw('subBody' + (m ? 'Mad' : ''), () => subBody(m)); draw('mamaHead' + (m ? 'Mad' : ''), () => mamaHead(m)); }
   function penguinSlide(m) { // flat on its belly, heading right, chin up
     card(round(-49, 26, 13, 6), ORG, 2); card(round(-45, 35, 13, 6), ORG, 2);
     card(round(-7, 20, 44, 23, 22), '#3B4A80'); card(round(0, 31, 34, 11, 18), WHITE, 0);
@@ -224,7 +245,7 @@ window.makeArt = scale => {
   /* ---------- the title: a present with something in it ---------- */
   draw('lid', () => { pattern([[-88, -8], [87, -11], [88, 14], [-87, 16]], papers[0]); card(box(-9, -10, 18, 25, 1), YEL, 0); bow(0, -21, 1.35, YEL); });
   // where each face is, for the eyes that shine in the dark: x, y, gap, size
-  out.faces = {duck: [20, -30, 9, 8.5], robot: [0, -36, 12, 9.5], teddy: [0, -34, 12, 8.5], car: [24, 3, 11, 9], dino: [4, -53, 10, 9.5], engine: [20, 1, 11, 9], wagon: [0, 5, 12, 9], jack: [0, -48, 11, 8.5], nut: [0, -42, 11, 8.5], mouse: [25, 7, 9.5, 8], sleigh: [8, 10, 13, 10.5], cat: [29, -33, 12, 10], taped: [3, -1, 13, 9]};
+  out.faces = {duck: [20, -30, 9, 8.5], robot: [0, -36, 12, 9.5], teddy: [0, -34, 12, 8.5], car: [24, 3, 11, 9], dino: [4, -53, 10, 9.5], engine: [20, 1, 11, 9], wagon: [0, 5, 12, 9], jack: [0, -48, 11, 8.5], nut: [0, -42, 11, 8.5], mouse: [25, 7, 9.5, 8], sleigh: [8, 10, 13, 10.5], sub: [21, 6, 13, 10], mama: [21, -29, 10.5, 9.5], cat: [29, -33, 12, 10], taped: [3, -1, 13, 9]};
   out.papers = papers; out.SIZE = SIZE;
   return out;
 };
