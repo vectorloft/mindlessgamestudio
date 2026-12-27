@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Tap Wrap</title>
-<meta name="claude:search" content="Tap Wrap is a Christmas arcade game made of cut paper. Runaway toys dash for the pet door, and players tap each one three times to add paper, tape and a bow before it escapes. It has fifteen levels in a living room, a kitchen where toys team up in towers and trains, and a bedroom with the lights out, plus a cat that should not be wrapped, a Nutcracker boss, stars, hearts and combos. It opens with a short Mindless Game Studio loading screen. Similar to a tap-to-catch or whack-a-mole game.">
+<meta name="claude:search" content="Tap Wrap is a Christmas arcade game made of cut paper. Runaway toys dash for the pet door, and players tap each one three times to add paper, tape and a bow before it escapes. It has twenty levels in a living room, a kitchen where toys team up in towers and trains, a bedroom with the lights out, and a frozen pond where toys slide and snowballs have to be wiped off the screen, plus a cat that should not be wrapped, Nutcracker and snowman bosses, stars, hearts and combos. It opens with a short Mindless Game Studio loading screen. Similar to a tap-to-catch or whack-a-mole game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <style>
 *{box-sizing:border-box}
@@ -157,7 +157,10 @@ const TUNE={
   // The first tap on a toy sets off its trick. `for` is how many seconds it lasts
   tower:{gap:{duck:86,robot:90,teddy:92,car:80,dino:106},speed:.62}, train:{gap:64}, helper:{every:1.1}, // Toy Teams
   dark:{shade:.9,after:1.7,r:112,time:1.7},                  // Lights Out: how dark, when it starts, and how far and long a tap shines
-  tricks:{wait:.16,jack:{for:.7},robot:{for:.42,speed:520},teddy:{for:2.3,speed:150},car:{for:1.5,r:50,turns:2.2}},
+  ice:{push:235,drag:1.15,grip:2.1},                         // Snow Day: how hard a tap shoves a toy on the pond, how fast it slows down, and how well feet grip
+  snowball:{r:78,melt:6.5,most:4,wipe:30},                  // how big a splat is, seconds before it melts by itself, how many at once, and how wide a finger wipes
+  wind:{every:[3.6,5],lasts:1.6,push:105},
+  tricks:{wait:.16,penguin:{for:.5,speed:430,lean:1.3},jack:{for:.7},robot:{for:.42,speed:520,lean:.22},teddy:{for:2.3,speed:150},car:{for:1.5,r:50,turns:2.2}},
   // taps: how many to wrap it. speed: in points a second; the screen is 390 wide
   toys:{
     duck:{name:'DUCK',taps:3,speed:46},                     // waddles straight for the door. Trick: drops ducklings
@@ -169,7 +172,10 @@ const TUNE={
     engine:{name:'TRAIN',taps:3,speed:58,toot:1.1},        // pulls wagons. Trick: toots and speeds up
     wagon:{name:'WAGON',taps:2,speed:40},
     jack:{name:'JACK',taps:3,speed:0,wait:1.05,leap:92},    // sits still, then springs forward. Trick: boings right across the room
-    nut:{name:'NUTCRACKER',taps:24,stun:.1,speed:30,size:1.6,wriggle:2.6,stomp:4.4,roarR:150,points:1000} // the boss: too big for the door
+    nut:{name:'NUTCRACKER',taps:24,boss:true,stun:.1,speed:30,size:1.6,wriggle:2.6,stomp:4.4,roarR:150,points:1000}, // the boss: too big for the door
+    penguin:{name:'PENGUIN',taps:3,speed:40,waddle:1,slide:330,belly:.75},  // waddles, then slides on its belly. Trick: slides right across the pond
+    snowkid:{name:'SNOWMAN',taps:3,speed:36,throws:3.4},     // stops to throw snowballs at the screen. Trick: throws one right back
+    snowman:{name:'BIG SNOWMAN',taps:24,boss:true,stun:.1,speed:27,size:1.6,wriggle:2.8,stomp:5,roarR:150,points:1000} // the second boss: two snowballs at a time
   },
   cat:{speed:62,sulk:1.25,tapR:30}
 };
@@ -195,7 +201,13 @@ const LEVELS=[
   {speed:1.08,meet:'JACK IN THE BOX',who:'jack',ducklings:2,dark:true,waves:[{jack:1,wait:10},{jack:2,wait:11},{jack:1,duck:2,cat:1,wait:12},{jack:2,robot:2,wait:13},{jack:3,teddy:1,wait:18}]},
   {speed:1.05,meet:'CAT EYES',who:'cat0',ducklings:2,dark:true,helpers:true,waves:[{duck:2,cat:1,wait:10},{jack:1,robot:1,cat:1,wait:11},{car:2,duck:1,cat:1,wait:12},{towers:[['robot','duck']],teddy:1,cat:1,wait:14},{jack:2,car:1,robot:1,cat:1,wait:18}]},
   {speed:1.05,meet:'NIGHT TRAIN',who:'engine',ducklings:2,dark:true,waves:[{train:2,wait:13},{jack:2,car:1,wait:12},{train:2,towers:[['teddy','duck']],cat:1,wait:16},{dino:1,jack:2,wait:14},{train:4,car:1,wait:22}]},
-  {speed:1,meet:'THE NUTCRACKER',who:'nut',ducklings:1,dark:true,waves:[{robot:2,jack:1,wait:10},{towers:[['car','duck']],duck:1,cat:1,wait:12},{nut:1,wait:7},{robot:1,jack:1,wait:12},{duck:2,wait:12},{robot:1,duck:1,wait:30}]}
+  {speed:1,meet:'THE NUTCRACKER',who:'nut',ducklings:1,dark:true,waves:[{robot:2,jack:1,wait:10},{towers:[['car','duck']],duck:1,cat:1,wait:12},{nut:1,wait:7},{robot:1,jack:1,wait:12},{duck:2,wait:12},{robot:1,duck:1,wait:30}]},
+  // outside, on the frozen pond: everything slides
+  {speed:1.05,meet:'SLIPPERY ICE',who:'car',ducklings:1,waves:[{duck:2,wait:12},{robot:2,duck:1,wait:12},{car:2,teddy:1,wait:12},{robot:2,duck:2,cat:1,wait:13},{car:2,robot:2,duck:1,wait:18}]},
+  {speed:1.05,meet:'PENGUINS',who:'penguin',ducklings:1,waves:[{penguin:1,wait:10},{penguin:2,wait:11},{penguin:2,duck:1,cat:1,wait:12},{penguin:2,robot:2,wait:13},{penguin:3,teddy:2,wait:18}]},
+  {speed:1,meet:'SNOWBALL FIGHT',who:'snowkid',ducklings:1,waves:[{snowkid:1,wait:11},{snowkid:1,duck:2,wait:12},{penguin:2,snowkid:1,cat:1,wait:13},{snowkid:2,robot:1,wait:13},{snowkid:2,penguin:2,car:1,wait:20}]},
+  {speed:1,meet:'WINDY DAY',who:'jack',ducklings:1,wind:true,waves:[{duck:2,robot:1,wait:12},{penguin:3,wait:12},{jack:2,snowkid:1,cat:1,wait:13},{train:2,penguin:1,wait:15},{towers:[['car','duck']],snowkid:1,penguin:2,wait:20}]},
+  {speed:1,meet:'THE BIG SNOWMAN',who:'snowman',ducklings:1,waves:[{penguin:2,snowkid:1,wait:12},{towers:[['robot','duck']],car:1,cat:1,wait:13},{snowman:1,wait:8},{penguin:1,duck:1,wait:12},{snowkid:1,wait:12},{penguin:2,wait:30}]}
 ];
 
 /* ---------- rooms: five levels each ----------
@@ -203,7 +215,8 @@ const LEVELS=[
 const ROOMS=[
   {name:'LIVING ROOM',floor:'#2C8C86',line:'#1F736E',wall:'#F4D9A8',rug:['#FFF3DF','#D93A55','#FFF3DF','#E65069'],lump:['#F0788C','#A92340','#FBAFBB'],tiles:[BLUE,ORANGE,PURPLE,'#2C8C86',INK]},
   {name:'KITCHEN',floor:'#4F9FCE',check:'#4391C0',wall:'#F9BECB',rug:['#FFF3DF','#5A3DBB','#FFC526','#6F52D3'],lump:['#9C84EE','#3D278C','#C6B7FA'],tiles:[PURPLE,'#2C8C86',BLUE,ORANGE,INK],lock:'BEAT LEVEL 5'},
-  {name:'BEDROOM',floor:'#7A5596',line:'#674583',wall:'#CDBFF3',rug:['#FFF3DF','#1B7C93','#FFF3DF','#2A97AD'],lump:['#5FC3D4','#0F5364','#A5E3EC'],tiles:[INK,ORANGE,'#4A3A8C','#2C8C86','#8C1F3B'],lock:'BEAT LEVEL 10'}
+  {name:'BEDROOM',floor:'#7A5596',line:'#674583',wall:'#CDBFF3',rug:['#FFF3DF','#1B7C93','#FFF3DF','#2A97AD'],lump:['#5FC3D4','#0F5364','#A5E3EC'],tiles:[INK,ORANGE,'#4A3A8C','#2C8C86','#8C1F3B'],lock:'BEAT LEVEL 10'},
+  {name:'SNOW DAY',go:'GO OUTSIDE!',ice:true,floor:'#D9E9F4',line:'#C6DCEB',wall:'#8CC3E8',rug:['#FFFFFF','#A6DBF2','#FFFFFF','#A6DBF2'],lump:['#FFFFFF','#AFC9DC','#FFFFFF'],tiles:[BLUE,INK,'#2C8C86',PURPLE,RED],lock:'BEAT LEVEL 15'}
 ];
 const room=()=>ROOMS[level/5|0];
 
@@ -287,6 +300,11 @@ const SND={
   lose(){[392,330,262,196].forEach((f,i)=>tone(f,f*.96,.26,.2,'triangle',i*.15))},
   on(){[523,784,1047].forEach((f,i)=>tone(f,f,.13,.15,'triangle',i*.06))},
   grab(){SND.on()},
+  slide(){rustle(3400,.28,.3,0,2.2);tone(700,420,.22,.05,'sine')},
+  throw(){tone(260,720,.2,.12);rustle(1300,.16,.35)},
+  splat(){tone(210,80,.12,.35,'sine');rustle(700,.2,.9);rustle(2600,.1,.4,.03)},
+  wipe(){rustle(rnd(2600,3600),.06,.28,0,1.4)},
+  wind(){for(let i=0;i<6;i++)rustle(420+Math.sin(i)*160,.4,.42,i*.24,2.4)},
   tap(){rustle(1800,.05,.35)}
 };
 function buzz(k){try{const h=window.capacitorHaptics;if(h&&window.Capacitor&&Capacitor.isNativePlatform())h.Haptics.impact({style:k>1?'HEAVY':k?'MEDIUM':'LIGHT'});else if(navigator.vibrate)navigator.vibrate(k>1?40:k?18:8)}catch(e){}}
@@ -296,7 +314,7 @@ const DOOR={x:80,y:98}; // the bottom middle of the pet door
 let inset=0,mode='title',level=0,ground=null,gcx=null;
 let lights=[],dark=0,darkCv=null;
 let toys=[],cat=null,pile=[],bits=[],pops=[],marks=[],rings=[],call=null,toast=null;
-let score,mult,comboT,hearts,wrapped,time,wave,waveT,queue,queueT,hold=0,kick=0,endT=0,heat=0,flap=0,heartPop=0,lost=[],nextTitleToy=0,wiggle=0;
+let score,mult,comboT,hearts,wrapped,time,wave,waveT,queue,queueT,hold=0,kick=0,endT=0,heat=0,flap=0,heartPop=0,lost=[],splats=[],gust={t:0,on:0,dir:1},nextTitleToy=0,wiggle=0;
 const prog=Object.assign({stars:[],best:[],fails:[]},store.get('progress')||{});
 const everything=location.hash==='#unlocked'; // add #unlocked to the link to open every level
 /* ---------- the iPhone app sells every level after the first, in one purchase. The website never locks them ----------
@@ -311,10 +329,23 @@ const back=t=>{t=Math.min(1,t);return 1+2.7*Math.pow(t-1,3)+1.7*Math.pow(t-1,2)}
 function reset(){
   lights=[];dark=0;
   toys=[];cat=null;pile=[];bits=[];pops=[];marks=[];rings=[];call=toast=lesson=null;
-  score=0;mult=1;comboT=0;hearts=TUNE.hearts;wrapped=0;time=0;wave=-1;waveT=0;queue=[];queueT=0;hold=0;kick=0;endT=0;heat=0;flap=0;heartPop=0;lost=[];newGround();
+  score=0;mult=1;comboT=0;hearts=TUNE.hearts;wrapped=0;time=0;wave=-1;waveT=0;queue=[];queueT=0;hold=0;kick=0;endT=0;heat=0;flap=0;heartPop=0;lost=[];splats=[];gust={t:0,on:0,dir:Math.random()<.5?1:-1,drift:0};newGround();
 }
 const saw=(y,up,step,n=9,seed=5)=>{const r=seeded(seed),p=[[-10,H+20]];for(let x=-10,i=0;x<W+step;x+=step/2,i++)p.push([x,y-(i%2?up*(.7+r()*.5):0)]);p.push([W+10,H+20]);return p};
 const rug=()=>({x:W/2,y:(96+H-60)/2,rx:184,ry:Math.min(262,(H-190)/2)});
+// The pond has a smooth, wandering shoreline with snow heaped around it. shore() is how far out the water goes in each direction
+const shore=a=>.9+.055*Math.sin(2*a+.7)+.04*Math.sin(3*a+2.1)+.018*Math.sin(5*a);
+const onPond=(x,y)=>{const R=rug(),u=(x-R.x)/R.rx,v=(y-R.y)/R.ry;return Math.hypot(u,v)<shore(Math.atan2(v,u))};
+const drift=(x0,x1,y,up)=>{const p=[];for(let x=x0;x<=x1;x+=7)p.push([x,y-up*(.45+.55*Math.abs(Math.sin(x*.047+1)))]);p.push([x1,y+5],[x0,y+5]);return p};
+function paintPond(g,R){
+  const{x:mx,y:my,rx,ry}=rug(),ring=(k,dx=0,dy=0,n=90)=>Array.from({length:n},(_,i)=>{const a=i/n*TAU,q=shore(a)*k;return[mx+dx+Math.cos(a)*rx*q,my+dy+Math.sin(a)*ry*q]}),mound=(x,y,w,h)=>Array.from({length:22},(_,i)=>{const a=i/22*TAU;return[x+Math.cos(a)*w,y+Math.sin(a)*h]});
+  for(const[x,y,w]of[[40,150,30],[352,H*.3,24],[28,H*.72,34],[366,H*.8,28]])poly(g,mound(x,y,w,w*.3),R.line);
+  for(let i=0;i<17;i++){const a=i/17*TAU+.12,q=shore(a)*1.02,s=20+(i*7%5)*5;lit(g,mound(mx+Math.cos(a)*rx*q,my+Math.sin(a)*ry*q,s*1.25,s),'#FFFFFF',5)} // heaped snow
+  poly(g,ring(1.04),'#FFFFFF');poly(g,ring(.985),'#5BA9D2');poly(g,ring(.965,0,7),'#A6DBF2');
+  g.save();path(g,[ring(.965,0,7)]);g.clip();for(const[x,w]of[[-150,54],[-60,20],[70,70],[190,26]])poly(g,[[mx+x+130,my-ry],[mx+x+130+w,my-ry],[mx+x-130+w,my+ry],[mx+x-130,my+ry]],'#B7E3F6');
+  g.strokeStyle='#FFFFFF';g.lineWidth=3;g.lineJoin='round';for(const p of[[[-96,-.42],[-58,-.36],[-40,-.45]],[[-58,-.36],[-50,-.27]],[[60,.4],[96,.33],[88,.22]],[[96,.33],[120,.36]],[[-104,.42],[-72,.36]],[[40,-.6],[74,-.53]]]){g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(mx+x,my+y*ry):g.moveTo(mx+x,my+y*ry));g.stroke()}
+  g.restore();
+}
 function newGround(){
   ground=document.createElement('canvas');ground.width=view.width;ground.height=view.height;const g=gcx=ground.getContext('2d');g.scale(S*DPR,S*DPR);
   if(mode==='title'||mode==='levels'){
@@ -323,11 +354,12 @@ function newGround(){
   }else{
     const R=room();g.fillStyle=R.floor;g.fillRect(0,0,W,H);
     if(R.check){g.fillStyle=R.check;for(let y=98,j=0;y<H;y+=65,j++)for(let x=j%2*65;x<W;x+=130)g.fillRect(x,y,65,65)}
-    else{g.fillStyle=R.line;for(let y=94,i=0;y<H;y+=94,i++){g.fillRect(0,y,W,3);g.fillRect(40+i*167%310,y,3,94)}}
-    const{y:mid,rx,ry}=rug(),oval=(k,n=64,z=1)=>Array.from({length:n},(_,i)=>{const a=i/n*TAU,q=k*(i%2?1:z);return[W/2+Math.cos(a)*rx*q,mid+Math.sin(a)*ry*q]});
-    lit(g,oval(1,60,.94),R.rug[0]);poly(g,oval(.89),R.rug[1]);poly(g,oval(.74),R.rug[2]);poly(g,oval(.68),R.rug[3]);
+    else if(!R.ice){g.fillStyle=R.line;for(let y=94,i=0;y<H;y+=94,i++){g.fillRect(0,y,W,3);g.fillRect(40+i*167%310,y,3,94)}}
+    if(R.ice)paintPond(g,R);else{const{y:mid,rx,ry}=rug(),oval=(k,n=64,z=1)=>Array.from({length:n},(_,i)=>{const a=i/n*TAU,q=k*(i%2?1:z);return[W/2+Math.cos(a)*rx*q,mid+Math.sin(a)*ry*q]});
+    lit(g,oval(1,60,.94),R.rug[0]);poly(g,oval(.89),R.rug[1]);poly(g,oval(.74),R.rug[2]);poly(g,oval(.68),R.rug[3])}
     lit(g,saw(H-44,26,46,9,11),'#1C7A50',4);lit(g,saw(H-20,24,38,9,23),'#2BA46A',4); // the bottom of the tree
     lit(g,[[-9,-9],[W+9,-9],[W+9,97],[-9,99]],R.wall,7);
+    if(R.ice){for(const y of[22,46,70])poly(g,[[-9,y],[W+9,y-1],[W+9,y+2],[-9,y+3]],'#7DB6DC');lit(g,drift(-12,W+12,98,9),'#FFFFFF',4)} // the side of the house, with snow along the bottom
     lit(g,[[DOOR.x-57,2],[DOOR.x+56,0],[DOOR.x+57,102],[DOOR.x-56,103]],'#A65F33',3);poly(g,[[DOOR.x-44,14],[DOOR.x+44,13],[DOOR.x+44,102],[DOOR.x-44,102]],'#23183D');
   }
   document.body.style.background=inset?(mode==='title'||mode==='levels'?'#D93A55':room().wall):'';
@@ -352,15 +384,22 @@ function teamUp(t,dt){ // true while someone else is doing the driving
   if(t.ride){t.x=b.x+Math.sin(t.t*3)*2.5;t.y=b.y-(TUNE.tower.gap[b.kind]||90)*TUNE.size*(T(b).size||1);t.dir=b.dir;t.lean=(b.lean||0)+Math.sin(b.t*4)*.05;return true}
   const dx=b.x-t.x,dy=b.y-t.y,d=Math.hypot(dx,dy)||1,g=TUNE.train.gap;if(d>g){const m=Math.min(d-g,320*dt);t.x+=dx/d*m;t.y+=dy/d*m;if(Math.abs(dx)>8)t.dir=dx<0?-1:1}t.entered=b.entered&&t.x>20&&t.x<W-20;return true}
 function help(t,v,dt){ // a teddy with nothing on goes to unwrap a friend
-  let o=null,bd=230;for(const x of toys)if(x!==t&&x.state==='run'&&x.taps&&!x.trick&&!x.ride&&x.kind!=='nut'){const d=Math.hypot(x.x-t.x,x.y-t.y);if(d<bd){o=x;bd=d}}
+  let o=null,bd=230;for(const x of toys)if(x!==t&&x.state==='run'&&x.taps&&!x.trick&&!x.ride&&!T(x).boss){const d=Math.hypot(x.x-t.x,x.y-t.y);if(d<bd){o=x;bd=d}}
   if(!o)return false;if(bd>58){go(t,Math.atan2(o.y-t.y,o.x-t.x),v*1.25,dt);t.peel=TUNE.helper.every*.6;return true}
   t.peel=(t.peel||0)-dt;t.dir=o.x<t.x?-1:1;if(t.peel<=0){t.peel=TUNE.helper.every;t.pop=1;loosen(o);popUp({s:'RIP!',x:o.x,y:o.y-58,t:0,m:1,col:WHITE})}return true}
 
 /* ---------- the Nutcracker ---------- */
+const for2=f=>{f();f()};
 function stomp(t){roar(t,'CRACK!');const p=pile.pop();if(!p)return;const[x,y]=SLOTS()[p.slot];toy(p.kind,{x,y:Math.min(y,H-62),paper:p.paper,stun:.4,entered:true,tricked:true});wrapped=Math.max(0,wrapped-1);scraps(x,y,[IM.papers[p.paper][0],WHITE],10,190)}
 function bonk(t){loseHeart(1);heat=0;mult=1;comboT=0;flap=1;SND.out();buzz(2);kick=1;t.back=1.5;t.pop=1;scraps(DOOR.x+20,DOOR.y+10,['#A65F33','#C97B45',WHITE],14,220);if(hearts<=0)finish(false);else announce('TOO BIG!',1.4,'HERE HE COMES AGAIN')}
 
-function go(t,a,v,dt){t.x+=Math.cos(a)*v*dt;t.y+=Math.sin(a)*v*dt;if(Math.abs(Math.cos(a))>.15)t.dir=Math.cos(a)<0?-1:1;t.walk=(t.walk||0)+v*dt}
+const slippery=t=>!!room().ice&&!T(t).boss&&onPond(t.x,t.y+30);
+function shove(t){let a,n=0;do a=rnd(0,TAU);while((t.y+Math.sin(a)*90<200||t.x+Math.cos(a)*70<EDGE||t.x+Math.cos(a)*70>W-EDGE)&&n++<20);t.vx=Math.cos(a)*TUNE.ice.push;t.vy=Math.sin(a)*TUNE.ice.push;SND.slide()} // a tap sends it off across the ice
+function coast(t,dt){if(!t.vx&&!t.vy)return;if(!slippery(t)){t.vx=t.vy=0;return}
+  const k=Math.exp(-TUNE.ice.drag*dt);t.vx*=k;t.vy*=k;t.x+=t.vx*dt;t.y+=t.vy*dt;if(t.x<EDGE||t.x>W-EDGE){t.vx*=-.6;t.x=clamp(t.x,EDGE,W-EDGE)}if(t.y<170||t.y>H-70){t.vy*=-.6;t.y=clamp(t.y,170,H-70)}}
+function go(t,a,v,dt){
+  if(slippery(t)&&t.entered){const k=Math.min(1,dt*TUNE.ice.grip);t.vx=(t.vx||0)+(Math.cos(a)*v-(t.vx||0))*k;t.vy=(t.vy||0)+(Math.sin(a)*v-(t.vy||0))*k;t.x+=t.vx*dt;t.y+=t.vy*dt}
+  else{t.vx=t.vy=0;t.x+=Math.cos(a)*v*dt;t.y+=Math.sin(a)*v*dt}if(Math.abs(Math.cos(a))>.15)t.dir=Math.cos(a)<0?-1:1;t.walk=(t.walk||0)+v*dt}
 function moveToy(t,dt){
   const q=T(t);t.t+=dt;t.pop=Math.max(0,t.pop-dt*4);
   if(t.state==='fly'){t.k+=dt/.55;if(t.k>=1){if(t.kind!=='duckling')pile.push({slot:t.slot,kind:t.kind,paper:t.paper,pop:1});SND.land();return false}return true}
@@ -368,16 +407,21 @@ function moveToy(t,dt){
   const on=wearing(t);t.stun-=dt;if(t.trick)return doTrick(t,dt);
   if((t.ride||t.front)&&teamUp(t,dt)){if(on&&(t.since+=dt)>(q.wriggle||TUNE.wriggle))loosen(t);return true}
   if(on&&!riderOf(t)&&!lesson){t.since+=dt;if(t.since>(q.wriggle||TUNE.wriggle)){loosen(t);t.stun=.15}}
-  if(t.stun>0)return true;
+  if(t.stun>0){if(!t.ride&&!t.front)coast(t,dt);return true}
   const dx=DOOR.x-t.x,dy=DOOR.y+4-t.y,d=Math.hypot(dx,dy),to=Math.atan2(dy,dx),v=q.speed*bright()*TUNE.slow[on]*(riderOf(t)?t.kind==='car'?.85:TUNE.tower.speed:1)*(t.boost>0?2.6:1);if(t.boost>0){t.boost-=dt;if(Math.random()<dt*20)puff(t.x+t.dir*20,t.y-40)}
   if(lesson){if(lesson.n&&d>150)go(t,to,t.x>W-90?130:30,dt);return true} // dawdles, and stops short of the door
   if(t.scatter>0){t.scatter-=dt;t.x=clamp(t.x+Math.cos(t.sa)*230*dt,EDGE,W-EDGE);t.y=clamp(t.y+Math.sin(t.sa)*200*dt,150,H-70);t.walk=(t.walk||0)+230*dt;return true}
   if(!t.entered){ // come straight in, so nobody lingers half off the screen
     if(t.x<EDGE||t.x>W-EDGE)go(t,t.x<W/2?0:Math.PI,Math.max(150,v),dt);else if(t.y>H-70)go(t,-Math.PI/2,Math.max(150,v),dt);else t.entered=true;return true}
-  if(t.kind==='nut'){if(t.back>0){t.back-=dt;go(t,Math.atan2(H*.72-t.y,W*.62-t.x),240,dt);return true}
-    t.roarT-=dt;t.wind=t.roarT<.5;if(t.roarT<=0){t.wind=false;t.roarT=q.stomp;stomp(t)}if(t.wind)return true;go(t,to,v,dt);if(Math.hypot(dx,dy)<92)bonk(t);return true}
+  if(q.boss){if(t.back>0){t.back-=dt;go(t,Math.atan2(H*.72-t.y,W*.62-t.x),240,dt);return true}
+    t.roarT-=dt;t.wind=t.roarT<.5;if(t.roarT<=0){t.wind=false;t.roarT=q.stomp;t.kind==='nut'?stomp(t):for2(()=>throwSnow(t))}if(t.wind)return true;go(t,to,v,dt);if(Math.hypot(dx,dy)<92)bonk(t);return true}
   if(t.kind==='jack'){t.clock+=dt;const L=.42;if(t.clock>q.wait/bright()&&!t.leap){t.leap={k:0,x0:t.x,y0:t.y,a:to+rnd(-.6,.6)*Math.min(1,d/200),d:Math.min(d,q.leap*TUNE.slow[on])};SND.boing()}
     if(t.leap){const l=t.leap;l.k=Math.min(1,l.k+dt/L);t.x=l.x0+Math.cos(l.a)*l.d*l.k;t.y=l.y0+Math.sin(l.a)*l.d*l.k;t.z=Math.sin(l.k*Math.PI)*46;t.dir=Math.cos(l.a)<0?-1:1;if(l.k>=1){t.leap=null;t.z=0;t.clock=0;t.pop=1;SND.land()}}}
+  else if(t.kind==='penguin'){const b=t.belly;t.clock+=dt;
+    if(b){b.k+=dt/q.belly;const s=q.slide*(1-b.k*.8)*TUNE.slow[on]*bright();t.x+=Math.cos(b.a)*s*dt;t.y+=Math.sin(b.a)*s*dt;t.lean=t.dir*1.3*Math.min(1,b.k*6,(1-b.k)*6);if(b.k>=1){t.belly=null;t.lean=0;t.clock=0;t.vx=t.vy=0}}
+    else if(t.clock>q.waddle/bright()&&!riderOf(t)){t.belly={k:0,a:to+rnd(-.65,.65)*Math.min(1,d/220)};t.dir=Math.cos(t.belly.a)<0?-1:1;SND.slide()}
+    else go(t,to+Math.sin(t.t*2)*.5,v,dt)}
+  else if(t.kind==='snowkid'){t.roarT-=dt;t.wind=t.roarT<.5&&!on&&!riderOf(t);if(t.roarT<=0){t.roarT=q.throws;if(t.wind)throwSnow(t);t.wind=false}if(t.wind)return true;go(t,to+Math.sin(t.t*1.3)*.6*Math.min(1,d/220),v,dt)}
   else if(t.kind==='teddy'&&LEVELS[level].helpers&&!on&&!riderOf(t)&&help(t,v,dt)){}
   else if(t.kind==='robot'&&d>70){t.legs-=dt;if(t.legs<=0){t.legs=rnd(.7,1.4);t.axis=Math.abs(dx)<20?1:Math.abs(dy)<20?0:1-t.axis}
     go(t,t.axis?(dy<0?-Math.PI/2:Math.PI/2):(dx<0?Math.PI:0),v,dt)}
@@ -402,6 +446,7 @@ function escape(t){if(endT)return;
 function startTrick(t){
   const L=LEVELS[level];if(mode!=='play'||t.tricked||!t.entered||lesson||t.ride||t.front||riderOf(t))return;t.tricked=true;
   if(t.kind==='engine'){t.boost=TUNE.toys.engine.toot;t.toot=true;SND.toot();popUp({s:'TOOT!',x:t.x,y:t.y-58,t:0,m:1,col:WHITE});return}
+  if(t.kind==='snowkid'){throwSnow(t);popUp({s:'SPLAT!',x:t.x,y:t.y-58,t:0,m:1,col:WHITE});return}
   if(t.kind==='duck'){const n=wave>=(L.from||0)?L.ducklings-((prog.fails[level]||0)>2?1:0):0; /* one fewer after three losses in a row */if(!n)return;SND.quack();popUp({s:'QUACK!',x:t.x,y:t.y-58,t:0,m:1,col:WHITE});
     for(let i=0;i<n;i++){const a=rnd(-.5,.5)+i*TAU/n+1;toy('duckling',{x:t.x,y:t.y+8,entered:true,scatter:.38,sa:a,dir:Math.cos(a)<0?-1:1,paper:(t.paper+1+i)%5})}}
   else if(TUNE.tricks[t.kind])t.trick={kind:t.kind,wait:TUNE.tricks.wait,k:0};
@@ -411,12 +456,12 @@ const onRug=(x,y,k=.72)=>{const R=rug(),d=Math.hypot((x-R.x)/R.rx,(y-R.y)/R.ry);
 function doTrick(t,dt){
   const c=t.trick,q=TUNE.tricks[c.kind];t.since=0;if((c.wait-=dt)>0)return true;
   if(!c.on){c.on=true;t.pop=1;t.stun=0;
-    if(c.kind==='robot'){Object.assign(c,openSpot(t,130,220));SND.zoom();popUp({s:'ZOOM!',x:t.x,y:t.y-58,t:0,m:1,col:WHITE})}
+    if(q.speed&&q.lean){Object.assign(c,openSpot(t,130,220));c.kind==='robot'?SND.zoom():SND.slide();popUp({s:c.kind==='robot'?'ZOOM!':'WHEE!',x:t.x,y:t.y-58,t:0,m:1,col:WHITE})}
     if(c.kind==='jack'){Object.assign(c,openSpot(t,140,230),{x0:t.x,y0:t.y});t.leap=null;t.clock=0;SND.boing();popUp({s:'BOING!',x:t.x,y:t.y-58,t:0,m:1,col:WHITE})}
     if(c.kind==='teddy'){const R=onRug(t.x,t.y);c.hop={x0:t.x,y0:t.y,...R};SND.rustle()}
     if(c.kind==='car'){c.cx=clamp(t.x,EDGE+q.r,W-EDGE-q.r);c.cy=clamp(t.y,190,H-170);c.x0=t.x-c.cx;c.y0=t.y-c.cy;c.a=rnd(0,TAU);SND.skid()}}
   c.k+=dt;
-  if(c.kind==='robot'){const dx=c.x-t.x,dy=c.y-t.y,d=Math.hypot(dx,dy);t.dir=dx<0?-1:1;const m=Math.min(d,q.speed*dt);if(d>1){t.x+=dx/d*m;t.y+=dy/d*m}t.lean=t.dir*.22;if(Math.random()<dt*30)puff(t.x-t.dir*26,t.y+34);if(d<3||c.k>q.for*1.5){t.trick=null;t.lean=0;t.stun=.25}}
+  if(q.speed&&q.lean){const dx=c.x-t.x,dy=c.y-t.y,d=Math.hypot(dx,dy);t.dir=dx<0?-1:1;const m=Math.min(d,q.speed*dt);if(d>1){t.x+=dx/d*m;t.y+=dy/d*m}t.lean=t.dir*q.lean;if(Math.random()<dt*30)puff(t.x-t.dir*26,t.y+34);if(d<3||c.k>q.for*1.5){t.trick=null;t.lean=0;t.stun=.25}}
   if(c.kind==='jack'){const k=Math.min(1,c.k/q.for);t.x=c.x0+(c.x-c.x0)*k;t.y=c.y0+(c.y-c.y0)*k;t.z=Math.sin(k*Math.PI)*110;t.dir=c.x<c.x0?-1:1;t.lean=k*TAU*t.dir;if(k>=1){t.trick=null;t.z=0;t.lean=0;t.stun=.3;t.pop=1;SND.land()}}
   if(c.kind==='car'){const a=c.a+c.k/q.for*q.turns*TAU,r=q.r*Math.min(1,c.k*5),h=Math.max(0,1-c.k*5);t.x=c.cx+c.x0*h+Math.cos(a)*r;t.y=c.cy+c.y0*h+Math.sin(a)*r*.62;t.dir=Math.sin(a)>0?-1:1;t.lean=Math.cos(a)*.16;if(Math.random()<dt*26)puff(t.x-t.dir*34,t.y+30);if(c.k>q.for){t.trick=null;t.lean=0;t.stun=.3;t.clock=0}}
   if(c.kind==='teddy'){
@@ -429,7 +474,7 @@ function doTrick(t,dt){
 const hiding=t=>t.trick&&t.trick.under;
 function popOut(t,found){t.trick=null;t.pop=1;t.stun=found?.75:.25;t.since=0;SND.land();scraps(t.x,t.y+16,[room().rug[1],'#FFF3DF'],9,150);if(found){score+=TUNE.points.tap;buzz(0);popUp({s:'FOUND YOU!',x:t.x,y:t.y-58,t:0,m:1,col:WHITE})}}
 function loosen(t){ // one layer comes off
-  const on=wearing(t);if(t.kind==='nut')t.taps=Math.max(0,t.taps-2);else while(t.taps>0&&wearing(t)===on)t.taps--;t.since=0;t.pop=1;SND.rip();scraps(t.x,t.y,[IM.papers[t.paper][0],IM.papers[t.paper][2]],7,120)}
+  const on=wearing(t);if(T(t).boss)t.taps=Math.max(0,t.taps-2);else while(t.taps>0&&wearing(t)===on)t.taps--;t.since=0;t.pop=1;SND.rip();scraps(t.x,t.y,[IM.papers[t.paper][0],IM.papers[t.paper][2]],7,120)}
 function roar(t,word='ROAR!'){SND.roar();buzz(1);kick=Math.max(kick,.45);t.pop=1;rings.push({x:t.x,y:t.y,t:0,r:T(t).roarR,col:YEL});popUp({s:word,x:t.x,y:t.y-62,t:0,m:3,col:ORANGE});
   for(const o of toys)if(o!==t&&o.state==='run'&&o.taps&&!o.trick&&Math.hypot(o.x-t.x,o.y-t.y)<T(t).roarR)loosen(o)}
 const SLOTS=()=>[...Array(7)].map((_,i)=>[36+i*53,H-32]).concat([...Array(6)].map((_,i)=>[62+i*53,H-62]),[...Array(7)].map((_,i)=>[40+i*52,H-90]));
@@ -437,18 +482,18 @@ function freeSlot(){const used=new Set([...pile.map(p=>p.slot),...toys.filter(t=
 function tapToy(t){
   shine(t.x,t.y,t);if(hiding(t)){popOut(t,true);return}
   if(riderOf(t)){let top=t;while(riderOf(top))top=riderOf(top);rootOf(t).pop=1;SND.miss();popUp({s:'TOP FIRST!',x:top.x,y:top.y-58,t:0,m:1,col:WHITE});return}
-  if(t.leap){t.leap=null;t.z=0}if(t.ride)rootOf(t).stun=Math.max(rootOf(t).stun,.3);
-  const before=wearing(t);t.taps++;t.stun=T(t).stun||TUNE.stun;t.since=0;t.pop=1;if(t.kind!=='nut')t.wind=false;t.clock=0;t.revved=false;if(t.taps===1){t.first=time;if(!t.tricked)startTrick(t)}const on=wearing(t);score+=TUNE.points.tap;
+  if(t.leap){t.leap=null;t.z=0}if(t.belly){t.belly=null;t.lean=0}if(!t.ride&&!t.front&&slippery(t))shove(t);if(t.ride)rootOf(t).stun=Math.max(rootOf(t).stun,.3);
+  const before=wearing(t);t.taps++;t.stun=T(t).stun||TUNE.stun;t.since=0;t.pop=1;if(!T(t).boss)t.wind=false;t.clock=0;t.revved=false;if(t.taps===1){t.first=time;if(!t.tricked)startTrick(t)}const on=wearing(t);score+=TUNE.points.tap;
   const cols=[IM.papers[t.paper][0],IM.papers[t.paper][2]];
   if(on<3){on===1?SND.paper():SND.tape();buzz(0);scraps(t.x,t.y+10,on===1?cols:['#FFF6D8',cols[0]],on===before?4:7,130);
-    if((level===0||on===before)&&!(t.taps===1&&t.tricked&&wave>=(LEVELS[level].from||0)))popUp({s:on===before?(t.kind==='nut'?'TAP!':'MORE!'):on===1?'PAPER':'TAPE',x:t.x,y:t.y-58*(T(t).size>1.5?2.2:1),t:0,m:1,col:WHITE});return}
+    if((level===0||on===before)&&!(t.taps===1&&t.tricked&&wave>=(LEVELS[level].from||0)))popUp({s:on===before?(T(t).boss?'TAP!':'MORE!'):on===1?'PAPER':'TAPE',x:t.x,y:t.y-58*(T(t).size>1.5?2.2:1),t:0,m:1,col:WHITE});return}
   // wrapped!
   if(t.kind!=='duckling')wrapped++;mult=comboT>0?Math.min(TUNE.comboMax,mult+1):1;comboT=TUNE.comboTime;const pts=(T(t).points||TUNE.points.wrap)*mult*(t.kind==='dino'?2:1);score+=pts;
   SND.bow(mult);buzz(1);hold=calm.matches?0:.05;scraps(t.x,t.y,[...cols,IM.papers[t.paper][3],WHITE],16,240);rings.push({x:t.x,y:t.y,t:0,r:74,col:WHITE});
   popUp({s:'+'+pts,x:t.x,y:t.y-56,t:0,m:mult,col:mult>1?YEL:WHITE});
   if(mode==='play'){
     const quick=time-t.first<TUNE.quick*(T(t).taps/3)&&T(t).taps/3;
-    if(mult===TUNE.comboMax&&!toast)praise('WRAP STAR!',0,RED,3);else if(t.kind==='nut')praise('CASE CLOSED!',500,'#8C1F3B',5);else if(t.kind==='wagon'&&mult>2)praise('END OF THE LINE!',100,ORANGE,2);else if(t.kind==='dino')praise('DINO-MITE!',150,'#3E9A50',3);else if(t.near&&t.kind!=='duckling')praise('SO CLOSE!',TUNE.points.close,BLUE,1);else if(quick&&mult>2&&t.kind!=='duckling')praise('SPEED WRAP!',TUNE.points.quick,PURPLE,2);
+    if(mult===TUNE.comboMax&&!toast)praise('WRAP STAR!',0,RED,3);else if(t.kind==='nut')praise('CASE CLOSED!',500,'#8C1F3B',5);else if(t.kind==='snowman')praise('SNOW PROBLEM!',500,BLUE,5);else if(t.kind==='wagon'&&mult>2)praise('END OF THE LINE!',100,ORANGE,2);else if(t.kind==='dino')praise('DINO-MITE!',150,'#3E9A50',3);else if(t.near&&t.kind!=='duckling')praise('SO CLOSE!',TUNE.points.close,BLUE,1);else if(quick&&mult>2&&t.kind!=='duckling')praise('SPEED WRAP!',TUNE.points.quick,PURPLE,2);
   }
   Object.assign(t,{state:'fly',k:0,x0:t.x,y0:t.y,slot:mode!=='play'?0:t.kind==='duckling'?Math.random()*7|0:freeSlot()});t.lean=0;t.z=0;
 }
@@ -467,6 +512,33 @@ function moveCat(dt){const c=cat,q=TUNE.cat;c.t+=dt;c.pop=Math.max(0,c.pop-dt*4)
   if(c.x<-80||c.x>W+80)cat=null}
 function tapCat(){const c=cat;shine(c.x,c.y);c.state='box';c.wait=TUNE.cat.sulk;c.pop=1;SND.meow();buzz(2);score=Math.max(0,score+TUNE.points.cat);mult=1;comboT=0;kick=Math.max(kick,.35);scraps(c.x,c.y,[IM.papers[c.paper][0],WHITE],10,170);popUp({s:'MEOW!',x:c.x,y:c.y-64,t:0,m:3,col:WHITE});loseHeart(1,c.x+(c.x>W/2?-72:72),c.y+6);heat=0;if(hearts<=0){finish(false)}}
 
+/* ---------- Snow Day: snowballs that splat on the screen until a finger wipes them off, and gusts of wind ---------- */
+function throwSnow(t){
+  if(splats.length>=((prog.fails[level]||0)>2?2:TUNE.snowball.most))return;t.pop=1;SND.throw();
+  splats.push(splat(t.x,t.y-30,rnd(85,W-85),rnd(210,H-190),TUNE.snowball.r*rnd(.88,1.1)))}
+function splat(x0,y0,x,y,R){const b=[{x:0,y:0,r:R*.56}];for(let i=0;i<9;i++){const a=i/9*TAU+rnd(-.15,.15),d=R*rnd(.52,.72);b.push({x:Math.cos(a)*d,y:Math.sin(a)*d,r:R*rnd(.27,.4)})}for(let i=0;i<5;i++){const a=rnd(0,TAU);b.push({x:Math.cos(a)*R*1.2,y:Math.sin(a)*R*1.2,r:R*rnd(.07,.13)})}
+  for(const o of b)o.p=Array.from({length:13},(_,i)=>[Math.cos(i/13*TAU)*rnd(.93,1.05),Math.sin(i/13*TAU)*rnd(.93,1.05)]);return{x0,y0,x,y,k:0,t:0,b}}
+function wipe(x,y){for(const s of splats){if(s.k<1)continue;const n=s.b.length;s.b=s.b.filter(o=>Math.hypot(s.x+o.x-x,s.y+o.y-y)>TUNE.snowball.wipe+o.r*.45);if(s.b.length<n){SND.wipe();scraps(x,y,[WHITE,'#D5E6F2'],3,120);if(s.b.every(o=>o.r<13))s.b=[]}}splats=splats.filter(s=>s.b.length)}
+function moveSnow(dt){
+  for(const s of splats){if(s.k<1){s.k+=dt/.42;if(s.k>=1){SND.splat();buzz(1);kick=Math.max(kick,.3)}}else if(!lesson||s.t<.5)s.t+=dt}
+  splats=splats.filter(s=>s.t<TUNE.snowball.melt);
+  if(!LEVELS[level].wind||lesson||mode!=='play'||time<4)return;const q=TUNE.wind;gust.t-=dt;
+  if(gust.t<=0){gust.dir=gust.dir>0?-1:1;gust.t=q.lasts+rnd(...q.every);gust.on=q.lasts;SND.wind();if(!gust.told){gust.told=true;announce('HOLD ON!',1.3,'HERE COMES THE WIND')}}
+  gust.on=Math.max(0,gust.on-dt);const f=blow();if(f)for(const t of toys)if(t.state==='run'&&t.entered&&!t.ride&&!t.front&&!t.trick&&!T(t).boss)t.x=clamp(t.x+f*q.push*dt,EDGE,W-EDGE);
+}
+const blow=()=>gust.on>0?gust.dir*Math.min(1,gust.on*3,(TUNE.wind.lasts-gust.on)*4):0;
+function drawSnow(){ // flakes, wind, then anything stuck to the screen
+  const f=blow();if(!calm.matches){cx.save();cx.globalAlpha=.9;for(let i=0;i<18;i++){const r=2.2+i%4,y=108+((i*137+time*(26+i%5*9))%(H-120)),x=((i*83+Math.sin(time*.8+i)*16+(gust.drift||0))%W+W)%W;poly(cx,Array.from({length:7},(_,j)=>[x+Math.cos(j*.9)*r,y+Math.sin(j*.9)*r]),WHITE)}cx.restore()}
+  if(f){cx.save();cx.globalAlpha=Math.abs(f)*.75;for(let i=0;i<9;i++){const l=70+i%3*40,x=((i*131+time*620*gust.dir)%(W+240)+W+240)%(W+240)-120,y=150+i*67%(H-260);poly(cx,[[x-gust.dir*l,y],[x,y-2.5],[x+gust.dir*5,y],[x,y+2.5]],WHITE)}cx.restore()}
+}
+function drawSplats(){
+  for(const s of splats){
+    if(s.k<1){const k=s.k,x=s.x0+(s.x-s.x0)*k,y=s.y0+(s.y-s.y0)*k-Math.sin(k*Math.PI)*70,r=12+k*k*40;lit(cx,Array.from({length:12},(_,i)=>[x+Math.cos(i/12*TAU)*r,y+Math.sin(i/12*TAU)*r]),WHITE,4);continue}
+    const left=TUNE.snowball.melt-s.t,z=back(Math.min(1,s.t/.14+.5))*Math.min(1,left/.9),pc=(o,d)=>o.p.map(([a,b])=>[s.x+(o.x+a*o.r)*z,s.y+(o.y+b*o.r)*z+d+(1-Math.min(1,left/.9))*30]);
+    cx.save();cx.shadowColor='rgba(11,31,46,.4)';cx.shadowBlur=9*S*DPR;cx.shadowOffsetY=4*S*DPR;cx.beginPath();for(const o of s.b){pc(o,5).forEach(([x,y],i)=>i?cx.lineTo(x,y):cx.moveTo(x,y));cx.closePath()}cx.fillStyle='#B4CCDD';cx.fill('nonzero');cx.restore();
+    for(const o of s.b)poly(cx,pc(o,0),'#FFFFFF');for(const o of s.b)if(o.r>18)poly(cx,o.p.map(([a,b])=>[s.x+(o.x+a*o.r*.55-o.r*.1)*z,s.y+(o.y+b*o.r*.5-o.r*.14)*z]),'#EEF6FB')}
+}
+
 /* ---------- scraps of paper ---------- */
 function scraps(x,y,cols,n,v){if(bits.length>150)return;for(let i=0;i<n;i++){const a=rnd(0,TAU),k=v*rnd(.35,1),r=rnd(3,7);bits.push({x,y,z:rnd(6,26),vx:Math.cos(a)*k,vy:Math.sin(a)*k*.75,vz:rnd(90,300),a:rnd(0,TAU),va:rnd(-9,9),c:pick(cols),t:0,d:rnd(.7,1.3),p:[[-r,-r*rnd(.3,.9)],[r*rnd(.6,1),-r*.5],[r*rnd(.4,1),r*.6],[-r*.7,r*rnd(.3,.8)]]})}}
 const puff=(x,y)=>bits.push({x,y,z:0,vx:rnd(-20,20),vy:-12,vz:20,a:0,va:0,c:'rgba(255,255,255,.7)',t:0,d:.45,puff:true,p:Array.from({length:8},(_,i)=>[Math.cos(i*.785)*7,Math.sin(i*.785)*7])});
@@ -476,7 +548,12 @@ function drawBit(b){cx.save();cx.globalAlpha=Math.min(1,(b.d-b.t)*4);cx.translat
 /* ---------- the practice: a few moves to try before the first round. Nothing can go wrong in it ----------
    Each step puts something on the screen, says what to do, and waits until it's done. `point` is where the hand goes. */
 const lessonDuck=o=>toy('duck',{dir:-1,entered:true,paper:lesson.n,...o}),tapsLeft=()=>{const n=TUNE.toys.duck.taps-lesson.who.taps;return n===3?'3 TAPS WRAP IT UP':n>1?n+' MORE TAPS':'1 MORE TAP'};
-const lessons=()=>[
+const LESSON={ // practices for later levels, by level
+  15:()=>[{say:()=>['TAP THE DUCK','IT SLIDES ON THE ICE!'],set:()=>lessonDuck({x:W/2,y:H*.46}),done:()=>lesson.who.state==='fly',point:()=>lesson.who}],
+  17:()=>[{say:()=>['WIPE OFF THE SNOW','RUB IT WITH YOUR FINGER'],set:()=>{splats=[splat(W/2,H*.2,W/2,H*.45,TUNE.snowball.r*1.25)];return{}},done:()=>!splats.length,rub:true,point:()=>splats[0]&&splats[0].k>=1&&{x:W/2+Math.sin(time*4)*62,y:H*.45+Math.cos(time*2)*26}}]
+};
+const taught=()=>level?(prog.lessons||{})[level]:prog.taught;
+const lessons=()=>LESSON[level]?LESSON[level]():[
   {say:()=>['TAP THE DUCK',tapsLeft()],set:()=>lessonDuck({x:W/2,y:H*.46}),done:()=>lesson.who.state==='fly',point:()=>lesson.who},
   {say:()=>["DON'T LET TOYS OUT",'WRAP IT BEFORE THE DOOR'],set:()=>lessonDuck({x:W+45,y:H*.6}),done:()=>lesson.who.state==='fly',point:()=>lesson.who.x<W-60&&lesson.who}
 ];
@@ -486,11 +563,11 @@ let lesson=null;
 function teach(then=start){mode='play';reset();lesson={n:-1,t:0,ok:0,then};show('hud');nextStep()}
 function nextStep(){const l=lesson;l.n++;l.t=l.ok=0;const s=lessons()[l.n];if(!s){endLesson();return}l.who=s.set();$('say').textContent=s.say().join('. ')}
 function runLesson(dt){const l=lesson;l.t+=dt;if(l.ok){if((l.ok-=dt)<=0)nextStep()}else if(lessons()[l.n].done()){l.ok=1.2;SND.praise(3)}}
-function endLesson(){const go=lesson.then;prog.taught=true;save();go()}
+function endLesson(){const go=lesson.then;if(LESSON[level])(prog.lessons=prog.lessons||{})[level]=true;else prog.taught=true;save();go()}
 function drawLesson(){
-  if(lesson.n===1&&!lesson.ok&&lesson.who.x<W-30)drawPath(lesson.who);
+  if(!LESSON[level]&&lesson.n===1&&!lesson.ok&&lesson.who.x<W-30)drawPath(lesson.who);
   const l=lesson,all=lessons(),s=all[l.n],y=cardY(),p=!l.ok&&l.t>.3&&s.point&&s.point();
-  if(p){const tap=calm.matches?.5:(time*1.5)%1,b=calm.matches?0:Math.abs(Math.sin(tap*Math.PI))*13;if(tap<.5){cx.save();cx.globalAlpha=1-tap*2;cx.strokeStyle=WHITE;cx.lineWidth=5;cx.beginPath();cx.arc(p.x,p.y,20+tap*52,0,TAU);cx.stroke();cx.restore()}spr('hand',p.x+26,p.y+58+b,.8)}
+  if(p){const tap=calm.matches||s.rub?.5:(time*1.5)%1,b=calm.matches||s.rub?0:Math.abs(Math.sin(tap*Math.PI))*13;if(tap<.5){cx.save();cx.globalAlpha=1-tap*2;cx.strokeStyle=WHITE;cx.lineWidth=5;cx.beginPath();cx.arc(p.x,p.y,20+tap*52,0,TAU);cx.stroke();cx.restore()}spr('hand',p.x+26,p.y+58+b,.8)}
   const fit=(t,y,k,col)=>{const w=word(t,k,col).lw;say(t,W/2,y,w>326?k*326/w:k,col)},z=back(l.t/.22),[a,b]=l.ok?[l.n<all.length-1?'NICE!':'YOU GOT IT!']:s.say();
   cx.save();cx.translate(W/2,y);cx.scale(z,z);cx.translate(-W/2,-y);cx.save();cx.shadowColor='rgba(11,31,46,.4)';cx.shadowBlur=8*S*DPR;cx.shadowOffsetY=5*S*DPR;path(cx,[[[19,y-52],[W-16,y-55],[W-20,y+53],[22,y+56]]]);cx.fillStyle=WHITE;cx.fill();cx.restore();
   if(b){fit(a,y-22,.38,INK);fit(b,y+14,.27,RED)}else fit(a,y-6,.5,'#2E9E57');
@@ -499,14 +576,14 @@ function drawLesson(){
 
 /* ---------- a round ---------- */
 const announce=(s,d=1.5,s2)=>call={s,s2,t:0,d};
-function start(){if(shut(level)){unlockScreen();return}if(level===0&&!prog.taught&&!prog.stars[0]){teach();return}mode='play';reset();show('hud');announce('LEVEL '+(level+1),1.7,LEVELS[level].meet)}
+function start(){if(shut(level)){unlockScreen();return}if((level===0||LESSON[level])&&!taught()&&!prog.stars[level]){teach();return}mode='play';reset();show('hud');announce('LEVEL '+(level+1),1.7,LEVELS[level].meet)}
 function direct(dt){
   if(lesson){runLesson(dt);return}
   if(endT||time<(LEVELS[level].dark?TUNE.dark.after:1.1)-.05)return;const L=LEVELS[level].waves;waveT+=dt;
   if(queue.length){queueT-=dt;if(queueT<=0){const k=queue.shift();queueT=rnd(.55,1.15);if(k==='cat'){sendCat();if(!prog.cat){prog.cat=true;save();announce('THE CAT!',2.2,"DON'T TAP THE CAT!")}}else if(Array.isArray(k))tower(k);else if(k.train)train(k.train);else toy(k)}return}
   if(LEVELS[level].dark&&!dark&&time>TUNE.dark.after){dark=.01;SND.click();if(level===10)announce('TAP TO SEE',2)}
   const n=running();
-  if(wave<L.length-1){if(wave<0||n===0&&waveT>1||n===1&&waveT>3||n===2&&heat>.3&&waveT>2||waveT>L[wave].wait){if(wave>=0)heat=waveT<L[wave].wait?Math.min(TUNE.heat.max,heat+TUNE.heat.step):Math.max(0,heat-TUNE.heat.step);wave++;waveT=0;queueT=0;queue.push(...(L[wave].towers||[]));if(L[wave].train)queue.push({train:L[wave].train});if(L[wave].nut)announce('THE NUTCRACKER!',1.8,'KEEP TAPPING!');for(const k in L[wave])if(k!=='wait'&&k!=='towers'&&k!=='train')for(let i=0;i<L[wave][k];i++)queue.push(k);
+  if(wave<L.length-1){if(wave<0||n===0&&waveT>1||n===1&&waveT>3||n===2&&heat>.3&&waveT>2||waveT>L[wave].wait){if(wave>=0)heat=waveT<L[wave].wait?Math.min(TUNE.heat.max,heat+TUNE.heat.step):Math.max(0,heat-TUNE.heat.step);wave++;waveT=0;queueT=0;queue.push(...(L[wave].towers||[]));if(L[wave].train)queue.push({train:L[wave].train});if(L[wave].nut)announce('THE NUTCRACKER!',1.8,'KEEP TAPPING!');if(L[wave].snowman)announce('THE BIG SNOWMAN!',1.8,'KEEP TAPPING!');for(const k in L[wave])if(k!=='wait'&&k!=='towers'&&k!=='train')for(let i=0;i<L[wave][k];i++)queue.push(k);
     for(let i=queue.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[queue[i],queue[j]]=[queue[j],queue[i]]}}}
   else if(!n&&!toys.length&&(!cat||cat.state!=='box'))finish(true);
 }
@@ -522,7 +599,7 @@ function results(){
   els.push(own(word(score.toLocaleString('en-US'),.5,PURPLE)));
   const fine=document.createElement('div');fine.className='fine';const l1=own(word(record&&score?'NEW BEST!':'BEST '+best.toLocaleString('en-US'),.2,INK,1)),l2=own(word(done?'MERRY CHRISTMAS!':wrapped+(wrapped===1?' TOY':' TOYS')+' WRAPPED',.2,done?RED:INK,1));l2.style.marginTop='-16px';fine.append(l1,l2);els.push(fine);
   const row=document.createElement('div');row.style.cssText='display:flex;gap:4px';row.append(btn('menu','LEVELS',.21,INK,'#E9E3F5',()=>picker()));if(next)row.append(btn('retry','REPLAY',.21,INK,'#E9E3F5',start));
-  p.replaceChildren(...els,next?btn('again',moved?'TO THE '+ROOMS[(level+1)/5].name+'!':'NEXT LEVEL',moved?.25:.34,WHITE,RED,()=>{level++;start()}):btn('again',win?'PLAY AGAIN':'TRY AGAIN',.34,WHITE,RED,start),row);
+  p.replaceChildren(...els,next?btn('again',moved?ROOMS[(level+1)/5].go||'TO THE '+ROOMS[(level+1)/5].name+'!':'NEXT LEVEL',moved?.25:.34,WHITE,RED,()=>{level++;start()}):btn('again',win?'PLAY AGAIN':'TRY AGAIN',.34,WHITE,RED,start),row);
   $('say').textContent=(win?'You won. ':'You ran out of hearts. ')+'Score '+score+'. '+wrapped+' toys wrapped.';
   show('over');p.inert=true;setTimeout(()=>{p.inert=false;const b=$('again');if(b)b.focus({preventScroll:true})},650); // ignore leftover frantic taps
 }
@@ -552,7 +629,7 @@ function picker(n){
     b.append(tile(152,162,open?R.tiles[j]:'#F3C3CC',j+1,(g,put)=>{if(!open){lock(g,76,76);return}
       if(L.who==='dark')for(const[x,y,z]of[[62,62,1],[108,48,.8],[96,98,.9]])for(const o of[-1,1]){g.fillStyle=WHITE;g.beginPath();g.arc(x+o*11*z,y,9*z,0,TAU);g.fill();g.fillStyle=INK;g.beginPath();g.arc(x+o*11*z+2,y,4.5*z,0,TAU);g.fill()}
       else if(Array.isArray(L.who))L.who.forEach((w,u)=>put(IM[w],80,92-u*46,118,118));
-      else put(IM[L.who],L.who==='cat0'?80:77,L.who==='nut'?80:76,L.who==='nut'?138:150,L.who==='nut'?138:150);
+      else put(IM[L.who],L.who==='cat0'?80:77,/nut|snowman/.test(L.who)?80:76,/nut|snowman/.test(L.who)?138:150,/nut|snowman/.test(L.who)?138:150);
       wput(put,String(i+1),i>8?31:27,33,.36,WHITE);
       for(let s=0;s<3;s++){const x=48+s*28,y=136;path(g,[starShape(x,y+1.5,12.5,(s-1)*.12)]);g.fillStyle='rgba(11,31,46,.35)';g.fill();path(g,[starShape(x,y,12.5,(s-1)*.12)]);g.fillStyle=s<n?YEL:'rgba(255,255,255,.35)';g.fill()}}));
     b.onclick=()=>{wake();SND.tap();level=i;start()};return b};
@@ -581,7 +658,7 @@ function unlockScreen(){
   const card=(name,col,seed,fn)=>tile(166,164+k*12,col,seed,(g,put)=>{fn((n,x,y,s,r=0)=>{g.save();g.translate(x,y+k*9);g.rotate(r);g.drawImage(IM[n],-90*s,-90*s,180*s,180*s);g.restore()});wput(put,name,82,140+k*10,.185,WHITE)});
   const y=126+k*20,gap=172+k*14;
   row(y,8,card('LIVING ROOM','#2C8C86',7,z=>{z('car',83,76,.9)}),card('KITCHEN',PURPLE,2,z=>{z('robot',82,92,.62);z('duck',82,42,.62)}));
-  row(y+gap,8,card('BEDROOM','#4A3A8C',5,z=>{z('jack',82,72,.8)}),card('NUTCRACKER',ORANGE,1,z=>{z('nut',82,74,.78)}));
+  row(y+gap,8,card('BEDROOM','#4A3A8C',5,z=>{z('jack',82,72,.8)}),card('SNOW DAY',BLUE,1,z=>{z('snowkid',58,76,.72);z('penguin',116,80,.68)}));
   const b=y+gap*2;
   if(owned){row(b+30,0,btn('go','PLAY',.62,INK,YEL,()=>{level=SHOP.free;start()}));row(H-70,0,btn('back2','LEVELS',.21,INK,'#E9E3F5',()=>picker(0)))}
   else{
@@ -622,7 +699,9 @@ $('pause').onclick=()=>{wake();SND.tap();pause()};
 /* ---------- fingers ---------- */
 const titleBox=()=>({x:W/2,y:H*.38,k:Math.min(1,(H-420)/380)});
 view.addEventListener('pointerdown',e=>{e.preventDefault();wake();if(mode!=='play'&&mode!=='title'||endT)return;const r=view.getBoundingClientRect(),x=(e.clientX-r.left)/S,y=(e.clientY-r.top)/S;tap(x,y)});
+addEventListener('pointermove',e=>{if(!e.buttons||mode!=='play'||!splats.length)return;const r=view.getBoundingClientRect();wipe((e.clientX-r.left)/S,(e.clientY-r.top)/S)});
 function tap(x,y){
+  if(splats.length)wipe(x,y);
   let hit=null,bd=1e9;for(const t of toys){if(t.state!=='run')continue;const d=Math.hypot(t.x-x,(t.y-4-(t.z||0)*.7-y)*.9)+(riderOf(t)?16:0);if(d<(T(t).tapR||TUNE.tapR*(T(t).size||1))&&d<bd){hit=t;bd=d}}
   if(cat&&(cat.state==='walk'||cat.state==='stare')){const d=Math.hypot(cat.x-x,cat.y-y);if(d<TUNE.cat.tapR&&d<bd-8){tapCat();return}} // toys win a close call
   if(hit){tapToy(hit);return}
@@ -662,7 +741,7 @@ function step(dt){
   toys=toys.filter(t=>{if(!t.title||t.state!=='run')return moveToy(t,t.state==='fly'&&t.title?dt*1.4:dt);t.t+=dt;t.pop=Math.max(0,t.pop-dt*4);t.stun-=dt;if(t.stun<=0){t.x+=t.dir*70*TUNE.slow[wearing(t)]*dt;t.walk=(t.walk||0)+70*dt}return t.x>-70&&t.x<W+70});
   if(mode==='title')pile=[];if(cat)moveCat(dt);
   if(dark)dark=Math.min(1,dark+dt*3);if(endT)dark=Math.max(0,dark-dt*5);for(const l of lights){l.t+=dt;if(l.on&&l.on.state==='run'){l.x=l.on.x;l.y=l.on.y-(l.on.z||0)}}lights=lights.filter(l=>l.t<TUNE.dark.time);
-  moveBits(dt);for(const p of pile)p.pop=Math.max(0,p.pop-dt*4);for(const p of pops)p.t+=dt;pops=pops.filter(p=>p.t<.85);for(const l of lost)l.t+=dt;lost=lost.filter(l=>l.t<.9);for(const m of marks)m.t+=dt;marks=marks.filter(m=>m.t<.35);for(const m of rings)m.t+=dt;rings=rings.filter(m=>m.t<.35);
+  if(room().ice&&mode==='play'){moveSnow(dt);gust.drift+=blow()*420*dt}moveBits(dt);for(const p of pile)p.pop=Math.max(0,p.pop-dt*4);for(const p of pops)p.t+=dt;pops=pops.filter(p=>p.t<.85);for(const l of lost)l.t+=dt;lost=lost.filter(l=>l.t<.9);for(const m of marks)m.t+=dt;marks=marks.filter(m=>m.t<.35);for(const m of rings)m.t+=dt;rings=rings.filter(m=>m.t<.35);
   if(toast&&(toast.age+=dt)>1.15)toast=null;if(call&&(call.t+=dt)>call.d)call=null;
   if(endT){endT+=dt;if(endT>1.5&&mode==='play')results()}
 }
@@ -708,6 +787,7 @@ function paintBox(){ // the front of the present, with the name on it
   const front=[[-126,-44],[127,-41],[122,142],[-121,144]];lit(g,front,BLUE,9);g.save();path(g,[front]);g.clip();for(let x=-330;x<200;x+=52)poly(g,[[x,160],[x+110,-60],[x+134,-60],[x+24,160]],'#38ADDA');g.restore();
   const put=(t,k,y)=>{const w=word(t,k,WHITE,2);g.drawImage(w,-w.lw/2,y,w.lw,w.lh)};put('TAP',.86,-44);put('WRAP',.8,44);drawTitle.box=c;drawTitle.q=S*DPR;
 }
+const onSnow=c=>mode==='title'||!room().ice?c:c===WHITE?INK:c===YEL?RED:c; // white words don't show up on snow
 function draw(){
   cx.setTransform(S*DPR,0,0,S*DPR,0,0);
   if(kick>0&&!calm.matches){const z=1+.025*kick,k=9*kick*kick*.5;cx.translate(W/2+rnd(-k,k),H/2+rnd(-k,k));cx.scale(z,z);cx.translate(-W/2,-H/2)}
@@ -719,12 +799,12 @@ function draw(){
     const slots=SLOTS();for(const p of[...pile].sort((a,b)=>slots[a.slot][1]-slots[b.slot][1]||a.slot-b.slot)){const[x,y]=slots[p.slot],k=Math.sin(p.pop*Math.PI)*.18;spr('gift'+p.paper,x,y,.52,((p.slot*37)%7-3)*.02,1+k,1-k)}
     const all=toys.filter(t=>t.state==='run').map(t=>{const b=rootOf(t);return[b.y+(b===t?0:.001*(b.y-t.y)),()=>drawToy(t)]});if(cat)all.push([cat.y,drawCat]);all.sort((a,b)=>a[0]-b[0]).forEach(a=>a[1]());for(const t of toys)if(t.state==='fly')drawToy(t);
   }
-  if(mode!=='title'){const N=toys.find(t=>t.kind==='nut'&&t.state==='run');if(dark)drawDark();
+  if(mode!=='title'){const N=toys.find(t=>T(t).boss&&t.state==='run');if(dark)drawDark();
     if(N){const w=170,x=W/2-w/2,y=112,left=1-N.taps/T(N).taps;poly(cx,[[x-3,y-3],[x+w+3,y-4],[x+w+4,y+11],[x-4,y+12]],INK);poly(cx,[[x,y],[x+w*left,y],[x+w*left,y+8],[x,y+8]],RED)}}
   for(const m of rings){const t=m.t/.35;cx.save();cx.globalAlpha=1-t;cx.strokeStyle=m.col;cx.lineWidth=9*(1-t)+1;cx.beginPath();for(let i=0;i<=14;i++)cx.lineTo(m.x+Math.cos(i*TAU/14)*m.r*(.35+.65*t),m.y+Math.sin(i*TAU/14)*m.r*(.35+.65*t));cx.stroke();cx.restore()}
-  for(const b of bits)drawBit(b);
+  if(room().ice&&mode!=='title')drawSnow();for(const b of bits)drawBit(b);drawSplats();
   for(const m of marks){const t=m.t/.35;cx.globalAlpha=(1-t)*.9;cx.strokeStyle=WHITE;cx.lineWidth=5*(1-t)+1;cx.beginPath();for(let i=0;i<=9;i++)cx.lineTo(m.x+Math.cos(i*TAU/9)*(10+t*20),m.y+Math.sin(i*TAU/9)*(10+t*20));cx.stroke();cx.globalAlpha=1}
-  for(const p of pops){const s=back(p.t/.16),a=p.t>.55?1-(p.t-.55)/.3:1;say(p.s,clamp(p.x,55,W-55),p.y-p.t*26,.27+p.m*.025,p.col,a,s)}
+  for(const p of pops){const s=back(p.t/.16),a=p.t>.55?1-(p.t-.55)/.3:1;say(p.s,clamp(p.x,55,W-55),p.y-p.t*26,.27+p.m*.025,onSnow(p.col),a,s)}
   if(mode==='title'||mode==='over')return;
   if(lesson){drawLesson();return} // no score, hearts or toasts in the practice
   const text=score.toLocaleString('en-US');say(text,235,40,.44,INK);if(mult>1&&comboT>0)say('x'+mult,318,79,.25+mult*.02,RED,Math.min(1,comboT*4),1+comboT*.08);
@@ -732,7 +812,7 @@ function draw(){
   for(let i=0;i<TUNE.hearts;i++){const left=hearts-i,k=i===Math.floor(hearts)?Math.sin(heartPop*Math.PI)*.12:0,x=HEART.x+i*HEART.gap;if(left<1)spr('heartGone',x,HEART.y,HEART.s+k);if(left>=1)spr('heart',x,HEART.y,HEART.s);else if(left>0)halfHeart(x,HEART.y,false)}
   for(const l of lost){const d=l.right?1:-1;cx.save();cx.globalAlpha=Math.min(1,(.9-l.t)*3);halfHeart(l.x+d*l.t*34,HEART.y-l.t*70+l.t*l.t*330,l.right,d*l.t*2.4);cx.restore()}
   if(toast){const c=paperStrip(toast.s,.27,WHITE,toast.col),s=back(toast.age/.18),a=toast.age>.9?(1.15-toast.age)/.25:1;cx.save();cx.globalAlpha=Math.max(0,a);cx.translate(W/2,140);cx.rotate(-.03);cx.scale(s,s);cx.drawImage(c,-c.lw/2,-c.lh/2,c.lw,c.lh);cx.restore()}
-  if(call){const s=back(call.t/.2),a=Math.max(0,call.t>call.d-.25?(call.d-call.t)/.25:1);say(call.s,W/2,H*.3,call.s.length>9?.42:.5,WHITE,a,s);if(call.s2&&call.t>.3)say(call.s2,W/2,H*.3+44,call.s2.length>14?.3:.36,YEL,a,back((call.t-.3)/.2))}
+  if(call){const s=back(call.t/.2),a=Math.max(0,call.t>call.d-.25?(call.d-call.t)/.25:1);say(call.s,W/2,H*.3,call.s.length>14?.38:call.s.length>9?.42:.5,onSnow(WHITE),a,s);if(call.s2&&call.t>.3)say(call.s2,W/2,H*.3+44,call.s2.length>14?.3:.36,onSnow(YEL),a,back((call.t-.3)/.2))}
 }
 
 /* ---------- fitting the screen ---------- */
@@ -756,7 +836,7 @@ function ease(ms){if(document.hidden||mode!=='play'||ms>250)return;slow=clamp(sl
 function loop(t){ease(t-last);const dt=Math.min(.05,(t-last)/1000||0);last=t;const n=dt>.02?2:1;if(!opening)for(let i=0;i<n;i++)step(dt/n);draw();requestAnimationFrame(loop)}
 IM=makeArt(2.5);resize();menu();
 addEventListener('resize',resize);for(const ms of[250,900,2500])setTimeout(resize,ms);addEventListener('pageshow',resize);requestAnimationFrame(loop);meetStudio();
-window.tapWrap={SHOP,unlockScreen,TUNE,LEVELS,prog,step,draw,tap,toy,sendCat,picker,menu,teach,begin(l=0){level=l;start()},peek:()=>({mode,level,score,mult,hearts,wrapped,time,wave,toys,cat,pile,endT,lesson,H})}; // for testing from the console
+window.tapWrap={SHOP,unlockScreen,TUNE,LEVELS,prog,step,draw,tap,toy,sendCat,wipe,picker,menu,teach,begin(l=0){level=l;start()},peek:()=>({mode,level,score,mult,hearts,wrapped,time,wave,splats,gust,toys,cat,pile,endT,lesson,H})}; // for testing from the console
 }
 </script>
 </body>
