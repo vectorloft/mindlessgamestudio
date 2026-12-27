@@ -12,6 +12,10 @@ on:
         options:
           - Practice run (changes nothing)
           - Deploy to the live site
+      only:
+        description: One folder only, such as games/crumbbums (leave empty for the whole site)
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -35,6 +39,7 @@ jobs:
         run: python3 .github/deploy/deploy.py
         env:
           LIVE: ${{ inputs.mode == 'Deploy to the live site' }}
+          ONLY: ${{ inputs.only }}
           FTP_SERVER: ${{ secrets.FTP_SERVER }}
           FTP_CERTIFICATE_NAME: bluehost.com # the server must prove it belongs to Bluehost
           FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
