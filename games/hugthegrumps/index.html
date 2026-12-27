@@ -678,7 +678,7 @@ function stopCare(){pet.act=null;pet.item=null;pet.ball=null;pet.mud=null;finger
 function care(k){
   const p=pet,P=petSpot();if(p.act===k&&k!=='nap')return;stopCare();if(k==='nap'&&p.napping){p.napping=false;return}p.napping=false;p.act=k;p.at=0;p.move=null;p.next=false;p.n=Math.max(1,p.n);p.wished=wish(p.id)===k;
   if(k==='feed'){p.treat=((p.treat??Math.random()*4|0)+1)%4;p.item={img:TREATS[p.treat],x:W-62,y:feet()-6,bites:0,wait:0}}
-  if(k==='play')p.ball={x:W/2+50,y:H*.22,vx:-40,vy:-60,n:0,a:0};
+  if(k==='play')p.ball={x:W/2+50,y:H*.22,vx:-40,vy:-60,n:0,a:0,yours:false};
   if(k==='wash')p.mud=[[-24,-22],[22,-30],[-20,16],[24,12],[2,30],[2,-4]].map(([x,y])=>({x:x+rnd(-4,4),y:y+rnd(-4,4),left:1}));
   if(k==='nap'){p.napping=true;SND.drip()}
 }
@@ -691,14 +691,15 @@ function moveCare(dt){
     if(!o.held&&(o.fly||p.at>6)){const k=Math.min(1,dt*7);o.x+=(mx-o.x)*k;o.y+=(my-o.y)*k}
     if(Math.hypot(o.x-mx,o.y-my)<34*P.k/1.6||o.eat){o.eat=true;o.held=false;o.x=mx;o.y=my+10;if((o.wait-=dt)<=0){o.bites++;o.wait=.34;p.pop=1;SND.tap();rustle(1200,.07,.6);scraps(mx,my+6,o.img==='berry'||o.img==='melon'?[RED,'#4FB56B']:['#D9954E','#8A4F2A',CREAM],6,130);if(o.bites>3){popUp({s:pick(['YUM!','NOM NOM!','TASTY!','MORE PLEASE!']),x:P.x,y:P.y-66*P.k,t:0,m:2,col:WHITE});caredFor('feed')}}}}
   if(p.act==='play'&&p.ball){const b=p.ball,head=P.y-50*P.k,px=P.x+p.ox;b.vy+=(760+b.n*24)*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.a+=b.vx*dt*.03;if(b.x<30&&b.vx<0||b.x>W-30&&b.vx>0)b.vx*=-1;goal=clamp((b.x-W/2)*.8,-62,62);
-    if(b.vy>0&&b.y>head-24&&b.y<head+40&&Math.abs(b.x-px)<34*P.k){b.vy=-rnd(560,640);b.vx=rnd(110,190+b.n*7)*(Math.random()<.5?-1:1);b.y=head-24;b.n++;p.pop=1;p.mood=2;SND.stick(b.n);popUp({s:String(b.n),x:b.x,y:b.y-40,t:0,m:1,col:YEL})}
+    // it takes turns: after the grump heads the ball, it waits for you to tap before it heads it again
+    if(!b.yours&&b.vy>0&&b.y>head-24&&b.y<head+40&&Math.abs(b.x-px)<34*P.k){b.vy=-rnd(560,640);b.vx=rnd(110,190+b.n*7)*(Math.random()<.5?-1:1);b.y=head-24;b.n++;b.yours=true;p.pop=1;p.mood=2;SND.stick(b.n);popUp({s:String(b.n),x:b.x,y:b.y-40,t:0,m:1,col:YEL})}
     if(b.y>feet()-18){const n=b.n,best=n>(prog.ball||0);if(best)prog.ball=n;SND.land();const w=p.wished;caredFor('play',n>=3?1:.3);popUp({s:n+(n===1?' BOUNCE':' BOUNCES')+(best&&n>2?'! NEW BEST!':n<3?'. TAP THE BALL!':'!'),x:W/2,y:H*.27,t:0,m:1,col:WHITE})}}
   if(p.act==='wash'&&p.mud){if(Math.random()<dt*9)p.foam=[...(p.foam||[]),{x:rnd(-38,38),y:rnd(-34,36),r:rnd(5,11),t:0}].slice(-16);if(p.mud.every(m=>m.left<=0)){popUp({s:'SQUEAKY CLEAN!',x:W/2,y:P.y-70*P.k,t:0,m:1,col:WHITE});scraps(P.x,P.y,['#BFEAFF',WHITE,'#8FD3F0'],26,300);caredFor('wash')}}
   if(p.foam){for(const f of p.foam)f.t+=dt;p.foam=p.foam.filter(f=>f.t<2);if(!p.foam.length)p.foam=null}
   if(p.act==='nap'){if((p.z=(p.z||0)-dt)<=0){p.z=1.1;popUp({s:'ZZZ',x:P.x+rnd(50,90),y:P.y-58*P.k,t:0,m:rnd(0,3),col:WHITE})}if(p.at>5.5){popUp({s:'GOOD MORNING!',x:W/2,y:P.y-72*P.k,t:0,m:1,col:YEL});caredFor('nap')}else if(!p.napping){p.act=null;p.mood=1;p.pop=1}}
   p.dark=clamp((p.dark||0)+(p.act==='nap'?dt:-dt)*2.5,0,1);p.ox+=(goal-p.ox)*Math.min(1,dt*7);
 }
-function petDown(x,y){const p=pet;if(p.ball&&Math.hypot(x-p.ball.x,y-p.ball.y)<62){const b=p.ball;b.vy=-rnd(560,620);b.vx=clamp((W/2-b.x)*1.1+(b.x-x)*2,-190,190);b.n++;finger.used=true;SND.stick(b.n);popUp({s:String(b.n),x:b.x,y:b.y-40,t:0,m:1,col:YEL});return}
+function petDown(x,y){const p=pet;if(p.ball&&Math.hypot(x-p.ball.x,y-p.ball.y)<62){const b=p.ball;b.vy=-rnd(560,620);b.vx=clamp((W/2-b.x)*1.1+(b.x-x)*2,-190,190);b.n++;b.yours=false;finger.used=true;SND.stick(b.n);popUp({s:String(b.n),x:b.x,y:b.y-40,t:0,m:1,col:YEL});return}
   if(p.item&&!p.item.eat&&Math.hypot(x-p.item.x,y-p.item.y)<58){p.item.held=true;finger.used=true;finger.grab=true}if(p.mud)scrub(x,y,.5)}
 function scrub(x,y,much){const P=petSpot();for(const m of pet.mud||[])if(m.left>0&&Math.hypot(P.x+m.x*P.k-x,P.y+m.y*P.k-y)<20*P.k){m.left-=much;if(m.left<=0){SND.drip();buzz(0);pet.pop=1}}if(Math.random()<.4)pet.foam=[...(pet.foam||[]),{x:(x-P.x)/P.k,y:(y-P.y)/P.k,r:rnd(6,12),t:0}].slice(-22)}
 function petUp(f){const p=pet;if(f.grab&&p.item&&!p.item.eat){p.item.held=false;if(f.far<14)p.item.fly=true;return}if(f.used||f.far>=14)return;
