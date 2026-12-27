@@ -130,6 +130,10 @@ window.makeArt = scale => {
     heart(0, 4, 3.3, '#F4A3BC', 3); heart(0, 3, 2.85, RED, 0); g.save(); g.setLineDash([7, 6]); g.lineWidth = 3; g.strokeStyle = '#FFD3DF';
     trace([[0, 20], [-20, 1], [-23, -10], [-16, -19], [-7, -19], [0, -11], [7, -19], [16, -19], [23, -10], [20, 1]].map(([x, y]) => [x * 2.45, 3 + y * 2.45])); g.stroke(); g.restore();
   });
+  draw('dish', () => { // the chef's silver dish cover
+    card(round(0, -28, 8, 8, 10), YEL, 3); card([[-46, 34], [-44, 6], [-32, -14], [-14, -24], [14, -24], [32, -14], [44, 6], [46, 34]], '#C9D3E6', 4); flat([[-32, 22], [-30, 4], [-20, -8], [-14, -8], [-22, 6], [-23, 22]], WHITE); card(box(-54, 32, 108, 11, 1), '#9FAECB', 3);
+  });
+  draw('cross', () => { for (const q of [-1, 1]) line([[-22 * q, -11], [22 * q, 11]], 11, '#B3274F'); }); // X marks the pirate's spots
   draw('bush', () => { card(round(0, 0, 66, 60, 11), '#3E9A50', 7); flat(round(-13, -14, 35, 30, 9), '#58B368'); });
   draw('hand', () => { g.translate(-8, -58); g.rotate(-.3); card([[-8, 0], [-6, -7], [4, -8], [9, -2], [11, 34], [36, 40], [46, 54], [42, 92], [4, 96], [-14, 70], [-26, 50], [-18, 44], [-6, 54]], '#FBD0A6', 4); card([[2, 92], [44, 88], [48, 112], [4, 118]], RED, 4); card(box(0, 84, 46, 12, 2), WHITE, 2); });
   out.colours = colours; out.SIZE = SIZE;
