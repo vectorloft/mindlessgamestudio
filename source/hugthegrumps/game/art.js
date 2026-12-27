@@ -87,6 +87,11 @@ window.makeArt = (scale, only) => {
       card([[-32, -22], [-31, -58], [-9, -42]], '#F5A55A'); card([[32, -22], [31, -58], [9, -42]], '#6B5A78'); card(round(0, -18, 34, 26), '#FFF3DF'); flat([[-32, -22], [-22, -38], [-4, -43], [-3, -28], [-18, -14], [-32, -11]], '#F5A55A'); flat([[32, -22], [22, -38], [10, -42], [9, -30], [20, -16], [32, -12]], '#6B5A78');
       face(0, -22, 13, 9, m, '#D9BE97'); flat([[-5, -11], [5, -11], [0, -5]], '#E8708F'); for (const q of [-1, 1]) for (const y of [-7, -2]) line([[q * 20, y], [q * 38, y + (y + 4) * 1.1]], 2.4);
     },
+    fly(m) { // a firefly, whose tail lights up
+      g.globalAlpha = .35; flat(round(0, 30, 33, 27, 14), '#FFF08A'); g.globalAlpha = 1; for (const q of [-1, 1]) { g.globalAlpha = .85; card([[q * 14, -2], [q * 40, -26], [q * 56, -18], [q * 50, 2], [q * 24, 12]], '#CFEAF7', 2); g.globalAlpha = 1; }
+      card(round(0, 28, 21, 20, 14), '#FFE14D', 4); line([[-18, 23], [18, 23]], 4, '#E9B021'); card(round(0, 8, 22, 16, 13), '#5B4A8A', 3); for (const q of [-1, 1]) { line([[q * 9, -40], [q * 20, -58]], 4); card(round(q * 21, -60, 5, 5, 8), '#FFE14D', 1); }
+      card(round(0, -19, 29, 24), '#7360A8'); face(0, -21, 12, 9, m, '#57478A');
+    },
     king(m) {
       const c = '#C93A55'; for (const x of [-32, 12]) card(box(x, 28, 20, 18), dark(c, .55)); for (const q of [-1, 1]) card(round(q * 50, 8, 11, 20), dark(c, .8));
       card([[-42, -24], [-26, -44], [0, -50], [26, -44], [42, -24], [52, 14], [42, 40], [-42, 40], [-52, 14]], c); g.globalAlpha = .28; flat(round(0, 26, 27, 13), WHITE); g.globalAlpha = 1;
@@ -157,6 +162,15 @@ window.makeArt = (scale, only) => {
     fish() { card(round(0, -64, 27, 24, 14), '#BFE6F5', 3); flat([[-24, -66], [24, -66], [22, -52], [10, -43], [-10, -43], [-22, -52]], '#6CC4E6'); flat([[-12, -56], [-1, -62], [10, -56], [17, -62], [17, -49], [10, -54], [-1, -49]], '#F5782E'); flat(round(-5, -57, 1.8, 2.2, 6), INK); band(-15, -89, 30, 6, '#E4F5FB'); },
     wheel() { for (const q of [-1, 1]) flat(round(q * 30, 3, 6, 4, 8), '#FF9B4A'); }
   });
+  Object.assign(hats, { // from the Campfire
+    scout() { card([[-46, -42], [-20, -50], [20, -50], [46, -42], [22, -36], [-22, -36]], '#B07F48', 3); card([[-22, -47], [-17, -74], [-5, -67], [0, -76], [5, -67], [17, -74], [22, -47]], '#C59255', 3); flat([[-22, -53], [22, -53], [22, -46], [-22, -46]], RED); flat(star(0, -57, 7), YEL); },
+    marsh() { g.translate(0, -8); g.scale(.8, .8); line([[0, -38], [0, -94]], 4, '#8A5A3C'); card(box(-15, -90, 30, 21, 1), WHITE, 3); card(box(-16, -65, 32, 22, 1), '#FFF3DF', 3); flat([[-16, -48], [16, -48], [16, -43], [-16, -43]], '#D9A05B'); },
+    lantern() { line([[-10, -78], [0, -90], [10, -78]], 4); card(box(-15, -80, 30, 7, 1), INK, 2); card(box(-13, -73, 26, 27, 1), '#FFE58A', 2); flat([[0, -69], [7, -57], [3, -49], [-3, -49], [-7, -57]], '#F5782E'); card(box(-17, -47, 34, 7, 1), INK, 2); },
+    owl() { for (const q of [-1, 1]) card([[q * 6, -82], [q * 20, -93], [q * 21, -74]], '#8A6344', 2); card(round(0, -62, 22, 23, 13), '#A67C56', 3); flat(round(0, -53, 13, 12, 10), '#E9D3AF'); for (const q of [-1, 1]) { flat(round(q * 9, -70, 9, 9, 12), WHITE); flat(round(q * 8, -70, 4, 4, 9), INK); } flat([[-4, -65], [4, -65], [0, -57]], '#F5923E'); },
+    tent() { card([[-38, -38], [0, -84], [38, -38]], '#F5782E', 4); flat([[-14, -38], [0, -68], [14, -38]], INK); line([[-5, -90], [0, -84], [5, -90]], 3); flat([[-38, -38], [0, -84], [-20, -38]], '#D9601C'); },
+    ghost() { card([[-38, 14], [-37, -26], [-24, -50], [0, -58], [24, -50], [37, -26], [38, 14], [26, 6], [13, 15], [0, 6], [-13, 15], [-26, 6]], '#F4F1FF', 3); for (const q of [-1, 1]) flat(round(q * 13, -14, 9, 11, 12), INK); for (const q of [-1, 1]) flat(round(q * 13 + 3, -18, 3, 3, 8), WHITE); flat(round(0, -1, 5, 4, 8), INK); },
+    ember() { card([[-24, -38], [-30, -58], [-17, -54], [-15, -76], [-3, -64], [3, -94], [15, -66], [24, -74], [28, -52], [24, -38]], '#F5782E', 3); flat([[-14, -39], [-16, -52], [-5, -50], [1, -72], [9, -52], [16, -54], [15, -39]], YEL); }
+  });
   draw('back_wheel', () => { g.lineWidth = 5; g.strokeStyle = '#7C5BD6'; for (const r of [60, 42]) { trace(round(0, -8, r, r, 24)); g.stroke(); } for (let i = 0; i < 8; i++) { const a = i * TAU / 8 + .2, x = Math.cos(a), y = Math.sin(a); line([[x * 20, -8 + y * 20], [x * 60, -8 + y * 60]], 4, '#7C5BD6'); card(round(x * 62, -8 + y * 62, 10, 9, 9), [RED, YEL, '#3FA9DC', '#4FB56B'][i % 4], 2); } });
   draw('back_halo', () => { for (const q of [-1, 1]) card([[q * 30, -8], [q * 48, -34], [q * 66, -36], [q * 62, -20], [q * 66, -10], [q * 56, -2], [q * 56, 8], [q * 34, 16]], WHITE, 3); });
   draw('back_sunny', () => { card(Array.from({length: 28}, (_, i) => { const a = i * TAU / 28, k = i % 2 ? 50 : 70; return [Math.cos(a) * k, -3 + Math.sin(a) * k]; }), YEL, 4); });
@@ -201,6 +215,10 @@ window.makeArt = (scale, only) => {
     for (const [x, c] of [[-32, '#3FA9DC'], [32, '#F5923E']]) { card(round(x, 10, 14, 9, 10), c, 2); card(round(x + 11, -3, 7, 7, 9), c, 1); }
     card([[-54, -18], [-40, -36], [0, -60], [40, -36], [54, -18]], RED, 4); for (const q of [-1, 1]) flat([[q * 12, -52], [q * 26, -44], [q * 32, -19], [q * 14, -19]], WHITE); card(round(0, -61, 7, 7, 9), YEL, 2);
   });
+  // the campfire
+  const logs = () => { for (const q of [-1, 1]) card([[q * -44, 40], [q * -40, 28], [q * 42, 44], [q * 38, 56]], '#8A5A3C', 4); };
+  [0, 1, 2].forEach(i => draw('fire' + i, () => { const w = [-7, 0, 7][i], h = [0, 9, 3][i]; logs(); card([[-30, 38], [-37, 8], [-23, 14 - h], [-20 + w, -26], [-6, -6], [w, -54 - h], [12, -12], [24 - w, -30], [27, 10], [37, 4 + h], [30, 38]], '#F5782E', 4); flat([[-18, 38], [-22, 14], [-10, 14], [w * .6, -24 - h], [10, 10], [20, 6], [18, 38]], YEL); flat([[-8, 38], [-9, 22], [w * .3, 5], [9, 22], [8, 38]], '#FFF3C4'); }));
+  draw('fireOut', () => { logs(); for (const [x, y, q] of [[-10, 22, 13], [10, 24, 12], [0, 14, 12]]) card(round(x, y, q, q * .8, 9), '#6B6480', 2); });
   // things for the grumps in the book: treats, a ball, a sponge and bedtime
   draw('cookie', () => { card(round(0, 0, 40, 39, 15), '#DB9A54', 6); for (const [x, y, r] of [[-15, -13, 6], [13, -17, 5], [2, 4, 7], [20, 10, 5], [-18, 15, 5]]) flat(round(x, y, r, r, 8), '#5A3020'); });
   draw('berry', () => { card([[-32, -16], [-14, -26], [14, -26], [32, -16], [28, 10], [0, 42], [-28, 10]], RED, 5); for (const [x, y] of [[-15, -6], [4, -10], [18, 2], [-6, 12], [9, 20]]) flat(round(x, y, 2.6, 4, 8), YEL); card([[-26, -22], [-8, -24], [0, -40], [8, -24], [26, -22], [8, -12], [0, -16], [-8, -12]], '#3E9A50', 2); });
@@ -222,7 +240,7 @@ window.makeArt = (scale, only) => {
        lid    how far the eyelids have dropped, from 0 to 1    big    how big the pupils are, 1 is normal
        brow   1 is worried, -1 is cross                        mouth  smile, soft, flat, wobble, pout, open, chew, lick or blow
        open   how wide an open mouth is, from 0 to 1           cheeks, drool, stache (the king's), t (a clock, for the parts that wobble) */
-  const FACES = {hog: [2, 12, 9, '#C98A56'], bunny: [-24, 12, 9, '#CDB9E8'], big: [-24, 15, 12, '#7159B8'], cloud: [-8, 14, 10, '#8B94AB'], gummy: [-13, 12, 9, '#C33C75'], pup: [-23, 12, 9, '#128A83'], cat: [-22, 13, 9, '#D9BE97'], king: [-20, 15, 12, '#9D2D42'], gold: [-14, 13, 10, '#D9AD27'], rainbow: [-14, 13, 10, '#D97A2E']};
+  const FACES = {hog: [2, 12, 9, '#C98A56'], bunny: [-24, 12, 9, '#CDB9E8'], big: [-24, 15, 12, '#7159B8'], cloud: [-8, 14, 10, '#8B94AB'], gummy: [-13, 12, 9, '#C33C75'], pup: [-23, 12, 9, '#128A83'], cat: [-22, 13, 9, '#D9BE97'], fly: [-21, 12, 9, '#57478A'], king: [-20, 15, 12, '#9D2D42'], gold: [-14, 13, 10, '#D9AD27'], rainbow: [-14, 13, 10, '#D97A2E']};
   colours.forEach((c, i) => FACES['grump' + i] = [-14, 13, 10, dark(c, .85)]);
   function liveEye(ex, y, r, q, f, lid, ink) {
     seed = 41 + q;
