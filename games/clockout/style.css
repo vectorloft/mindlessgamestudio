@@ -506,3 +506,23 @@ button{font-family:var(--ui)}
   .fight-select .roster-header{margin-bottom:9px}
   .fight-select .roster-header h2{font-size:clamp(24px,7.5cqw,39px)}
 }
+
+/* Final executive floors: finance and the CEO. */
+.game[data-level="17"] .scene{background-image:url('assets/cfo-arena.webp')}
+.game[data-level="10"] .scene{background-image:url('assets/boss-arena.webp')}
+.game[data-level="17"] .chef,.fight-card[data-fight="17"] .portrait,.perk-card[data-perk="17"] .perk-art{background-image:url('assets/cfo-sprites.webp');background-size:300% 200%;background-position:0 0}
+.game[data-level="10"] .chef,.fight-card[data-fight="10"] .portrait,.perk-card[data-perk="10"] .perk-art{background-image:url('assets/boss-sprites.webp');background-size:300% 200%;background-position:0 0}
+.game:is([data-level="17"],[data-level="10"]) .chef[data-pose=jabwind]{background-position:50% 0;transform:translate(0,-1%) rotate(1deg)}
+.game:is([data-level="17"],[data-level="10"]) .chef[data-pose=wind]{background-position:100% 0;transform:translate(0,-1%) rotate(-1deg)}
+.game:is([data-level="17"],[data-level="10"]) .chef[data-pose=strike]{background-position:0 100%}
+.game:is([data-level="17"],[data-level="10"]) .chef[data-pose=stun]{background-position:50% 100%}
+.game:is([data-level="17"],[data-level="10"]) .chef[data-pose=watch]{background-position:100% 100%;animation:none}
+.game:is([data-level="17"],[data-level="10"]) .chef[data-direction="left"][data-pose=jabwind]{transform:translate(0,-1%) scaleX(-1) rotate(1deg)}
+.game:is([data-level="17"],[data-level="10"]) .chef[data-direction="left"][data-pose=strike]{transform:scaleX(-1)}
+.fight-card[data-fight="17"]{background-image:linear-gradient(90deg,#132b25fc,#132b25dc 42%,#132b2510),url('assets/cfo-arena.webp');border-color:#58bda1}
+.fight-card[data-fight="10"]{background-image:linear-gradient(90deg,#2c2216fc,#2c2216dc 42%,#2c221610),url('assets/boss-arena.webp');border-color:#d9ae59}
+.fight-card[data-fight="17"] .level-tag{color:#9df3cd}
+.fight-card[data-fight="10"] .level-tag{color:#ffe6a5}
+.game[data-boost="expense"] .special{background:#17493c;color:#a5ffdc;border-color:#76d9b7;opacity:1}
+.game[data-boost="bailout"] .special{background:#58431e;color:#ffdfa0;border-color:#ffce67;opacity:1}
+.game[data-level="10"][data-enraged="true"] .chef{filter:drop-shadow(0 0 10px #ffc55c99) drop-shadow(0 4px 6px #0007)}
