@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Hug the Grumps</title>
-<meta name="claude:search" content="Hug the Grumps is a Valentine's Day arcade game made of cut paper. Grumpy creatures stomp through a park toward a flower bed, and players tap to hug each one happy before it tramples a flower. In a second place, the Quilt, players drag a growing, wobbling pile of hugged grumps around the screen instead. In a third, the Sweet Shop, players hold a grump to squeeze it and let go at the right moment, so it bounces off lollipops and hugs the others. In a fourth, Balloon Sky, players pull back a slingshot and fling paper hearts at grumps floating down on balloons, with wind and rain clouds in the way. It has twenty-four levels with spiky hedgehogs, shy bunnies, a big softie, a rain cloud and a King Grump boss, plus stars, rare grumps to find, and a book to collect them in, where each one can be visited, hugged, fed, bathed and dressed in hats like a virtual pet. Similar to a tap-to-catch, whack-a-mole or katamari-style game.">
+<meta name="claude:search" content="Hug the Grumps is a Valentine's Day arcade game made of cut paper. Grumpy creatures stomp through a park toward a flower bed, and players tap to hug each one happy before it tramples a flower. In a second place, the Quilt, players drag a growing, wobbling pile of hugged grumps around the screen instead. In a third, the Sweet Shop, players hold a grump to squeeze it and let go at the right moment, so it bounces off lollipops and hugs the others. In a fourth, Balloon Sky, players pull back a slingshot and fling paper hearts at grumps floating down on balloons, with wind and rain clouds in the way. In a fifth, the Funfair, a thought bubble shows what each grump wants, and players tap to hug, rub to tickle or flick to make it dance. It has thirty levels with spiky hedgehogs, shy bunnies, a big softie, a rain cloud and a King Grump boss, plus stars, rare grumps to find, and a book to collect them in, where each one can be visited, hugged, fed, bathed and dressed in hats like a virtual pet. Similar to a tap-to-catch, whack-a-mole or katamari-style game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <style>
 *{box-sizing:border-box}
@@ -105,7 +105,11 @@ const TUNE={
     fly2:[['TWO IN ONE!','DOUBLE DELIVERY!','AIR MAIL!'],150,'#1777A0','cloud',2],              // one heart, more than one hug
     fly3:[['SPECIAL DELIVERY!','HAT TRICK!','SKY FULL OF LOVE!'],300,PURPLE,'star',3],
     far:[['WHAT A SHOT!','SHARP SHOOTER!','BULLSEYE!'],75,'#2E7D46','ribbon',1],               // hugged right at the top of the sky
-    bank:[['OFF THE WALL!','TRICK SHOT!'],150,'#B4481A','burst',2]
+    bank:[['OFF THE WALL!','TRICK SHOT!'],150,'#B4481A','burst',2],
+    party2:[['ME TOO!','COPY THAT!','SAME HERE!'],100,'#1777A0','cloud',1],                    // one move, and everybody nearby who wanted it too
+    party3:[['PARTY TIME!','ALL TOGETHER!','JOIN IN!'],250,PURPLE,'burst',3],
+    party5:[['WHAT A PARTY!','SHOW STOPPER!'],600,HOT,'star',4],
+    right:[['MIND READER!','YOU GET ME!','JUST WHAT I NEEDED!'],200,'#2E7D46','ribbon',3]
   },
   // the not so good news takes turns too
   oops:{ouch:['OUCH!','YOWCH!','EEK!'],spikes:['WATCH THE SPIKES!','TOO SPIKY!','PRICKLY!'],stomp:['STOMPED!','POOR PETALS!','FLATTENED!','OH NO!'],grr:['GRR!','HMPH!','BAH!','HARUMPH!'],topple:['TIMBER!','WHOOPS!','WOBBLE WOBBLE!','DOWN WE GO!']},
@@ -123,6 +127,7 @@ const TUNE={
     king:{taps:18,speed:19,size:1.6,stun:.12,cool:4.5,stomp:6,stompR:125,points:1000}, // the boss
     gummy:{taps:2,speed:40},                        // only in the Sweet Shop. Anybody who bounces into it gets stuck
     pup:{taps:2,speed:36},                          // only in Balloon Sky. The first heart sends it whizzing off
+    cat:{taps:1,speed:44},                          // only at the Funfair. It wants whatever you just did
     rare:{taps:1,tapR:50,points:500} // each has a trick of its own: see TRICKS
   },
   // the hug pile, in the Quilt. Sizes are in grumps
@@ -159,7 +164,17 @@ const TUNE={
     wind:260,gust:[3.5,6],     // how hard the wind can push a heart, and how long each gust lasts
     king:44,guests:7
   },
-  rare:{streak:7,pile:8,bounce:5,run:12,turnUp:.5,again:.2} // a rare grump may come after a streak or a pile this big, with four flowers up and no sad faces: this often if it's new (and always the time after it didn't), and this often if it's already in the book
+  // reading grumps, at the Funfair
+  read:{
+    r:62,                      // finger room around each grump
+    rub:12,flick:30,           // how far a finger goes before turning back counts as rubbing, and how far a flick has to go
+    spread:120,                 // how close others wanting the same thing have to be to join in
+    warn:.75,grace:.4,         // a bubble wobbles this long before it changes, and the old wish still counts for this long after
+    huff:.9,                   // how long a grump storms off for after the wrong thing
+    ride:{r:112,speed:1.5,turns:1}, // the merry-go-round: how big, how fast, and how many times round
+    king:13,guests:3
+  },
+  rare:{right:12,streak:7,pile:8,bounce:5,run:12,turnUp:.5,again:.2} // a rare grump may come after a streak or a pile this big, with four flowers up and no sad faces: this often if it's new (and always the time after it didn't), and this often if it's already in the book
 };
 
 /* ---------- levels: each {} is a wave ----------
@@ -167,14 +182,16 @@ const TUNE={
    There are six to a place, and each place has its own way to hug.
    The Quilt: you carry a hug pile. `mat` is 1 when the heart moves after each pile, and 2 when it drifts too.
    The Sweet Shop: you hold a grump and let go in the yellow. `zone` is how much of the ring is yellow, `roam` lets that part move about, and `lollies` are the bumpers, as [x, how far down, how far it slides].
-   Balloon Sky: you fling hearts with a slingshot. `guide` is how many seconds ahead the dots show, and `wind` turns the wind on */
+   Balloon Sky: you fling hearts with a slingshot. `guide` is how many seconds ahead the dots show, and `wind` turns the wind on.
+   The Funfair: each grump thinks of a hug, a tickle or a dance. `fickle` is how many seconds before they change their minds, and `ride` brings the merry-go-round */
 const PLACES=[
   {name:'THE PARK',way:'tap',head:HOT,taught:'taught',tiles:['#C2541B',BLUE,PURPLE,'#2C8C86','#4A3A8C','#8C1F3B']},
   {name:'THE QUILT',way:'pile',head:'#6A4BD1',taught:'taughtPile',tiles:['#B8386B','#7A5238','#4E6FB8','#8A4BC0','#3C6E8F','#8C1F3B']},
   {name:'THE SWEET SHOP',way:'squeeze',head:'#C93A78',taught:'taughtSqueeze',tiles:['#1777A0','#8A4BC0','#2E7D46','#7A5238','#B4481A','#8C1F3B']},
-  {name:'BALLOON SKY',way:'sling',head:'#1777A0',taught:'taughtSling',tiles:['#1F7FB0','#6A4BD1','#B4481A','#3C6E8F','#2E7D46','#8C1F3B']}
+  {name:'BALLOON SKY',way:'sling',head:'#1777A0',taught:'taughtSling',tiles:['#1F7FB0','#6A4BD1','#B4481A','#3C6E8F','#2E7D46','#8C1F3B']},
+  {name:'THE FUNFAIR',way:'read',head:'#C24A1A',taught:'taughtRead',tiles:['#8A4BC0','#2E7D46','#1777A0','#B8386B','#7A5238','#8C1F3B']}
 ],PER=6,COLOURS=[[0,0,1],[0,1,2],[0,1,2,3],[0,1,2,3,4],[0,0,1,2,3,4],[0,1,2,3,4]], // the colours that turn up in each level of a place
-  place=(i=level)=>i/PER|0,way=()=>PLACES[place()].way,piling=()=>way()==='pile',squeezing=()=>way()==='squeeze',flinging=()=>way()==='sling';
+  place=(i=level)=>i/PER|0,way=()=>PLACES[place()].way,piling=()=>way()==='pile',squeezing=()=>way()==='squeeze',flinging=()=>way()==='sling',reading=()=>way()==='read';
 const LEVELS=[
   {speed:1.15,meet:'THE GRUMPS',who:'grump00',waves:[{grump:1,wait:12},{grump:2,wait:9},{grump:3,wait:8},{grump:4,wait:8},{grump:6,wait:14}]},
   {speed:1.35,meet:'MIND THE SPIKES',who:'hogUp0',waves:[{grump:3,wait:8},{hog:1,grump:1,wait:7},{hog:2,grump:2,wait:8},{hog:3,grump:2,wait:9},{hog:3,grump:4,wait:14}]},
@@ -199,7 +216,13 @@ const LEVELS=[
   {speed:1.65,guide:.5,meet:'BALLOON PUPS',who:'pup0',waves:[{grump:7,wait:7},{pup:2,grump:5,wait:8},{pup:3,grump:6,wait:8},{pup:3,bunny:2,grump:6,wait:9},{pup:5,grump:9,wait:20}]},
   {speed:1.6,guide:.46,wind:1,meet:'STORMY SKIES',who:'cloud0',waves:[{grump:7,wait:7},{cloud:1,grump:6,wait:8},{pup:2,bunny:2,grump:5,wait:9},{cloud:1,hog:2,grump:6,wait:9},{cloud:1,hog:2,pup:2,grump:8,wait:20}]},
   {speed:1.75,guide:.42,meet:'THE BIG SOFTIE',who:'big0',waves:[{grump:8,wait:7},{big:1,grump:6,wait:8},{hog:2,bunny:3,grump:5,wait:9},{big:2,pup:2,grump:5,wait:10},{big:2,hog:3,pup:1,grump:8,wait:22}]},
-  {speed:1.6,guide:.42,wind:1,meet:'KING GRUMP',who:'king0',waves:[{grump:7,bunny:2,wait:7},{cloud:1,pup:2,grump:5,wait:8},{big:1,hog:2,pup:1,grump:6,wait:10},{king:1,grump:5,wait:40}]}
+  {speed:1.6,guide:.42,wind:1,meet:'KING GRUMP',who:'king0',waves:[{grump:7,bunny:2,wait:7},{cloud:1,pup:2,grump:5,wait:8},{big:1,hog:2,pup:1,grump:6,wait:10},{king:1,grump:5,wait:40}]},
+  {speed:1.1,meet:'TICKLE, HUG OR DANCE',who:'wish1',waves:[{grump:3,wait:8},{grump:4,wait:8},{grump:5,wait:8},{grump:6,wait:9},{grump:8,wait:20}]},
+  {speed:1.03,fickle:3.8,meet:'CHANGING THEIR MINDS',who:'wish2',waves:[{grump:4,wait:8},{bunny:1,grump:4,wait:8},{bunny:2,grump:4,wait:9},{bunny:2,grump:6,wait:9},{bunny:3,grump:7,wait:20}]},
+  {speed:1.12,fickle:4,meet:'COPYCATS',who:'cat0',waves:[{grump:5,wait:8},{cat:1,grump:4,wait:8},{cat:2,grump:4,wait:9},{cat:3,bunny:2,grump:3,wait:9},{cat:4,grump:6,wait:20}]},
+  {speed:1.2,ride:1,fickle:3.6,meet:'THE MERRY-GO-ROUND',who:'carousel',waves:[{grump:6,wait:8},{cat:1,grump:6,wait:9},{hog:1,bunny:2,grump:5,wait:9},{cat:2,grump:7,wait:10},{hog:2,cat:2,grump:8,wait:22}]},
+  {speed:1.03,fickle:3.4,meet:'THE BIG SOFTIE',who:'big0',waves:[{grump:5,wait:8},{big:1,grump:3,wait:10},{hog:2,cat:2,grump:3,wait:10},{big:1,bunny:2,grump:4,wait:11},{big:1,hog:2,cat:1,grump:5,wait:22}]},
+  {speed:.98,fickle:3.4,meet:'KING GRUMP',who:'king0',waves:[{grump:5,bunny:1,wait:9},{cat:2,hog:1,grump:3,wait:10},{big:1,cat:1,grump:3,wait:12},{king:1,grump:3,wait:40}]}
 ];
 
 /* ---------- the Grump Book: everybody to find, in order ----------
@@ -209,20 +232,21 @@ const LEVELS=[
 const FRIENDS={
   grump0:['BLUE GRUMP','grump0',25,'JUST STOMPS ALONG'],grump1:['ORANGE GRUMP','grump1',40,'SPRINTS WHEN IT SEES A HUG'],grump2:['PURPLE GRUMP','grump2',40,'CAN\'T WALK STRAIGHT'],grump3:['GREEN GRUMP','grump3',50,'STOPS, THEN DASHES'],grump4:['YELLOW GRUMP','grump4',50,'WRIGGLES OUT OF HUGS'],
   hog:['HEDGEHOG','hog',30,'PUTS ITS SPIKES UP'],bunny:['SHY BUNNY','bunny',30,'HOPS AWAY'],big:['BIG SOFTIE','big',10,'NEEDS EXTRA HUGS'],cloud:['RAIN CLOUD','cloud',8,'RAINS ON HUGS'],king:['KING GRUMP','king',3,'NEEDS SO MANY HUGS'],
-  gummy:['GUMMY GRUMP','gummy',20,'STICKS TO EVERYBODY'],pup:['BALLOON PUP','pup',20,'WHIZZES OFF WHEN HUGGED']
+  gummy:['GUMMY GRUMP','gummy',20,'STICKS TO EVERYBODY'],pup:['BALLOON PUP','pup',20,'WHIZZES OFF WHEN HUGGED'],cat:['COPYCAT','cat',20,'WANTS WHATEVER YOU JUST DID']
 };
 const RARES={
   party:['PARTY GRUMP','grump1'],shades:['COOL GRUMP','grump2'],nightcap:['SLEEPY GRUMP','grump3'],hero:['SUPER GRUMP','grump0'],chef:['CHEF GRUMP','grump4'],pirate:['PIRATE GRUMP','grump3'],
   wizard:['WIZARD GRUMP','grump2'],cowboy:['COWBOY GRUMP','grump1'],snorkel:['SNORKEL GRUMP','grump4'],daisy:['DAISY GRUMP','grump0'],space:['SPACE GRUMP','grump3'],bee:['BUZZY GRUMP','grump4'],
   star:['GOLDEN GRUMP','gold'],rainbow:['RAINBOW GRUMP','rainbow'],
   cone:['ICE CREAM GRUMP','grump0'],donut:['DOUGHNUT GRUMP','grump2'],cherry:['CHERRY GRUMP','grump3'],candy:['CANDY GRUMP','grump1'],bubble:['BUBBLEGUM GRUMP','grump0'],mint:['PEPPERMINT GRUMP','grump3'],cake:['CUPCAKE GRUMP','grump4'],
-  pilot:['PILOT GRUMP','grump1'],kite:['KITE GRUMP','grump0'],beanie:['PROPELLER GRUMP','grump4'],brolly:['UMBRELLA GRUMP','grump3'],halo:['ANGEL GRUMP','grump0'],moonhat:['MOON GRUMP','grump2'],sunny:['SUNNY GRUMP','grump1']
+  pilot:['PILOT GRUMP','grump1'],kite:['KITE GRUMP','grump0'],beanie:['PROPELLER GRUMP','grump4'],brolly:['UMBRELLA GRUMP','grump3'],halo:['ANGEL GRUMP','grump0'],moonhat:['MOON GRUMP','grump2'],sunny:['SUNNY GRUMP','grump1'],
+  popcorn:['POPCORN GRUMP','grump4'],jester:['JESTER GRUMP','grump3'],floss:['CANDYFLOSS GRUMP','grump0'],fish:['GOLDFISH GRUMP','grump2'],ducky:['RUBBER DUCK GRUMP','grump1'],ringer:['RINGMASTER GRUMP','grump0'],wheel:['BIG WHEEL GRUMP','grump4']
 };
 // who can turn up in each place: one for each level, then the one for getting three stars all over it
-const GUESTS=[['party','shades','nightcap','hero','chef','pirate','star'],['wizard','cowboy','snorkel','daisy','space','bee','rainbow'],['cone','donut','cherry','candy','bubble','mint','cake'],['pilot','kite','beanie','brolly','halo','moonhat','sunny']];
+const GUESTS=[['party','shades','nightcap','hero','chef','pirate','star'],['wizard','cowboy','snorkel','daisy','space','bee','rainbow'],['cone','donut','cherry','candy','bubble','mint','cake'],['pilot','kite','beanie','brolly','halo','moonhat','sunny'],['popcorn','jester','floss','fish','ducky','ringer','wheel']];
 // the book. The first page is the Park and the Quilt, and after that each place has two rows
-const RARE=Object.keys(RARES),PAGE=24,EVERYBODY=[...Object.keys(FRIENDS).slice(0,10),...GUESTS[0].slice(0,6),...GUESTS[1].slice(0,6),'star','rainbow','gummy',...GUESTS[2],'pup',...GUESTS[3]];
-const FACE=['shades','snorkel','space','bubble'],TOP={hog:4,bunny:0,big:-8,cloud:2,gummy:-1,pup:-3},EYES={hog:16,bunny:-10,big:-10,cloud:6,gummy:1,pup:-9}; // hats sit at a different height on each kind
+const RARE=Object.keys(RARES),PAGE=24,EVERYBODY=[...Object.keys(FRIENDS).slice(0,10),...GUESTS[0].slice(0,6),...GUESTS[1].slice(0,6),'star','rainbow','gummy',...GUESTS[2],'pup',...GUESTS[3],'cat',...GUESTS[4]];
+const FACE=['shades','snorkel','space','bubble'],TOP={hog:4,bunny:0,big:-8,cloud:2,gummy:-1,pup:-3,cat:0},EYES={hog:16,bunny:-10,big:-10,cloud:6,gummy:1,pup:-9,cat:-8}; // hats sit at a different height on each kind
 
 /* ---------- paper drawing ---------- */
 let IM={};
@@ -299,6 +323,8 @@ const SND={
   squeeze(k){tone(280+k*320,300+k*340,.06,.06,'sine');rustle(1100+k*900,.05,.16)},
   ready(){tone(988,1047,.12,.13,'triangle')},
   fling(){tone(300,1100,.2,.17);rustle(1500,.16,.4)},
+  giggle(){[0,.07,.14,.21].forEach((a,i)=>tone(760+i%2*180,900+i%2*160,.06,.12,'triangle',a))},
+  jingle(){[523,659,784,659].forEach((f,i)=>tone(f,f,.09,.12,'square',i*.08))},
   whizz(){tone(500,1500,.5,.1,'sine');tone(700,1900,.4,.06,'triangle',.1)},
   whoosh(){rustle(700,.7,.35);rustle(1200,.5,.2,.15)},
   sticky(){tone(420,180,.18,.16,'sine');rustle(500,.14,.5)},
@@ -323,6 +349,7 @@ let streak=0,quietT=0,lastHug=-9,colours=[];const turns={},used={};
 const turn=(k,a)=>a[(turns[k]=(turns[k]??-1)+1)%a.length]; // the next words in the list
 let ouches=0,ouchT=0,ouchAt=null,score,mult,comboT,hugged,time,wave,waveT,queue,queueT,hold=0,kick=0,endT=0,heat=0,titleHug=0,titleMood=0;
 let hearts=[],loose=[],wind={v:0,to:0,t:0},reload=0,hits=0; // Balloon Sky: hearts in the air, balloons let go of, the wind, and hits in a row
+let lastMove=0; // the Funfair: what you did last, which is what a copycat wants
 let sq=null,lollies=[],bestBounce=0; // the grump being squeezed, the Sweet Shop's bumpers, and the most hugs from one squeeze
 let pile=null,finger=null,mat=null,bestPile=0,bestStreak=0,rareDone=false,news=[],page=0;
 const prog=Object.assign({stars:[],best:[],fails:[],found:{},wear:{},hugs:{},pets:{},needs:{},ball:0,pile:0,luck:0},store.get('progress')||{});
@@ -335,7 +362,7 @@ const standing=()=>flowers.filter(f=>f.up).length;
 function reset(){
   grumps=[];crowd=[];bits=[];pops=[];marks=[];rings=[];call=toast=lesson=null;streak=quietT=0;lastHug=-9;colours=[];flowers=Array.from({length:TUNE.flowers},()=>({up:true,pop:0}));
   pile=finger=null;mat={x:W/2,y:H*.47,x0:W/2,pop:0,t:0};bestPile=bestStreak=0;rareDone=false;news=[];
-  sq=null;bestBounce=0;hearts=[];loose=[];wind={v:0,to:0,t:2};reload=hits=0;lollies=mode==='play'&&squeezing()?(LEVELS[level].lollies||[]).map(([x,y,slide=0],i)=>({x,x0:x,y:H*y,slide,i:i%3,pop:0,t:0})):[];
+  sq=null;bestBounce=0;lastMove=Math.random()*3|0;hearts=[];loose=[];wind={v:0,to:0,t:2};reload=hits=0;lollies=mode==='play'&&squeezing()?(LEVELS[level].lollies||[]).map(([x,y,slide=0],i)=>({x,x0:x,y:H*y,slide,i:i%3,pop:0,t:0})):[];
   ouches=0;ouchT=0;score=0;mult=1;comboT=0;hugged=0;time=0;wave=-1;waveT=0;queue=[];queueT=0;hold=0;kick=0;endT=0;heat=0;titleHug=titleMood=0;newGround();
 }
 function newGround(){
@@ -350,6 +377,11 @@ function newGround(){
   else{
     if(squeezing()){ // a tiled shop floor
       g.fillStyle='#FCE4EC';g.fillRect(0,0,W,H);const w=65;for(let j=0;j*w<H;j++)for(let i=0;i<6;i++)if((i+j)%2)poly(g,[[i*w,97+j*w],[i*w+w,97+j*w],[i*w+w,97+j*w+w],[i*w,97+j*w+w]],'#F9D3E0');
+    }else if(reading()){ // a fairground, with striped stalls at the edges and bunting across the top
+      g.fillStyle='#A8DDB5';g.fillRect(0,0,W,H);g.fillStyle='#9DD5AB';for(let y=97;y<H;y+=108)g.fillRect(0,y,W,54);
+      const stall=(x,y,c,d)=>{lit(g,[[x-44,y],[x+44,y-2],[x+44,y+62],[x-44,y+62]],CREAM,4);for(let i=0;i<6;i++)lit(g,[[x-54+i*18,y-28],[x-36+i*18,y-28],[x-36+i*18,y+4],[x-45+i*18,y+13],[x-54+i*18,y+4]],i%2?WHITE:c,2)};
+      stall(-14,H*.27,RED);stall(W+14,H*.4,'#7C5BD6');stall(-18,H*.58,'#3FA9DC');stall(W+18,H*.7,'#F5923E');
+      for(let i=0;i<13;i++){const x=8+i*31,y=101+Math.sin(i/12*Math.PI)*13;lit(g,[[x-11,y],[x+11,y+1],[x,y+20]],[RED,YEL,'#3FA9DC','#7C5BD6'][i%4],1)}
     }else if(flinging()){ // blue sky, paper clouds and far off hills
       g.fillStyle='#8FD3F0';g.fillRect(0,0,W,H);g.globalAlpha=.6;for(const[x,y,z]of[[60,H*.3,1.1],[335,H*.45,1],[215,H*.19,.8],[120,H*.62,.9]])for(const[a,b,q]of[[-34,6,24],[0,-6,34],[36,4,26]]){g.fillStyle=WHITE;g.beginPath();g.ellipse(x+a*z,y+b*z,q*z,q*z*.8,0,0,TAU);g.fill()}g.globalAlpha=1;
       lit(g,[[-9,H-120],[70,H-165],[170,H-118],[270,H-158],[W+9,H-112],[W+9,H],[-9,H]],'#9AD18B',3);
@@ -377,6 +409,7 @@ function grump(kind,o={}){
   if(kind==='grump'&&t.col===4&&way()==='tap'&&!lesson)t.q={...TUNE.kinds.grump,taps:3}; // yellow ones wriggle, so they take one more
   if(flinging()&&!lesson&&kind!=='rare'&&o.x==null){t.x=c?(Math.random()<.5?-60:W+60):rnd(50,W-50);t.y=c?rnd(H*.28,H*.42):30}
   if(flinging())Object.assign(t,{x0:t.x,ball:Math.random()*5|0,ph:rnd(0,9)});
+  if(reading()){t.wish=o.wish??(kind==='cat'?lastMove:Math.random()*3|0);t.mind=rnd(1.5,LEVELS[level].fickle||9);t.wpop=1;if(kind==='big'){t.wants=[0,1,2].sort(()=>Math.random()-.5);t.wish=t.wants[0]}}
   grumps.push(t);return t;
 }
 function target(t){if(!flowers[t.aim].up){const up=flowers.map((f,i)=>f.up?i:-1).filter(i=>i>=0);if(up.length)t.aim=up.sort((a,b)=>Math.abs(flowerX(a)-t.x)-Math.abs(flowerX(b)-t.x))[0]}return{x:flowerX(t.aim),y:LINE()}}
@@ -385,7 +418,7 @@ const spiky=t=>t.kind==='hog'&&t.clock>TUNE.hog.down+shiver();
 function go(t,a,v,dt){t.x+=Math.cos(a)*v*dt;t.y+=Math.sin(a)*v*dt;if(Math.abs(Math.cos(a))>.25)t.dir=Math.cos(a)<0?-1:1;t.walk+=v*dt}
 const openSpot=(t,near,far)=>{let x,y,n=0;do{const a=rnd(0,TAU),d=rnd(near,far);x=t.x+Math.cos(a)*d;y=t.y+Math.sin(a)*d}while((x<EDGE||x>W-EDGE||y<150||y>H-210)&&n++<60);return{x:clamp(x,EDGE,W-EDGE),y:clamp(y,150,Math.max(t.y,H-210))}};
 function moveGrump(t,dt){
-  const q=K(t);t.t+=dt;t.pop=Math.max(0,t.pop-dt*4);t.hug=Math.max(0,t.hug-dt/HUGTIME);
+  const q=K(t);t.t+=dt;t.pop=Math.max(0,t.pop-dt*4);t.hug=Math.max(0,t.hug-dt/HUGTIME);t.jig=Math.max(0,(t.jig||0)-dt/.6);
   if(t.state==='join'){if(t.wait>0){t.wait-=dt;return true}t.k+=dt/.6;if(t.k>=1){crowd=crowd.filter(c=>c.slot!==t.slot);crowd.push({slot:t.slot,img:look0(t,2),hat:hatOf(t),kind:t.kind,pop:1,t:rnd(0,6)});SND.land();return false}return true}
   if(t.state==='rise'){t.k+=dt;t.y-=(30+t.k*90)*dt;return t.y>-80&&t.k<3}
   if(t.state==='pile'||t.state==='held')return true; // looked after by movePile and moveSqueeze
@@ -396,6 +429,7 @@ function moveGrump(t,dt){
   if(lesson&&way()!=='tap')return true;
   if(lesson){const x=flowerX(2),y=LINE();if(lesson.n&&y-t.y>120)go(t,Math.atan2(y-t.y,x-t.x),t.y<290?130:28,dt);return true} // dawdles, and stops short of the flowers
   if(flinging())return moveSky(t,dt);
+  if(reading()&&readGrump(t,dt))return true;
   if(t.taps){t.since+=dt;if(t.since>(q.cool||TUNE.cool))sulk(t)}
   const sp=bright()*TUNE.slow[t.taps?1:0]*(t.wet>0?TUNE.rain.fast:1)*(t.boost>0?2.4:1);t.wet=Math.max(0,(t.wet||0)-dt);t.boost=Math.max(0,t.boost-dt);
   if(t.boost&&Math.random()<dt*18)puff(t.x-t.dir*20,t.y+30);
@@ -505,6 +539,14 @@ const TRICKS={
   brolly:{hint:'LOB TWO IN FROM ABOVE',need:2,stay:26,move(t,dt){glide(t,W/2+Math.sin(t.t0*.5)*95,H*.45+Math.sin(t.t0*1.4)*12,dt,3)},can:(t,h)=>h.vy>0||'OVER THE TOP!'},
   halo:{hint:'NOW YOU SEE IT. HIT IT 4 TIMES',need:4,stay:14,move(t,dt){t.wait-=dt;if(t.wait<=0){t.gone=!t.gone;t.wait=t.gone?.8:1.7;if(!t.gone){const p=somewhere(t,120);t.x=p.x;t.y=Math.min(p.y,H*.55)}poof(t);SND.drip()}t.hide=t.out=!!t.gone}},
   moonhat:{hint:'SO TINY! HIT IT 4 TIMES',need:4,stay:12,small:.45,move(t,dt){t.a=(t.a||0)+dt;glide(t,W/2+Math.sin(t.a*1.1)*140,H*.27+Math.sin(t.a*1.9)*50,dt,3)}},
+  // The Funfair's. `read` says if a move was right, or gives the words for why it wasn't. Without it, the bubble tells the truth
+  popcorn:{hint:'IT POPS ALL OVER! GET 5 RIGHT',need:5,stay:9,move(){},after(t){bounce(t,somewhere(t,150),.36,110)}},
+  jester:{hint:"IT FIBS! DO ANYTHING BUT THAT",need:5,stay:9,move:stroll(75),read:(t,a)=>a!==t.wish||'FOOLED YOU!'},
+  floss:{hint:'TICKLE IT AWAY! 6 TIMES',need:6,stay:13,setup(t){t.wish=1;t.only=1},move(t,dt){t.a=(t.a||0)+dt;glide(t,W/2+Math.sin(t.a*1.2)*120,H*.44+Math.sin(t.a*2.1)*60,dt,3)}},
+  fish:{hint:'LOOK QUICK! GET 4 RIGHT',need:4,stay:13,move(t,dt){t.x+=t.dir*40*dt;t.walk+=40*dt;if(t.x<70&&t.dir<0||t.x>W-70&&t.dir>0)t.dir*=-1;t.blink=((t.blink||0)+dt)%2;t.hush=t.blink>.55},after(t){t.blink=.55;t.hush=true}},
+  ducky:{hint:'QUICK, BEFORE IT CHANGES! GET 6 RIGHT',need:6,stay:10,move(t,dt){t.x+=t.dir*70*dt;t.walk+=70*dt;t.z=Math.abs(Math.sin(t.t0*4))*12;if(t.x<60&&t.dir<0||t.x>W-60&&t.dir>0)t.dir*=-1;t.wait-=dt;if(t.wait<=0){t.wait=1.05;newWish(t)}},after(t){t.wait=1.05}},
+  ringer:{hint:'WATCH, REMEMBER, THEN COPY',need:4,stay:26,setup(t){t.order=[0,1,2,Math.random()*3|0].sort(()=>Math.random()-.5);t.show=-1},move(t,dt){if(t.show<4){t.show+=dt*1.35;const i=Math.floor(t.show);t.wish=t.order[clamp(i,0,3)];t.hush=t.show<0||t.show%1>.8||i>3;t.n=0}else{t.hush=true;t.wish=t.order[t.n||0]}},read(t,a){if(t.show<4)return'WATCH FIRST!';if(a===t.order[t.n||0])return true;t.show=-.6;return'FROM THE TOP!'}},
+  wheel:{hint:'GET 6 RIGHT. KEEP UP THE PACE!',need:6,stay:20,move(t,dt){t.x+=(W/2+Math.sin(t.t0*.9)*70-t.x)*dt*3;if(t.n){t.lag=(t.lag||0)+dt;if(t.lag>1.7){t.lag=0;t.n--;shout(t,'TOO SLOW!')}}},after(t){t.lag=0}},
   sunny:{hint:'HIT SOMEBODY FIRST, THEN IT. TWICE',need:2,hit:1,stay:28,move(t,dt){glide(t,W/2+Math.sin(t.t0*.7)*90,H*.2+18,dt,2)},can:(t,h)=>h.n>0||'SOMEBODY ELSE FIRST!'}
 };
 function glide(t,x,y,dt,k){const m=Math.min(1,dt*k),nx=t.x+(x-t.x)*m;if(Math.abs(nx-t.x)>.3)t.dir=nx<t.x?-1:1;t.x=nx;t.y+=(y-t.y)*m;t.walk+=dt*40}
@@ -527,7 +569,7 @@ function special(t,dt){
 function tapSpecial(t){const q=TRICKS[t.id];if(!q.tap||!q.tap(t))return;t.n=(t.n||0)+1;if(t.n>=q.need){hugOne(t);return}t.hug=t.pop=1;score+=50;SND.hug(t.n);buzz(0);love(t.x,t.y-40,4);shout(t,t.n+' OF '+q.need);if(q.after)q.after(t)}
 const mastered=p=>Array.from({length:PER},(_,i)=>prog.stars[p*PER+i]||0).every(n=>n>2);
 function guest(){ // once a round, if it's going well, somebody special turns up
-  if(rareDone||endT||wave<1||standing()<TUNE.flowers-1||ouches||(piling()?bestPile<TUNE.rare.pile:squeezing()?bestBounce<TUNE.rare.bounce:flinging()?bestBounce<TUNE.rare.run:bestStreak<TUNE.rare.streak))return false;rareDone=true;
+  if(rareDone||endT||wave<1||standing()<TUNE.flowers-1||ouches||(piling()?bestPile<TUNE.rare.pile:squeezing()?bestBounce<TUNE.rare.bounce:flinging()?bestBounce<TUNE.rare.run:reading()?bestBounce<TUNE.rare.right:bestStreak<TUNE.rare.streak))return false;rareDone=true;
   const G=GUESTS[place()];let id=G[level%PER];if(prog.found[id]&&mastered(place()))id=G[PER];
   if(prog.found[id]?Math.random()>TUNE.rare.again:!prog.luck&&Math.random()>TUNE.rare.turnUp){prog.luck=1;return false}if(!prog.found[id])prog.luck=0;
   invite(id);return true}
@@ -584,6 +626,49 @@ function hugKing(t,n){ // a pile bowled into the king counts for every grump in 
   const P=pile;pile=null;P.who.forEach(cheer);hugged+=n;score+=n*50;t.taps=Math.min(K(t).taps,t.taps+n);t.hug=t.pop=1;t.free=.5;t.since=0;t.wind=false;if(n>=6)t.back=Math.min(1.3,n*.1);
   SND.group();buzz(1);kick=Math.max(kick,Math.min(.8,n*.07));love(t.x,t.y-40,10);rings.push({x:t.x,y:t.y,t:0,r:150,col:PINK});popUp({s:n+(n===1?' HUG!':' HUGS!'),x:t.x,y:t.y-96,t:0,m:Math.min(5,1+n/3),col:YEL});
   if(t.taps>=K(t).taps){t.taps--;hugOne(t)}}
+/* ---------- the Funfair: work out what each grump wants. Tap to hug, rub to tickle, flick to dance ---------- */
+const MOVE=['HUG','TICKLE','DANCE'],rideAt=()=>({x:W/2,y:H*.45,r:TUNE.read.ride.r});
+function newWish(t){if(t.only)return;t.was=t.wish;t.wasT=TUNE.read.grace;t.wish=(t.wish+1+(Math.random()*2|0))%3;t.wpop=1}
+function readGrump(t,dt){ // changes of mind, and the merry-go-round. True if it isn't walking
+  const T=TUNE.read,L=LEVELS[level],held=finger&&finger.t===t;t.wasT=Math.max(0,(t.wasT||0)-dt);
+  if(L.fickle&&t.kind!=='cat'&&t.kind!=='big'&&!held&&(t.mind-=dt)<=0){t.mind=L.fickle*rnd(.8,1.25);newWish(t)}
+  if(held&&(finger.held=(finger.held||0)+dt)<.7)return true; // it stops to see what you'll do
+  if(!L.ride||t.rode||t.leap||/king|big/.test(t.kind))return false;
+  const R=rideAt(),S=T.ride;if(t.ride==null){if(Math.hypot(t.x-R.x,t.y-R.y)>S.r+8||t.y<R.y-S.r*1.05)return false;t.ride=Math.atan2(t.y-R.y,t.x-R.x);t.turned=0;t.pop=1}
+  const v=S.speed*(.75+bright()*.25)*dt;t.ride+=v;t.turned+=v;const x=R.x+Math.cos(t.ride)*S.r*.74,y=R.y+Math.sin(t.ride)*S.r*.74,m=Math.min(1,dt*9);t.dir=x<t.x?-1:1;t.x+=(x-t.x)*m;t.y+=(y-t.y)*m;
+  if(t.kind==='hog')t.clock=(t.clock+dt)%(TUNE.hog.down+shiver()+TUNE.hog.up);
+  if(t.turned>TAU*S.turns&&Math.sin(t.ride)>.8){t.rode=true;leap(t,t.x,R.y+S.r+36,.35,30)}
+  return true}
+function touched(x,y){let hit=null,bd=1e9;for(const t of grumps){if(t.state!=='run'||t.y<96||t.free>0)continue;const s=K(t).size||1,d=Math.hypot(t.x-x,(t.y-t.z*.7-8*s-y)*.85)+(spiky(t)?14:0);if(d<TUNE.read.r*s&&d<bd){hit=t;bd=d}}return hit}
+function rubbing(x,y){ // called as the finger moves. Turning back on itself, or going round and round, is a tickle
+  const f=finger,T=TUNE.read;if(f.used)return;if(!f.t){f.t=touched(x,y);if(!f.t)return;Object.assign(f,{x0:x,y0:y,ax:x,ay:y,far:0,turns:0,last:null})}
+  const dx=x-f.ax,dy=y-f.ay,d=Math.hypot(dx,dy);if(d<T.rub)return;f.far+=d;if(f.last&&(dx*f.last[0]+dy*f.last[1])/d<-.2)f.turns++;f.last=[dx/d,dy/d];f.ax=x;f.ay=y;
+  if(f.turns>1||f.far>110&&f.far>2.4*Math.hypot(x-f.x0,y-f.y0)){f.used=true;doMove(f.t,1)}}
+function letUp(){const f=finger;if(f.used)return;if(!f.t){marks.push({x:f.x,y:f.y,t:0});SND.miss();return}
+  const d=Math.hypot(f.x-f.x0,f.y-f.y0);doMove(f.t,f.turns?1:d>=TUNE.read.flick?2:0)}
+function jig(t,a,k=1){ // how it looks when it gets what it wants
+  t.act=a;t.jig=k;t.pop=1;if(a===0){t.hug=1;love(t.x,t.y-40,4)}else{t.hug=0;for(let i=0;i<5;i++)bits.push({x:t.x+rnd(-34,34),y:t.y+rnd(-40,10),z:0,vx:rnd(-70,70),vy:rnd(-130,-50),vz:0,a:rnd(-.5,.5),va:rnd(-3,3),t:0,d:.8,drop:true,img:a===1?'feather':'note',c:WHITE,p:[]})}
+  [SND.hug,SND.giggle,SND.jingle][a](2)}
+function doMove(t,a){
+  if(t.state!=='run'||t.free>0)return;const T=TUNE.read,q=t.kind==='rare'&&TRICKS[t.id],is=o=>a===o.wish||o.wasT>0&&a===o.was,easy=lesson&&(lesson.misses||0)>=3;
+  if(t.kind==='hog'&&spiky(t)){if(sharp0(t)&&!(t.sore>0))prick(t);return}
+  const copy=()=>{lastMove=a;for(const o of grumps)if(o.kind==='cat'&&o.state==='run'&&o.wish!==a){o.was=o.wish;o.wasT=0;o.wish=a;o.wpop=1}},ok=q&&q.read?q.read(t,a):is(t)||easy;
+  if(ok!==true){hits=0;mult=1;comboT=0;streak=0;t.pop=1;t.free=.35;SND.grr();popUp({s:ok||(lesson?"THAT'S A "+MOVE[a]+'!':'NOT A '+MOVE[a]+'!'),x:t.x,y:t.y-66*(K(t).size||1),t:0,m:1,col:WHITE});if(lesson)lesson.misses=(lesson.misses||0)+1;else if(!q&&t.kind!=='king')t.boost=T.huff;copy();return}
+  hits++;bestBounce=Math.max(bestBounce,hits);buzz(1);
+  if(q){t.n=(t.n||0)+1;if(t.n<q.need){jig(t,a);t.free=.3;score+=50;shout(t,t.n+' OF '+q.need);if(!t.order)newWish(t);if(q.after)q.after(t);copy();return}bounceHug(t);jig(t,a);copy();return}
+  const same=[t],list=grumps.filter(o=>o!==t&&o.state==='run'&&o.y>100&&!/king|rare|big/.test(o.kind)&&!spiky(o)&&!(o.free>0)&&is(o));if(!lesson)for(const g of same)for(const o of list)if(!same.includes(o)&&Math.hypot(o.x-g.x,o.y-g.y)<T.spread)same.push(o);
+  if(t.kind==='king'){const n=Math.min(4,same.length);t.taps+=n;t.since=0;score+=50*n;jig(t,a);if(hits%3===0)t.back=.6;newWish(t);t.mind=LEVELS[level].fickle;if(t.taps>=K(t).taps){t.taps=K(t).taps-1;hugOne(t)}else popUp({s:'+'+n,x:t.x+rnd(-30,30),y:t.y-92,t:0,m:1+n,col:YEL})}
+  else if(t.kind==='big'&&t.wants.length>1){t.wants.shift();t.was=t.wish;t.wish=t.wants[0];t.wpop=1;t.free=.2;jig(t,a);score+=50;popUp({s:'MORE!',x:t.x,y:t.y-78,t:0,m:1,col:WHITE})}
+  else{bounceHug(t);jig(t,a);if(t.kind==='big'){SND.group();praise('alone')}}
+  same.slice(1).forEach(o=>{rings.push({x:o.x,y:o.y,t:0,r:T.spread*.7,col:YEL});bounceHug(o);jig(o,a)});const n=same.length;if(n>4)praise('party5');else if(n>2)praise('party3');else if(n>1)praise('party2');else if(hits%10===0)praise('right');
+  copy()}
+function drawWish(t){ // the thought bubble
+  if(t.y<84||t.id==='floss'&&t.hide)return;const s=TUNE.size*(K(t).size||1),k=TUNE.read,L=LEVELS[level],hat=hatOf(t)&&!FACE.includes(hatOf(t))?24:0,warn=L.fickle&&!lesson&&!/cat|big|rare/.test(t.kind)&&t.mind<k.warn;t.wpop=Math.max(0,(t.wpop||0)-.05);
+  const n=t.kind==='big'?t.wants.length:1,top=t.kind==='king'?98:t.kind==='bunny'?74:60,x=clamp(t.x,34+(n-1)*17,W-34-(n-1)*17),y=Math.max(126,t.y-t.z-(top+hat*.6)*s-24),w=warn&&!calm.matches?Math.sin(time*34)*.16:0,z=1+Math.sin(t.wpop*Math.PI)*.35;
+  for(let i=n-1;i>=0;i--)spr('wish'+(t.hush?3:t.wants?t.wants[i]:t.wish),x+(i-(n-1)/2)*36,y+(i?4:0),(i?.36:.52)*z,w)}
+function drawRide(){
+  const R=rideAt(),on=time*TUNE.read.ride.speed*(calm.matches?.2:.9),n=16,at=(i,r)=>[R.x+Math.cos(on+i*TAU/n)*r,R.y+Math.sin(on+i*TAU/n)*r];lit(cx,Array.from({length:n},(_,i)=>at(i,R.r+7)),'#7C5BD6',7);
+  for(let i=0;i<n;i++)poly(cx,[[R.x,R.y],at(i,R.r),at(i+1,R.r)],i%2?'#FFE3A3':'#FBB9CE');lit(cx,Array.from({length:n},(_,i)=>at(i,28)),YEL,3);spr('carousel',R.x,R.y-20,.6)}
 /* ---------- Balloon Sky: grumps drift down on balloons, and you fling hearts up at them ---------- */
 const slingAt=()=>({x:W/2,y:H-168}),gust=t=>LEVELS[level].wind&&!lesson?wind.v:0;
 function moveSky(t,dt){
@@ -742,7 +827,7 @@ function popUp(p){pops=pops.filter(o=>Math.hypot(o.x-p.x,o.y-p.y)>45);pops.push(
 function scraps(x,y,cols,n,v){if(bits.length>150)return;for(let i=0;i<n;i++){const a=rnd(0,TAU),k=v*rnd(.35,1),r=rnd(3,7);bits.push({x,y,z:rnd(6,26),vx:Math.cos(a)*k,vy:Math.sin(a)*k*.75,vz:rnd(90,300),a:rnd(0,TAU),va:rnd(-9,9),c:pick(cols),t:0,d:rnd(.7,1.3),p:[[-r,-r*rnd(.3,.9)],[r*rnd(.6,1),-r*.5],[r*rnd(.4,1),r*.6],[-r*.7,r*rnd(.3,.8)]]})}}
 const puff=(x,y)=>bits.push({x,y,z:0,vx:rnd(-20,20),vy:-12,vz:20,a:0,va:0,c:'rgba(255,255,255,.7)',t:0,d:.45,puff:true,p:Array.from({length:8},(_,i)=>[Math.cos(i*.785)*7,Math.sin(i*.785)*7])});
 function moveBits(dt){for(const b of bits){b.t+=dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.a+=b.va*dt;if(b.heart||b.drop)continue;b.z+=b.vz*dt;b.vz-=620*dt;if(b.z<0){b.z=0;b.vz=0;b.vx*=.8;b.vy*=.8;b.va*=.8}}bits=bits.filter(b=>b.t<b.d)}
-function drawBit(b){const a=Math.min(1,(b.d-b.t)*4);if(b.heart){cx.save();cx.globalAlpha=a;spr(b.pink?'heartPink':'heart',b.x,b.y,b.heart*back(b.t/.2)*1.6,b.a);cx.restore();return}
+function drawBit(b){const a=Math.min(1,(b.d-b.t)*4);if(b.img){cx.save();cx.globalAlpha=a;spr(b.img,b.x,b.y,.26,b.a);cx.restore();return}if(b.heart){cx.save();cx.globalAlpha=a;spr(b.pink?'heartPink':'heart',b.x,b.y,b.heart*back(b.t/.2)*1.6,b.a);cx.restore();return}
   cx.save();cx.globalAlpha=a;cx.translate(b.x,b.y-b.z);cx.rotate(b.a);if(b.puff){const k=.6+b.t*2;cx.scale(k,k)}poly(cx,b.p,b.c);cx.restore()}
 
 /* ---------- the practice: a few moves to try before the first round. Nothing can go wrong in it ----------
@@ -765,7 +850,12 @@ const skyLessons=()=>[
   {say:()=>pullOf()?['AIM WITH THE DOTS','THEN LET GO']:['PULL BACK','AND FLING A HUG'],set:()=>lessonGrump({x:W/2,y:Math.max(350,H*.44)}),done:()=>!waiting(),point:()=>pullOf()?null:{x:slingAt().x,y:slingAt().y+((time*.7)%1)*60}},
   {say:()=>['NOW AIM FOR THESE','YOU CAN BOUNCE OFF THE SIDES'],set:()=>{const y=Math.max(350,H*.44);lessonGrump({x:80,y,col:1});return lessonGrump({x:310,y:y+20,col:2})},done:()=>!waiting(),point:()=>null}
 ];
-const steps=()=>({tap:lessons,pile:quiltLessons,squeeze:shopLessons,sling:skyLessons})[way()]();
+const fairAt=()=>({x:W/2,y:H*.5}),fairStep=(a,b,wish,go)=>({say:()=>[a,b],set:()=>lessonGrump({...fairAt(),wish}),done:()=>!waiting(),point:()=>{const t=grumps.find(t=>t.state==='run'),k=(time*.9)%1;return t&&{x:t.x+(go===1?Math.sin(time*9)*34:go===2?-46+Math.min(1,k*2.2)*100:0),y:t.y+(go===2?14-Math.min(1,k*2.2)*28:0),still:go}}});
+const fairLessons=()=>[
+  fairStep('IT WANTS A HUG','TAP IT',0,0),fairStep('IT WANTS A TICKLE','RUB IT SIDE TO SIDE',1,1),fairStep('IT WANTS TO DANCE','FLICK IT',2,2),
+  {say:()=>['NOW READ THEIR MINDS','TAP, RUB OR FLICK'],set:()=>{const y=Math.max(345,H*.46);lessonGrump({x:75,y,col:1,wish:1});lessonGrump({x:195,y:y+70,col:4,wish:2});return lessonGrump({x:315,y,col:2,wish:0})},done:()=>!waiting(),point:()=>null}
+];
+const steps=()=>({read:fairLessons,tap:lessons,pile:quiltLessons,squeeze:shopLessons,sling:skyLessons})[way()]();
 function drawPath(t){const x=flowerX(2),y=flowerY()-34;for(let i=2;i<9;i++){const k=i/9;path(cx,[starShape(t.x+(x-t.x)*k,t.y+(y-t.y)*k,((time*1.4+1-k)%1)<.25?8:5)]);cx.fillStyle=HOT;cx.fill()}} // the way to the flowers
 const cardY=()=>180;
 let lesson=null;
@@ -776,7 +866,7 @@ function endLesson(){const go=lesson.then;prog[PLACES[place()].taught]=true;save
 function drawLesson(){
   if(way()==='tap'&&lesson.n===1&&!lesson.ok&&lesson.who.y>200)drawPath(lesson.who);
   const l=lesson,all=steps(),s=all[l.n],y=cardY(),p=!l.ok&&l.t>.3&&s.point&&s.point();
-  if(p){const tap=calm.matches?.5:(time*1.5)%1,b=calm.matches?0:Math.abs(Math.sin(tap*Math.PI))*13;if(tap<.5){cx.save();cx.globalAlpha=1-tap*2;cx.strokeStyle=WHITE;cx.lineWidth=5;cx.beginPath();cx.arc(p.x,p.y,20+tap*52,0,TAU);cx.stroke();cx.restore()}spr('hand',p.x+26,p.y+58+b,.8)}
+  if(p){const tap=calm.matches?.5:(time*1.5)%1,b=calm.matches||p.still?0:Math.abs(Math.sin(tap*Math.PI))*13;if(tap<.5&&!p.still){cx.save();cx.globalAlpha=1-tap*2;cx.strokeStyle=WHITE;cx.lineWidth=5;cx.beginPath();cx.arc(p.x,p.y,20+tap*52,0,TAU);cx.stroke();cx.restore()}spr('hand',p.x+26,p.y+58+b,.8)}
   const fit=(t,y,k,col)=>{const w=word(t,k,col).lw;say(t,W/2,y,w>326?k*326/w:k,col)},z=back(l.t/.22),[a,b]=l.ok?[l.n<all.length-1?'NICE!':'YOU GOT IT!']:s.say();
   cx.save();cx.translate(W/2,y);cx.scale(z,z);cx.translate(-W/2,-y);cx.save();cx.shadowColor='rgba(11,31,46,.4)';cx.shadowBlur=8*S*DPR;cx.shadowOffsetY=5*S*DPR;path(cx,[[[19,y-52],[W-16,y-55],[W-20,y+53],[22,y+56]]]);cx.fillStyle=WHITE;cx.fill();cx.restore();
   if(b){fit(a,y-22,.38,INK);fit(b,y+14,.27,HOT)}else fit(a,y-6,.5,'#2E9E57');
@@ -789,8 +879,8 @@ function start(){if(level%PER===0&&!prog[PLACES[place()].taught]&&!(level===0&&p
 function direct(dt){
   if(lesson){runLesson(dt);return}
   if(endT||time<1.05)return;const L=LEVELS[level].waves;waveT+=dt;
-  if(queue.length){queueT-=dt;if(queueT<=0){const k=queue.shift(),t=grump(k);queueT=way()!=='tap'?rnd(.3,.75):rnd(.55,1.15);if(k==='king'){t.x=W/2;t.y=40;t.aim=2;if(way()!=='tap')t.q={...K(t),taps:TUNE[way()].king,cool:99};announce('KING GRUMP!',1.8,{pile:'BUMP HIM WITH BIG PILES!',squeeze:'BOUNCE GRUMPS INTO HIM!',sling:'KEEP THOSE HUGS FLYING!',tap:'KEEP HUGGING!'}[way()])}
-    if(piling()&&TUNE.pile.needs[k]&&!prog['met'+k]){prog['met'+k]=true;save();announce(k==='big'?'THE BIG SOFTIE!':'A RAIN CLOUD!',2.2,'BRING A PILE OF '+TUNE.pile.needs[k])}if(k==='hog'&&!prog.hog){prog.hog=true;save();announce('A HEDGEHOG!',2.2,piling()?'SPIKES UP? STAY AWAY!':squeezing()?"SPIKES UP? DON'T SQUEEZE!":flinging()?"SPIKES UP? DON'T HIT IT!":"SPIKES UP? DON'T TAP!")}if(k==='gummy'&&!prog.metgummy){prog.metgummy=true;save();announce('A GUMMY GRUMP!',2.4,'SQUEEZE IT, OR BOUNCE 2 INTO IT')}if(k==='pup'&&!prog.metpup){prog.metpup=true;save();announce('A BALLOON PUP!',2.2,'IT TAKES TWO HUGS')}if(k==='cloud'&&flinging()&&!prog.metstorm){prog.metstorm=true;save();announce('A RAIN CLOUD!',2.2,'IT SOAKS YOUR HUGS')}if(k==='big'&&squeezing()&&!prog.metbowl){prog.metbowl=true;save();announce('THE BIG SOFTIE!',2.2,'SQUEEZE IT AND IT BOWLS!')}}return}
+  if(queue.length){queueT-=dt;if(queueT<=0){const k=queue.shift(),t=grump(k);queueT=way()!=='tap'?rnd(.3,.75):rnd(.55,1.15);if(k==='king'){t.x=W/2;t.y=40;t.aim=2;if(way()!=='tap')t.q={...K(t),taps:TUNE[way()].king,cool:99};announce('KING GRUMP!',1.8,{pile:'BUMP HIM WITH BIG PILES!',squeeze:'BOUNCE GRUMPS INTO HIM!',sling:'KEEP THOSE HUGS FLYING!',read:'KEEP READING HIS MIND!',tap:'KEEP HUGGING!'}[way()])}
+    if(piling()&&TUNE.pile.needs[k]&&!prog['met'+k]){prog['met'+k]=true;save();announce(k==='big'?'THE BIG SOFTIE!':'A RAIN CLOUD!',2.2,'BRING A PILE OF '+TUNE.pile.needs[k])}if(k==='hog'&&!prog.hog){prog.hog=true;save();announce('A HEDGEHOG!',2.2,piling()?'SPIKES UP? STAY AWAY!':squeezing()?"SPIKES UP? DON'T SQUEEZE!":flinging()?"SPIKES UP? DON'T HIT IT!":reading()?"SPIKES UP? DON'T TOUCH!":"SPIKES UP? DON'T TAP!")}if(k==='gummy'&&!prog.metgummy){prog.metgummy=true;save();announce('A GUMMY GRUMP!',2.4,'SQUEEZE IT, OR BOUNCE 2 INTO IT')}if(k==='cat'&&!prog.metcat){prog.metcat=true;save();announce('A COPYCAT!',2.4,'IT WANTS WHAT YOU JUST DID')}if(k==='big'&&reading()&&!prog.metwants){prog.metwants=true;save();announce('THE BIG SOFTIE!',2.2,'IT WANTS ALL THREE!')}if(k==='pup'&&!prog.metpup){prog.metpup=true;save();announce('A BALLOON PUP!',2.2,'IT TAKES TWO HUGS')}if(k==='cloud'&&flinging()&&!prog.metstorm){prog.metstorm=true;save();announce('A RAIN CLOUD!',2.2,'IT SOAKS YOUR HUGS')}if(k==='big'&&squeezing()&&!prog.metbowl){prog.metbowl=true;save();announce('THE BIG SOFTIE!',2.2,'SQUEEZE IT AND IT BOWLS!')}}return}
   const star=grumps.find(t=>t.kind==='rare'&&t.state==='run');if(star&&TRICKS[star.id].hit&&running()<3)queue.push('grump'); // somebody to bounce into it
   if(guest()||grumps.some(t=>t.kind==='rare'&&(t.state==='run'||t.state==='held')))return; // no new wave while it's here
   const n=running();if(way()!=='tap'&&grumps.some(t=>t.kind==='king'&&t.state==='run')&&n-1+many()<TUNE[way()].guests)queue.push(pick(['grump','grump','grump','grump','grump','grump','bunny','bunny','hog'])); // so there's always a pile to make
@@ -811,7 +901,7 @@ function results(){
   const els=[win?heading('ALL','HUGGED!',.62):ouches<TUNE.ouches?heading('FLOWERS','FLATTENED',.44):heading('TOO','PRICKLY!',.56)];if(win)els.push(stars(earned()));
   els.push(own(word(score.toLocaleString('en-US'),.5,PURPLE)));
   const fine=document.createElement('div');fine.className='fine';const l1=own(word(record&&score?'NEW BEST!':'BEST '+best.toLocaleString('en-US'),.2,INK,1)),l2=own(word(done?"HAPPY VALENTINE'S DAY!":hugged+(hugged===1?' HUG':' HUGS')+' GIVEN',done?.17:.2,done?HOT:INK,1));l2.style.marginTop='-16px';fine.append(l1,l2);els.push(fine);
-  const row=document.createElement('div');row.style.cssText='display:flex;gap:4px';row.append(btn('menu','LEVELS',.21,INK,'#E9E3F5',()=>picker()));if(next)row.append(btn('retry','REPLAY',.21,INK,'#E9E3F5',start));if(way()!=='tap'){const b=own(word(piling()?'BIGGEST PILE '+bestPile:flinging()?bestBounce+(bestBounce===1?' HIT':' HITS')+' IN A ROW':'BEST BOUNCE '+bestBounce,.2,PURPLE,1));b.style.marginTop='-16px';fine.append(b)}
+  const row=document.createElement('div');row.style.cssText='display:flex;gap:4px';row.append(btn('menu','LEVELS',.21,INK,'#E9E3F5',()=>picker()));if(next)row.append(btn('retry','REPLAY',.21,INK,'#E9E3F5',start));if(way()!=='tap'){const b=own(word(piling()?'BIGGEST PILE '+bestPile:reading()?bestBounce+' RIGHT IN A ROW':flinging()?bestBounce+(bestBounce===1?' HIT':' HITS')+' IN A ROW':'BEST BOUNCE '+bestBounce,.2,PURPLE,1));b.style.marginTop='-16px';fine.append(b)}
   if(news.length){const b=btn('newbook',news.length>1?news.length+' NEW IN THE BOOK':'NEW IN THE BOOK!',.21,INK,'#FFE27A',()=>book(news[news.length-1]));els.push(b)}
   p.replaceChildren(...els,next?btn('again','NEXT LEVEL',.34,WHITE,HOT,()=>{level++;start()}):btn('again',win?'PLAY AGAIN':'TRY AGAIN',.34,WHITE,HOT,start),row);
   $('say').textContent=(win?'You won. ':ouches<TUNE.ouches?'All the flowers were stomped. ':'Too many spikes. ')+'Score '+score+'. '+hugged+' hugs given.';
@@ -876,7 +966,7 @@ const MOVES={
   spikes:[1.3,k=>({img:k>.15&&k<.75?'hogUp2':0,sx:1+(k>.15&&k<.25?.08:0)})],
   dish:[2,k=>({dish:k<.25?1-ease01(k/.25):k<.7?0:ease01((k-.7)/.2)})]
 };
-const TRICKOF={pup:'buzz',pilot:'fly',kite:'dash',beanie:'float',brolly:'float',halo:'poof',moonhat:'sleep',sunny:'boom',gummy:'wriggle',cone:'sink',donut:'spin',cherry:'hop',candy:'wriggle',bubble:'float',mint:'spin',cake:'dance',grump0:'hop',grump1:'dash',grump2:'dance',grump3:'spin',grump4:'wriggle',hog:'spikes',bunny:'hops',big:'boom',cloud:'float',king:'boom',party:'hops',shades:'peek',nightcap:'sleep',hero:'fly',chef:'dish',pirate:'sink',wizard:'poof',cowboy:'dash',snorkel:'sink',daisy:'dance',space:'float',bee:'buzz',star:'spin',rainbow:'hops'};
+const TRICKOF={cat:'wriggle',popcorn:'hops',jester:'spin',floss:'float',fish:'peek',ducky:'dance',ringer:'boom',wheel:'spin',pup:'buzz',pilot:'fly',kite:'dash',beanie:'float',brolly:'float',halo:'poof',moonhat:'sleep',sunny:'boom',gummy:'wriggle',cone:'sink',donut:'spin',cherry:'hop',candy:'wriggle',bubble:'float',mint:'spin',cake:'dance',grump0:'hop',grump1:'dash',grump2:'dance',grump3:'spin',grump4:'wriggle',hog:'spikes',bunny:'hops',big:'boom',cloud:'float',king:'boom',party:'hops',shades:'peek',nightcap:'sleep',hero:'fly',chef:'dish',pirate:'sink',wizard:'poof',cowboy:'dash',snorkel:'sink',daisy:'dance',space:'float',bee:'buzz',star:'spin',rainbow:'hops'};
 const petSpot=()=>({x:W/2,y:H*.5,k:Math.min(2.6,H/310)*(/big|king|cloud/.test(pet.img)?.78:1)});
 const friends=()=>EVERYBODY.filter(id=>prog.found[id]);
 function visit(id){
@@ -1001,7 +1091,7 @@ function drawPet(){
   if(!p.n&&!p.act&&p.t>1.6&&!still){const t=(p.t*1.2)%1;spr('hand',P.x+40,P.y+70+Math.abs(Math.sin(t*Math.PI))*13,.85)}
 }
 const found=()=>EVERYBODY.filter(id=>prog.found[id]).length;
-const hint=id=>{const i=RARE.indexOf(id);if(i<0){const n=prog.hugs[id]||0;return n?n+' OF '+FRIENDS[id][2]+' HUGS':'HUG '+FRIENDS[id][2]+' OF THEM'}const p=GUESTS.findIndex(g=>g.includes(id)),n=GUESTS[p].indexOf(id);if(n===PER)return'GET 3 STARS ALL OVER '+PLACES[p].name;return'LEVEL '+(p*PER+n+1)+[': HUG '+TUNE.rare.streak+' IN A ROW',': CARRY A PILE OF '+TUNE.rare.pile,': '+TUNE.rare.bounce+' HUGS IN ONE BOUNCE',': '+TUNE.rare.run+' HITS WITHOUT A MISS'][p]};
+const hint=id=>{const i=RARE.indexOf(id);if(i<0){const n=prog.hugs[id]||0;return n?n+' OF '+FRIENDS[id][2]+' HUGS':'HUG '+FRIENDS[id][2]+' OF THEM'}const p=GUESTS.findIndex(g=>g.includes(id)),n=GUESTS[p].indexOf(id);if(n===PER)return'GET 3 STARS ALL OVER '+PLACES[p].name;return'LEVEL '+(p*PER+n+1)+[': HUG '+TUNE.rare.streak+' IN A ROW',': CARRY A PILE OF '+TUNE.rare.pile,': '+TUNE.rare.bounce+' HUGS IN ONE BOUNCE',': '+TUNE.rare.run+' HITS WITHOUT A MISS',': '+TUNE.rare.right+' RIGHT IN A ROW'][p]};
 let chosen='grump0';
 function book(id=chosen){
   chosen=id;const at0=EVERYBODY.indexOf(id)/PAGE|0,all=EVERYBODY.slice(at0*PAGE,at0*PAGE+PAGE),pages=Math.ceil(EVERYBODY.length/PAGE),rows=Math.ceil(all.length/4);mode='book';reset();show('book');const el=$('book'),kids=[],heads=at0?Math.ceil(rows/2):0,k=clamp((H-690)/150,0,1),gap=36+k*6,h=Math.min(Math.round(78+k*22),(H-204-k*18-heads*gap)/rows-2|0),w=88;
@@ -1046,12 +1136,12 @@ $('pause').onclick=()=>{wake();SND.tap();pause()};
 let mouse=matchMedia('(hover:hover) and (pointer:fine)').matches; // a mouse steers the pile without holding the button down
 const titleSpot=()=>({x:W/2,y:H*.535,k:Math.min(2.5,H/330)});
 view.addEventListener('pointerdown',e=>{e.preventDefault();wake();mouse=e.pointerType==='mouse';try{view.setPointerCapture(e.pointerId)}catch{} // so a drag still counts past the edge of the game
-  if(mode!=='play'&&mode!=='title'&&mode!=='pet'||endT)return;const r=view.getBoundingClientRect(),x=(e.clientX-r.left)/S,y=(e.clientY-r.top)/S;if(mode==='play'&&way()!=='tap'){if(sq)return;finger={x,y,id:e.pointerId};if(flinging()){finger.x0=x;finger.y0=y;SND.grabbed()}if(squeezing()){finger.used=grab(x,y);if(!finger.used)marks.push({x,y,t:0})}return}if(mode==='pet'){finger={x,y,id:e.pointerId,far:0};petDown(x,y);return}tap(x,y)});
+  if(mode!=='play'&&mode!=='title'&&mode!=='pet'||endT)return;const r=view.getBoundingClientRect(),x=(e.clientX-r.left)/S,y=(e.clientY-r.top)/S;if(mode==='play'&&way()!=='tap'){if(sq)return;finger={x,y,id:e.pointerId};if(reading()){const t=touched(x,y);Object.assign(finger,{t,x0:x,y0:y,ax:x,ay:y,far:0,turns:0,last:null})}if(flinging()){finger.x0=x;finger.y0=y;SND.grabbed()}if(squeezing()){finger.used=grab(x,y);if(!finger.used)marks.push({x,y,t:0})}return}if(mode==='pet'){finger={x,y,id:e.pointerId,far:0};petDown(x,y);return}tap(x,y)});
 addEventListener('pointermove',e=>{if(!finger&&mode==='play'&&piling()&&!endT&&(e.buttons||e.pointerType==='mouse')&&e.target===view){mouse=e.pointerType==='mouse';finger={id:e.pointerId}} // a mouse, or a finger that never lifted, as when the practice ends
   if(!finger||finger.id!==e.pointerId)return;const r=view.getBoundingClientRect(),x=(e.clientX-r.left)/S,y=(e.clientY-r.top)/S;
-  if(mode==='pet'){const d=Math.hypot(x-finger.x,y-finger.y);finger.far+=d;if(finger.grab&&pet.item&&pet.item.held){pet.item.x=x;pet.item.y=y+16}else if(pet.mud)scrub(x,y,d/90);else if(!finger.used&&onPet(x,y))rubPet(d)}finger.x=x;finger.y=y});
+  if(mode==='pet'){const d=Math.hypot(x-finger.x,y-finger.y);finger.far+=d;if(finger.grab&&pet.item&&pet.item.held){pet.item.x=x;pet.item.y=y+16}else if(pet.mud)scrub(x,y,d/90);else if(!finger.used&&onPet(x,y))rubPet(d)}finger.x=x;finger.y=y;if(mode==='play'&&reading()&&!endT)rubbing(x,y)});
 const onPet=(x,y)=>{const P=petSpot();return Math.abs(x-P.x)<58*P.k&&y>P.y-66*P.k&&y<P.y+54*P.k};
-for(const t of['pointerup','pointercancel'])addEventListener(t,e=>{if(!finger||finger.id!==e.pointerId||mode==='play'&&piling()&&e.pointerType==='mouse')return;if(sq&&mode==='play')t==='pointerup'?letGo():drop();if(mode==='play'&&flinging()&&t==='pointerup'&&!endT)fire();const f=finger;finger=null;if(mode==='pet'){if(t==='pointerup')petUp(f);else if(pet.item)pet.item.held=false}}); // in its room, a tap hugs and a rub tickles
+for(const t of['pointerup','pointercancel'])addEventListener(t,e=>{if(!finger||finger.id!==e.pointerId||mode==='play'&&piling()&&e.pointerType==='mouse')return;if(sq&&mode==='play')t==='pointerup'?letGo():drop();if(mode==='play'&&flinging()&&t==='pointerup'&&!endT)fire();if(mode==='play'&&reading()&&t==='pointerup'&&!endT)letUp();const f=finger;finger=null;if(mode==='pet'){if(t==='pointerup')petUp(f);else if(pet.item)pet.item.held=false}}); // in its room, a tap hugs and a rub tickles
 function tap(x,y){
   if(mode==='title'){const b=titleSpot();if(Math.abs(x-b.x)<48*b.k&&Math.abs(y-b.y)<52*b.k){titleHug=titleHug>0?.7:1;titleMood=Math.min(2,titleMood+1);titleSpot.t=time;titleMood===2?SND.happy(2):SND.hug(1);buzz(0);love(b.x,b.y-60,titleMood===2?14:4)}return}
   const chef=grumps.find(t=>t.id==='chef'&&t.state==='run');if(chef&&tapDish(chef,x,y))return;
@@ -1077,7 +1167,7 @@ function step(dt){
 const look0=(t,m)=>t.kind==='rare'?RARES[t.id][1]+m:t.kind==='grump'?'grump'+t.col+m:(spiky(t)&&m<2?'hogUp':t.kind)+m;
 // A hug: you hand over a paper heart, and the grump throws its own arms wide, wraps them round it and squeezes.
 // Each kind has [arm colour, how far out its shoulders are, how high up, how thick its arms are]
-const ARMS={grump0:['#1F9BCB',35,2,14],grump1:['#F08A3C',35,2,14],grump2:['#6A4BD1',35,2,14],grump3:['#39A892',35,2,14],grump4:['#EDB021',35,2,14],gold:['#FFCB2E',35,2,14],rainbow:['#EE4B5F',35,2,14],hog:['#C98A56',30,8,12],bunny:['#D9C9EE',24,8,11],big:['#8A6BE0',46,4,18],cloud:['#8E99B8',48,4,14],king:['#C93A55',48,4,19],gummy:['#E8478B',31,4,13],pup:['#16A8A0',28,12,12]};
+const ARMS={grump0:['#1F9BCB',35,2,14],grump1:['#F08A3C',35,2,14],grump2:['#6A4BD1',35,2,14],grump3:['#39A892',35,2,14],grump4:['#EDB021',35,2,14],gold:['#FFCB2E',35,2,14],rainbow:['#EE4B5F',35,2,14],hog:['#C98A56',30,8,12],bunny:['#D9C9EE',24,8,11],big:['#8A6BE0',46,4,18],cloud:['#8E99B8',48,4,14],king:['#C93A55',48,4,19],gummy:['#E8478B',31,4,13],pup:['#16A8A0',28,12,12],cat:['#F3E2C4',28,10,12]};
 const HUGTIME=.62;
 const squash=h=>{const k=1-h;return h<=0||calm.matches?0:k<.22?-.08*Math.sin(k/.22*Math.PI):k<.8?Math.sin((k-.22)/.58*Math.PI)*.13:-.07*Math.sin((k-.8)/.2*Math.PI)}; // stretches up, squeezes, and springs back
 function arms(img,x,y,s,h){ // `h` runs from 1 to 0
@@ -1100,14 +1190,16 @@ function drawTrick(t){ // the ones that hide. True if there's nothing more to dr
 function drawGrump(t){
   if(flinging()&&t.state==='run'&&!/cloud|rare/.test(t.kind)){drawFloat(t);return}
   if(t.gone)return;const q=K(t),s=TUNE.size*(q.size||1)*(t.kind==='rare'&&TRICKS[t.id].small||1),m=t.id==='nightcap'?2:t.peek?1:mood(t),pop=Math.sin(t.pop*Math.PI)*.15*(t.hug>0?.4:1)+squash(t.hug);
-  if(t.state==='join'){const k=ease01(t.k),[x1,y1]=SLOTS()[t.slot],x=t.x0+(x1-t.x0)*k,y=t.y0+(y1-t.y0)*k-Math.sin(k*Math.PI)*80-(t.wait>0?Math.abs(Math.sin(t.wait*13))*9:0),z=s+(.5-s)*k;sprHat(look0(t,2),hatOf(t),t.kind,x,y,z,Math.sin(k*Math.PI)*.4*(t.x0>W/2?1:-1),1+pop,1-pop);if(t.hug>0)arms(look0(t,2),x,y,z,t.hug);return}
+  if(t.state==='join'){const k=ease01(t.k),[x1,y1]=SLOTS()[t.slot],x=t.x0+(x1-t.x0)*k,y=t.y0+(y1-t.y0)*k-Math.sin(k*Math.PI)*80-(t.wait>0?Math.abs(Math.sin(t.wait*13))*9:0),z=s+(.5-s)*k;{const w=t.wait>0&&!calm.matches?t.wait/HUGTIME:0;sprHat(look0(t,2),hatOf(t),t.kind,x,y,z,Math.sin(k*Math.PI)*.4*(t.x0>W/2?1:-1)+(t.act===1&&w?Math.sin(w*30)*.2:0),(1+pop)*(t.act===2&&w?Math.cos(w*TAU*2):1),1-pop)}if(t.hug>0)arms(look0(t,2),x,y,z,t.hug);return}
   if(t.kind==='rare'&&t.state==='run'&&drawTrick(t))return;
   const sky=t.kind==='cloud',move=t.stun<=0&&!t.leap&&!t.wind&&t.kind!=='bunny'&&!sky,w=t.walk/13,hop=move?Math.abs(Math.sin(w))*6:0,tilt=move?Math.sin(w)*.09:sky?Math.sin(t.t*1.6)*.04:0,h=TUNE.hog,
     shake=t.wind||t.kind==='hog'&&t.clock>h.down&&!spiky(t)||t.taps&&(q.cool||TUNE.cool)-t.since<.7;
   let x=t.x,y=t.y-hop-t.z+(sky?Math.sin(t.t*2.2)*4:0);if(shake&&!calm.matches){x+=rnd(-2,2);y+=rnd(-1,1)}
   if(t.state!=='rise'&&!flinging()){cx.save();cx.globalAlpha=sky?.12:.2;cx.fillStyle='#0B1F2E';cx.beginPath();cx.ellipse(t.x+3,t.y+(sky?120:44*s),40*s,9*s,0,0,TAU);cx.fill();cx.restore()}
-  sprHat(look0(t,t.state==='rise'?2:m),hatOf(t),t.kind,x,y,s,tilt,(sky?1:t.dir)*(1+pop),1-pop+(t.wind?.06:0),t.peek?15:0);
+  if(t.jig>0&&t.act){cx.save();cx.translate(x,y);t.act===1?cx.rotate(calm.matches?0:Math.sin(t.jig*30)*.2):cx.scale(calm.matches?1:Math.cos((1-t.jig)*TAU),1);cx.translate(-x,-y)}
+  sprHat(look0(t,t.state==='rise'?2:t.jig>0?2:m),hatOf(t),t.kind,x,y,s,tilt,(sky?1:t.dir)*(1+pop),1-pop+(t.wind?.06:0),t.peek?15:0);
   if(t.hug>0)arms(look0(t,m),x,y,s,t.hug);
+  if(t.jig>0&&t.act)cx.restore();
   if(t.id==='nightcap'&&t.state==='run'&&!(t.rest>0))spr('heart',x,y-74*s,.2+(calm.matches?0:Math.sin(time*7)*.02)); // ready for another hug
   const wants=t.state==='run'&&piling()&&(t.kind==='rare'?TRICKS[t.id].pile:TUNE.pile.needs[t.kind]);if(wants>1){const n=wants,ok=many()>=n;poly(cx,Array.from({length:12},(_,i)=>[x+44*s+Math.cos(i*TAU/12)*15,y-50*s+Math.sin(i*TAU/12)*15]),INK);say(String(n),x+44*s,y-49*s,.2,ok?YEL:WHITE)}
   if(q.taps>2&&q.taps<9&&m===1)for(let i=0;i<q.taps;i++)spr(i<t.taps?'heart':'pip',x+(i-(q.taps-1)/2)*17,y-62*s,.19)}
@@ -1132,7 +1224,7 @@ function draw(){
     const slots=SLOTS();for(const c of crowd){const[x,y]=slots[c.slot],k=Math.sin(c.pop*Math.PI)*.18,j=calm.matches?0:Math.abs(Math.sin(c.t*(endT?7:2.4)))*(endT?12:2.5);sprHat(c.img,c.hat,c.kind,x,y-j,.5,0,1+k,1-k)}
     flowers.forEach((f,i)=>{const k=Math.sin(f.pop*Math.PI)*.25,x=flowerX(i),y=flowerY();if(f.up)spr('flower'+i,x,y+14,.72,calm.matches?0:Math.sin(time*1.6+i)*.05,1+k,1+k*.6);else spr('flat',x,y+4,.72,0,1+k,1-k)});
     const run=grumps.filter(t=>t.kind!=='cloud'&&t.state!=='join'&&t.state!=='pile'&&t.state!=='held'&&t.state!=='fly').sort((a,b)=>a.y-b.y);
-    cx.save();cx.beginPath();cx.rect(-20,101,W+40,H);cx.clip();run.forEach(drawGrump);cx.restore(); // they walk in from under the header
+    cx.save();cx.beginPath();cx.rect(-20,101,W+40,H);cx.clip();if(reading()&&LEVELS[level].ride&&!lesson)drawRide();run.forEach(drawGrump);if(reading()&&!endT)for(const t of run)if(t.state==='run'&&!t.gone)drawWish(t);cx.restore(); // they walk in from under the header
     if(pile)drawPile();drawSqueeze();if(flinging()){cx.save();cx.beginPath();cx.rect(-50,104,W+100,H);cx.clip();for(const b of loose)spr('balloon'+b.i,b.x,b.y,.62,Math.sin(b.t*3)*.12);if(!endT||standing())drawSling();for(const h of hearts)spr('heart',h.x,h.y,.32,h.vx*.0004);cx.restore()}for(const t of grumps)if(t.state==='fly'){const s=TUNE.size*(K(t).size||1),p=Math.sin(t.pop*Math.PI)*.2;sprHat(look0(t,2),hatOf(t),t.kind,t.x,t.y,s,t.fly.a,1+p,1-p)}
     if(pile&&mat.wait>1.2&&!endT)spr('hand',mat.x+26,mat.y+58+(calm.matches?0:Math.abs(Math.sin(time*4.7))*13),.8);
     for(const t of grumps)if(t.kind==='cloud'||t.state==='join')drawGrump(t);
@@ -1174,7 +1266,7 @@ function loop(t){requestAnimationFrame(loop);ease(t-last);const dt=Math.min(.05,
 IM=makeArt(2.5);resize();menu();
 addEventListener('resize',resize);$('stage').addEventListener('scroll',e=>{e.target.scrollTop=e.target.scrollLeft=0}); // tapping a button low down can nudge the screen up
 for(const ms of[250,900,2500])setTimeout(resize,ms);addEventListener('pageshow',resize);requestAnimationFrame(loop);
-window.hugGrumps={praise,showToast,TUNE,LEVELS,prog,step,draw,tap,grump,spiky,picker,book,menu,teach,RARES,TRICKS,invite,visit,petHug,care,CARE,wish,feel,MOVES,TRICKOF,pet:()=>pet,grab,letGo,sq:()=>sq,fire,slingAt,hearts:()=>hearts,wind:()=>wind,pull(x,y,x0,y0){finger={x,y,x0,y0,id:-1}},GUESTS,hand(x,y){finger=x==null?null:{x,y,id:-1}},begin(l=0){level=l;start()},peek:()=>({mode,level,score,mult,ouches,flowers,hugged,time,wave,grumps,crowd,endT,lesson,H,toast,streak,pile,many:many(),mat,bestPile,bestBounce,lollies,news})}; // for testing from the console
+window.hugGrumps={praise,showToast,TUNE,LEVELS,prog,step,draw,tap,grump,spiky,picker,book,menu,teach,RARES,TRICKS,invite,visit,petHug,care,CARE,wish,feel,MOVES,TRICKOF,pet:()=>pet,grab,letGo,sq:()=>sq,fire,slingAt,doMove,touched,wishOf:t=>t.wish,hearts:()=>hearts,wind:()=>wind,pull(x,y,x0,y0){finger={x,y,x0,y0,id:-1}},GUESTS,hand(x,y){finger=x==null?null:{x,y,id:-1}},begin(l=0){level=l;start()},peek:()=>({mode,level,score,mult,ouches,flowers,hugged,time,wave,grumps,crowd,endT,lesson,H,toast,streak,pile,many:many(),mat,bestPile,bestBounce,lollies,news})}; // for testing from the console
 }
 </script>
 </body>
