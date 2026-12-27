@@ -50,7 +50,7 @@ Edit the files in `source/tapwrap/game/`. Levels and speeds are at the top of th
     cd source/tapwrap
     node build.mjs   # updates games/tapwrap/
 
-The iPhone app gives away level 1 and sells the rest in one purchase, `com.mindlessgamestudio.tapwrap.alllevels`. The website never locks them. The settings are in `SHOP` in `index.html`; `free` is how many levels come free.
+The iPhone app gives away the living room (levels 1 to 5) and sells the rest in one purchase, `com.mindlessgamestudio.tapwrap.alllevels`. The website never locks them. The settings are in `SHOP` in `index.html`; `free` is how many levels come free.
 
 ## Change Hug the Grumps
 
