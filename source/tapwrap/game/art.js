@@ -205,6 +205,24 @@ window.makeArt = scale => {
     card([[-38, -4], [26, -8], [32, 28], [-36, 32]], '#5C5175'); card(round(18 + s, 44, 8, 5), WHITE, 0); catHead(29, -28, false);
   });
 
+  /* ---------- the cat at bath time, sitting in a swim ring, in pieces ---------- */
+  const RING = {x: 62, y: 23, ix: 33, iy: 10, h: 13}; // outer and inner size, and how tall the tube is
+  function ringBand(from, to, drop) { // a slice of the ring between two angles
+    const n = 26, at = (i, rx, ry, dy) => { const q = from + (to - from) * i / n; return [Math.cos(q) * rx, 24 + Math.sin(q) * ry + dy]; }, ids = Array.from({length: n + 1}, (_, i) => i);
+    return [...ids.map(i => at(i, RING.x, RING.y, drop)), ...ids.reverse().map(i => at(i, RING.ix, RING.iy, 0))];
+  }
+  function ringPart(from, to, front) {
+    if (front) card(ringBand(from - .02, to + .02, RING.h), dark(RED, .8), 3); // the side of the tube, in shade
+    card(ringBand(from, to, 0), RED, front ? 0 : 3, front);
+    for (let i = 0; i < 4; i++) { const q = from + (to - from) * (i + .28) / 4, w = (to - from) * .115; if (front) flat(ringBand(q, q + w, RING.h), '#D9D3E6'); flat(ringBand(q, q + w, 0), WHITE); }
+    if (front) { const n = 9, p = []; for (let i = 0; i <= n; i++) { const q = 1.95 + i * .1; p.push([Math.cos(q) * 50, 21 + Math.sin(q) * 17]); } for (let i = n; i >= 0; i--) { const q = 1.95 + i * .1; p.push([Math.cos(q) * 46, 20 + Math.sin(q) * 14.5]); } flat(p, 'rgba(255,255,255,.75)'); }
+  }
+  draw('ringBack', () => ringPart(Math.PI, TAU, false)); draw('ringFront', () => ringPart(0, Math.PI, true));
+  draw('catChest', () => { card([[-27, 34], [-26, 2], [-15, -18], [15, -18], [26, 2], [27, 34]], '#5C5175'); card([[-9, -10], [11, -10], [15, 16], [2, 27], [-12, 16]], WHITE, 0); });
+  draw('catTail', () => { g.strokeStyle = '#4A4060'; g.lineWidth = 11; g.lineCap = g.lineJoin = 'round'; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(-20, -8, -18, -34); g.quadraticCurveTo(-17, -50, -6, -52); g.stroke(); }); // hinged where it meets the cat
+  draw('catArm', () => { card([[-7, -3], [7, -3], [8, 22], [-8, 22]], '#6B5F88', 2); card(round(0, 24, 10, 8, 14), WHITE, 2); }); // hinged at the shoulder
+  for (const m of [false, true]) draw('catFace' + (m ? 'Mad' : ''), () => catHead(0, 0, m));
+
   /* ---------- wrapping paper ---------- */
   const papers = [['#1F9BCB', 'stripe', WHITE, YEL], [YEL, 'zig', '#FF9A3C', RED], ['#6A4BD1', 'dot', '#B9A4F5', YEL], [RED, 'stripe', '#FF7D97', WHITE], [GRN, 'tree', '#D9F5C0', RED]];
   function pattern(p, [col, kind, c2]) {
