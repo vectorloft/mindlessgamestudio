@@ -355,3 +355,23 @@ button{font-family:var(--ui)}
 .game:is([data-level="11"],[data-level="12"]) .chef[data-pose=stun]{background-position:50% 100%}
 .game:is([data-level="11"],[data-level="12"]) .chef[data-pose=watch]{background-position:100% 100%;animation:none}
 .fight-card[data-fight="11"] .level-tag{color:#83e0e6}.fight-card[data-fight="12"] .level-tag{color:#ffc2d2}
+
+/* HR and Product: distinct arena, poses, and perk visuals. */
+.game[data-level="9"] .scene{background-image:url('assets/hr-arena.webp')}
+.game[data-level="13"] .scene{background-image:url('assets/product-arena.webp')}
+.game[data-level="9"] .chef,.fight-card[data-fight="9"] .portrait,.perk-card[data-perk="9"] .perk-art{background-image:url('assets/hr-sprites.webp');background-size:300% 200%;background-position:0 0}
+.game[data-level="13"] .chef,.fight-card[data-fight="13"] .portrait,.perk-card[data-perk="13"] .perk-art{background-image:url('assets/product-manager-sprites.webp');background-size:300% 200%;background-position:0 0}
+.game[data-level="9"] .chef{width:62.667%;left:21.667%;aspect-ratio:2/3}
+.fight-card[data-fight="9"] .portrait{width:41.333%;right:6%;aspect-ratio:2/3}
+.perk-card[data-perk="9"] .perk-art{width:66.667%;aspect-ratio:2/3;justify-self:center}
+.game:is([data-level="9"],[data-level="13"]) .chef[data-pose=jabwind]{background-position:50% 0;transform:translate(0,-1%) rotate(1deg)}
+.game:is([data-level="9"],[data-level="13"]) .chef[data-pose=wind]{background-position:100% 0;transform:translate(0,-1%) rotate(-1deg)}
+.game:is([data-level="9"],[data-level="13"]) .chef[data-pose=strike]{background-position:0 100%}
+.game:is([data-level="9"],[data-level="13"]) .chef[data-pose=stun]{background-position:50% 100%}
+.game:is([data-level="9"],[data-level="13"]) .chef[data-pose=watch]{background-position:100% 100%;animation:none}
+.fight-card[data-fight="9"]{background-image:linear-gradient(90deg,#211322fc,#211322dc 42%,#21132210),url('assets/hr-arena.webp');border-color:#9569b1}
+.fight-card[data-fight="13"]{background-image:linear-gradient(90deg,#111d2bfc,#111d2bdc 42%,#111d2b10),url('assets/product-arena.webp');border-color:#5f9dc5}
+.fight-card[data-fight="9"] .level-tag{color:#e3b9ff}
+.fight-card[data-fight="13"] .level-tag{color:#c3edff}
+.game[data-boost="shield"] .special{background:#422858;color:#f3d1ff;border-color:#d99aff;opacity:1}
+.game[data-boost="scope"] .special{background:#174f43;color:#bdffe8;border-color:#70ebcc;opacity:1}

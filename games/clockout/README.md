@@ -5,7 +5,7 @@ An original work-themed mobile boxing game by Mindless Game Studio.
 Run `python3 -m http.server 8000` from this directory, then open http://localhost:8000/. No dependencies or build step.
 
 - Tap to punch, swipe left/right to dodge, down to duck, up to use an equipped perk when Rage is full. Keyboard: A/D (or arrows), S/down, Space, W/up.
-- **Corporate Ladder:** ten floors, beginning with The Intern and The Office Manager (playable). Eight subsequent floors are in development. Win to unlock the next playable floor.
+- **Corporate Ladder:** ten floors, beginning with The Intern, The Office Manager, HR and The Product Manager (playable). Six subsequent floors are in development. Win to unlock the next playable floor.
 - **Side Hustles:** seven rivals, of which Chef Sear, Special Delivery and Dr. Drill are playable. All ten original characters are retained across the two modes.
 - Win to unlock Employee Perks, equip one before a fight. Overtime is available from the start. Perks can be used in either mode.
 - Existing completion and equipment are preserved using localStorage.
