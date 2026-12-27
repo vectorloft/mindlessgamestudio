@@ -336,3 +336,22 @@ button{font-family:var(--ui)}
 .special{max-width:48%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
 .callout.wait{color:#ffdba3}
 @media(max-height:600px){.loadout-list{gap:2cqw}.perk-card{min-height:24cqw}}
+
+/* Corporate ladder navigation and original fighters */
+.roster-tabs{display:flex;gap:2cqw;width:100%;flex-shrink:0;margin:0 0 1cqw}
+.roster-tabs button{flex:1;font-family:var(--display);font-size:3.7cqw;letter-spacing:.045em;font-weight:700;background:#10191e;border:1px solid #3c535e;border-radius:6px;padding:2.5cqw 1cqw;color:#a2bbc5;touch-action:manipulation}
+.roster-tabs button.active{color:#09171d;background:#65e7ec;border-color:#9dffff;box-shadow:0 2px 10px #38ddeb35}
+.fight-card.no-portrait .portrait{display:none}
+.fight-card.no-portrait{background-image:linear-gradient(125deg,#121b21,#263e48);min-height:39cqw}
+.fight-card:disabled:not(.preview){opacity:.62;cursor:default}
+.fight-card[data-fight="11"],.fight-card[data-fight="12"]{background-image:linear-gradient(90deg,#121827fc 0%,#121827dc 41%,#12182715 100%),url('assets/office-arena.webp');border-color:#607988}
+.fight-card[data-fight="12"]{border-color:#9a657d;background-image:linear-gradient(90deg,#211323fc 0%,#211323e0 41%,#21132312 100%),url('assets/office-arena.webp')}
+.game[data-level="11"] .scene,.game[data-level="12"] .scene{background-image:url('assets/office-arena.webp')}
+.game[data-level="11"] .chef,.fight-card[data-fight="11"] .portrait,.perk-card[data-perk="11"] .perk-art{background-image:url('assets/intern-sprites.webp');background-size:300% 200%;background-position:0 0}
+.game[data-level="12"] .chef,.fight-card[data-fight="12"] .portrait,.perk-card[data-perk="12"] .perk-art{background-image:url('assets/office-manager-sprites.webp');background-size:300% 200%;background-position:0 0}
+.game:is([data-level="11"],[data-level="12"]) .chef[data-pose=jabwind]{background-position:50% 0;transform:translate(0,-1%) rotate(1deg)}
+.game:is([data-level="11"],[data-level="12"]) .chef[data-pose=wind]{background-position:100% 0;transform:translate(0,-1%) rotate(-1deg)}
+.game:is([data-level="11"],[data-level="12"]) .chef[data-pose=strike]{background-position:0 100%}
+.game:is([data-level="11"],[data-level="12"]) .chef[data-pose=stun]{background-position:50% 100%}
+.game:is([data-level="11"],[data-level="12"]) .chef[data-pose=watch]{background-position:100% 100%;animation:none}
+.fight-card[data-fight="11"] .level-tag{color:#83e0e6}.fight-card[data-fight="12"] .level-tag{color:#ffc2d2}
