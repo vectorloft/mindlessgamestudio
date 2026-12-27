@@ -35,7 +35,7 @@ window.GAMES = [
     folder: 'hugthegrumps',
     title: 'Hug the Grumps',
     line: 'Everybody needs a hug. Tap to give one.',
-    about: 'Hug each grump until it cheers up, before it stomps your flowers. Six levels, hedgehogs you should time carefully, a rain cloud with feelings, and a king who needs a lot of hugs.',
+    about: 'Hug each grump until it cheers up, before it stomps your flowers. Then drag a big wobbly pile of them across a quilt. Twelve levels, hedgehogs you should time carefully, a king who needs a lot of hugs, and a book of 24 grumps to find, some of them in hats.',
     cover: 'assets/hugthegrumps.webp',
     coverText: 'Hug the Grumps above a big blue grump smiling in a hug, surrounded by grumpy paper animals',
     color: '#5B3FC3',

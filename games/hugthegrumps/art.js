@@ -2,7 +2,7 @@
 // makeArt(scale) returns a canvas for each name, 180 units square, with 0,0 in the middle.
 window.makeArt = scale => {
   'use strict';
-  const INK = '#2A1B4A', RED = '#EE2D55', YEL = '#FFC526', WHITE = '#FFFFFF', PINK = '#FF7FA3', TAU = Math.PI * 2;
+  const INK = '#2A1B4A', RED = '#EE2D55', YEL = '#FFC526', ORG = '#F56A2A', WHITE = '#FFFFFF', PINK = '#FF7FA3', TAU = Math.PI * 2;
   const SIZE = 180, out = {};
   let g, seed = 7;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, jit = n => (rnd() * 2 - 1) * n;
@@ -41,6 +41,8 @@ window.makeArt = scale => {
   const cheeks = (x, y, gap) => { for (const q of [-1, 1]) flat(round(x + q * gap, y, 6, 4.5, 9), '#FF8FAE'); };
   const face = (x, y, gap, r, mood, lid) => { eyes(x, y, gap, r, mood, lid); mouth(x, y + r + 10, mood); if (mood === 2) cheeks(x, y + r + 3, gap + r + 3); };
   const heart = (x, y, s, col, t = 3) => card([[0, 20], [-20, 1], [-23, -10], [-16, -19], [-7, -19], [0, -11], [7, -19], [16, -19], [23, -10], [20, 1]].map(([a, b]) => [x + a * s, y + b * s]), col, t);
+
+  const star = (x, y, r) => Array.from({length: 10}, (_, i) => { const a = -Math.PI / 2 + i * TAU / 10, k = i % 2 ? r * .45 : r; return [x + Math.cos(a) * k, y + Math.sin(a) * k]; });
 
   /* ---------- the grumps ---------- */
   function grump(m, c) {
@@ -81,11 +83,36 @@ window.makeArt = scale => {
     for (const k in cast) draw(k + m, () => cast[k](m)); draw('hogUp' + m, () => cast.hog(m, true));
   }
 
-  /* ---------- a pair of arms that wrap round whoever is tapped. `reach` moves them in the game ---------- */
-  for (const q of [-1, 1]) draw(q < 0 ? 'armL' : 'armR', () => {
-    const y = q < 0 ? 0 : 6; g.save(); g.shadowColor = 'rgba(11,31,46,.36)'; g.shadowBlur = 5 * scale; g.shadowOffsetY = 3.4 * scale; line([[q * 58, 24 + y / 2], [q * 45, 11 + y / 2], [q * 12, 22 + y]], 17, dark(RED)); g.restore();
-    line([[q * 58, 20 + y / 2], [q * 45, 7 + y / 2], [q * 12, 18 + y]], 17, RED); card(round(q * 7, 19 + y, 11, 10, 9), '#FFF3DF', 2);
-  });
+  // two very rare ones
+  for (const m of [0, 1, 2]) {
+    draw('gold' + m, () => { grump(m, '#FFCB2E'); for (const [x, y, r] of [[-28, 24, 6], [29, 20, 7], [-24, -30, 5], [27, -27, 5]]) flat(star(x, y, r), WHITE); });
+    draw('rainbow' + m, () => {
+      grump(m, '#EE4B5F'); g.save(); trace([[-36, -16], [-24, -38], [0, -44], [24, -38], [36, -16], [42, 18], [34, 38], [-34, 38], [-42, 18]]); g.clip();
+      ['#EE4B5F', '#F5923E', '#FFD04A', '#4FB56B', '#36A3D9', '#7C5BD6'].forEach((c, i) => flat([[-50, -46 + i * 14.5], [50, -49 + i * 14.5], [50, -33 + i * 14.5], [-50, -30 + i * 14.5]], c)); g.restore(); face(0, -14, 13, 10, m, '#D97A2E');
+    });
+  }
+
+  /* ---------- hats. Each is drawn where it sits on a grump, whose head stops at y = -44 and whose eyes are at y = -14 ---------- */
+  const band = (x, y, w, h, c) => card(box(x, y, w, h, 1), c, 2);
+  const hats = {
+    party() { card([[-17, -38], [17, -40], [4, -80]], '#3FA9DC', 3); flat([[-12, -51], [13, -53], [9, -61], [-8, -59]], WHITE); card(round(4, -81, 7, 7, 9), RED, 2); },
+    shades() { flat([[-30, -23], [30, -23], [28, -12], [22, -4], [7, -4], [2, -15], [-2, -15], [-7, -4], [-22, -4], [-28, -12]], INK); for (const x of [-20, 9]) flat([[x, -20], [x + 6, -20], [x + 1, -10], [x - 3, -10]], '#6B5C93'); },
+    nightcap() { card([[-27, -36], [27, -36], [18, -66], [44, -46], [40, -38], [6, -80], [-18, -64]], '#4E6FD0', 3); band(-30, -43, 60, 12, WHITE); card(round(43, -40, 8, 8, 9), WHITE, 2); },
+    hero() { flat([[-29, -25], [29, -25], [27, -8], [14, -3], [0, -10], [-14, -3], [-27, -8]], RED); for (const q of [-1, 1]) line([[q * 13 - 8, -11], [q * 13, -20], [q * 13 + 8, -11]], 4.5, WHITE); },
+    chef() { card([[-22, -38], [-24, -56], [-36, -64], [-26, -80], [-8, -78], [2, -88], [18, -79], [32, -76], [36, -62], [24, -55], [22, -38]], WHITE, 3); band(-24, -48, 48, 13, '#E9E3F5'); },
+    pirate() { card([[-44, -38], [-34, -56], [-14, -58], [0, -74], [14, -58], [34, -56], [44, -38], [0, -46]], INK, 3); heart(0, -56, .3, WHITE, 1); line([[-30, -34], [30, -14]], 3); flat(round(13, -15, 12, 11, 12), INK); },
+    wizard() { card([[-24, -42], [24, -44], [10, -72], [18, -92], [-4, -80]], '#5B3FC3', 3); card([[-42, -40], [42, -44], [38, -34], [-38, -31]], '#4A32A6', 2); flat(star(2, -60, 9), YEL); },
+    cowboy() { card([[-24, -42], [-22, -68], [-8, -74], [0, -69], [8, -74], [22, -68], [24, -42]], '#A9683A', 3); band(-24, -53, 48, 8, '#6B3D1E'); card([[-50, -52], [-34, -42], [34, -42], [50, -52], [40, -32], [-40, -32]], '#A9683A', 3); },
+    snorkel() { line([[34, 6], [44, -4], [44, -62]], 8, ORG); line([[44, -62], [44, -54]], 9, WHITE); g.globalAlpha = .42; flat(box(-31, -28, 62, 27, 1), '#7FD6F2'); g.globalAlpha = 1; g.beginPath(); g.rect(-31, -28, 62, 27); g.lineWidth = 6; g.strokeStyle = '#1F6FA8'; g.stroke(); },
+    daisy() { for (const [x, y, c] of [[-30, -34, '#FF8FAE'], [-11, -44, WHITE], [11, -45, '#B78CF2'], [30, -35, WHITE]]) { for (let k = 0; k < 5; k++) flat(round(x + Math.cos(k * TAU / 5) * 8, y + Math.sin(k * TAU / 5) * 8, 6, 6, 9), c); flat(round(x, y, 5, 5, 9), YEL); } },
+    space() { g.globalAlpha = .3; flat(round(0, -12, 46, 43, 22), '#BFEAFF'); g.globalAlpha = 1; g.beginPath(); g.arc(0, -12, 46, 0, TAU); g.lineWidth = 6; g.strokeStyle = '#E9E3F5'; g.stroke(); g.globalAlpha = .8; line([[-32, -28], [-22, -40]], 6, WHITE); g.globalAlpha = 1; line([[0, -58], [0, -72]], 4); card(round(0, -76, 6, 6, 9), RED, 2); },
+    bee() { for (const q of [-1, 1]) { line([[q * 9, -42], [q * 15, -62]], 4); card(round(q * 16, -67, 7, 7, 9), INK, 1); } for (const y of [20, 31]) line([[-34, y], [34, y]], 6); },
+    star() { band(-34, -41, 68, 9, '#D98A12'); card(star(0, -46, 21), YEL, 3); },
+    rainbow() { [[RED, 40], [YEL, 32], ['#3FA9DC', 24]].forEach(([c, r]) => line(Array.from({length: 11}, (_, i) => [Math.cos(Math.PI + i * Math.PI / 10) * r, -36 + Math.sin(Math.PI + i * Math.PI / 10) * r]), 8, c)); for (const q of [-1, 1]) card(round(q * 33, -35, 14, 9, 11), WHITE, 2); }
+  };
+  for (const k in hats) draw('hat_' + k, hats[k]);
+  draw('back_hero', () => card([[-24, -30], [24, -30], [56, 36], [30, 42], [0, 37], [-30, 42], [-56, 36]], RED, 3));
+  draw('back_bee', () => { for (const q of [-1, 1]) card(round(q * 44, -14, 19, 26), '#DDF1FA', 2); });
 
   /* ---------- the garden and the odds and ends ---------- */
   ['#FF5C8A', YEL, '#FFFFFF', '#FF8A4C', '#B78CF2'].forEach((c, i) => draw('flower' + i, () => {
@@ -98,6 +125,10 @@ window.makeArt = scale => {
   draw('sad', () => {
     card(round(0, 0, 37, 37, 16), '#FFC526', 6); for (const q of [-1, 1]) { flat(round(q * 13, -7, 5.5, 7.5, 10), INK); line([[q * 21, -22], [q * 8, -17].map((v, i) => i ? v - 5 : v)], 5); }
     line([[-14, 20], [-7, 12], [7, 12], [14, 20]], 6); card([[19, 2], [25, 13], [19, 19], [13, 13]], '#4CC3E8', 1);
+  });
+  draw('mat', () => { // where hug piles go: a heart sewn onto the quilt
+    heart(0, 4, 3.3, '#F4A3BC', 3); heart(0, 3, 2.85, RED, 0); g.save(); g.setLineDash([7, 6]); g.lineWidth = 3; g.strokeStyle = '#FFD3DF';
+    trace([[0, 20], [-20, 1], [-23, -10], [-16, -19], [-7, -19], [0, -11], [7, -19], [16, -19], [23, -10], [20, 1]].map(([x, y]) => [x * 2.45, 3 + y * 2.45])); g.stroke(); g.restore();
   });
   draw('bush', () => { card(round(0, 0, 66, 60, 11), '#3E9A50', 7); flat(round(-13, -14, 35, 30, 9), '#58B368'); });
   draw('hand', () => { g.translate(-8, -58); g.rotate(-.3); card([[-8, 0], [-6, -7], [4, -8], [9, -2], [11, 34], [36, 40], [46, 54], [42, 92], [4, 96], [-14, 70], [-26, 50], [-18, 44], [-6, 54]], '#FBD0A6', 4); card([[2, 92], [44, 88], [48, 112], [4, 118]], RED, 4); card(box(0, 84, 46, 12, 2), WHITE, 2); });
