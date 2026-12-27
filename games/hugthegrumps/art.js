@@ -5,7 +5,7 @@ window.makeArt = (scale, only) => {
   'use strict';
   const INK = '#2A1B4A', RED = '#EE2D55', YEL = '#FFC526', ORG = '#F56A2A', WHITE = '#FFFFFF', PINK = '#FF7FA3', TAU = Math.PI * 2;
   const SIZE = 180, out = {};
-  let g, seed = 7;
+  let g, seed = 7, bare = false;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, jit = n => (rnd() * 2 - 1) * n;
   const dark = (c, k = .74) => '#' + [1, 3, 5].map(i => Math.round(parseInt(c.substr(i, 2), 16) * k).toString(16).padStart(2, '0')).join('');
   const trace = p => { g.beginPath(); p.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); };
@@ -41,7 +41,7 @@ window.makeArt = (scale, only) => {
     else flat([[x - 11, y + 5], [x - 6, y - 2], [x + 6, y - 2], [x + 11, y + 5], [x + 5, y + 2], [x - 5, y + 2]], INK);
   }
   const cheeks = (x, y, gap) => { for (const q of [-1, 1]) flat(round(x + q * gap, y, 6, 4.5, 9), '#FF8FAE'); };
-  const face = (x, y, gap, r, mood, lid) => { eyes(x, y, gap, r, mood, lid); mouth(x, y + r + 10, mood); if (mood === 2) cheeks(x, y + r + 3, gap + r + 3); };
+  const face = (x, y, gap, r, mood, lid) => { if (bare) return; eyes(x, y, gap, r, mood, lid); mouth(x, y + r + 10, mood); if (mood === 2) cheeks(x, y + r + 3, gap + r + 3); };
   const heart = (x, y, s, col, t = 3) => card([[0, 20], [-20, 1], [-23, -10], [-16, -19], [-7, -19], [0, -11], [7, -19], [16, -19], [23, -10], [20, 1]].map(([a, b]) => [x + a * s, y + b * s]), col, t);
 
   const star = (x, y, r) => Array.from({length: 10}, (_, i) => { const a = -Math.PI / 2 + i * TAU / 10, k = i % 2 ? r * .45 : r; return [x + Math.cos(a) * k, y + Math.sin(a) * k]; });
@@ -76,22 +76,25 @@ window.makeArt = (scale, only) => {
       const c = '#C93A55'; for (const x of [-32, 12]) card(box(x, 28, 20, 18), dark(c, .55)); for (const q of [-1, 1]) card(round(q * 50, 8, 11, 20), dark(c, .8));
       card([[-42, -24], [-26, -44], [0, -50], [26, -44], [42, -24], [52, 14], [42, 40], [-42, 40], [-52, 14]], c); g.globalAlpha = .28; flat(round(0, 26, 27, 13), WHITE); g.globalAlpha = 1;
       card([[-28, -42], [-34, -76], [-14, -60], [0, -82], [14, -60], [34, -76], [28, -42]], YEL, 4); heart(0, -52, .36, RED, 1); face(0, -20, 15, 12, m, dark(c, .78));
-      if (m !== 2) card([[-20, -2], [0, -7], [20, -2], [26, 5], [8, 2], [0, 0], [-8, 2], [-26, 5]], '#5A1D2C', 1);
+      if (m !== 2 && !bare) card([[-20, -2], [0, -7], [20, -2], [26, 5], [8, 2], [0, 0], [-8, 2], [-26, 5]], '#5A1D2C', 1);
     }
   };
+  // The same grumps with no face, named with _ at the end, for when `out.face` draws a moving one on top
+  const blank = (name, fn) => { if (only) draw(name + '_', () => { bare = true; fn(); bare = false; }); };
   const colours = ['#1F9BCB', '#F08A3C', '#6A4BD1', '#39A892', '#EDB021'];
   for (const m of [0, 1, 2]) {
-    colours.forEach((c, i) => draw('grump' + i + m, () => grump(m, c)));
-    for (const k in cast) draw(k + m, () => cast[k](m)); draw('hogUp' + m, () => cast.hog(m, true));
+    colours.forEach((c, i) => { draw('grump' + i + m, () => grump(m, c)); blank('grump' + i + m, () => grump(m, c)); });
+    for (const k in cast) { draw(k + m, () => cast[k](m)); blank(k + m, () => cast[k](m)); } draw('hogUp' + m, () => cast.hog(m, true));
   }
 
   // two very rare ones
   for (const m of [0, 1, 2]) {
-    draw('gold' + m, () => { grump(m, '#FFCB2E'); for (const [x, y, r] of [[-28, 24, 6], [29, 20, 7], [-24, -30, 5], [27, -27, 5]]) flat(star(x, y, r), WHITE); });
-    draw('rainbow' + m, () => {
+    const gold = () => { grump(m, '#FFCB2E'); for (const [x, y, r] of [[-28, 24, 6], [29, 20, 7], [-24, -30, 5], [27, -27, 5]]) flat(star(x, y, r), WHITE); };
+    const rainbow = () => {
       grump(m, '#EE4B5F'); g.save(); trace([[-36, -16], [-24, -38], [0, -44], [24, -38], [36, -16], [42, 18], [34, 38], [-34, 38], [-42, 18]]); g.clip();
       ['#EE4B5F', '#F5923E', '#FFD04A', '#4FB56B', '#36A3D9', '#7C5BD6'].forEach((c, i) => flat([[-50, -46 + i * 14.5], [50, -49 + i * 14.5], [50, -33 + i * 14.5], [-50, -30 + i * 14.5]], c)); g.restore(); face(0, -14, 13, 10, m, '#D97A2E');
-    });
+    };
+    draw('gold' + m, gold); blank('gold' + m, gold); draw('rainbow' + m, rainbow); blank('rainbow' + m, rainbow);
   }
 
   /* ---------- hats. Each is drawn where it sits on a grump, whose head stops at y = -44 and whose eyes are at y = -14 ---------- */
@@ -113,6 +116,7 @@ window.makeArt = (scale, only) => {
     rainbow() { [[RED, 40], [YEL, 32], ['#3FA9DC', 24]].forEach(([c, r]) => line(Array.from({length: 11}, (_, i) => [Math.cos(Math.PI + i * Math.PI / 10) * r, -36 + Math.sin(Math.PI + i * Math.PI / 10) * r]), 8, c)); for (const q of [-1, 1]) card(round(q * 33, -35, 14, 9, 11), WHITE, 2); }
   };
   for (const k in hats) draw('hat_' + k, hats[k]);
+  draw('mask_hero', () => flat([[-29, -25], [29, -25], [27, -8], [14, -3], [0, -10], [-14, -3], [-27, -8]], RED)); // with room for moving eyes
   draw('back_hero', () => card([[-24, -30], [24, -30], [56, 36], [30, 42], [0, 37], [-30, 42], [-56, 36]], RED, 3));
   draw('back_bee', () => { for (const q of [-1, 1]) card(round(q * 44, -14, 19, 26), '#DDF1FA', 2); });
 
@@ -147,6 +151,49 @@ window.makeArt = (scale, only) => {
   draw('cross', () => { for (const q of [-1, 1]) line([[-22 * q, -11], [22 * q, 11]], 11, '#B3274F'); }); // X marks the pirate's spots
   draw('bush', () => { card(round(0, 0, 66, 60, 11), '#3E9A50', 7); flat(round(-13, -14, 35, 30, 9), '#58B368'); });
   draw('hand', () => { g.translate(-8, -58); g.rotate(-.3); card([[-8, 0], [-6, -7], [4, -8], [9, -2], [11, 34], [36, 40], [46, 54], [42, 92], [4, 96], [-14, 70], [-26, 50], [-18, 44], [-6, 54]], '#FBD0A6', 4); card([[2, 92], [44, 88], [48, 112], [4, 118]], RED, 4); card(box(0, 84, 46, 12, 2), WHITE, 2); });
+  /* ---------- faces that move, for a grump in its own room. Everything is drawn straight onto `ctx`, with 0,0 in the middle of the grump ----------
+     `f` says what the face is doing:
+       eye    open, happy, shut (asleep), squeeze or dizzy     x, y   where it's looking, from -1 to 1
+       lid    how far the eyelids have dropped, from 0 to 1    big    how big the pupils are, 1 is normal
+       brow   1 is worried, -1 is cross                        mouth  smile, soft, flat, wobble, pout, open, chew, lick or blow
+       open   how wide an open mouth is, from 0 to 1           cheeks, drool, stache (the king's), t (a clock, for the parts that wobble) */
+  const FACES = {hog: [2, 12, 9, '#C98A56'], bunny: [-24, 12, 9, '#CDB9E8'], big: [-24, 15, 12, '#7159B8'], cloud: [-8, 14, 10, '#8B94AB'], king: [-20, 15, 12, '#9D2D42'], gold: [-14, 13, 10, '#D9AD27'], rainbow: [-14, 13, 10, '#D97A2E']};
+  colours.forEach((c, i) => FACES['grump' + i] = [-14, 13, 10, dark(c, .85)]);
+  function liveEye(ex, y, r, q, f, lid, ink) {
+    seed = 41 + q;
+    if (f.eye === 'happy') return line([[ex - r * .8, y + 3], [ex, y - r * .6], [ex + r * .8, y + 3]], 4.5, ink);
+    if (f.eye === 'squeeze') return line([[ex + q * r * .7, y - r * .6], [ex - q * r * .6, y], [ex + q * r * .7, y + r * .6]], 4.5, ink);
+    if (f.eye === 'shut' || f.lid > .92) return line([[ex - r * .85, y], [ex - r * .45, y + r * .42], [ex + r * .45, y + r * .42], [ex + r * .85, y]], 4.5, ink);
+    const k = f.eye === 'wide' ? 1.1 : 1, shape = round(ex, y, r * k, r * 1.08 * k, 14); card(shape, WHITE, 0);
+    if (f.eye === 'dizzy') return line(Array.from({length: 17}, (_, i) => { const a = i * .75 + f.t * 9 * q; return [ex + Math.cos(a) * r * i / 21, y + Math.sin(a) * r * i / 21]; }), 2.6);
+    g.save(); trace(shape); g.clip();
+    const b = (f.big || 1) * r * .5, px = ex + f.x * (r - b * .8) * .85, py = y + f.y * (r - b * .8) * .9;
+    flat(round(px, py, b, b * 1.08, 12), INK); if (b > r * .55) { flat(round(px - b * .32, py - b * .38, b * .3, b * .3, 8), WHITE); flat(round(px + b * .35, py + b * .35, b * .15, b * .15, 7), WHITE); }
+    if (f.lid > .04) { const low = y - r * 1.2 + f.lid * r * 2.2, tip = (f.brow || 0) * -r * .22 * q; flat([[ex - r * 1.3, y - r * 1.5], [ex + r * 1.3, y - r * 1.5], [ex + r * 1.3, low - tip], [ex - r * 1.3, low + tip]], lid); line([[ex - r * 1.3, low + tip], [ex + r * 1.3, low - tip]], 2.4, ink); }
+    g.restore();
+  }
+  function liveMouth(y, f, lid) {
+    const o = f.open || 0, w = Math.sin(f.t * 9); seed = 47;
+    if (f.drool) { const n = f.t * .7 % 1, d = 4 + n * 9; flat([[8, y], [11, y + d * .6], [11, y + d], [8, y + d + 3], [5, y + d], [5, y + d * .6]], '#4CC3E8'); }
+    if (f.mouth === 'smile') { const h = 7 + o * 7; flat([[-11, y - 3], [11, y - 3], [6 + o * 2, y + h], [-6 - o * 2, y + h]], INK); flat([[-5, y + h - 4], [5, y + h - 4], [4, y + h], [-4, y + h]], PINK); }
+    else if (f.mouth === 'soft') line([[-8, y - 1], [-4, y + 3], [4, y + 3], [8, y - 1]], 4);
+    else if (f.mouth === 'flat') line([[-7, y + 1], [7, y]], 4);
+    else if (f.mouth === 'wobble') line([-9, -4.5, 0, 4.5, 9].map((x, i) => [x, y + 1 + (i % 2 ? -1 : 1) * (1.6 + w * .7)]), 4);
+    else if (f.mouth === 'pout') line([[-8, y + 5], [-4, y], [4, y], [8, y + 5]], 4.5);
+    else if (f.mouth === 'open') { const a = 6 + o * 6, b = 3 + o * 9; flat(round(0, y + 1 + o * 4, a, b, 14), INK); if (o > .25) flat(round(0, y + 1 + o * 4 + b * .5, a * .6, b * .36, 10), PINK); }
+    else if (f.mouth === 'chew') { const x = Math.sin(f.t * 15) * 3; for (const q of [-1, 1]) flat(round(q * 13, y - 2 + (q * x > 0 ? -1 : 1), 8, 7, 12), '#FF8FAE'); line([[x - 6, y + 1], [x, y + 3 - Math.abs(x) * .7], [x + 6, y + 1]], 4); }
+    else if (f.mouth === 'lick') { const x = 4 + Math.sin(f.t * 5) * 6; flat(round(x, y + 5, 5, 6, 11), PINK); line([[-9, y - 1], [-4, y + 2], [4, y + 2], [9, y - 1]], 4); }
+    else if (f.mouth === 'blow') flat(round(0, y + 2, 3.5 + Math.sin(f.t * 2.2) * 1.2, 3.8 + Math.sin(f.t * 2.2) * 1.4, 10), INK);
+  }
+  out.face = (ctx, img, f, k, ink = INK) => {
+    const [y, gap, r, lid] = FACES[img], was = [g, scale], stache = img === 'king' && f.stache, my = y + r + (stache ? 19 : 10); g = ctx; // room for the king's moustache
+    scale = k; g.save();
+    if (f.cheeks) cheeks(0, y + r + 3, gap + r + 3);
+    for (const q of [-1, 1]) { liveEye(q * gap, y, r, q, f, lid, ink); if (f.brow && f.eye !== 'happy' && !(f.lid > .3)) line([[q * (gap - r * .6), y - r * 1.25 - f.brow * 2.5], [q * (gap + r * .8), y - r * 1.25 + f.brow * 2.5]], 3.6, ink); }
+    liveMouth(my, f, lid);
+    if (stache) card([[-20, -2], [0, -7], [20, -2], [26, 5], [8, 2], [0, 0], [-8, 2], [-26, 5]], '#5A1D2C', 1);
+    g.restore(); [g, scale] = was;
+  };
   out.colours = colours; out.SIZE = SIZE;
   return out;
 };

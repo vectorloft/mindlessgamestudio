@@ -206,7 +206,7 @@ const lit=(g,p,col,t=5)=>{g.save();g.shadowColor='rgba(11,31,46,.38)';g.shadowBl
 function spr(k,x,y,s,rot=0,sx=1,sy=1){const z=IM.SIZE*s;cx.save();cx.translate(x,y);cx.rotate(rot);cx.scale(sx,sy);cx.drawImage(IM[k],-z/2,-z/2,z,z);cx.restore()}
 
 // the same, but wearing something. `kind` is who's wearing it
-function dress(g,k,hat,kind,z,slip=0){const h=hat?(FACE.includes(hat)?EYES:TOP)[kind]||0:0,y=-z/2,put=n=>IM[n]&&g.drawImage(IM[n],-z/2,y+(h+slip)*z/IM.SIZE,z,z);if(hat)put('back_'+hat);g.drawImage(IM[k],-z/2,y,z,z);if(hat)put('hat_'+hat)}
+function dress(g,k,hat,kind,z,slip=0,live){const h=hat?(FACE.includes(hat)?EYES:TOP)[kind]||0:0,y=-z/2,put=n=>IM[n]&&g.drawImage(IM[n],-z/2,y+(h+slip)*z/IM.SIZE,z,z);if(hat)put('back_'+hat);g.drawImage(IM[k],-z/2,y,z,z);if(live){if(hat==='hero')put('mask_hero');live()}if(hat&&!(live&&hat==='hero'))put('hat_'+hat)} // `live` draws a moving face, which goes under a hat but over the hero's mask
 function sprHat(k,hat,kind,x,y,s,rot=0,sx=1,sy=1,slip=0){cx.save();cx.translate(x,y);cx.rotate(rot);cx.scale(sx,sy);dress(cx,k,hat,kind,IM.SIZE*s,slip);cx.restore()}
 
 /* ---------- sound: everything is made on the fly, no files ---------- */
@@ -649,8 +649,8 @@ const petSpot=()=>({x:W/2,y:H*.5,k:Math.min(2.6,H/310)*(/big|king|cloud/.test(pe
 const friends=()=>EVERYBODY.filter(id=>prog.found[id]);
 function visit(id){
   if(!prog.found[id])return;const rare=!!RARES[id],[name,img]=FRIENDS[id]||RARES[id];chosen=id;mode='pet';
-  pet={id,img,name,rare,t:0,hug:0,pop:1,since:0,mood:1,n:0,rub:0,giggle:0,move:null,k:0,ox:0,act:null,col:ROOMS[EVERYBODY.indexOf(id)%ROOMS.length]};reset();show('pet');
-  const own1=[img+0,img+1,img+2,'heart','hat_'+id,'back_'+id,'dish',...(id==='hog'?['hogUp2']:[]),...(prog.wear[id]?['hat_'+prog.wear[id],'back_'+prog.wear[id]]:[])];pet.art=makeArt(Math.min(6,2.2*S*DPR),own1); // drawn again bigger, so it stays crisp
+  pet={id,img,name,rare,t:0,hug:0,pop:1,since:0,mood:1,n:0,rub:0,giggle:0,move:null,k:0,ox:0,act:null,look:{x:0,y:0},blink:2,lift:0,col:ROOMS[EVERYBODY.indexOf(id)%ROOMS.length]};reset();show('pet');
+  const own1=[img+'1_',img+'2_',img+2,'mask_hero','heart','hat_'+id,'back_'+id,'dish',...(id==='hog'?['hogUp2']:[]),...(prog.wear[id]?['hat_'+prog.wear[id],'back_'+prog.wear[id]]:[])];pet.art=makeArt(Math.min(6,2.2*S*DPR),own1); // drawn again bigger, so it stays crisp
   const el=$('pet'),kids=[],title=document.createElement('h2'),all=friends(),i=all.indexOf(id),won=RARE.filter(r=>prog.found[r]);title.className='sr';title.textContent=name.toLowerCase()+'’s room';kids.push(title);
   const row=document.createElement('div');row.className='tiles';row.id='care';row.style.cssText='gap:2px;top:'+(H-142)+'px';kids.push(row);
   const low=document.createElement('div');low.className='tiles';low.style.top=H-62+'px';low.append(btn('petback','BACK TO THE BOOK',.21,INK,'#E9E3F5',()=>book(id)));kids.push(low);
@@ -664,18 +664,18 @@ function paintCare(){ // a card for each thing to do, with a bar that empties un
   $('care').replaceChildren(card('hug','HUG','heart',null,()=>{stopCare();petHug()},.2),...Object.keys(CARE).map(k=>card(k,CARE[k][0],CARE[k][1],level01(id,k),()=>care(k))),...(hats?[card('hat','HAT','hat_party',null,changeHat,.42)]:[]));
   const b=had&&$(had);if(b)b.focus({preventScroll:true});
 }
-function changeHat(){const id=pet.id,w=['',...RARE.filter(r=>prog.found[r])],now=w.indexOf(prog.wear[id]||''),was=pet;prog.wear[id]=w[(now+1)%w.length];save();visit(id);Object.assign(pet,{mood:was.mood,n:was.n});SND.on();const b=$('c_hat');if(b)b.focus({preventScroll:true})}
+function changeHat(){const id=pet.id,w=['',...RARE.filter(r=>prog.found[r])],now=w.indexOf(prog.wear[id]||''),was=pet;prog.wear[id]=w[(now+1)%w.length];save();visit(id);Object.assign(pet,{mood:was.mood,n:was.n,t:1});feel('hat',1.6);SND.on();const b=$('c_hat');if(b)b.focus({preventScroll:true})}
 const feet=()=>{const P=petSpot();return P.y+45*P.k};
 function stopCare(){pet.act=null;pet.item=null;pet.ball=null;pet.mud=null;finger=null}
 function care(k){
-  const p=pet,P=petSpot();if(p.act===k&&k!=='nap')return;stopCare();if(k==='nap'&&p.napping){p.napping=false;return}p.napping=false;p.act=k;p.at=0;p.move=null;p.next=false;p.n=Math.max(1,p.n);p.wished=wish(p.id)===k;
+  const p=pet,P=petSpot();if(p.act===k&&k!=='nap')return;stopCare();if(k==='nap'&&p.napping){p.napping=false;return}p.napping=false;p.act=k;p.at=0;p.feel=null;p.move=null;p.next=false;p.n=Math.max(1,p.n);p.wished=wish(p.id)===k;
   if(k==='feed'){p.treat=((p.treat??Math.random()*4|0)+1)%4;p.item={img:TREATS[p.treat],x:W-62,y:feet()-6,bites:0,wait:0}}
   if(k==='play')p.ball={x:W/2+50,y:H*.22,vx:-40,vy:-60,n:0,a:0,yours:false};
   if(k==='wash')p.mud=[[-24,-22],[22,-30],[-20,16],[24,12],[2,30],[2,-4]].map(([x,y])=>({x:x+rnd(-4,4),y:y+rnd(-4,4),left:1}));
   if(k==='nap'){p.napping=true;SND.drip()}
 }
 function caredFor(k,how=1){ // topped up, and a little more love for it
-  const p=pet,n=needs(p.id),full=CARE[k][2]*36e5,now=level01(p.id,k);n[k]=Date.now()-(1-Math.max(now,how))*full;p.mood=2;p.since=0;p.pop=1;stopCare();p.napping=false;adore(how<.5?1:p.wished?4:2);paintCare();if(p.wished&&how>=.5)popUp({s:pick(['JUST WHAT IT WANTED!','THANK YOU!','SO HAPPY!']),x:W/2,y:petSpot().y-78*petSpot().k,t:0,m:1,col:YEL});if(how>=.5)p.next=true}
+  const p=pet,n=needs(p.id),full=CARE[k][2]*36e5,now=level01(p.id,k);n[k]=Date.now()-(1-Math.max(now,how))*full;p.mood=2;p.since=0;p.pop=1;stopCare();p.napping=false;feel(how<.5?'aw':{feed:'yum',play:'joy',wash:'fresh',nap:'morning'}[k],1.5);adore(how<.5?1:p.wished?4:2);paintCare();if(p.wished&&how>=.5)popUp({s:pick(['JUST WHAT IT WANTED!','THANK YOU!','SO HAPPY!']),x:W/2,y:petSpot().y-78*petSpot().k,t:0,m:1,col:YEL});if(how>=.5)p.next=true}
 function adore(n){const p=pet,P=petSpot(),hearts=()=>PETHEARTS.filter(q=>(prog.pets[p.id]||0)>=q).length,was=hearts();prog.pets[p.id]=(prog.pets[p.id]||0)+n;save();SND.happy(1+Math.random()*4|0);buzz(0);love(P.x,P.y-50*P.k,4+n);if(hearts()>was){p.beat=1;SND.sun();scraps(P.x,P.y-40*P.k,[YEL,PINK,WHITE,PURPLE],20,260)}}
 function moveCare(dt){
   const p=pet,P=petSpot();p.at=(p.at||0)+dt;let goal=0;
@@ -688,7 +688,7 @@ function moveCare(dt){
     if(b.y>feet()-18){const n=b.n,best=n>(prog.ball||0);if(best)prog.ball=n;SND.land();const w=p.wished;caredFor('play',n>=3?1:.3);popUp({s:n+(n===1?' BOUNCE':' BOUNCES')+(best&&n>2?'! NEW BEST!':n<3?'. TAP THE BALL!':'!'),x:W/2,y:H*.27,t:0,m:1,col:WHITE})}}
   if(p.act==='wash'&&p.mud){if(Math.random()<dt*9)p.foam=[...(p.foam||[]),{x:rnd(-38,38),y:rnd(-34,36),r:rnd(5,11),t:0}].slice(-16);if(p.mud.every(m=>m.left<=0)){popUp({s:'SQUEAKY CLEAN!',x:W/2,y:P.y-70*P.k,t:0,m:1,col:WHITE});scraps(P.x,P.y,['#BFEAFF',WHITE,'#8FD3F0'],26,300);caredFor('wash')}}
   if(p.foam){for(const f of p.foam)f.t+=dt;p.foam=p.foam.filter(f=>f.t<2);if(!p.foam.length)p.foam=null}
-  if(p.act==='nap'){if((p.z=(p.z||0)-dt)<=0){p.z=1.1;popUp({s:'ZZZ',x:P.x+rnd(50,90),y:P.y-58*P.k,t:0,m:rnd(0,3),col:WHITE})}if(p.at>5.5){popUp({s:'GOOD MORNING!',x:W/2,y:P.y-72*P.k,t:0,m:1,col:YEL});caredFor('nap')}else if(!p.napping){p.act=null;p.mood=1;p.pop=1}}
+  if(p.act==='nap'){if((p.z=(p.z||0)-dt)<=0){p.z=1.1;popUp({s:'ZZZ',x:P.x+rnd(50,90),y:P.y-58*P.k,t:0,m:rnd(0,3),col:WHITE})}if(p.at>5.5){popUp({s:'GOOD MORNING!',x:W/2,y:P.y-72*P.k,t:0,m:1,col:YEL});caredFor('nap')}else if(!p.napping){p.act=null;p.mood=1;p.pop=1;feel('woken',2.4)}}
   p.dark=clamp((p.dark||0)+(p.act==='nap'?dt:-dt)*2.5,0,1);p.ox+=(goal-p.ox)*Math.min(1,dt*7);
 }
 function petDown(x,y){const p=pet;if(p.ball&&Math.hypot(x-p.ball.x,y-p.ball.y)<62){const b=p.ball;b.vy=-rnd(560,620);b.vx=clamp((W/2-b.x)*1.1+(b.x-x)*2,-190,190);b.n++;b.yours=false;finger.used=true;SND.stick(b.n);popUp({s:String(b.n),x:b.x,y:b.y-40,t:0,m:1,col:YEL});return}
@@ -697,7 +697,7 @@ function scrub(x,y,much){const P=petSpot();for(const m of pet.mud||[])if(m.left>
 function petUp(f){const p=pet;if(f.grab&&p.item&&!p.item.eat){p.item.held=false;if(f.far<14)p.item.fly=true;return}if(f.used||f.far>=14)return;
   if(p.act==='nap'){p.napping=false;return}if(p.act==='feed'&&p.item){p.item.fly=true;return}if(!p.act&&onPet(f.x,f.y))petHug()}
 function petHug(){
-  if(mode!=='pet'||pet.act||pet.move&&pet.k<.8)return;const p=pet;p.hug=p.hug>0?.7:1;p.mood=2;p.since=0;p.n++;SND.hug(Math.min(4,p.n));adore(1);if(p.n%3===0)p.next=true; // every third hug, it shows off
+  if(mode!=='pet'||pet.act||pet.move&&pet.k<.8)return;const p=pet;p.hug=p.hug>0?.7:1;p.feel=null;p.mood=2;p.since=0;p.n++;SND.hug(Math.min(4,p.n));adore(1);if(p.n%3===0)p.next=true; // every third hug, it shows off
 }
 function showOff(){
   const p=pet,P=petSpot(),m=TRICKOF[p.id];p.move=m;p.k=0;p.did=false;p.next=false;
@@ -708,18 +708,52 @@ function showOff(){
 function movePet(dt){
   const p=pet,P=petSpot();p.t+=dt;p.since+=dt;p.hug=Math.max(0,p.hug-dt/.9);p.pop=Math.max(0,p.pop-dt*4);p.giggle=Math.max(0,p.giggle-dt);p.beat=Math.max(0,(p.beat||0)-dt);
   moveCare(dt);if(p.next&&p.hug<=0&&!p.act)showOff();
-  if(p.move){p.k+=dt/MOVES[p.move][0];if(p.move==='boom'&&p.k>.6&&!p.did){p.did=true;kick=calm.matches?0:.6;SND.land();buzz(1)}if(p.move==='poof'&&p.k>.6&&!p.did){p.did=true;SND.sun();for(let i=0;i<16;i++)puff(P.x+rnd(-60,60),P.y+rnd(-70,60))}if(p.k>=1){p.move=null;p.pop=1}}
+  if(p.move){p.k+=dt/MOVES[p.move][0];if(p.move==='boom'&&p.k>.6&&!p.did){p.did=true;kick=calm.matches?0:.6;SND.land();buzz(1)}if(p.move==='poof'&&p.k>.6&&!p.did){p.did=true;SND.sun();for(let i=0;i<16;i++)puff(P.x+rnd(-60,60),P.y+rnd(-70,60))}if(p.k>=1){if(p.move==='spin')feel('dizzy',1.3);p.move=null;p.pop=1}}
+  moveFace(dt);
   if(p.since>12&&p.mood===2&&!p.move&&!p.act){p.mood=1;p.pop=1} // it would like another
 }
 function rubPet(d){const p=pet,P=petSpot();if(p.act)return;p.rub+=d;if(p.rub>170&&!p.move){p.rub=0;p.giggle=.7;p.mood=2;p.since=0;love(P.x,P.y-30,3);SND.stick(6+Math.random()*7|0);popUp({s:pick(['HEE HEE!','HA HA!','TICKLES!','TEE HEE!']),x:P.x+rnd(-60,60),y:P.y-62*P.k,t:0,m:1,col:WHITE})}}
+/* What its face is doing. Every grump in its room has the same feelings, and `face` in art.js draws them */
+const feel=(k,t)=>{pet.feel={k,t}}; // a look that lasts a moment after something happens
+const FEELS={
+  yum:{eye:'happy',mouth:'lick',cheeks:1},joy:{eye:'happy',mouth:'smile',open:1,cheeks:1},fresh:{eye:'happy',mouth:'smile',open:.4,cheeks:1},morning:{lid:.45,mouth:'smile',cheeks:1},
+  aw:{brow:1,big:1.25,y:.6,mouth:'pout'},woken:{lid:.55,brow:-1,mouth:'pout'},dizzy:{eye:'dizzy',mouth:'wobble'},hat:{y:-1,x:0,mouth:'smile',cheeks:1}
+};
+const WANTS={feed:{brow:1,big:1.3,mouth:'wobble',drool:1},play:{lid:.42,mouth:'flat'},wash:{brow:1,mouth:'wobble',y:.8},nap:{lid:.6,mouth:'flat'},hug:{brow:1,big:1.45,y:-.35,mouth:'soft'}}; // while it's asking for something
+const TRICKFACE={sleep:{eye:'shut',mouth:'blow'},peek:{y:-.3,mouth:'smile'},boom:{eye:'squeeze',mouth:'smile',open:.6},spin:{eye:'wide',mouth:'open',open:.8},sink:{eye:'squeeze',mouth:'chew'}};
+function faceNow(){
+  const p=pet,P=petSpot(),near=(o,d)=>clamp(1-(Math.hypot(o.x-P.x-p.ox,o.y-P.y)-d)/150,0,1);let f;
+  if(p.giggle>0)f={eye:'squeeze',mouth:'smile',open:.9,cheeks:1};
+  else if(p.hug>0)f={eye:'happy',mouth:'smile',cheeks:1};
+  else if(p.act==='feed'&&p.item){const o=p.item;f=o.eat?{eye:'happy',mouth:'chew'}:near(o,60)>.4?{at:o,eye:'wide',big:1.3,mouth:'open',open:near(o,60)}:{at:o,brow:1,big:1.35,mouth:'lick',drool:1}} // hungry, then its mouth opens as the treat comes closer
+  else if(p.act==='play'&&p.ball){const b=p.ball,low=b.yours&&b.vy>0&&b.y>P.y-70*P.k;f=!b.yours&&b.vy>0&&b.y>P.y-95*P.k?{at:b,eye:'wide',mouth:'soft'}:b.yours&&b.vy<-430?{eye:'squeeze',mouth:'smile',open:.5,cheeks:1}:low?{at:b,eye:'wide',brow:1,mouth:'open',open:.7}:{at:b,mouth:'smile',open:.3}} // it gets ready, heads it, then worries as it falls to you
+  else if(p.act==='wash')f=finger&&Math.hypot(finger.x-P.x,finger.y-P.y+18*P.k)<34*P.k?{eye:'squeeze',mouth:'wobble',cheeks:1}:{at:finger||{x:P.x,y:P.y+200},brow:finger?0:1,mouth:finger?'soft':'wobble'}; // eyes shut when there's soap near them
+  else if(p.act==='nap')f=p.at<1.1?{eye:p.at>.25?'shut':'open',lid:.7,mouth:'open',open:arch(Math.min(1,p.at/1.1))}:{eye:'shut',mouth:'blow'}; // a yawn first
+  else if(p.feel)f=FEELS[p.feel.k];
+  else if(p.move)f=TRICKFACE[p.move]||{eye:'wide',mouth:'smile',open:.8,cheeks:1};
+  else if(p.mood===2&&p.since<2.2)f={eye:'happy',mouth:'smile',cheeks:1};
+  else{const w=wish(p.id)||(p.mood===1?'hug':null);f=w?WANTS[w]:{mouth:'smile',cheeks:1};if(w==='nap'){const y=p.t%5;if(y>3.4)f={eye:'shut',mouth:'open',open:arch((y-3.4)/1.6)}}f={...f,idle:1,ask:w}}
+  return f;
+}
+function moveFace(dt){
+  const p=pet,P=petSpot(),f=faceNow();if(p.feel&&!p.act&&!p.hug&&!p.giggle&&(p.feel.t-=dt)<=0)p.feel=null;
+  if((p.blink-=dt)<-.13)p.blink=rnd(1.6,4.2);if((p.wander=(p.wander||0)-dt)<0){p.wander=rnd(.9,2.4);p.gaze=Math.random()<.4?{x:0,y:0}:{x:rnd(-.9,.9),y:rnd(-.4,.4)}} // it looks about while it waits
+  let x=f.x??0,y=f.y??0;if(f.at){const dx=f.at.x-P.x-p.ox,dy=f.at.y-P.y+18*P.k,d=Math.hypot(dx,dy)||1,m=Math.min(1,d/70);x=dx/d*m;y=dy/d*m}else if(f.idle){x=f.ask==='hug'?p.gaze.x*.3:p.gaze.x;y=f.y??p.gaze.y}
+  const k=Math.min(1,dt*(f.at?16:9));p.look.x+=(x-p.look.x)*k;p.look.y+=(y-p.look.y)*k;p.gape=(p.gape||0)+((f.open||0)-(p.gape||0))*Math.min(1,dt*14);
+  p.lift+=((p.act||p.feel&&p.feel.k!=='hat'||f.ask?1:0)-p.lift)*Math.min(1,dt*8); // sunglasses go up on its head, so you can see its eyes
+}
+function drawFace(hat){
+  const p=pet,f={lid:0,...faceNow(),x:p.look.x,y:p.look.y,open:p.gape||0,t:calm.matches?.4:p.t};if(p.blink<0&&!calm.matches&&(!f.eye||f.eye==='open'))f.lid=1;if(p.id==='nightcap'&&f.idle)f.lid=Math.max(f.lid,.45);f.stache=p.mood!==2&&p.act!=='nap';
+  const k=petSpot().k;cx.save();cx.scale(k,k);IM.face(cx,p.img,f,S*DPR*k,hat==='hero'?WHITE:undefined);cx.restore();
+}
 function drawPet(){
   const p=pet,P=petSpot(),still=calm.matches,m=p.move&&!still?MOVES[p.move][1](Math.min(1,p.k)):p.move&&(p.move==='spikes'||p.move==='peek')?MOVES[p.move][1](Math.min(1,p.k)):{},breathe=still?0:Math.sin(p.t*2.2)*.014,sq=squash(p.hug)*.8+Math.sin(p.pop*Math.PI)*.06,gig=p.giggle&&!still?Math.sin(p.t*42)*.045:0;
-  const x=P.x+p.ox+(m.x||0),y=P.y+(m.y||0),foot=45*P.k,hat=p.rare?p.id:prog.wear[p.id],kind=p.rare?'rare':p.id,small=1+Math.min(0,(m.y||0)/420),sleepy=p.id==='nightcap'||p.act==='nap',cloud=p.id==='cloud',low=cloud?30:0;
+  const x=P.x+p.ox+(m.x||0),y=P.y+(m.y||0),foot=45*P.k,hat=p.rare?p.id:prog.wear[p.id],kind=p.rare?'rare':p.id,small=1+Math.min(0,(m.y||0)/420),cloud=p.id==='cloud',low=cloud?30:0;
   if(!m.gone){cx.save();cx.globalAlpha=.2*(1-(m.sink||0));cx.fillStyle='#0B1F2E';cx.beginPath();cx.ellipse(x+5,P.y+foot+low,44*P.k*small,8*P.k*small,0,0,TAU);cx.fill();cx.restore();
     const was=IM;IM=p.art;cx.save();if(m.sink!=null){cx.beginPath();cx.rect(-W,-H,W*3,H+P.y+foot+6);cx.clip()}
     // stretch from the feet, not the middle
     const sx=(1+sq-breathe)*(m.sx??1),sy=(1-sq+breathe)*(m.sy??1);cx.translate(x,y+foot+(m.sink||0)*105*P.k);cx.rotate((m.a||0)+gig+(p.dark||0)*.12);cx.scale(sx,sy);cx.translate(0,-foot);
-    dress(cx,m.img||p.img+(sleepy?2:p.mood),hat,kind,IM.SIZE*P.k,m.slip||0);if(p.hug>0)arms(p.img+2,0,0,P.k,p.hug);IM=was;
+    const live=m.img?null:()=>drawFace(hat);dress(cx,m.img||p.img+(p.act==='nap'?2:p.mood)+'_',hat,kind,IM.SIZE*P.k,(m.slip||0)-(hat==='shades'&&!m.slip?p.lift*21:0),live);if(p.hug>0)arms(p.img+2,0,0,P.k,p.hug);IM=was;
     if(p.mud)for(const m of p.mud)if(m.left>0){cx.globalAlpha=.35+m.left*.65;spr('mud',m.x*P.k,m.y*P.k,P.k*.34);cx.globalAlpha=1}
     if(p.foam)for(const f of p.foam){cx.globalAlpha=Math.min(1,(2-f.t)*2)*.92;cx.fillStyle='#CFEFFB';cx.beginPath();cx.arc(f.x*P.k,f.y*P.k,f.r*P.k*.7*back(f.t/.25),0,TAU);cx.fill();cx.fillStyle=WHITE;cx.beginPath();cx.arc((f.x-f.r*.2)*P.k,(f.y-f.r*.2)*P.k,f.r*P.k*.28,0,TAU);cx.fill();cx.globalAlpha=1}
     cx.restore();IM=p.art;
@@ -902,7 +936,7 @@ function loop(t){ease(t-last);const dt=Math.min(.05,(t-last)/1000||0);last=t;con
 IM=makeArt(2.5);resize();menu();
 addEventListener('resize',resize);$('stage').addEventListener('scroll',e=>{e.target.scrollTop=e.target.scrollLeft=0}); // tapping a button low down can nudge the screen up
 for(const ms of[250,900,2500])setTimeout(resize,ms);addEventListener('pageshow',resize);requestAnimationFrame(loop);
-window.hugGrumps={praise,showToast,TUNE,LEVELS,prog,step,draw,tap,grump,spiky,picker,book,menu,teach,RARES,TRICKS,invite,visit,petHug,care,CARE,wish,MOVES,TRICKOF,pet:()=>pet,hand(x,y){finger=x==null?null:{x,y,id:-1}},begin(l=0){level=l;start()},peek:()=>({mode,level,score,mult,ouches,flowers,hugged,time,wave,grumps,crowd,endT,lesson,H,toast,streak,pile,many:many(),mat,bestPile,news})}; // for testing from the console
+window.hugGrumps={praise,showToast,TUNE,LEVELS,prog,step,draw,tap,grump,spiky,picker,book,menu,teach,RARES,TRICKS,invite,visit,petHug,care,CARE,wish,feel,MOVES,TRICKOF,pet:()=>pet,hand(x,y){finger=x==null?null:{x,y,id:-1}},begin(l=0){level=l;start()},peek:()=>({mode,level,score,mult,ouches,flowers,hugged,time,wave,grumps,crowd,endT,lesson,H,toast,streak,pile,many:many(),mat,bestPile,news})}; // for testing from the console
 }
 </script>
 </body>
