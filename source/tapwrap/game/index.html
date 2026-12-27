@@ -465,7 +465,7 @@ function moveCat(dt){const c=cat,q=TUNE.cat;c.t+=dt;c.pop=Math.max(0,c.pop-dt*4)
     const p=pile.pop();if(p&&!endT){const[x,y]=SLOTS()[p.slot];toy(p.kind,{x,y,dir:-1,paper:p.paper,stun:.5,entered:true});wrapped=Math.max(0,wrapped-1);scraps(x,y,[IM.papers[p.paper][0],WHITE],12,200);announce('THE CAT LET',1.6,'ONE OUT!')}}}
   else c.x+=c.dir*330*dt;
   if(c.x<-80||c.x>W+80)cat=null}
-function tapCat(){const c=cat;shine(c.x,c.y);c.state='box';c.wait=TUNE.cat.sulk;c.pop=1;SND.meow();buzz(2);score=Math.max(0,score+TUNE.points.cat);mult=1;comboT=0;kick=Math.max(kick,.35);scraps(c.x,c.y,[IM.papers[c.paper][0],WHITE],10,170);popUp({s:'MEOW!',x:c.x,y:c.y-64,t:0,m:3,col:WHITE});loseHeart(1,c.x,c.y-22);heat=0;if(hearts<=0){finish(false)}}
+function tapCat(){const c=cat;shine(c.x,c.y);c.state='box';c.wait=TUNE.cat.sulk;c.pop=1;SND.meow();buzz(2);score=Math.max(0,score+TUNE.points.cat);mult=1;comboT=0;kick=Math.max(kick,.35);scraps(c.x,c.y,[IM.papers[c.paper][0],WHITE],10,170);popUp({s:'MEOW!',x:c.x,y:c.y-64,t:0,m:3,col:WHITE});loseHeart(1,c.x+(c.x>W/2?-72:72),c.y+6);heat=0;if(hearts<=0){finish(false)}}
 
 /* ---------- scraps of paper ---------- */
 function scraps(x,y,cols,n,v){if(bits.length>150)return;for(let i=0;i<n;i++){const a=rnd(0,TAU),k=v*rnd(.35,1),r=rnd(3,7);bits.push({x,y,z:rnd(6,26),vx:Math.cos(a)*k,vy:Math.sin(a)*k*.75,vz:rnd(90,300),a:rnd(0,TAU),va:rnd(-9,9),c:pick(cols),t:0,d:rnd(.7,1.3),p:[[-r,-r*rnd(.3,.9)],[r*rnd(.6,1),-r*.5],[r*rnd(.4,1),r*.6],[-r*.7,r*rnd(.3,.8)]]})}}
