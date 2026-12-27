@@ -122,6 +122,8 @@ window.makeArt = scale => {
       eyes(8, 10, 13, 10.5, .5, .35, '#A91C3C', m);
     },
     sub(m) { g.save(); g.translate(-52, 14); subProp(); g.restore(); subBody(m); },
+    alien(m) { for (const d of [-1, 1]) at(d * 13, 38, d, alienFoot); for (const d of [-1, 1]) { g.save(); g.translate(d * 22, 2); g.scale(d, 1); g.rotate(-.5); alienArm(); g.restore(); } alienBody(); for (const d of [-1, 1]) { g.save(); g.translate(d * 11, -40); g.scale(d, 1); g.rotate(.16); alienFeeler(); g.restore(); } g.save(); g.translate(0, -22); alienHead(m); g.restore(); },
+    ufo(m) { g.save(); g.translate(0, -20); ufoGlass(); g.scale(.74, .74); alienHead(m); g.restore(); g.save(); g.translate(0, -20); ufoShine(); g.restore(); ufoHull(); for (let i = -3; i < 4; i++) flat(round(i * 16, 16 - Math.abs(i) * 1.4, 4.5, 4.5, 10), i % 2 ? YEL : '#F0788C'); },
     mama(m) { mamaBody(); g.save(); g.translate(-22, 8); mamaWing(); g.restore(); g.save(); g.translate(12, -6); mamaHead(m); g.restore(); },
     nut(m) {
       card(box(-20, 20, 16, 24), WHITE); card(box(4, 20, 16, 24), WHITE); card(box(-23, 36, 20, 10), INK); card(box(3, 36, 20, 10), INK);
@@ -173,6 +175,25 @@ window.makeArt = scale => {
     card([[-24, -35], [-25, -50], [-13, -63], [7, -68], [26, -62], [37, -48], [35, -35]], '#F59AB5'); for (const [x, y] of [[-13, -49], [3, -57], [20, -52], [4, -43], [28, -42]]) flat(round(x, y, 3.6, 3.6, 9), WHITE);
     card(Array.from({length: 22}, (_, i) => i < 11 ? [-28 + i * 6.8, -40 + (i % 2) * 3] : [-28 + (21 - i) * 6.8, -31 - (i % 2) * 3]), WHITE, 1);
   }
+  /* ---------- the alien and its flying saucer, in pieces ---------- */
+  function alienFoot() { card(round(0, 0, 11, 8, 14), '#4FAE60'); }
+  function alienArm() { card([[-3, -5], [6, -6], [25, -3], [29, 4], [23, 9], [0, 7]], '#6FCE80', 2); card(round(27, 3, 7, 7, 10), '#8BE097', 2); } // hinged at the shoulder
+  function alienFeeler() { card([[-2.5, 2], [2.5, 2], [3, -20], [-1, -20]], '#4FAE60', 1); card(round(1, -24, 7, 7, 12), YEL, 2); }
+  function alienBody() { card(round(0, 13, 26, 29, 18), '#6FCE80'); card(round(0, 20, 15, 16, 16), '#C9F2B8', 0); }
+  function alienHead(m) {
+    card(round(0, 0, 35, 25, 20), '#8BE097', 4);
+    for (const x of [-17, 17, 0]) { card(round(x, x ? -1 : -4, 9, 9.5, 14), WHITE, 0); flat(round(x + 2.5, x ? 0 : -3, 4.3, 4.7, 10), INK); }
+    if (m) card([[-29, -16], [29, -16], [28, -9], [9, -7], [0, -4], [-9, -7], [-28, -9]], '#6FCE80', 1);
+    m ? flat([[-8, 17], [0, 13], [8, 17], [6, 19], [0, 16], [-6, 19]], INK) : flat([[-10, 12], [10, 12], [5, 18], [-5, 18]], INK);
+  }
+  function ufoGlass() { card(round(0, 0, 36, 34, 22), '#8FD3EC', 0); }
+  function ufoShine() { flat([[-27, -8], [-17, -23], [-9, -27], [-19, -7]], 'rgba(255,255,255,.75)'); }
+  function ufoHull() {
+    card([[-24, 30], [24, 30], [17, 40], [-17, 40]], '#4B3F92', 2);
+    card(round(0, 15, 68, 19, 28), '#7B5CE0', 6); flat(round(0, 9, 62, 11.5, 28), '#A189F2'); flat(round(0, 5, 38, 6, 24), '#5A3DBB');
+  }
+  for (const [n, fn] of Object.entries({alienFoot, alienArm, alienFeeler, alienBody, ufoGlass, ufoShine, ufoHull})) draw(n, fn);
+  for (const m of [false, true]) draw('alienHead' + (m ? 'Mad' : ''), () => alienHead(m));
   draw('subProp', subProp); draw('mamaBody', mamaBody); draw('mamaWing', mamaWing);
   for (const m of [false, true]) { draw('subBody' + (m ? 'Mad' : ''), () => subBody(m)); draw('mamaHead' + (m ? 'Mad' : ''), () => mamaHead(m)); }
   function penguinSlide(m) { // flat on its belly, heading right, chin up
@@ -263,7 +284,7 @@ window.makeArt = scale => {
   /* ---------- the title: a present with something in it ---------- */
   draw('lid', () => { pattern([[-88, -8], [87, -11], [88, 14], [-87, 16]], papers[0]); card(box(-9, -10, 18, 25, 1), YEL, 0); bow(0, -21, 1.35, YEL); });
   // where each face is, for the eyes that shine in the dark: x, y, gap, size
-  out.faces = {duck: [20, -30, 9, 8.5], robot: [0, -36, 12, 9.5], teddy: [0, -34, 12, 8.5], car: [24, 3, 11, 9], dino: [4, -53, 10, 9.5], engine: [20, 1, 11, 9], wagon: [0, 5, 12, 9], jack: [0, -48, 11, 8.5], nut: [0, -42, 11, 8.5], mouse: [25, 7, 9.5, 8], sleigh: [8, 10, 13, 10.5], sub: [21, 6, 13, 10], mama: [21, -29, 10.5, 9.5], cat: [29, -33, 12, 10], taped: [3, -1, 13, 9]};
+  out.faces = {alien: [0, -24, 17, 9], ufo: [0, -22, 13, 8], duck: [20, -30, 9, 8.5], robot: [0, -36, 12, 9.5], teddy: [0, -34, 12, 8.5], car: [24, 3, 11, 9], dino: [4, -53, 10, 9.5], engine: [20, 1, 11, 9], wagon: [0, 5, 12, 9], jack: [0, -48, 11, 8.5], nut: [0, -42, 11, 8.5], mouse: [25, 7, 9.5, 8], sleigh: [8, 10, 13, 10.5], sub: [21, 6, 13, 10], mama: [21, -29, 10.5, 9.5], cat: [29, -33, 12, 10], taped: [3, -1, 13, 9]};
   out.papers = papers; out.SIZE = SIZE;
   return out;
 };

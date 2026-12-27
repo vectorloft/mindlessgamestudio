@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Tap Wrap</title>
-<meta name="claude:search" content="Tap Wrap is a Christmas arcade game made of cut paper. Runaway toys dash for the pet door, and players tap each one three times to add paper, tape and a bow before it escapes. It has thirty levels in a living room, a kitchen where toys team up in towers and trains, a bedroom with the lights out, a frozen pond where toys slide and snowballs have to be wiped off the screen, a toy workshop where conveyor belts carry the toys along and switch direction, and a bathtub where toys float in bubbles that have to be popped first, plus a cat that should not be wrapped, Nutcracker, snowman, runaway sleigh and Mama Duck bosses, stars, hearts and combos. It opens with a short Mindless Game Studio loading screen. Similar to a tap-to-catch or whack-a-mole game.">
+<meta name="claude:search" content="Tap Wrap is a Christmas arcade game made of cut paper. Runaway toys dash for the pet door, and players tap each one three times to add paper, tape and a bow before it escapes. It has thirty-five levels in a living room, a kitchen where toys team up in towers and trains, a bedroom with the lights out, a frozen pond where toys slide and snowballs have to be wiped off the screen, a toy workshop where conveyor belts carry the toys along and switch direction, a bathtub where toys float in bubbles that have to be popped first, and a space station where toys drift and bounce with no gravity, aliens trade places and shooting stars freeze everybody, plus a cat that should not be wrapped, Nutcracker, snowman, runaway sleigh, Mama Duck and flying saucer bosses, stars, hearts and combos. It opens with a short Mindless Game Studio loading screen. Similar to a tap-to-catch or whack-a-mole game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -137,7 +137,7 @@ const intro=(()=>{
   <p class="sr" id="say" role="status"></p>
 </main>
 <script src="letters.js?v=e2b28de8"></script>
-<script src="art.js?v=b0adccf9"></script>
+<script src="art.js?v=e1004922"></script>
 <script>
 {
 'use strict';
@@ -171,6 +171,11 @@ const TUNE={
   belts:{half:44,ease:3,paces:[.4,1,1.9],keep:[2.6,4.6],warn:1.1,rush:2.1,rushFor:2.6,rushEvery:8.5}, // Workshop: half a belt's height, how quickly it changes speed, how fast slow, middling and fast belts go, how long a belt keeps its speed, seconds of warning before it turns, and the speed-ups
   bubble:{r:50,speed:42,catchR:46,every:[1.3,2.2],most:4,rise:52}, // Bath Time: a bubble round a toy, how fast it floats, and the loose ones that swallow toys
   whirl:{every:[3.2,4.6],lasts:3.4,push:120,pull:14},         // the whirlpool: seconds between, how long it spins, and how hard
+  // Space Station: nobody has any weight, so toys drift in straight lines and bounce off the sides. home and bounce: how much they turn towards the door on the way and at each bounce. speed: points a second
+  space:{home:.2,bounce:.34,speed:{duck:74,duckling:84,robot:92,teddy:78,car:142,dino:58,penguin:100,alien:82,engine:82}},
+  swap:.5,                                                    // seconds an alien takes to trade places
+  star:{every:[6.5,9],speed:165,tapR:50,freeze:2.3},          // shooting stars: seconds between, how fast, finger room, and how long a tap freezes everybody
+  beam:{for:2.9,hits:3},                                      // the flying saucer: seconds to lift a gift, and how many taps make it let go
   tricks:{wait:.16,mouse:{for:1.25,r:62},penguin:{for:.6,speed:430,lean:1.3},jack:{for:.7},robot:{for:.42,speed:520,lean:.22},teddy:{for:2.3,speed:150},car:{for:1.5,r:50,turns:2.2}},
   // taps: how many to wrap it. speed: in points a second; the screen is 390 wide
   toys:{
@@ -190,7 +195,9 @@ const TUNE={
     mouse:{name:'MOUSE',taps:3,speed:205,wind:.75,run:1.15}, // winds up its key, then scurries until it runs down. Trick: a figure eight
     sleigh:{name:'SLEIGH',taps:24,boss:true,stun:.08,speed:128,size:1.5,wriggle:2.8,rise:66,drops:4.6,points:1000},
     sub:{name:'SUBMARINE',taps:3,speed:46,up:1.65,zoom:275,turn:5.2,rise:.55}, // dives, and zooms about as a shadow that can't be tapped, then bubbles up. Trick: dives again
-    mama:{name:'MAMA DUCK',taps:24,boss:true,stun:.1,speed:27,size:1.6,wriggle:2.8,stomp:5.2,roarR:150,points:1000} // the last boss: calls in her ducklings // the third boss: back and forth, a little higher each time, and toys fall off
+    mama:{name:'MAMA DUCK',taps:24,boss:true,stun:.1,speed:27,size:1.6,wriggle:2.8,stomp:5.2,roarR:150,points:1000}, // the fourth boss: calls in her ducklings. The sleigh is the third: back and forth, a little higher each time, and toys fall off
+    alien:{name:'ALIEN',taps:3,speed:46},                   // Trick: trades places with somebody
+    ufo:{name:'FLYING SAUCER',taps:24,boss:true,stun:.1,speed:25,size:1.6,wriggle:2.8,stomp:4.2,roarR:150,points:1000} // the last boss: beams gifts back up out of the pile
   },
   cat:{speed:62,sulk:1.25,tapR:30}
 };
@@ -234,7 +241,13 @@ const LEVELS=[
   {speed:1.15,meet:'SNEAKY SUBS',who:'sub',ducklings:1,bubbles:.35,waves:[{sub:1,wait:11},{sub:2,wait:12},{sub:2,duck:1,cat:1,wait:13},{sub:2,robot:2,wait:14},{sub:3,mouse:2,wait:20}]},
   {speed:1.2,meet:'WHIRLPOOL',who:'whirl',ducklings:1,bubbles:.4,whirl:true,waves:[{duck:2,robot:1,wait:12},{sub:2,car:1,wait:13},{penguin:2,duck:1,cat:1,wait:13},{towers:[['robot','duck']],sub:2,wait:15},{mouse:2,sub:2,robot:1,wait:20}]},
   {speed:1.25,meet:'BUBBLE TROUBLE',who:['robot','bubble'],ducklings:1,froth:true,waves:[{robot:2,duck:1,wait:12},{sub:2,mouse:1,wait:13},{towers:[['car','duck']],penguin:2,cat:1,wait:14},{train:2,sub:1,wait:15},{mouse:2,robot:2,sub:1,wait:21}]},
-  {speed:1,meet:'MAMA DUCK',who:'mama',ducklings:1,bubbles:.4,waves:[{sub:2,duck:1,wait:12},{towers:[['robot','duck']],car:1,cat:1,wait:13},{mama:1,wait:9},{robot:1,sub:1,wait:12},{penguin:1,wait:12},{sub:1,mouse:1,wait:30}]}
+  {speed:1,meet:'MAMA DUCK',who:'mama',ducklings:1,bubbles:.4,waves:[{sub:2,duck:1,wait:12},{towers:[['robot','duck']],car:1,cat:1,wait:13},{mama:1,wait:9},{robot:1,sub:1,wait:12},{penguin:1,wait:12},{sub:1,mouse:1,wait:30}]},
+  // the space station: everybody floats. swaps: how many times an alien trades places. stars: shooting stars that freeze everybody
+  {speed:1.05,meet:'NO GRAVITY',who:'moon',ducklings:1,waves:[{duck:2,wait:12},{robot:2,duck:1,wait:12},{car:2,teddy:1,wait:12},{penguin:2,robot:1,cat:1,wait:13},{car:2,robot:2,duck:1,wait:18}]},
+  {speed:1.05,meet:'ALIENS',who:'alien',ducklings:1,swaps:1,waves:[{alien:1,duck:1,wait:11},{alien:2,robot:1,wait:12},{alien:2,duck:1,cat:1,wait:13},{alien:1,car:2,teddy:1,wait:13},{alien:3,robot:2,wait:19}]},
+  {speed:1.15,meet:'SHOOTING STARS',who:'star',ducklings:2,swaps:1,stars:true,waves:[{duck:2,robot:1,wait:12},{car:2,alien:1,wait:12},{dino:1,penguin:2,cat:1,wait:14},{alien:2,robot:2,wait:13},{car:3,alien:1,duck:1,wait:20}]},
+  {speed:1.15,meet:'SPACE TRAIN',who:['engine','alien'],ducklings:2,swaps:2,stars:true,waves:[{train:2,duck:1,wait:13},{alien:2,car:1,wait:13},{towers:[['robot','duck']],alien:2,cat:1,wait:15},{train:3,alien:1,wait:15},{alien:3,car:2,dino:1,wait:22}]},
+  {speed:1.05,meet:'THE FLYING SAUCER',who:'ufo',ducklings:1,swaps:1,stars:true,waves:[{robot:2,duck:2,wait:12},{towers:[['robot','duck']],alien:1,car:1,cat:1,wait:13},{ufo:1,wait:9},{alien:1,duck:1,wait:12},{penguin:1,wait:12},{alien:1,car:1,wait:30}]}
 ];
 
 /* ---------- rooms: five levels each ----------
@@ -245,7 +258,8 @@ const ROOMS=[
   {name:'BEDROOM',floor:'#7A5596',line:'#674583',wall:'#CDBFF3',rug:['#FFF3DF','#1B7C93','#FFF3DF','#2A97AD'],lump:['#5FC3D4','#0F5364','#A5E3EC'],tiles:[INK,ORANGE,'#4A3A8C','#2C8C86','#8C1F3B'],lock:'BEAT LEVEL 10'},
   {name:'SNOW DAY',go:'GO OUTSIDE!',ice:true,floor:'#D9E9F4',line:'#C6DCEB',wall:'#8CC3E8',rug:['#FFFFFF','#A6DBF2','#FFFFFF','#A6DBF2'],lump:['#FFFFFF','#AFC9DC','#FFFFFF'],tiles:[BLUE,INK,'#2C8C86',PURPLE,RED],lock:'BEAT LEVEL 15'},
   {name:'WORKSHOP',belts:true,floor:'#B9793F',line:'#A0642F',wall:'#F3C98B',rug:['#FFF3DF','#C08A4E','#FFF3DF','#C08A4E'],lump:['#D9A566','#A8743A','#EBC38D'],tiles:['#62549A','#2C8C86',ORANGE,BLUE,INK],lock:'BEAT LEVEL 20'},
-  {name:'BATH TIME',go:'TO THE BATH!',bath:true,floor:'#BFE7E4',check:'#A9DBD8',wall:'#F9D0DC',rug:['#FFFFFF','#D9EEF7','#FFFFFF','#D9EEF7'],lump:['#FFFFFF','#A9C8DA','#FFFFFF'],tiles:[BLUE,'#2C8C86',INK,PURPLE,'#C2447A'],lock:'BEAT LEVEL 25'}
+  {name:'BATH TIME',go:'TO THE BATH!',bath:true,floor:'#BFE7E4',check:'#A9DBD8',wall:'#F9D0DC',rug:['#FFFFFF','#D9EEF7','#FFFFFF','#D9EEF7'],lump:['#FFFFFF','#A9C8DA','#FFFFFF'],tiles:[BLUE,'#2C8C86',INK,PURPLE,'#C2447A'],lock:'BEAT LEVEL 25'},
+  {name:'SPACE STATION',go:'BLAST OFF!',space:true,floor:'#231F57',wall:'#A9B4E8',rug:['#CFCBE8','#A7A1CC','#CFCBE8','#A7A1CC'],lump:['#CFCBE8','#8F89B8','#FFFFFF'],tiles:['#35307A',PURPLE,BLUE,'#C2447A','#2C8C86'],lock:'BEAT LEVEL 30'}
 ];
 const room=()=>ROOMS[level/5|0];
 
@@ -345,6 +359,10 @@ const SND={
   whoosh(){rustle(520,.3,.35,0,2);tone(190,300,.22,.07,'sine')},
   splash(){rustle(1200,.2,.6);rustle(2800,.16,.35,.04);tone(300,140,.12,.12,'sine')},
   drain(){for(let i=0;i<7;i++){tone(200+i*22,320+i*22,.13,.1,'sine',i*.13);rustle(500,.12,.2,i*.13)}},
+  bounce(){tone(300,190,.07,.09,'sine')},
+  swap(){tone(300,1500,.16,.13,'sine');tone(1500,340,.2,.12,'sine',.16);rustle(3600,.14,.25,.1)},
+  wish(){[1047,1319,1568,2093].forEach((f,i)=>tone(f,f,.2,.11,'triangle',i*.06))},
+  beam(){for(let i=0;i<8;i++)tone(170+i*16,230+i*16,.15,.12,'sine',i*.15)},
   tap(){rustle(1800,.05,.35)}
 };
 function buzz(k){try{const h=window.capacitorHaptics;if(h&&window.Capacitor&&Capacitor.isNativePlatform())h.Haptics.impact({style:k>1?'HEAVY':k?'MEDIUM':'LIGHT'});else if(navigator.vibrate)navigator.vibrate(k>1?40:k?18:8)}catch(e){}}
@@ -369,7 +387,7 @@ const back=t=>{t=Math.min(1,t);return 1+2.7*Math.pow(t-1,3)+1.7*Math.pow(t-1,2)}
 function reset(){
   lights=[];dark=0;
   toys=[];cat=null;pile=[];bits=[];pops=[];marks=[];rings=[];call=toast=lesson=null;
-  score=0;mult=1;comboT=0;hearts=TUNE.hearts;wrapped=0;time=0;wave=-1;waveT=0;queue=[];queueT=0;hold=0;kick=0;endT=0;heat=0;flap=0;heartPop=0;lost=[];splats=[];gust={t:0,on:0,dir:Math.random()<.5?1:-1,drift:0};told={};bubs=[];wakes=[];bubT=2;swirl={t:3.5,on:0,k:0,a:0};setBelts();newGround();
+  score=0;mult=1;comboT=0;hearts=TUNE.hearts;wrapped=0;time=0;wave=-1;waveT=0;queue=[];queueT=0;hold=0;kick=0;endT=0;heat=0;flap=0;heartPop=0;lost=[];splats=[];gust={t:0,on:0,dir:Math.random()<.5?1:-1,drift:0};told={};bubs=[];wakes=[];bubT=2;star=null;starT=4.5;freeze=0;swaps=[];swirl={t:3.5,on:0,k:0,a:0};setBelts();newGround();
 }
 const saw=(y,up,step,n=9,seed=5)=>{const r=seeded(seed),p=[[-10,H+20]];for(let x=-10,i=0;x<W+step;x+=step/2,i++)p.push([x,y-(i%2?up*(.7+r()*.5):0)]);p.push([W+10,H+20]);return p};
 const rug=()=>({x:W/2,y:(96+H-60)/2,rx:184,ry:Math.min(262,(H-190)/2)});
@@ -389,6 +407,7 @@ function paintPond(g,R){
 /* ---------- bath time: a real tub, with bubbles, a whirlpool and things that dive ---------- */
 const tub=()=>({x0:18,x1:W-18,y0:H*.205,y1:H-112}),TUBEDGE=27;
 const boxy=(x0,y0,x1,y1,q,n=9)=>[[x1-q,y0+q,-1.5708],[x1-q,y1-q,0],[x0+q,y1-q,1.5708],[x0+q,y0+q,3.1416]].flatMap(([x,y,a])=>Array.from({length:n+1},(_,i)=>[x+Math.cos(a+i*1.5708/n)*q,y+Math.sin(a+i*1.5708/n)*q]));
+let star=null,starT=0,freeze=0,swaps=[]; // the space station's shooting star, and aliens trading places
 const inTub=(x,y)=>{if(!room().bath)return false;const b=tub(),q=88,l=b.x0+TUBEDGE,t=b.y0+TUBEDGE+12,R=b.x1-TUBEDGE,B=b.y1-TUBEDGE,dx=Math.max(l+q-x,0,x-(R-q)),dy=Math.max(t+q-y,0,y-(B-q));return Math.hypot(dx,dy)<q};
 const circle=(x,y,a,b=a,n=14,o=.2)=>Array.from({length:n},(_,i)=>[x+Math.cos(i*TAU/n+o)*a,y+Math.sin(i*TAU/n+o)*b]);
 function paintTub(g){
@@ -444,6 +463,87 @@ function drawDeep(){ // shadows and bubbles under the surface
 function callDucks(t){roar(t,'QUACK!');SND.quack();const n=Math.min((prog.fails[level]||0)>2?1:2,3-toys.filter(o=>o.kind==='duckling'&&o.state==='run').length);
   for(let i=0;i<n;i++){const d=i?-1:1;toy('duckling',{x:clamp(t.x+d*58,EDGE,W-EDGE),y:t.y+44,entered:true,scatter:.55,sa:d>0?.5:2.6,dir:d,paper:(t.paper+1+i)%5})}}
 
+/* ---------- the space station: no weight, a moon, aliens that trade places, shooting stars and a flying saucer ---------- */
+function paintMoon(g){
+  const R=rug(),X=W/2,rx=174,ry=R.ry+6,p=(x,y)=>[X+x*rx,R.y+y*ry];
+  for(let i=0;i<52;i++)poly(g,starShape((i*83)%W,116+(i*137)%(H-190),i%6?2.4:5.5,i),i%4?'#FFFFFF':YEL);
+  const px=W-44,py=H*.2+10,ring=o=>Array.from({length:23},(_,i)=>{const a=o+i/22*Math.PI;return[Math.cos(a)*46,Math.sin(a)*11]});
+  g.save();g.translate(px,py);g.rotate(-.35);g.lineWidth=6;g.lineJoin='round';const half=o=>{g.strokeStyle=YEL;g.beginPath();ring(o).forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.stroke()};half(Math.PI);lit(g,circle(0,0,26,26,20),ORANGE,4);poly(g,[[-24,-8],[23,-10],[25,-3],[-25,0]],'#FF8A52');half(0);g.restore();
+  lit(g,circle(X,R.y,rx,ry,44,0),'#CFCBE8',10);g.save();path(g,[circle(X,R.y,rx,ry,44,0)]);g.clip();poly(g,circle(X+34,R.y+42,rx*1.02,ry*1.02,44,0),'#C3BEE0');
+  for(const[x,y,q]of[[-.5,-.5,32],[.42,-.62,23],[.5,.16,39],[-.4,.45,30],[.04,-.12,19],[.14,.72,25],[-.72,.02,17],[.72,-.24,13]]){const[a,b]=p(x,y);poly(g,circle(a,b,q,q*.72,18),'#9D96C6');poly(g,circle(a+1,b+q*.16,q*.9,q*.56,18),'#B1ABD4')}g.restore();
+}
+function drawSpace(){for(let i=0;i<7;i++){const k=.5+.5*Math.sin(time*1.8+i*2.1);poly(cx,starShape([22,372,14,376,30,362,20][i],[.17,.42,.38,.62,.7,.8,.55][i]*H,4+k*4,i),i%2?WHITE:YEL)}}
+const floats=t=>!!room().space&&mode==='play'&&!T(t).boss,spun=(t,a)=>t.av=(t.av||0)+a*(Math.random()<.5?-1:1);
+function driftOn(t,d,to,dt){ // a straight line, turning a little towards the door, and a bounce off every side
+  const q=TUNE.space,on=wearing(t),v=(q.speed[t.kind]||80)*bright()*TUNE.slow[on]*(riderOf(t)?.75:1)*(t.boost>0?2:1);if(t.boost>0)t.boost-=dt;
+  const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),low=t.kind==='duckling'?H-60:H-84;
+  if(t.fa===undefined)t.fa=t.sa===undefined?to+rnd(.5,1.1)*(Math.random()<.5?-1:1):t.sa;
+  const near=!lesson&&d<150;if(!lesson)t.fa+=clamp(wrap(to-t.fa),-1,1)*(near?7:q.home)*dt;
+  t.x+=Math.cos(t.fa)*v*dt;t.y+=Math.sin(t.fa)*v*dt;t.walk=(t.walk||0)+(WHEELS[t.kind]?v*dt*.4:0);
+  let hit=false;const c=Math.cos(t.fa),s=Math.sin(t.fa);
+  if(t.x<EDGE&&c<0||t.x>W-EDGE&&c>0){t.fa=Math.atan2(s,-c);hit=true}
+  if(t.y>(lesson?H*.62:low)&&Math.sin(t.fa)>0||(t.walled||lesson&&t.y<200)&&!near&&Math.sin(t.fa)<0){t.fa=Math.atan2(-Math.sin(t.fa),Math.cos(t.fa));hit=true}
+  if(hit){if(!lesson)t.fa+=wrap(Math.atan2(DOOR.y+4-t.y,DOOR.x-t.x)-t.fa)*q.bounce;if(!t.ride&&!riderOf(t))spun(t,3.2);t.pop=Math.max(t.pop,.7);SND.bounce()}
+  if(Math.abs(Math.cos(t.fa))>.2)t.dir=Math.cos(t.fa)<0?-1:1;
+  t.x=clamp(t.x,EDGE,W-EDGE);t.y=Math.min(t.y,H-60);t.near=d<120;if(!lesson&&Math.hypot(DOOR.x-t.x,DOOR.y+4-t.y)<36)escape(t);
+}
+function tumbleAbout(t,dt){ // everybody hangs at a lazy angle, and spins round after a tap or a bounce
+  if(t.state!=='run'){t.tilt=t.av=0;return}
+  const still=t.ride||t.front||t.kind==='engine'||riderOf(t)||calm.matches;t.av=still?0:(t.av||0)*Math.exp(-1.7*dt);t.tilt=(t.tilt||0)+t.av*dt;
+  const rest=still?0:Math.round(t.tilt/TAU)*TAU+Math.sin(t.t*.8)*.3;t.tilt+=(rest-t.tilt)*(1-Math.exp(-(still?9:1.5)*dt));
+}
+function swapPlaces(t){ // an alien and somebody else swap places
+  const o=toys.filter(o=>o!==t&&o.state==='run'&&o.entered&&!o.ride&&!o.front&&!o.warp&&!o.trick&&o.kind!=='engine'&&!riderOf(o)&&!T(o).boss),a=o.length?pick(o):null,to=a||openSpot(t,120,220);
+  const x=t.x,y=t.y;t.warp={k:0,x:to.x,y:to.y};if(a){a.warp={k:0,x,y};a.fa=undefined;a.sa=undefined}t.fa=undefined;t.sa=undefined;
+  swaps.push({x0:x,y0:y,x1:to.x,y1:to.y,t:0});SND.swap();popUp({s:a?'SWAP!':'POOF!',x,y:y-62,t:0,m:1,col:'#8BE097'});
+}
+function warping(t,dt){const w=t.warp;t.since=0;w.k+=dt/TUNE.swap;if(w.k>=.5&&!w.there){w.there=true;t.x=w.x;t.y=w.y;rings.push({x:t.x,y:t.y,t:0,r:60,col:'#8BE097'})}if(w.k>=1){t.warp=null;t.stun=.3;t.pop=1}return true}
+function drawSwaps(){ // two sparks cross over, one each way
+  for(const w of swaps){const mx=(w.x0+w.x1)/2+(w.y1-w.y0)*.25,my=(w.y0+w.y1)/2-(w.x1-w.x0)*.25,k=w.t/TUNE.swap;
+    for(let i=0;i<=12;i++){const u=i/12,v=1-u;for(const go of[0,1]){const q=1-Math.abs((go?v:u)-k)*3;if(q>0)poly(cx,starShape(w.x0*v*v+2*mx*u*v+w.x1*u*u,w.y0*v*v+2*my*u*v+w.y1*u*u,9*q,k*4),go?YEL:'#8BE097')}}}
+}
+function moveSpace(dt){
+  for(const w of swaps)w.t+=dt;swaps=swaps.filter(w=>w.t<TUNE.swap);freeze=Math.max(0,freeze-dt);
+  if(!LEVELS[level].stars||lesson)return;const q=TUNE.star;
+  if(!star&&!endT&&(starT-=dt)<=0){starT=rnd(...q.every);const d=Math.random()<.5?1:-1;star={x:d>0?-40:W+40,y:rnd(H*.24,H*.42),d,t:0};SND.bells();if(!prog.wish&&!told.star){told.star=true;announce('TAP THE STAR!',2,'IT FREEZES THE TOYS')}}
+  if(star){const o=star;o.t+=dt;o.x+=o.d*q.speed*dt;o.y+=q.speed*(.22+o.t*.1)*dt;if(Math.random()<dt*26)bits.push({x:o.x-o.d*16,y:o.y,z:0,vx:-o.d*rnd(10,50),vy:rnd(-20,20),vz:0,a:rnd(0,6),va:3,c:pick([YEL,WHITE,'#FFE58A']),t:0,d:.5,p:starShape(0,0,rnd(3,6))});if(o.x<-60||o.x>W+60||o.y>H-90)star=null}
+}
+function wish(){const o=star;star=null;prog.wish=true;save();freeze=TUNE.star.freeze;score+=TUNE.points.close;SND.wish();buzz(1);rings.push({x:o.x,y:o.y,t:0,r:120,col:YEL});scraps(o.x,o.y,[YEL,WHITE,'#FFE58A'],16,260);popUp({s:'FREEZE!',x:o.x,y:o.y-30,t:0,m:3,col:YEL})}
+function drawStar(){if(!star)return;const o=star,a=Math.atan2(.22+o.t*.1,1);cx.save();cx.translate(o.x,o.y);cx.scale(o.d,1);cx.rotate(a);for(const[y,l]of[[-9,58],[0,84],[9,50]])poly(cx,[[-8,y-4],[-l,y],[-8,y+4]],'rgba(255,229,138,.75)');cx.rotate(o.t*3);lit(cx,starShape(0,0,27),YEL,4);poly(cx,starShape(0,0,14),'#FFE58A');cx.restore()}
+function drawFrost(t){ // little stars go round whoever is frozen
+  for(let i=0;i<4;i++){const a=time*2.4+i*TAU/4;poly(cx,starShape(t.x+Math.cos(a)*42,t.y-8-(t.z||0)+Math.sin(a)*15,Math.min(1,freeze*3)*(5+Math.sin(a)*1.6),a),YEL)}}
+/* The flying saucer drifts from side to side on its way to the door. Now and then it stops and beams a gift up out of the pile. A few quick taps make it let go */
+function runSaucer(t,q,to,v,d,dt){
+  const b=t.beam;t.vx1=(t.vx1||0);
+  if(b){b.k+=dt/TUNE.beam.for;t.vx1*=Math.exp(-5*dt);t.since=0;if(b.hits>=TUNE.beam.hits){letGo(t,true);return}
+    const k=ease01(clamp((b.k-.12)/.88,0,1));b.x=b.x0+(t.x-b.x0)*k+Math.sin(b.k*16)*5*(1-k);b.y=b.y0+(t.y+44-b.y0)*k;
+    if(b.k>=1){t.beam=null;t.pop=1;wrapped=Math.max(0,wrapped-1);SND.rip();scraps(b.x,b.y,[IM.papers[b.paper][0],WHITE],12,200);toy(b.kind,{x:b.x,y:b.y,entered:true,scatter:.4,sa:rnd(.6,2.5),stun:.2,tricked:true,paper:b.paper});popUp({s:'UNWRAPPED!',x:t.x,y:t.y-92,t:0,m:1,col:WHITE})}
+    return}
+  t.roarT-=dt;if(t.roarT<=0){t.roarT=q.stomp;const g=pile.length&&running()<6?[...pile].sort((a,c)=>Math.abs(SLOTS()[a.slot][0]-t.x)-Math.abs(SLOTS()[c.slot][0]-t.x))[0]:null;
+    if(g){pile.splice(pile.indexOf(g),1);const[x,y]=SLOTS()[g.slot];t.beam={k:0,hits:0,x0:x,y0:y,x,y,kind:g.kind,paper:g.paper};SND.beam();if(!told.beam){told.beam=true;announce('GIFT THIEF!',1.7,'TAP FAST TO SAVE IT')}return}}
+  t.vx1+=(Math.cos(t.t*.95)*92-t.vx1)*(1-Math.exp(-4*dt));t.x=clamp(t.x+t.vx1*dt,EDGE+36,W-EDGE-36);go(t,to,v,dt);if(d<92)bonk(t)}
+function letGo(t,saved){const b=t.beam;t.beam=null;t.roarT=T(t).stomp;const p={slot:freeSlot(),kind:b.kind,paper:b.paper,pop:1};pile.push(p);SND.land();if(saved){score+=TUNE.points.close;t.pop=1;popUp({s:'SAVED IT!',x:clamp(b.x,90,W-90),y:Math.min(b.y,H-130),t:0,m:3,col:YEL})}}
+function drawBeam(t){const b=t.beam;if(!b)return;const on=Math.min(1,b.k*9),gx=b.x0+(b.x-b.x0)*.3,y1=b.y0+24;cx.save();for(const[w,a]of[[1,.24],[.62,.26]]){cx.globalAlpha=a*on*(.86+Math.sin(time*22)*.14);poly(cx,[[t.x-26*w,t.y+18],[t.x+26*w,t.y+18],[gx+58*w*on,y1],[gx-58*w*on,y1]],'#FFF3A6')}cx.restore();spr('gift'+b.paper,b.x,b.y,.52,Math.sin(b.k*13)*.35)}
+function drawAlien(t,x,y,s,on,sx,sy){ // the feelers sway, the arms wave and it hovers up and down
+  const mad=on||t.warp?'Mad':'',w=calm.matches?0:Math.sin(t.t*3.1),b=calm.matches?0:Math.sin(t.t*2.2)*2.5;cx.save();cx.translate(x,y+b);cx.scale(sx*s,sy*s);
+  for(const d of[-1,1])spr('alienFoot',d*13,38,1,d*(.12+w*.12),d,1);
+  if(on<1||t.warp)for(const d of[-1,1])spr('alienArm',d*22,2,1,d*(-.5+Math.sin(t.t*5+d)*.42),d,1);else for(const d of[-1,1])spr('alienArm',d*22,4,1,d*.5,d,1);
+  spr('alienBody',0,0,1);if(on===1)spr('half'+t.paper,0,6,1,0,.86,.82);
+  for(const d of[-1,1])spr('alienFeeler',d*11,-40,1,d*.16+Math.sin(t.t*4.3+d*.8)*.2,d,1);spr('alienHead'+mad,0,-22,1,w*.05);cx.restore()}
+function drawSaucer(t,x,y,s,on,sx,sy){
+  const lean=clamp((t.vx1||0)/520,-.2,.2)*(t.dir<0?1:1),hov=calm.matches?0:Math.sin(t.t*2.4)*3,mad=on||t.beam?'Mad':'';cx.save();cx.translate(x,y+hov);cx.scale(Math.abs(sx)*s,sy*s);cx.rotate(lean);
+  spr('ufoGlass',0,-20,1);spr('alienHead'+mad,(t.vx1||0)*.05,-20+Math.sin(t.t*3)*1.4,.74,-lean*.8);for(const d of[-1,1])spr('alienFeeler',d*8+(t.vx1||0)*.05,-33,.62,d*.16+Math.sin(t.t*4.3+d)*.2,d,1);spr('ufoShine',0,-20,1);spr('ufoHull',0,0,1);
+  if(on===1)spr('half'+t.paper,0,6,1,0,1.1,.62);
+  for(let i=-3;i<4;i++){const o=((time*(t.beam?9:4)+i)%3+3)%3<1;poly(cx,circle(i*16,(on===1?24:16)-Math.abs(i)*1.4,o?5:4,o?5:4,10),o?YEL:'#F0788C')}cx.restore()}
+function drawSpaceCat(){ // the cat in a glass helmet, paddling along on nothing
+  const c=cat,s=TUNE.size,still=calm.matches?0:1,pop=Math.sin(c.pop*Math.PI)*.16,fast=c.state==='dash',go=c.state==='walk'||fast,stroke=c.t*(fast?15:4.2),bob=Math.sin(c.t*1.9)*6*still;
+  cx.save();cx.translate(c.x,c.y+bob);cx.rotate(c.dir*(Math.sin(c.t*1.4)*.1*still-(fast?.2:.06)));cx.scale(s*c.dir*(1+pop),s*(1-pop));
+  if(c.state==='box'){spr('catbox'+c.paper,c.wait<.5?rnd(-3,3)*still:0,0,.9);cx.restore();return}
+  const arm=i=>go?(Math.sin(stroke+i*Math.PI)*.5+.1)*still:Math.sin(c.t*2+i)*.12*still;
+  spr('catTail',-20,18,1,Math.sin(c.t*2.1)*.3*still-.1);for(const d of[-1,1])spr('catArm',d*13,30,.9,d*-.2+Math.sin(stroke*1.1+d)*.3*still);spr('catChest',0,4,1);poly(cx,[[-25,6],[25,5],[24,14],[-24,15]],'#A9B4E8');poly(cx,starShape(0,22,8),YEL);
+  spr('catArm',-23,12,1,.5+arm(0));spr('catArm',23,12,1,-.45+arm(1));spr('catFace'+(c.state==='stare'?'Mad':''),4,-30,.92,Math.sin(stroke)*.04*still);cx.restore();
+  ringOf(c.x+c.dir*4,c.y+bob-26*s,44*s,1,1)}
+
 /* ---------- the workshop's belts. Each one runs left or right and carries whoever is standing on it ---------- */
 const beltsAt=()=>[.39,.58,.77].map(k=>H*k);
 function setBelts(){const q=mode==='play'&&LEVELS[level].belts;rush=0;rushT=5;const mix=pick([[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]]);belts=q?beltsAt().map((y,i)=>({y,dir:i%2?-1:1,pace:mix[i],keep:rnd(...TUNE.belts.keep),v:0,at:0,t:q.flip?q.flip*(1+i*.34):1e9})):[]}
@@ -473,11 +573,12 @@ function newGround(){
   }else{
     const R=room();g.fillStyle=R.floor;g.fillRect(0,0,W,H);
     if(R.check){g.fillStyle=R.check;for(let y=98,j=0;y<H;y+=65,j++)for(let x=j%2*65;x<W;x+=130)g.fillRect(x,y,65,65)}
-    else if(!R.ice){g.fillStyle=R.line;for(let y=94,i=0;y<H;y+=94,i++){g.fillRect(0,y,W,3);g.fillRect(40+i*167%310,y,3,94)}}
-    if(R.bath)paintTub(g);else if(R.belts)paintBelts(g);else if(R.ice)paintPond(g,R);else{const{y:mid,rx,ry}=rug(),oval=(k,n=64,z=1)=>Array.from({length:n},(_,i)=>{const a=i/n*TAU,q=k*(i%2?1:z);return[W/2+Math.cos(a)*rx*q,mid+Math.sin(a)*ry*q]});
+    else if(!R.ice&&!R.space){g.fillStyle=R.line;for(let y=94,i=0;y<H;y+=94,i++){g.fillRect(0,y,W,3);g.fillRect(40+i*167%310,y,3,94)}}
+    if(R.space)paintMoon(g);else if(R.bath)paintTub(g);else if(R.belts)paintBelts(g);else if(R.ice)paintPond(g,R);else{const{y:mid,rx,ry}=rug(),oval=(k,n=64,z=1)=>Array.from({length:n},(_,i)=>{const a=i/n*TAU,q=k*(i%2?1:z);return[W/2+Math.cos(a)*rx*q,mid+Math.sin(a)*ry*q]});
     lit(g,oval(1,60,.94),R.rug[0]);poly(g,oval(.89),R.rug[1]);poly(g,oval(.74),R.rug[2]);poly(g,oval(.68),R.rug[3])}
     lit(g,saw(H-44,26,46,9,11),'#1C7A50',4);lit(g,saw(H-20,24,38,9,23),'#2BA46A',4); // the bottom of the tree
     lit(g,[[-9,-9],[W+9,-9],[W+9,97],[-9,99]],R.wall,7);
+    if(R.space){poly(g,[[-9,50],[W+9,49],[W+9,52],[-9,53]],'#8E9AD6');for(const y of[12,88])for(let x=150;x<W;x+=38)poly(g,circle(x,y,3,3,8),'#8E9AD6')} // the station's hull, with rivets
     if(R.ice){for(const y of[22,46,70])poly(g,[[-9,y],[W+9,y-1],[W+9,y+2],[-9,y+3]],'#7DB6DC');lit(g,drift(-12,W+12,98,9),'#FFFFFF',4)} // the side of the house, with snow along the bottom
     lit(g,[[DOOR.x-57,2],[DOOR.x+56,0],[DOOR.x+57,102],[DOOR.x-56,103]],'#A65F33',3);poly(g,[[DOOR.x-44,14],[DOOR.x+44,13],[DOOR.x+44,102],[DOOR.x-44,102]],'#23183D');
   }
@@ -495,7 +596,7 @@ const EDGE=54; // how close to the side of the screen a toy may get
 const running=()=>toys.filter(t=>t.state==='run'&&t.kind!=='duckling').length;
 /* The wall behind the score is solid. A toy slides along the bottom of it and can only go up in front of the door.
    HEADS: how far each toy reaches above its middle */
-const WALL=100,LANE=26,HEADS={robot:74,sub:70,penguin:42,car:38,wagon:44,engine:52,nut:86,snowman:86,snowkid:76,mama:76,sleigh:58,jack:78,dino:78,teddy:60,mouse:44};
+const WALL=100,LANE=26,HEADS={robot:74,sub:70,penguin:42,car:38,wagon:44,engine:52,nut:86,snowman:86,snowkid:76,mama:76,sleigh:58,jack:78,dino:78,teddy:60,mouse:44,alien:72,ufo:78};
 function keepOut(t){
   if(t.state!=='run')return;const s=TUNE.size*(T(t).size||1),low=WALL+(t.bubble?TUNE.bubble.r+14:(HEADS[t.kind]||56)*s);t.walled=false;
   if(!t.ride&&Math.abs(t.x-DOOR.x)<LANE)return; // passengers scrunch down instead of climbing over the door
@@ -539,16 +640,19 @@ function moveToy(t,dt){
   const q=T(t);t.t+=dt;t.pop=Math.max(0,t.pop-dt*4);
   if(t.state==='fly'){t.k+=dt/.55;if(t.k>=1){if(t.kind!=='duckling')pile.push({slot:t.slot,kind:t.kind,paper:t.paper,pop:1});SND.land();return false}return true}
   if(t.state==='out'){t.k+=dt/.4;t.x+=(DOOR.x-t.x)*Math.min(1,dt*9);t.y+=(DOOR.y-46-t.y)*Math.min(1,dt*8);return t.k<1}
-  const on=wearing(t);t.stun-=dt;if(t.zoom)return zoomSub(t,dt);if(t.trick)return doTrick(t,dt);
+  if(freeze>0){t.t-=dt;t.stun=Math.max(t.stun,.1);return true}const on=wearing(t);t.stun-=dt;if(t.warp)return warping(t,dt);if(t.zoom)return zoomSub(t,dt);if(t.trick)return doTrick(t,dt);
   if((t.ride||t.front)&&teamUp(t,dt)){if(on&&(t.since+=dt)>(q.wriggle||TUNE.wriggle))loosen(t);return true}
   if(on&&!riderOf(t)&&!lesson&&!t.bubble){t.since+=dt;if(t.since>(q.wriggle||TUNE.wriggle)){loosen(t);t.stun=.15}}
   if(t.stun>0){if(!t.ride&&!t.front)coast(t,dt);return true}
   const dx=DOOR.x-t.x,dy=DOOR.y+4-t.y,d=Math.hypot(dx,dy),to=Math.atan2(dy,dx),v=q.speed*bright()*TUNE.slow[on]*(riderOf(t)?t.kind==='car'?.85:TUNE.tower.speed:1)*(t.boost>0?2.6:1);if(t.boost>0){t.boost-=dt;if(Math.random()<dt*20)puff(t.x+t.dir*20,t.y-40)}
+  if(lesson&&floats(t)){driftOn(t,d,to,dt);return true}
   if(lesson){if(lesson.n&&d>150)go(t,to,t.x>W-90?130:30,dt);return true} // dawdles, and stops short of the door
   if(t.scatter>0){t.scatter-=dt;t.x=clamp(t.x+Math.cos(t.sa)*230*dt,EDGE,W-EDGE);t.y=clamp(t.y+Math.sin(t.sa)*200*dt,150,H-70);t.walk=(t.walk||0)+230*dt;return true}
   if(!t.entered){ // come straight in, so nobody lingers half off the screen
     if(t.x<EDGE||t.x>W-EDGE)go(t,t.x<W/2?0:Math.PI,Math.max(150,v),dt);else if(t.y>H-70)go(t,-Math.PI/2,Math.max(150,v),dt);else t.entered=true;return true}
   if(t.bubble){const v=TUNE.bubble.speed*bright(),a=to+Math.sin(t.t*1.2)*.85*Math.min(1,d/200);t.x=clamp(t.x+Math.cos(a)*v*dt,EDGE,W-EDGE);t.y+=Math.sin(a)*v*dt;if(Math.abs(Math.cos(a))>.3)t.dir=Math.cos(a)<0?-1:1;t.near=d<120;if(d<36)escape(t);return true}
+  if(floats(t)){driftOn(t,d,to,dt);return true}
+  if(t.kind==='ufo'&&!(t.back>0)){runSaucer(t,q,to,v,d,dt);return true}
   if(t.kind==='sleigh'&&!(t.back>0)){runSleigh(t,q,to,v,d,dt);return true}
   if(q.boss){if(t.back>0){t.ly=H*.72;t.back-=dt;go(t,Math.atan2(H*.72-t.y,W*.62-t.x),240,dt);return true}
     t.roarT-=dt;t.wind=t.roarT<.5;if(t.roarT<=0){t.wind=false;t.roarT=q.stomp;t.kind==='nut'?stomp(t):t.kind==='mama'?callDucks(t):for2(()=>throwSnow(t))}if(t.wind)return true;go(t,to,v,dt);if(Math.hypot(dx,dy)<92)bonk(t);return true}
@@ -588,7 +692,8 @@ function escape(t){if(endT)return;
 }
 /* ---------- tricks: what each toy does after its first tap ---------- */
 function startTrick(t){
-  const L=LEVELS[level];if(mode!=='play'||t.tricked||!t.entered||lesson||t.ride||t.front||riderOf(t))return;t.tricked=true;
+  const L=LEVELS[level];if(mode!=='play'||t.tricked||!t.entered||lesson&&t.kind!=='alien'||t.ride||t.front||riderOf(t))return;t.tricked=true;
+  if(t.kind==='alien'){swapPlaces(t);return}if(room().space&&t.kind!=='engine'&&t.kind!=='duck')return;
   if(t.kind==='engine'){t.boost=TUNE.toys.engine.toot;t.toot=true;SND.toot();popUp({s:'TOOT!',x:t.x,y:t.y-58,t:0,m:1,col:WHITE});return}
   if(t.kind==='snowkid'){throwSnow(t);popUp({s:'SPLAT!',x:t.x,y:t.y-58,t:0,m:1,col:WHITE});return}
   if(t.kind==='duck'){const n=wave>=(L.from||0)?L.ducklings-((prog.fails[level]||0)>2?1:0):0; /* one fewer after three losses in a row */if(!n)return;SND.quack();popUp({s:'QUACK!',x:t.x,y:t.y-58,t:0,m:1,col:WHITE});
@@ -631,17 +736,18 @@ function tapToy(t){
   if(hiding(t)){popOut(t,true);return}
   if(riderOf(t)){let top=t;while(riderOf(top))top=riderOf(top);rootOf(t).pop=1;SND.miss();popUp({s:'TOP FIRST!',x:top.x,y:top.y-58,t:0,m:1,col:WHITE});return}
   if(t.leap){t.leap=null;t.z=0}t.belly=null;if(!t.ride&&!t.front&&slippery(t))shove(t);if(t.ride)rootOf(t).stun=Math.max(rootOf(t).stun,.3);
-  const before=wearing(t);t.taps++;t.stun=T(t).stun||TUNE.stun;t.since=0;t.pop=1;if(!T(t).boss)t.wind=false;t.clock=0;t.revved=t.wound=false;if(t.taps===1){t.first=time;if(!t.tricked)startTrick(t)}const on=wearing(t);score+=TUNE.points.tap;
+  const before=wearing(t);t.taps++;t.stun=T(t).stun||TUNE.stun;t.since=0;t.pop=1;if(!T(t).boss)t.wind=false;t.clock=0;t.revved=t.wound=false;if(t.taps===1){t.first=time;if(!t.tricked)startTrick(t)}else if(t.kind==='alien'&&t.taps===2&&LEVELS[level].swaps>1&&!lesson&&!t.ride)swapPlaces(t);if(floats(t)&&!t.ride&&!t.front&&!riderOf(t))spun(t,7.5);if(t.beam)t.beam.hits++;const on=wearing(t);score+=TUNE.points.tap;
   const cols=[IM.papers[t.paper][0],IM.papers[t.paper][2]];
   if(on<3){on===1?SND.paper():SND.tape();buzz(0);scraps(t.x,t.y+10,on===1?cols:['#FFF6D8',cols[0]],on===before?4:7,130);
     if((level===0||on===before)&&!(t.taps===1&&t.tricked&&wave>=(LEVELS[level].from||0)))popUp({s:on===before?(T(t).boss?'TAP!':'MORE!'):on===1?'PAPER':'TAPE',x:t.x,y:t.y-58*(T(t).size>1.5?2.2:1),t:0,m:1,col:WHITE});return}
   // wrapped!
+  if(t.beam)letGo(t);t.warp=null;
   if(t.kind!=='duckling')wrapped++;mult=comboT>0?Math.min(TUNE.comboMax,mult+1):1;comboT=TUNE.comboTime;const pts=(T(t).points||TUNE.points.wrap)*mult*(t.kind==='dino'?2:1);score+=pts;
   SND.bow(mult);buzz(1);hold=calm.matches?0:.05;scraps(t.x,t.y,[...cols,IM.papers[t.paper][3],WHITE],16,240);rings.push({x:t.x,y:t.y,t:0,r:74,col:WHITE});
   popUp({s:'+'+pts,x:t.x,y:t.y-56,t:0,m:mult,col:mult>1?YEL:WHITE});
   if(mode==='play'){
     const quick=time-t.first<TUNE.quick*(T(t).taps/3)&&T(t).taps/3;
-    if(mult===TUNE.comboMax&&!toast)praise('WRAP STAR!',0,RED,3);else if(t.kind==='nut')praise('CASE CLOSED!',500,'#8C1F3B',5);else if(t.kind==='mama')praise('ALL CLEAN!',500,'#C2447A',5);else if(t.kind==='sleigh')praise('SLEIGHED IT!',500,RED,5);else if(t.kind==='snowman')praise('SNOW PROBLEM!',500,BLUE,5);else if(t.kind==='wagon'&&mult>2)praise('END OF THE LINE!',100,ORANGE,2);else if(t.kind==='dino')praise('DINO-MITE!',150,'#3E9A50',3);else if(t.near&&t.kind!=='duckling')praise('SO CLOSE!',TUNE.points.close,BLUE,1);else if(quick&&mult>2&&t.kind!=='duckling')praise('SPEED WRAP!',TUNE.points.quick,PURPLE,2);
+    if(mult===TUNE.comboMax&&!toast)praise('WRAP STAR!',0,RED,3);else if(t.kind==='nut')praise('CASE CLOSED!',500,'#8C1F3B',5);else if(t.kind==='mama')praise('ALL CLEAN!',500,'#C2447A',5);else if(t.kind==='ufo')praise('CRASH LANDING!',500,PURPLE,5);else if(t.kind==='sleigh')praise('SLEIGHED IT!',500,RED,5);else if(t.kind==='snowman')praise('SNOW PROBLEM!',500,BLUE,5);else if(t.kind==='wagon'&&mult>2)praise('END OF THE LINE!',100,ORANGE,2);else if(t.kind==='dino')praise('DINO-MITE!',150,'#3E9A50',3);else if(t.near&&t.kind!=='duckling')praise('SO CLOSE!',TUNE.points.close,BLUE,1);else if(quick&&mult>2&&t.kind!=='duckling')praise('SPEED WRAP!',TUNE.points.quick,PURPLE,2);
   }
   Object.assign(t,{state:'fly',k:0,x0:t.x,y0:t.y,slot:mode!=='play'?0:t.kind==='duckling'?Math.random()*7|0:freeSlot()});t.lean=0;t.z=0;t.drop=t.down=false;t.zoom=null;
 }
@@ -697,6 +803,8 @@ function drawBit(b){cx.save();cx.globalAlpha=Math.min(1,(b.d-b.t)*4);cx.translat
    Each step puts something on the screen, says what to do, and waits until it's done. `point` is where the hand goes. */
 const lessonDuck=o=>toy('duck',{dir:-1,entered:true,paper:lesson.n,...o}),tapsLeft=()=>{const n=TUNE.toys.duck.taps-lesson.who.taps;return n===3?'3 TAPS WRAP IT UP':n>1?n+' MORE TAPS':'1 MORE TAP'};
 const LESSON={ // practices for later levels, by level
+  30:()=>[{say:()=>['TAP THE DUCK',"IT FLOATS AND BOUNCES"],set:()=>lessonDuck({x:W/2,y:H*.42,fa:.6}),done:()=>lesson.who.state==='fly',point:()=>lesson.who}],
+  31:()=>[{say:()=>lesson.who&&lesson.who.taps?['NOW FIND THE ALIEN','AND WRAP IT']:['TAP THE ALIEN','IT SWAPS PLACES!'],set:()=>{lessonDuck({x:W*.72,y:H*.56,fa:2.6});return toy('alien',{x:W*.32,y:H*.36,entered:true,fa:.5,paper:2})},done:()=>lesson.who.state==='fly',point:()=>!lesson.who.warp&&lesson.who}],
   25:()=>[{say:()=>lesson.who&&!lesson.who.bubble?['NOW WRAP IT',tapsLeft()]:['POP THE BUBBLE','TAP IT ONCE'],set:()=>lessonDuck({x:W/2,y:H*.46,bubble:{t:0}}),done:()=>lesson.who.state==='fly',point:()=>lesson.who}],
   20:()=>[{say:()=>['TAP THE DUCK','THE BELT CARRIES IT'],set:()=>lessonDuck({x:W*.3,y:beltsAt()[0]-28}),done:()=>lesson.who.state==='fly',point:()=>lesson.who}],
   15:()=>[{say:()=>['TAP THE DUCK','IT SLIDES ON THE ICE!'],set:()=>lessonDuck({x:W/2,y:H*.46}),done:()=>lesson.who.state==='fly',point:()=>lesson.who}],
@@ -733,7 +841,7 @@ function direct(dt){
   if(queue.length){queueT-=dt;if(queueT<=0){const k=queue.shift();queueT=rnd(.55,1.15);if(k==='cat'){sendCat();if(!prog.cat){prog.cat=true;save();announce('THE CAT!',2.2,"DON'T TAP THE CAT!")}}else if(Array.isArray(k))tower(k);else if(k.train)train(k.train);else{const t=toy(k);if(!T(t).boss&&Math.random()<(LEVELS[level].bubbles||0))t.bubble={t:0}}}return}
   if(LEVELS[level].dark&&!dark&&time>TUNE.dark.after){dark=.01;SND.click();if(level===10)announce('TAP TO SEE',2)}
   const n=running();
-  if(wave<L.length-1){if(wave<0||n===0&&waveT>1||n===1&&waveT>3||n===2&&heat>.3&&waveT>2||waveT>L[wave].wait){if(wave>=0)heat=waveT<L[wave].wait?Math.min(TUNE.heat.max,heat+TUNE.heat.step):Math.max(0,heat-TUNE.heat.step);wave++;waveT=0;queueT=0;queue.push(...(L[wave].towers||[]));if(L[wave].train)queue.push({train:L[wave].train});if(L[wave].nut)announce('THE NUTCRACKER!',1.8,'KEEP TAPPING!');if(L[wave].snowman)announce('THE BIG SNOWMAN!',1.8,'KEEP TAPPING!');if(L[wave].mama)announce('MAMA DUCK!',1.8,'KEEP TAPPING!');if(L[wave].sleigh)announce('RUNAWAY SLEIGH!',1.8,'KEEP TAPPING!');for(const k in L[wave])if(k!=='wait'&&k!=='towers'&&k!=='train')for(let i=0;i<L[wave][k];i++)queue.push(k);
+  if(wave<L.length-1){if(wave<0||n===0&&waveT>1||n===1&&waveT>3||n===2&&heat>.3&&waveT>2||waveT>L[wave].wait){if(wave>=0)heat=waveT<L[wave].wait?Math.min(TUNE.heat.max,heat+TUNE.heat.step):Math.max(0,heat-TUNE.heat.step);wave++;waveT=0;queueT=0;queue.push(...(L[wave].towers||[]));if(L[wave].train)queue.push({train:L[wave].train});if(L[wave].nut)announce('THE NUTCRACKER!',1.8,'KEEP TAPPING!');if(L[wave].snowman)announce('THE BIG SNOWMAN!',1.8,'KEEP TAPPING!');if(L[wave].mama)announce('MAMA DUCK!',1.8,'KEEP TAPPING!');if(L[wave].ufo)announce('FLYING SAUCER!',1.8,'KEEP TAPPING!');if(L[wave].sleigh)announce('RUNAWAY SLEIGH!',1.8,'KEEP TAPPING!');for(const k in L[wave])if(k!=='wait'&&k!=='towers'&&k!=='train')for(let i=0;i<L[wave][k];i++)queue.push(k);
     for(let i=queue.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[queue[i],queue[j]]=[queue[j],queue[i]]}}}
   else if(!n&&!toys.length&&(!cat||cat.state!=='box'))finish(true);
 }
@@ -775,11 +883,13 @@ function picker(n){
   const at=(top,...c)=>{const d=document.createElement('div');d.className='tiles';d.style.top=top+'px';d.append(...c);kids.push(d);return d};
   const title=document.createElement('h2');title.className='sr';title.textContent=R.name+'. Choose a level';kids.push(title);
   const arrow=d=>{const b=document.createElement('button');b.id='go'+(d<0?'L':'R');b.setAttribute('aria-label',d<0?'Previous room':'Next room');b.append(tile(46,44,WHITE,d+4,g=>poly(g,d<0?[[29,10],[29,32],[14,21]]:[[17,10],[17,32],[32,21]],RED)));b.style.visibility=ROOMS[look+d]?'visible':'hidden';b.onclick=()=>{wake();SND.tap();picker(look+d)};return b};
-  const hd=at(16+k*22,arrow(-1),own(word(R.name,.4,WHITE,1.5)),arrow(1));hd.style.alignItems='center';hd.style.height='72px';hd.style.gap='4px';
+  const hd=at(16+k*22,arrow(-1),own(word(R.name,R.name.length>11?.34:.4,WHITE,1.5)),arrow(1));hd.style.alignItems='center';hd.style.height='72px';hd.style.gap='4px';
   const lv=j=>{const i=first+j,open=opened(i),sale=shut(i),b=document.createElement('button'),n=prog.stars[i]||0,L=LEVELS[i];b.id='lv'+i;b.disabled=!open&&!sale;b.setAttribute('aria-label','Level '+(i+1)+', '+L.meet.toLowerCase()+(open?', '+n+' of 3 stars':sale?', locked. Tap to unlock':', locked'));
     b.append(tile(152,162,open?R.tiles[j]:'#F3C3CC',j+1,(g,put)=>{if(!open){lock(g,76,76);return}
       if(L.who==='dark')for(const[x,y,z]of[[62,62,1],[108,48,.8],[96,98,.9]])for(const o of[-1,1]){g.fillStyle=WHITE;g.beginPath();g.arc(x+o*11*z,y,9*z,0,TAU);g.fill();g.fillStyle=INK;g.beginPath();g.arc(x+o*11*z+2,y,4.5*z,0,TAU);g.fill()}
       else if(L.who==='bubble'||L.who==='whirl'){if(L.who==='whirl'){g.strokeStyle='#8AD3EE';g.lineCap='round';for(let i=0;i<3;i++){g.lineWidth=7;g.beginPath();for(let j=0;j<=20;j++){const u=j/20,A=i*TAU/3+u*3.6,q=6+u*42;g.lineTo(80+Math.cos(A)*q,76+Math.sin(A)*q*.9)}g.stroke()}put(IM.duck,80,72,86,86)}else{put(IM.duck,79,76,96,96);bubbleOn(g,79,74,42)}}
+      else if(L.who==='moon'){lit(g,circle(76,84,44,44,26),'#CFCBE8',5);for(const[x,y,q]of[[58,70,10],[95,62,7],[66,106,8]])poly(g,circle(x,y,q,q*.8,12),'#A7A1CC');for(const[x,y,q]of[[126,40,7],[22,96,5],[132,96,5]])poly(g,starShape(x,y,q),YEL);put(IM.duck,86,80,104,104)}
+      else if(L.who==='star'){for(const[y,l]of[[104,52],[90,68],[118,34]])poly(g,[[84,y-22],[84-l,y],[92,y-14]],'#FFE58A');lit(g,starShape(92,70,40,.2),YEL,6);poly(g,starShape(92,70,20,.2),'#FFE58A')}
       else if(L.who==='belt'){g.save();path(g,[[[8,72],[143,70],[143,112],[8,113]]]);g.clip();g.fillStyle='#3F3465';g.fillRect(0,60,160,60);for(let x=-10;x<160;x+=34)poly(g,[[x,76],[x+14,91],[x,106],[x+10,106],[x+24,91],[x+10,76]],'#9C8BE0');g.restore();put(IM.duck,82,66,112,112)}
       else if(Array.isArray(L.who))L.who.forEach((w,u)=>w==='bubble'?bubbleOn(g,80,84,46):put(IM[w],80,w==='robot'&&L.froth?86:92-u*46,L.froth?98:118,L.froth?98:118));
       else put(IM[L.who],L.who==='cat0'?80:77,TUNE.toys[L.who]&&TUNE.toys[L.who].boss?80:76,TUNE.toys[L.who]&&TUNE.toys[L.who].boss?138:150,TUNE.toys[L.who]&&TUNE.toys[L.who].boss?138:150);
@@ -811,7 +921,7 @@ function unlockScreen(){
   const card=(name,col,seed,fn)=>tile(118,150+k*12,col,seed,(g,put)=>{fn((n,x,y,s,r=0)=>{g.save();g.translate(x,y+k*6);g.rotate(r);g.drawImage(IM[n],-90*s,-90*s,180*s,180*s);g.restore()});wput(put,name,58,126+k*11,.165,WHITE)});
   const y=132+k*24,gap=160+k*16;
   row(y,6,card('KITCHEN',PURPLE,2,z=>{z('robot',58,84,.56);z('duck',58,39,.56)}),card('BEDROOM','#4A3A8C',5,z=>z('jack',58,66,.7)),card('SNOW DAY',BLUE,1,z=>z('penguin',58,66,.8)));
-  row(y+gap,6,card('WORKSHOP','#A0642F',7,z=>z('mouse',61,66,.72)),card('BATH TIME','#C2447A',4,z=>z('mama',57,72,.72)));
+  row(y+gap,6,card('WORKSHOP','#A0642F',7,z=>z('mouse',61,66,.72)),card('BATH TIME','#C2447A',4,z=>z('mama',57,72,.72)),card('SPACE','#35307A',3,z=>z('alien',58,68,.78)));
   const b=y+gap*2;
   if(owned){row(b+30,0,btn('go','PLAY',.62,INK,YEL,()=>{level=SHOP.free;start()}));row(H-70,0,btn('back2','LEVELS',.21,INK,'#E9E3F5',()=>picker(0)))}
   else{
@@ -855,7 +965,8 @@ view.addEventListener('pointerdown',e=>{e.preventDefault();wake();if(mode!=='pla
 addEventListener('pointermove',e=>{if(!e.buttons||mode!=='play'||!splats.length)return;const r=view.getBoundingClientRect();wipe((e.clientX-r.left)/S,(e.clientY-r.top)/S)});
 function tap(x,y){
   if(splats.length)wipe(x,y);
-  let hit=null,bd=1e9;for(const t of toys){if(t.state!=='run'||t.sink>.4)continue;const d=Math.hypot(t.x-x,(t.y-4-(t.z||0)*.7-y)*.9)+(riderOf(t)?16:0);if(d<(T(t).tapR||TUNE.tapR*(T(t).size||1))&&d<bd){hit=t;bd=d}}
+  if(star&&Math.hypot(star.x-x,star.y-y)<TUNE.star.tapR){wish();return}
+  let hit=null,bd=1e9;for(const t of toys){if(t.state!=='run'||t.sink>.4||t.warp)continue;const d=Math.hypot(t.x-x,(t.y-4-(t.z||0)*.7-y)*.9)+(riderOf(t)?16:0);if(d<(T(t).tapR||TUNE.tapR*(T(t).size||1))&&d<bd){hit=t;bd=d}}
   if(cat&&(cat.state==='walk'||cat.state==='stare')){const d=Math.hypot(cat.x-x,cat.y-y);if(d<TUNE.cat.tapR&&d<bd-8){tapCat();return}} // toys win a close call
   if(hit){tapToy(hit);return}
   if(mode==='title'){const b=titleBox();if(Math.abs(x-b.x)<150*b.k&&Math.abs(y-b.y)<150*b.k){wiggle=1;SND.paper();buzz(0);scraps(b.x+rnd(-90,90),b.y-80*b.k,[BLUE,WHITE,YEL],8,170);return}}
@@ -893,10 +1004,10 @@ function step(dt){
   kick=Math.max(0,kick-dt*3.2);flap=Math.max(0,flap-dt*1.6);heartPop=Math.max(0,heartPop-dt*2);wiggle=Math.max(0,wiggle-dt*1.8);
   if(mode==='play')direct(dt);
   if(mode==='title'&&!toys.length&&time>nextTitleToy){const d=Math.random()<.5?1:-1;const t=toy(pick(['duck','robot','teddy','car','dino']),{x:d>0?-60:W+60,y:H*.62,dir:d});t.title=true;nextTitleToy=time+1}
-  toys=toys.filter(t=>{if(!t.title||t.state!=='run'){const stay=moveToy(t,t.state==='fly'&&t.title?dt*1.4:dt);turn(t,dt);if(t.kind==='penguin')pose(t,dt);return stay}t.t+=dt;t.pop=Math.max(0,t.pop-dt*4);t.stun-=dt;if(t.stun<=0){t.x+=t.dir*70*TUNE.slow[wearing(t)]*dt;t.walk=(t.walk||0)+70*dt}return t.x>-70&&t.x<W+70});
+  const was=toys,many=was.length,kept=was.filter(t=>{if(!t.title||t.state!=='run'){const stay=moveToy(t,t.state==='fly'&&t.title?dt*1.4:dt);turn(t,dt);if(t.kind==='penguin')pose(t,dt);if(floats(t)&&!(freeze>0))tumbleAbout(t,dt);return stay}t.t+=dt;t.pop=Math.max(0,t.pop-dt*4);t.stun-=dt;if(t.stun<=0){t.x+=t.dir*70*TUNE.slow[wearing(t)]*dt;t.walk=(t.walk||0)+70*dt}return t.x>-70&&t.x<W+70});toys=kept.concat(was.slice(many)); // the slice is anyone a boss let out along the way
   if(mode==='title')pile=[];if(cat)moveCat(dt);
   if(dark)dark=Math.min(1,dark+dt*3);if(endT)dark=Math.max(0,dark-dt*5);for(const l of lights){l.t+=dt;if(l.on&&l.on.state==='run'){l.x=l.on.x;l.y=l.on.y-(l.on.z||0)}}lights=lights.filter(l=>l.t<TUNE.dark.time);
-  if(belts.length&&mode==='play')moveBelts(dt);if(room().bath&&mode==='play')moveBath(dt);if(room().ice&&mode==='play'){moveSnow(dt);gust.drift+=blow()*420*dt}if(mode==='play')for(const t of toys)keepOut(t);moveBits(dt);for(const p of pile)p.pop=Math.max(0,p.pop-dt*4);for(const p of pops)p.t+=dt;pops=pops.filter(p=>p.t<.85);for(const l of lost)l.t+=dt;lost=lost.filter(l=>l.t<.9);for(const m of marks)m.t+=dt;marks=marks.filter(m=>m.t<.35);for(const m of rings)m.t+=dt;rings=rings.filter(m=>m.t<.35);
+  if(belts.length&&mode==='play')moveBelts(dt);if(room().bath&&mode==='play')moveBath(dt);if(room().space&&mode==='play')moveSpace(dt);if(room().ice&&mode==='play'){moveSnow(dt);gust.drift+=blow()*420*dt}if(mode==='play')for(const t of toys)keepOut(t);moveBits(dt);for(const p of pile)p.pop=Math.max(0,p.pop-dt*4);for(const p of pops)p.t+=dt;pops=pops.filter(p=>p.t<.85);for(const l of lost)l.t+=dt;lost=lost.filter(l=>l.t<.9);for(const m of marks)m.t+=dt;marks=marks.filter(m=>m.t<.35);for(const m of rings)m.t+=dt;rings=rings.filter(m=>m.t<.35);
   if(toast&&(toast.age+=dt)>1.15)toast=null;if(call&&(call.t+=dt)>call.d)call=null;
   if(endT){endT+=dt;if(endT>1.5&&mode==='play')results()}
 }
@@ -934,8 +1045,11 @@ function drawPenguin(t,x,y,s,on,sx,sy){
 function drawMama(t,x,y,s,on,sx,sy){ // her head nods and her wing flaps, faster when she calls
   const c=t.wind?1:0;t.crow=(t.crow||0)+(c-(t.crow||0))*.16;const k=t.crow,mad=on||t.wind?'Mad':'';cx.save();cx.translate(x,y);cx.scale(sx*s,sy*s);cx.rotate(Math.sin(t.t*1.9)*.035);
   spr('mamaBody',0,0,1);if(on===1)spr('half'+t.paper,0,6,1,0,1,.8);spr('mamaWing',-22,8,1,-Math.abs(Math.sin(t.t*(2+k*16)))*(.14+k*.75));spr('mamaHead'+mad,12,-6,1,Math.sin(t.t*1.9+.8)*.06-k*.38);cx.restore()}
+function drawAdrift(t,s){ // up in space: a small shadow on the moon far below, and the toy at whatever angle it has drifted to
+  const w=t.warp?Math.max(.04,Math.abs(1-t.warp.k*2)):1;if(!t.ride){cx.save();cx.globalAlpha=.16*w;poly(cx,circle(t.x+4,t.y+64*s,30*s,8*s,16),'#0B1F2E');cx.restore()}if(t.beam)drawBeam(t);
+  cx.save();cx.translate(t.x,t.y);if(t.tilt)cx.rotate(t.tilt);cx.scale(w,1+(1-w)*.5);cx.translate(-t.x,-t.y);drawDry(t);cx.restore();if(freeze>0)drawFrost(t)}
 function drawToy(t){ // in the tub, everything sits a little under the water
-  const s=TUNE.size*(T(t).size||1);if(t.state!=='run'||!(t.wet>.03)||hiding(t)){drawDry(t);if(t.state==='run'&&t.bubble)ringOf(t.x,bubbleY(t),TUNE.bubble.r,t.t,back(Math.min(1,t.bubble.t/.2+.5)));return}
+  const s=TUNE.size*(T(t).size||1);if(t.state==='run'&&room().space&&mode!=='title'){drawAdrift(t,s);return}if(t.state!=='run'||!(t.wet>.03)||hiding(t)){drawDry(t);if(t.state==='run'&&t.bubble)ringOf(t.x,bubbleY(t),TUNE.bubble.r,t.t,back(Math.min(1,t.bubble.t/.2+.5)));return}
   const k=t.wet,still=calm.matches?0:1,line=t.y+(50-18*k)*s,sink=(t.sink||0)*118*s,w=44*s*(1-(t.sink||0)*.55);
   cx.save();cx.beginPath();cx.rect(t.x-170,t.y-420,340,line-t.y+420);cx.clip();cx.translate(0,Math.sin(t.t*2.6)*2.4*k*still+sink);drawDry(t);cx.restore();
   cx.save();cx.globalAlpha*=k*(1-(t.sink||0));cx.strokeStyle='#FFFFFF';cx.lineCap='round';cx.lineWidth=4;cx.beginPath();cx.ellipse(t.x,line-1,w+Math.sin(t.t*3)*2,7*s,0,.12,3.02);cx.stroke();cx.globalAlpha*=.5;cx.lineWidth=3;cx.beginPath();cx.ellipse(t.x,line+4,w+12+Math.sin(t.t*3+1)*3,10*s,0,.4,2.74);cx.stroke();cx.restore()}
@@ -944,10 +1058,12 @@ function drawDry(t){
   const s=TUNE.size*(T(t).size||1),on=wearing(t),pop=Math.sin(t.pop*Math.PI)*.16,shadow=(y,k=1)=>{cx.save();cx.globalAlpha*=.2;cx.fillStyle='#0B1F2E';cx.beginPath();cx.ellipse(t.x+3,y+44*s,40*s*k,9*s*k,0,0,TAU);cx.fill();cx.restore()};
   if(t.state==='fly'){const k=ease01(t.k),[x1,y1]=t.title?[t.x0,-60]:SLOTS()[t.slot],x=t.x0+(x1-t.x0)*k,y=t.y0+(y1-t.y0)*k-Math.sin(k*Math.PI)*90,z=s+((t.kind==='duckling'?.26:.52)-s)*k;spr('gift'+t.paper,x,y,z*(1+pop*(1-k)),Math.sin(k*Math.PI)*.5*(t.x0>W/2?1:-1));return}
   if(t.state==='out'){const k=1-t.k*.55;cx.save();cx.beginPath();cx.rect(DOOR.x-44,13,88,96);cx.clip();spr(on===2?'taped'+t.paper:skin,t.x,t.y+(1-k)*20,s*k,0,-1);cx.restore();return}
-  const moving=t.stun<=0&&!t.ride&&t.kind!=='jack',walk=(t.walk||0)/(WHEELS[t.kind]?60:t.kind==='duckling'?9:15),hop=moving&&!WHEELS[t.kind]?Math.abs(Math.sin(walk))*(on===2?9:5):0,tilt=moving&&!WHEELS[t.kind]?Math.sin(walk)*(on===2?.13:.08):0;
+  const moving=t.stun<=0&&!t.ride&&t.kind!=='jack'&&!(room().space&&mode==='play'),walk=(t.walk||0)/(WHEELS[t.kind]?60:t.kind==='duckling'?9:15),hop=moving&&!WHEELS[t.kind]?Math.abs(Math.sin(walk))*(on===2?9:5):0,tilt=moving&&!WHEELS[t.kind]?Math.sin(walk)*(on===2?.13:.08):0;
   let x=t.x,y=t.y-hop-(t.trick&&t.trick.z||t.z||0);if(t.trick&&t.trick.kind==='robot'&&t.trick.on)for(const i of[-1,0,1]){const l=i?44:70;poly(cx,[[x-t.dir*34,y+i*17-3],[x-t.dir*(34+l),y+i*17],[x-t.dir*34,y+i*17+3]],'rgba(255,255,255,.75)')}const lim=T(t).wriggle||TUNE.wriggle,shake=on&&lim-t.since<.75||t.wind||t.kind==='car'&&t.revved&&t.stun<=0;if(shake&&!calm.matches){x+=rnd(-2,2);y+=rnd(-1.2,1.2)}
-  if(!t.ride)shadow(t.y,1-hop*.02);if(t.front&&t.front.state==='run'){cx.strokeStyle=INK;cx.lineWidth=5;cx.beginPath();cx.moveTo(t.x,t.y+20);cx.lineTo(t.front.x,t.front.y+20);cx.stroke()}const sx=facing(t)*(1+pop),sy=1-pop+(t.wind?.06:0);
+  if(!t.ride&&!(room().space&&mode!=='title'))shadow(t.y,1-hop*.02);if(t.front&&t.front.state==='run'){cx.strokeStyle=INK;cx.lineWidth=5;cx.beginPath();cx.moveTo(t.x,t.y+20);cx.lineTo(t.front.x,t.front.y+20);cx.stroke()}const sx=facing(t)*(1+pop),sy=1-pop+(t.wind?.06:0);
   if(t.kind==='penguin'){drawPenguin(t,x,t.y-(t.z||0),s,on,sx,sy);return}
+  if(t.kind==='alien'&&on<2){drawAlien(t,x,y,s,on,sx,sy);return}
+  if(t.kind==='ufo'&&on<2){drawSaucer(t,x,y,s,on,sx,sy);return}
   if(t.kind==='mama'&&on<2){drawMama(t,x,y,s,on,sx,sy);return}
   if(t.kind==='sub'&&on<2)spr('subProp',x-52*s*sx,y+14*s,s,0,1,Math.cos(t.t*11)*.85+.15);
   if(t.kind==='mouse'){const sway=t.wound&&!calm.matches?Math.sin(t.t*50)*.05:0;spr('mouseKey',x+(on===2?0:-14)*s*sx,y+(on===2?-30:-14)*s,s,sway,sx*(Math.cos(t.key||0)*.85+.15),sy)} // the key turns
@@ -976,7 +1092,7 @@ function drawFloat(){ // bath time: the cat sits in a swim ring and paddles, and
     spr('catTail',-20,16,1,Math.sin(c.t*(c.state==='stare'?5:2.4))*.24*still-.1);spr('catChest',0,Math.sin(stroke*2)*1.2*still*go,1);spr('ringFront',0,0,1);
     spr('catArm',-21,12,1,.28+arm(0));spr('catArm',21,12,1,-.22+arm(1));spr('catFace'+(c.state==='stare'?'Mad':''),4,-30+Math.sin(c.t*2.5+1.4)*1.4*still,1,nod)}
   cx.restore()}
-function drawCat(){if(room().bath&&mode==='play'){drawFloat();return}const c=cat,s=TUNE.size,pop=Math.sin(c.pop*Math.PI)*.18;cx.save();cx.globalAlpha=.2;cx.fillStyle='#0B1F2E';cx.beginPath();cx.ellipse(c.x+3,c.y+44*s,42*s,9*s,0,0,TAU);cx.fill();cx.restore();
+function drawCat(){if(room().space&&mode==='play'){drawSpaceCat();return}if(room().bath&&mode==='play'){drawFloat();return}const c=cat,s=TUNE.size,pop=Math.sin(c.pop*Math.PI)*.18;cx.save();cx.globalAlpha=.2;cx.fillStyle='#0B1F2E';cx.beginPath();cx.ellipse(c.x+3,c.y+44*s,42*s,9*s,0,0,TAU);cx.fill();cx.restore();
   if(c.state==='box'){const j=c.wait<.5&&!calm.matches?rnd(-3,3):0;spr('catbox'+c.paper,c.x+j,c.y,s,0,1+pop,1-pop)}else spr('cat'+(c.state==='stare'?0:(c.t*(c.state==='dash'?16:5)|0)%2),c.x,c.y,s,0,c.dir*(1+pop),1-pop);}
 function drawTitle(){
   const b=titleBox(),peek=.5+.5*Math.sin(time*1.3),up=(calm.matches?28:16+peek*18)+Math.sin(wiggle*Math.PI)*14,rock=calm.matches?0:Math.sin(wiggle*22)*wiggle*.05;
@@ -995,7 +1111,7 @@ const onSnow=c=>mode==='title'||!room().ice?c:c===WHITE?INK:c===YEL?RED:c; // wh
 function draw(){
   cx.setTransform(S*DPR,0,0,S*DPR,0,0);
   if(kick>0&&!calm.matches){const z=1+.025*kick,k=9*kick*kick*.5;cx.translate(W/2+rnd(-k,k),H/2+rnd(-k,k));cx.scale(z,z);cx.translate(-W/2,-H/2)}
-  cx.drawImage(ground,0,0,W,H);if(mode==='levels')return;if(belts.length)drawBelts();if(room().bath&&mode!=='title'){drawWater();drawDeep()}
+  cx.drawImage(ground,0,0,W,H);if(mode==='levels')return;if(belts.length)drawBelts();if(room().bath&&mode!=='title'){drawWater();drawDeep()}if(room().space&&mode!=='title')drawSpace();
   if(mode==='title'){drawTitle();for(const t of toys)drawToy(t)}
   else{
     for(const t of toys)if(t.state==='out')drawToy(t);
@@ -1003,6 +1119,7 @@ function draw(){
     const slots=SLOTS();for(const p of[...pile].sort((a,b)=>slots[a.slot][1]-slots[b.slot][1]||a.slot-b.slot)){const[x,y]=slots[p.slot],k=Math.sin(p.pop*Math.PI)*.18;spr('gift'+p.paper,x,y,.52,((p.slot*37)%7-3)*.02,1+k,1-k)}
     const all=toys.filter(t=>t.state==='run').map(t=>{const b=rootOf(t);return[b.y+(b===t?0:.001*(b.y-t.y)),()=>drawToy(t)]});if(cat)all.push([cat.y,drawCat]);all.sort((a,b)=>a[0]-b[0]).forEach(a=>a[1]());for(const t of toys)if(t.state==='fly')drawToy(t);
   }
+  if(room().space&&mode!=='title'){drawSwaps();drawStar()}
   for(const o of bubs)ringOf(o.x,o.y,o.r,o.t,back(o.k));
   if(mode!=='title'){const N=toys.find(t=>T(t).boss&&t.state==='run');if(dark)drawDark();
     if(N){const w=170,x=W/2-w/2,y=112,left=1-N.taps/T(N).taps;poly(cx,[[x-3,y-3],[x+w+3,y-4],[x+w+4,y+11],[x-4,y+12]],INK);poly(cx,[[x,y],[x+w*left,y],[x+w*left,y+8],[x,y+8]],RED)}}
@@ -1041,7 +1158,7 @@ function ease(ms){if(document.hidden||mode!=='play'||ms>250)return;slow=clamp(sl
 function loop(t){ease(t-last);const dt=Math.min(.05,(t-last)/1000||0);last=t;const n=dt>.02?2:1;if(!opening)for(let i=0;i<n;i++)step(dt/n);draw();requestAnimationFrame(loop)}
 IM=makeArt(2.5);resize();menu();
 addEventListener('resize',resize);for(const ms of[250,900,2500])setTimeout(resize,ms);addEventListener('pageshow',resize);requestAnimationFrame(loop);meetStudio();
-window.tapWrap={SHOP,unlockScreen,TUNE,LEVELS,prog,step,draw,tap,toy,sendCat,wipe,picker,menu,teach,begin(l=0){level=l;start()},peek:()=>({mode,level,score,mult,hearts,wrapped,time,wave,splats,bubs,swirl,belts,gust,toys,cat,pile,endT,lesson,H})}; // for testing from the console
+window.tapWrap={SHOP,unlockScreen,TUNE,LEVELS,prog,step,draw,tap,toy,sendCat,wipe,picker,menu,teach,begin(l=0){level=l;start()},peek:()=>({mode,level,score,mult,hearts,wrapped,time,wave,splats,bubs,swirl,star,freeze,belts,gust,toys,cat,pile,endT,lesson,H})}; // for testing from the console
 }
 </script>
 <script>if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
