@@ -190,6 +190,11 @@ def main():
 
     new, changed, kept, same = [], [], [], 0
     files = site_files()
+    only = os.environ.get("ONLY", "").strip().strip("/")
+    if only:  # one folder, such as games/crumbbums
+        files = [path for path in files if path.startswith(only + "/")]
+        if not files:
+            raise Stop("There are no website files in that folder, so nothing was touched.")
     for path in files:
         with open(path, "rb") as file:
             local = file.read()
@@ -219,6 +224,8 @@ def main():
     else:
         title = f"Practice run: {len(todo)} file(s) would be uploaded, nothing was changed"
     lines = [f"## {title}", ""]
+    if only:
+        lines += [f"Only looked at `{only}/`.", ""]
     lines += [f"- New: `{path}`" for path in new] + [f"- Changed: `{path}`" for path in changed]
     lines += ["", f"{same} file(s) already match."]
     if kept:
