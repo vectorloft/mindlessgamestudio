@@ -1,0 +1,18 @@
+{
+  "name": "blub-blub",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Blub Blub packaged for iPhone and iPad with Capacitor",
+  "scripts": {
+    "sync": "node build.mjs && cap sync ios",
+    "open": "cap open ios",
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "@capacitor/core": "^8.7.1",
+    "@capacitor/ios": "^8.7.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.7.1"
+  }
+}

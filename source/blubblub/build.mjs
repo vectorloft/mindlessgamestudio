@@ -1,6 +1,6 @@
 // Turns game/ into the version that installs on a phone and works offline.
 // It goes to games/blubblub/, for the website. Run "node build.mjs" after changing anything in game/.
-import {readFileSync as read, writeFileSync as write, mkdirSync, copyFileSync as copy, rmSync} from 'node:fs';
+import {readFileSync as read, writeFileSync as write, mkdirSync, copyFileSync as copy, rmSync, cpSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 const site = '../../games/blubblub';
 rmSync(site, {recursive: true, force: true}); mkdirSync(site + '/icons', {recursive: true});
@@ -41,3 +41,9 @@ addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!
     return(await c.match(e.request))||fetch(e.request)})())});
 `);
 console.log('games/blubblub/ is ready, version', version);
+
+// The app: the same files, without the parts only a website needs
+rmSync('www', {recursive: true, force: true}); cpSync(site, 'www', {recursive: true}); rmSync('www/sw.js'); rmSync('www/manifest.webmanifest');
+swap('<link rel="manifest" href="manifest.webmanifest">\n', '');
+write('www/index.html', html);
+console.log('www/ is ready for the iPhone and iPad app');

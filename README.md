@@ -16,7 +16,7 @@ The studio website and its games. It's plain HTML, CSS and JavaScript, so it run
 | `source/tapwrap/` | Tap Wrap source code and iPhone project |
 | `source/hugthegrumps/` | Hug the Grumps source code and iPhone project |
 | `source/frenchiebandits/` | Frenchie Bandits source code and iPhone project |
-| `source/blubblub/` | Blub Blub source code. Website only so far |
+| `source/blubblub/` | Blub Blub source code, plus its iPhone and iPad project |
 
 ## Put it online
 
@@ -113,6 +113,15 @@ This works the same way too, in `source/hugthegrumps/`:
     npm install
     npm run sync
     npm run open
+
+## Open Blub Blub on an iPhone or iPad with Xcode
+
+    cd source/blubblub
+    npm install
+    npm run sync
+    npm run open
+
+It has no purchases yet. It turns every way, keeps the screen on while it's open, and makes a swipe from the edge of the screen work only the second time, so small hands don't leave by accident (`GameViewController` in `SceneDelegate.swift`). Run `node icon-source.js` in `icons/` to redraw the icon and the launch picture, then copy `icon-1024.png` over the one in `Assets.xcassets/AppIcon.appiconset`.
 
 ## Open Crumb Bums on an iPhone with Xcode
 
