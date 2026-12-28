@@ -88,3 +88,19 @@ assert(css.includes('--gear-left-punch,url(\'assets/player-left-punches.webp\')'
 assert(css.includes('data-health="worn"] #player[data-pose="punch"][data-hand="left"]'));
 assert(css.includes('data-health="critical"] #player[data-pose="punch"][data-hand="left"]'));
 console.log('PASS: registered dedicated left-hand artwork for all three health phases');
+const emblemAtlas=fs.readFileSync(path.join(base,'assets','perk-insignias.webp'));
+assert.equal(emblemAtlas.toString('ascii',8,12),'WEBP');
+assert.equal(emblemAtlas.toString('ascii',12,16),'VP8X');
+assert(emblemAtlas[20]&16);
+assert.equal(emblemAtlas.readUIntLE(24,3)+1,640);
+assert.equal(emblemAtlas.readUIntLE(27,3)+1,640);
+for(let n=0;n<=20;n++){
+ const pos=(n%5*25)+'% '+(Math.floor(n/5)*25)+'%';
+ assert(css.includes('.game[data-equipped-perk="'+n+'"],.perk-card[data-perk="'+n+'"]'),'missing insignia '+n);
+ assert(css.includes('--insignia-pos:'+pos+'}'),'missing position '+n);
+}
+assert(html.includes('href="assets/perk-insignias.webp"'));
+assert(css.includes('#player::after'));
+assert(css.includes('.perk-card.selected .perk-art-emblem'));
+assert(css.includes('data-perk-visual="active"'));
+console.log('PASS: 21 distinct illustrated perk insignia cells, shared ability preview, pose anchoring and activation styling');

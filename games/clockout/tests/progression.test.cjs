@@ -99,3 +99,22 @@ const novice=run([],false,true);novice.start(11);novice.react();
 const hp0=novice.probe().enemy;novice.pointerEvent('pointerdown',80,250);novice.pointerEvent('pointerup',80,250);assert.equal(novice.el('player').dataset.hand,'left');assert(novice.probe().enemy<hp0);
 novice.step(280);novice.pointerEvent('pointerdown',300,250);novice.pointerEvent('pointerup',300,250);assert.equal(novice.el('player').dataset.hand,'right');assert(novice.probe().enemy<hp0);
 console.log('PASS: independent left/right gesture punches, wrong-side block, side-specific counter and novice freedom');
+
+const noInsignia=run([],false,true);noInsignia.start(11);
+assert.equal(noInsignia.el('game').dataset.equippedPerk,'none');
+assert.equal(noInsignia.el('game').dataset.perkVisual,'none');
+const equippedArt=run(all,false,true);equippedArt.start(11,11);
+assert.equal(equippedArt.el('game').dataset.equippedPerk,'11');
+assert.equal(equippedArt.el('game').dataset.perkVisual,'equipped');
+for(let i=0;i<12&&equippedArt.probe().rage<100;i++){equippedArt.react();equippedArt.hits();equippedArt.step(300)}
+assert.equal(equippedArt.probe().rage,100);
+equippedArt.until(()=>equippedArt.probe().phase!=='taunt');
+assert.equal(equippedArt.el('game').dataset.perkVisual,'ready');
+equippedArt.key('w');
+assert.equal(equippedArt.el('game').dataset.perkVisual,'active');
+assert.equal(equippedArt.probe().rage,0);
+equippedArt.step(1000);
+assert.equal(equippedArt.el('game').dataset.perkVisual,'equipped');
+assert.equal(equippedArt.el('game').dataset.equippedPerk,'11');
+assert.equal(equippedArt.storage['clock-out-equipped-v1'],'11');
+console.log('PASS: no emblem before unlock, selected perk imagery persists, ready glow and activation flash follow rage state');

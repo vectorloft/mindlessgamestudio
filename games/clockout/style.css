@@ -1600,3 +1600,81 @@ button{font-family:var(--ui)}
  100%{transform:translate(-8.5%,1%) rotate(-18deg)}
 }
 @media(prefers-reduced-motion:reduce){.game:not(.menu-mode) #player[data-pose="punch"][data-hand="left"]{animation:none!important;transform:translate(-8.5%,1%) rotate(-18deg)}}
+
+/* Equipped ability insignia: registered to the shirt across every pose, not
+   attached to the viewport. Cosmetic glove colors remain independently earned. */
+.game[data-equipped-perk]:not([data-equipped-perk="none"]) #player::after,
+.game[data-equipped-perk]:not([data-equipped-perk="none"]) #practicePlayer::after,
+.perk-art-emblem{
+ content:"";
+ position:absolute;
+ width:var(--insignia-size,16%);
+ aspect-ratio:1;
+ top:var(--insignia-y,53%);
+ left:var(--insignia-x,33%);
+ transform:translate(-50%,-50%) rotate(var(--insignia-angle,-15deg)) scaleX(var(--insignia-foreshorten,.85));
+ background-image:url('assets/perk-insignias.webp');
+ background-size:500% 500%;
+ background-position:var(--insignia-pos,0% 0%);
+ background-repeat:no-repeat;
+ pointer-events:none;
+ opacity:.96;
+ z-index:1;
+}
+/* Anchor on intact center back so the damaged shoulders stay visible. */
+.game .player[data-pose="punch"]{--insignia-x:33%;--insignia-y:52%;--insignia-angle:-23deg}
+.game .player[data-pose="punch"][data-hand="left"]{--insignia-x:34%;--insignia-y:53%;--insignia-angle:-12deg}
+.game .player:is([data-pose="left"],[data-pose="right"]){--insignia-x:43%;--insignia-y:62%;--insignia-angle:-27deg;--insignia-foreshorten:.93}
+.game .player[data-pose="duck"]{--insignia-x:41%;--insignia-y:73%;--insignia-angle:-33deg;--insignia-foreshorten:.93}
+/* Charge/activation lighting stays on the fighter. Avoid full-frame filters. */
+.game[data-perk-visual="ready"] #player::after{filter:drop-shadow(0 0 5px var(--perk-color,#52e8ef));opacity:1}
+.game[data-perk-visual="active"] #player::after{filter:drop-shadow(0 0 7px var(--perk-color,#52e8ef)) drop-shadow(0 0 2px #fff8);opacity:1}
+.game[data-perk-visual="ready"] #player::before,
+.game[data-perk-visual="active"] #player::before{
+ content:"";position:absolute;pointer-events:none;
+ left:var(--perk-glove-x,65%);top:var(--perk-glove-y,48%);
+ transform:translate(-50%,-50%) rotate(-20deg);
+ width:17%;height:12%;border-radius:50%;
+ background:radial-gradient(ellipse,transparent 42%,color-mix(in srgb,var(--perk-color,#52e8ef),transparent 45%) 64%,transparent 77%);
+ opacity:.58;
+}
+.game[data-perk-visual="active"] #player::before{opacity:1;animation:perk-charge-shimmer .52s ease-in-out infinite alternate}
+.game #player[data-pose="punch"]{--perk-glove-x:91%;--perk-glove-y:26%}
+.game #player[data-pose="punch"][data-hand="left"]{--perk-glove-y:24%}
+.game #player:is([data-pose="left"],[data-pose="right"]){--perk-glove-x:77%;--perk-glove-y:53%}
+.game #player[data-pose="duck"]{--perk-glove-x:74%;--perk-glove-y:70%}
+@keyframes perk-charge-shimmer{from{opacity:.73;scale:.94}to{opacity:1;scale:1.06}}
+.game[data-perk-visual="ready"] .gesture-perk,.game[data-perk-visual="active"] .gesture-perk{color:var(--perk-color,#56e9ef)}
+/* Ability screen: selected portrait previews the equipped fighter; unselected
+   portraits retain the rival artwork and a compact emblem for identification. */
+.perk-card .perk-art{position:relative}
+.perk-card .perk-art-emblem{--insignia-size:40%;--insignia-x:81%;--insignia-y:80%;--insignia-angle:0deg;--insignia-foreshorten:1;filter:drop-shadow(0 2px 2px #000b)}
+.perk-card.selected .perk-art{
+ background-image:var(--gear-fresh,var(--fighters1));
+ background-size:400% 200%;background-position:0 0;width:100%;aspect-ratio:1;
+}
+.perk-card.selected .perk-art-emblem{--insignia-size:29%;--insignia-x:33%;--insignia-y:53%;--insignia-angle:-15deg;--insignia-foreshorten:.85}
+.perk-card.selected{border-color:var(--perk-color,#47ebed);box-shadow:0 0 0 1px var(--perk-color,#47ebed)}
+.perk-card.selected .perk-copy i{color:var(--perk-color,#69f4f0)}
+@media(prefers-reduced-motion:reduce){.game[data-perk-visual="active"] #player::before{animation:none}}
+.game[data-equipped-perk="0"],.perk-card[data-perk="0"]{--perk-color:#ffc55f;--insignia-pos:0% 0%}
+.game[data-equipped-perk="1"],.perk-card[data-perk="1"]{--perk-color:#ff8b56;--insignia-pos:25% 0%}
+.game[data-equipped-perk="2"],.perk-card[data-perk="2"]{--perk-color:#70d7ff;--insignia-pos:50% 0%}
+.game[data-equipped-perk="3"],.perk-card[data-perk="3"]{--perk-color:#a5eaff;--insignia-pos:75% 0%}
+.game[data-equipped-perk="4"],.perk-card[data-perk="4"]{--perk-color:#60e8d8;--insignia-pos:100% 0%}
+.game[data-equipped-perk="5"],.perk-card[data-perk="5"]{--perk-color:#ff9b49;--insignia-pos:0% 25%}
+.game[data-equipped-perk="6"],.perk-card[data-perk="6"]{--perk-color:#c5e66b;--insignia-pos:25% 25%}
+.game[data-equipped-perk="7"],.perk-card[data-perk="7"]{--perk-color:#ffdc74;--insignia-pos:50% 25%}
+.game[data-equipped-perk="8"],.perk-card[data-perk="8"]{--perk-color:#99a4ff;--insignia-pos:75% 25%}
+.game[data-equipped-perk="9"],.perk-card[data-perk="9"]{--perk-color:#d3a3ff;--insignia-pos:100% 25%}
+.game[data-equipped-perk="10"],.perk-card[data-perk="10"]{--perk-color:#ffce66;--insignia-pos:0% 50%}
+.game[data-equipped-perk="11"],.perk-card[data-perk="11"]{--perk-color:#8af5a7;--insignia-pos:25% 50%}
+.game[data-equipped-perk="12"],.perk-card[data-perk="12"]{--perk-color:#f5dbad;--insignia-pos:50% 50%}
+.game[data-equipped-perk="13"],.perk-card[data-perk="13"]{--perk-color:#74e3c5;--insignia-pos:75% 50%}
+.game[data-equipped-perk="14"],.perk-card[data-perk="14"]{--perk-color:#e3f779;--insignia-pos:100% 50%}
+.game[data-equipped-perk="15"],.perk-card[data-perk="15"]{--perk-color:#df9dfb;--insignia-pos:0% 75%}
+.game[data-equipped-perk="16"],.perk-card[data-perk="16"]{--perk-color:#efc56f;--insignia-pos:25% 75%}
+.game[data-equipped-perk="17"],.perk-card[data-perk="17"]{--perk-color:#83e8a6;--insignia-pos:50% 75%}
+.game[data-equipped-perk="18"],.perk-card[data-perk="18"]{--perk-color:#e8b78b;--insignia-pos:75% 75%}
+.game[data-equipped-perk="19"],.perk-card[data-perk="19"]{--perk-color:#ff878e;--insignia-pos:100% 75%}
+.game[data-equipped-perk="20"],.perk-card[data-perk="20"]{--perk-color:#ffb566;--insignia-pos:0% 100%}
