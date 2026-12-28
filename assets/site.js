@@ -84,6 +84,10 @@
       try {
         const response = await fetch(ideaForm.action, {method:'POST', body:new URLSearchParams(new FormData(ideaForm)), headers:{Accept:'application/json'}});
         const result = await response.json();
+        if (response.status === 422 && result.ok === false) {
+          showStatus('This form is for game ideas, not promotional or sales messages. Please revise your idea and try again.', 'error');
+          return;
+        }
         if (!response.ok || result.ok !== true) throw new Error(result.message || 'Could not send your idea. Please try again.');
         ideaForm.reset();
         showStatus('Idea received! Thanks for doing the thinking.', 'success');
