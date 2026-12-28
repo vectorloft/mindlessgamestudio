@@ -1601,18 +1601,18 @@ button{font-family:var(--ui)}
 }
 @media(prefers-reduced-motion:reduce){.game:not(.menu-mode) #player[data-pose="punch"][data-hand="left"]{animation:none!important;transform:translate(-8.5%,1%) rotate(-18deg)}}
 
-/* Equipped ability insignia: registered to the shirt across every pose, not
+/* Equipped ability insignia: registered to the near upper sleeve across every pose, not
    attached to the viewport. Cosmetic glove colors remain independently earned. */
 .game[data-equipped-perk]:not([data-equipped-perk="none"]) #player::after,
 .game[data-equipped-perk]:not([data-equipped-perk="none"]) #practicePlayer::after,
 .perk-art-emblem{
  content:"";
  position:absolute;
- width:var(--insignia-size,16%);
+ width:var(--insignia-size,9.5%);
  aspect-ratio:1;
- top:var(--insignia-y,53%);
- left:var(--insignia-x,33%);
- transform:translate(-50%,-50%) rotate(var(--insignia-angle,-15deg)) scaleX(var(--insignia-foreshorten,.85));
+ top:var(--insignia-y,59%);
+ left:var(--insignia-x,56%);
+ transform:translate(-50%,-50%) rotate(var(--insignia-angle,-16deg)) scaleX(var(--insignia-foreshorten,.85));
  background-image:url('assets/perk-insignias.webp');
  background-size:500% 500%;
  background-position:var(--insignia-pos,0% 0%);
@@ -1621,11 +1621,12 @@ button{font-family:var(--ui)}
  opacity:.96;
  z-index:1;
 }
-/* Anchor on intact center back so the damaged shoulders stay visible. */
-.game .player[data-pose="punch"]{--insignia-x:33%;--insignia-y:52%;--insignia-angle:-23deg}
-.game .player[data-pose="punch"][data-hand="left"]{--insignia-x:34%;--insignia-y:53%;--insignia-angle:-12deg}
-.game .player:is([data-pose="left"],[data-pose="right"]){--insignia-x:43%;--insignia-y:62%;--insignia-angle:-27deg;--insignia-foreshorten:.93}
-.game .player[data-pose="duck"]{--insignia-x:41%;--insignia-y:73%;--insignia-angle:-33deg;--insignia-foreshorten:.93}
+/* Near upper-arm cloth, below the shoulder tears in all health phases. */
+.game .player[data-pose="punch"]{--insignia-x:55%;--insignia-y:42.5%;--insignia-angle:-12deg;--insignia-size:8.5%}
+.game .player[data-pose="punch"][data-hand="left"]{--insignia-x:50%;--insignia-y:56%;--insignia-angle:-18deg;--insignia-size:9.5%}
+.game .player:is([data-pose="left"],[data-pose="right"]){--insignia-x:64%;--insignia-y:70%;--insignia-angle:-25deg;--insignia-foreshorten:.87}
+.game .player[data-pose="duck"]{--insignia-x:62.5%;--insignia-y:72.5%;--insignia-angle:-28deg;--insignia-foreshorten:.87}
+.game[data-health="critical"] #player{--insignia-size:8.5%}
 /* Charge/activation lighting stays on the fighter. Avoid full-frame filters. */
 .game[data-perk-visual="ready"] #player::after{filter:drop-shadow(0 0 5px var(--perk-color,#52e8ef));opacity:1}
 .game[data-perk-visual="active"] #player::after{filter:drop-shadow(0 0 7px var(--perk-color,#52e8ef)) drop-shadow(0 0 2px #fff8);opacity:1}
@@ -1653,7 +1654,7 @@ button{font-family:var(--ui)}
  background-image:var(--gear-fresh,var(--fighters1));
  background-size:400% 200%;background-position:0 0;width:100%;aspect-ratio:1;
 }
-.perk-card.selected .perk-art-emblem{--insignia-size:29%;--insignia-x:33%;--insignia-y:53%;--insignia-angle:-15deg;--insignia-foreshorten:.85}
+.perk-card.selected .perk-art-emblem{--insignia-size:12.5%;--insignia-x:56%;--insignia-y:59%;--insignia-angle:-16deg;--insignia-foreshorten:.85}
 .perk-card.selected{border-color:var(--perk-color,#47ebed);box-shadow:0 0 0 1px var(--perk-color,#47ebed)}
 .perk-card.selected .perk-copy i{color:var(--perk-color,#69f4f0)}
 @media(prefers-reduced-motion:reduce){.game[data-perk-visual="active"] #player::before{animation:none}}
@@ -1689,12 +1690,12 @@ button{font-family:var(--ui)}
  background-size:300% 200%;
  background-position:var(--motion-cell,0% 0%);
 }
-#player[data-art-frame="right-mid"]{--motion-cell:0% 0%;--insignia-x:32%;--insignia-y:53%}
-#player[data-art-frame="left-mid"]{--motion-cell:50% 0%;--insignia-x:34%;--insignia-y:53%}
-#player[data-art-frame="side-mid"]{--motion-cell:100% 0%;--insignia-x:38%;--insignia-y:57%;--insignia-angle:-20deg}
-#player[data-art-frame="duck-mid"]{--motion-cell:0% 100%;--insignia-x:38%;--insignia-y:64%;--insignia-angle:-24deg}
-#player[data-art-frame="brace"]{--motion-cell:50% 100%}
-#player[data-art-frame="hurt"]{--motion-cell:100% 100%;--insignia-x:34%;--insignia-y:54%}
+#player[data-art-frame="right-mid"]{--motion-cell:0% 0%;--insignia-x:45%;--insignia-y:49%;--insignia-angle:-12deg}
+#player[data-art-frame="left-mid"]{--motion-cell:50% 0%;--insignia-x:49%;--insignia-y:57%;--insignia-angle:-17deg}
+#player[data-art-frame="side-mid"]{--motion-cell:100% 0%;--insignia-x:59%;--insignia-y:62%;--insignia-angle:-23deg}
+#player[data-art-frame="duck-mid"]{--motion-cell:0% 100%;--insignia-x:55%;--insignia-y:66%;--insignia-angle:-27deg}
+#player[data-art-frame="brace"]{--motion-cell:50% 100%;--insignia-x:50%;--insignia-y:55%;--insignia-angle:-15deg}
+#player[data-art-frame="hurt"]{--motion-cell:100% 100%;--insignia-x:38%;--insignia-y:58%;--insignia-angle:-20deg}
 #player[data-art-frame="right-mid"],#player[data-art-frame="left-mid"]{--perk-glove-x:76%;--perk-glove-y:32%}
 #player[data-art-frame="side-mid"]{--perk-glove-x:70%;--perk-glove-y:48%}
 #player[data-art-frame="duck-mid"]{--perk-glove-x:70%;--perk-glove-y:59%}
@@ -1805,3 +1806,14 @@ button{font-family:var(--ui)}
 .game[data-level="11"] #chef.parry[data-art-frame="brace-mid"]{--waist-x:51.4%;--leg-span:70%;--leg-top:92.9%}
 .game[data-level="11"]:not([data-cinema="intro"]):not([data-cinema="ko"]):not([data-cinema="loss"]) #chef[data-pose="guard"][data-stance="alt"][data-art-frame="idle-mid"]{--waist-x:51.4%;--leg-span:62%;--leg-top:92.8%}
 .game[data-level="11"]:not([data-cinema="intro"]):not([data-cinema="ko"]):not([data-cinema="loss"]) #chef.parry[data-art-frame="brace-mid"]{--waist-x:51.4%;--leg-span:70%;--leg-top:92.9%}
+
+/* Dedicated final defeat art: only used during the victory tableau, never
+   during a recoverable stun. Each rival can receive its own KO registration. */
+.game[data-level="11"][data-cinema="ko"][data-motion="tumble"] #chef{
+ --waist-x:50%;--leg-span:46%;--leg-top:94%;
+ --ko-dx:-1.5%;--ko-dy:5%;--ko-lean:-2deg;--ko-rebound:2deg;
+}
+.game[data-level="11"][data-cinema="ko"] #chef::after{
+ background-image:url('assets/intern-knockout.webp');background-size:100% 100%;
+ background-position:center;transform:none;filter:none;
+}

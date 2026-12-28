@@ -113,3 +113,22 @@ for(const [name,width,height] of [
 }
 for(const frame of ['right-mid','left-mid','side-mid','duck-mid','brace','hurt','idle-mid','jab-mid','hook-mid','strike-mid','recoil-mid','brace-mid'])assert(css.includes('data-art-frame="'+frame+'"'),frame);
 console.log('PASS: 24 registered intermediate drawings, health/hand coverage, grounded Intern transitions and asset preloads');
+assert(css.includes('width:var(--insignia-size,9.5%)'));
+assert(css.includes('left:var(--insignia-x,56%)'));
+assert(css.includes('top:var(--insignia-y,59%)'));
+assert(css.includes('.perk-card.selected .perk-art-emblem{--insignia-size:12.5%;--insignia-x:56%;--insignia-y:59%'));
+for(const frame of ['right-mid','left-mid','side-mid','duck-mid','brace','hurt']){
+ const rule=css.match(new RegExp('#player\\[data-art-frame="'+frame+'"\\]\\{([^}]+)\\}'));
+ assert(rule&&rule[1].includes('--insignia-x:')&&rule[1].includes('--insignia-y:'),'unregistered sleeve '+frame);
+}
+assert(js.includes('Its emblem appears on your sleeve.'));
+console.log('PASS: small upper-sleeve insignia across base, equipped preview and six motion drawings');
+const internKO=fs.readFileSync(path.join(base,'assets','intern-knockout.webp'));
+assert.equal(internKO.toString('ascii',8,12),'WEBP');
+assert.equal(internKO.toString('ascii',12,16),'VP8X');assert(internKO[20]&16);
+assert.equal(internKO.readUIntLE(24,3)+1,768);assert.equal(internKO.readUIntLE(27,3)+1,768);
+assert(css.includes('.game[data-level="11"][data-cinema="ko"] #chef::after{'));
+assert(css.includes("background-image:url('assets/intern-knockout.webp');background-size:100% 100%"));
+assert(html.includes('href="assets/intern-knockout.webp"'));
+assert.equal(themes[11][0],44);assert.equal(themes[11][1],20);
+console.log('PASS: dedicated transparent Intern knockout art, independent of ordinary stun, registered halo and preloaded asset');
