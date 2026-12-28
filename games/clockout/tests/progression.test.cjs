@@ -1,16 +1,16 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert'); const source=fs.readFileSync(require('path').join(__dirname,'../game.js'),'utf8');
-function run(initial=[]){let t=0,cb,timers=[];const storage={'clock-out-cleared-v1':JSON.stringify(initial)},els={},handlers={},buttons=['left','duck','punch','right'].map(action=>({dataset:{action},classList:{toggle(){}},addEventListener(){}}));
+function run(initial=[],cinematics=false){let t=0,cb,timers=[];const storage={'clock-out-cleared-v1':JSON.stringify(initial)},els={},handlers={},buttons=['left','duck','punch','right'].map(action=>({dataset:{action},classList:{toggle(){}},addEventListener(){}}));
 function el(id){return els[id]??=({id,style:{},dataset:{pose:'guard'},innerHTML:'<button id="start">CHOOSE A FIGHT</button>',hidden:false,classList:{add(k){this[k]=true},remove(k){this[k]=false},contains(k){return !!this[k]},toggle(k,v){this[k]=!!v}},addEventListener(k,v){this[k]=v},setPointerCapture(){}})}
-const doc={getElementById:el,querySelectorAll:()=>buttons,addEventListener:(k,v)=>handlers[k]=v};vm.runInNewContext(source,{document:doc,localStorage:{getItem:k=>storage[k],setItem:(k,v)=>storage[k]=v},window:{addEventListener(){}},matchMedia:()=>({matches:true}),performance:{now:()=>t},requestAnimationFrame:x=>cb=x,setTimeout:(fn,d)=>timers.push({fn,end:t+d}),navigator:{},console});
-function step(ms){const end=t+ms;while(t<end){t=Math.min(t+16,end);cb(t);let fire=timers.filter(a=>a.end<=t);timers=timers.filter(a=>a.end>t);fire.forEach(a=>a.fn())}}
+const doc={getElementById:el,querySelectorAll:()=>buttons,addEventListener:(k,v)=>handlers[k]=v};const context=vm.createContext({document:doc,localStorage:{getItem:k=>storage[k],setItem:(k,v)=>storage[k]=v},window:{addEventListener(){}},matchMedia:()=>({matches:true}),performance:{now:()=>t},requestAnimationFrame:x=>cb=x,setTimeout:(fn,d)=>timers.push({fn,end:t+d}),navigator:{},console});vm.runInContext(fs.readFileSync(require('path').join(__dirname,'../cinema.js'),'utf8'),context);vm.runInContext(source,context);
+function step(ms){const end=t+ms;while(t<end){t=Math.min(t+16,end);cb(t);if(!cinematics&&el('game').dataset.cinema)el('cinemaSkip').onclick();let fire=timers.filter(a=>a.end<=t);timers=timers.filter(a=>a.end>t);fire.forEach(a=>a.fn())}}
 function key(k){handlers.keydown({key:k,preventDefault(){}});handlers.keyup({key:k})}
 function until(fn,ms=12000){let n=0;while(!fn()&&n<ms){step(25);n+=25}assert(fn(),'timed out: '+el('callout').textContent+'; '+el('chef').dataset.pose)}
 const cues={'DODGE!':'a','DUCK!':'s','DODGE LEFT!':'a','DODGE RIGHT!':'d'};
 function cue(){until(()=>cues[el('callout').textContent]&&['jabwind','wind','watch'].includes(el('chef').dataset.pose))}
 function react(){let count=0;do{cue();key(cues[el('callout').textContent]);step(210);count++;assert(count<=5,'too many defenses')}while(el('chef').dataset.pose!=='stun');return count}
 function hits(n=3,delay=350){for(let i=0;i<n;i++){key(' ');step(delay)}}
-function start(id,perk=0){el('start').onclick();if(id<=7||id>=18)el('sideTab').onclick();assert(el('fight'+id).onclick,'fight locked '+id);el('fight'+id).onclick();assert(el('perk'+perk).onclick,'perk locked '+perk);el('perk'+perk).onclick();el('loadStart').onclick()}
-function win(){for(let i=0;i<10;i++){if(parseInt(el('enemy').style.width)===0)break;react();hits();if(parseInt(el('rage').style.width)>=100&&parseInt(el('enemy').style.width)>0){key('w');step(350);hits()}step(600)}step(500);assert(el('overlay').innerHTML.includes('PERK UNLOCKED')||el('overlay').innerHTML.includes('PROMOTION EARNED')||el('overlay').innerHTML.includes('SHIFT COMPLETE'),'did not win');assert.equal(el('enemy').style.width,'0%')}
+function start(id,perk=0){el('start').onclick();if(id<=7||id>=18)el('sideTab').onclick();assert(el('fight'+id).onclick,'fight locked '+id);el('fight'+id).onclick();assert(el('perk'+perk).onclick,'perk locked '+perk);el('perk'+perk).onclick();el('loadStart').onclick();if(!cinematics)el('cinemaSkip').onclick()}
+function win(){for(let i=0;i<10;i++){if(parseInt(el('enemy').style.width)===0)break;react();hits();if(parseInt(el('rage').style.width)>=100&&parseInt(el('enemy').style.width)>0){key('w');step(350);hits()}step(600)}step(cinematics?1800:500);assert(el('overlay').innerHTML.includes('PERK UNLOCKED')||el('overlay').innerHTML.includes('PROMOTION EARNED')||el('overlay').innerHTML.includes('SHIFT COMPLETE')||el('overlay').innerHTML.includes('CORPORATE LADDER COMPLETE'),'did not win');assert.equal(el('enemy').style.width,'0%')}
 return{el,step,key,until,cue,react,hits,start,win,storage}}
 const before=[11,12,9,13];
 for(const id of [1,2,3,11,12,9,13]){let a=run(before.filter(x=>x!==id));a.start(id);a.win();console.log('PASS: regression win',id)}
@@ -46,3 +46,32 @@ console.log('PASS: all 20 rivals have intro taunts; attack cues hide banter');
 let banter=run();banter.start(1);banter.react();banter.hits();banter.react();banter.hits();banter.until(()=>!banter.el('taunt').hidden);assert.equal(banter.el('taunt').textContent,'YOU’RE TOAST.');banter.cue();assert(banter.el('taunt').hidden);console.log('PASS: between-exchange taunt changes line and clears before defense');
 for (const perk of side){const a=run(side);a.start(18,perk);a.react();a.hits();a.react();a.hits();assert.equal(a.el('rage').style.width,'100%');const before=parseInt(a.el('enemy').style.width);a.key('w');a.step(10);assert.notEqual(a.el('rage').style.width,'100%');if(perk===5){assert.equal(a.el('special').textContent,'TURBO 2/2');a.react();a.hits(1);assert.equal(parseInt(a.el('enemy').style.width),before-18)}if(perk===6){assert.equal(a.el('special').textContent,'3 HIT REWARD READY')}if(perk===7){assert.equal(a.el('rage').style.width,'40%');assert.equal(parseInt(a.el('enemy').style.width),before-20)}if(perk===18){a.step(650);assert.equal(parseInt(a.el('enemy').style.width),before-24)}if(perk===20){assert.equal(parseInt(a.el('enemy').style.width),before-15)}console.log('PASS: new perk activates',perk)}
 let life=run([19]);life.start(19,19);assert.equal(life.el('game').dataset.health,'fresh');assert(life.el('healthStatus').hidden);life.until(()=>parseInt(life.el('hp').style.width)<=60);assert.equal(life.el('game').dataset.health,'worn');assert.equal(life.el('healthStatus').textContent,'WORN');life.until(()=>parseInt(life.el('hp').style.width)<=25);assert.equal(life.el('game').dataset.health,'critical');assert.equal(life.el('healthStatus').textContent,'CRITICAL');for(let i=0;i<3;i++){life.react();life.hits()}assert.equal(life.el('rage').style.width,'100%');life.key('w');assert.equal(life.el('game').dataset.health,'worn');assert.equal(life.el('healthStatus').textContent,'WORN');life.el('pause').onclick();life.el('restart').onclick();assert.equal(life.el('game').dataset.health,'fresh');console.log('PASS: player sprites change at 60/25 health, healing reverses phase and restart restores fresh look');
+
+// Cinematics stay outside combat timing and expose explicit skip controls.
+const castIds=[...twenty,20],entrances=new Set(),kos=new Set();
+for(const id of castIds){
+ const a=run(twenty,true);a.start(id);
+ assert.equal(a.el('game').dataset.cinema,'intro');assert(!a.el('cinematic').hidden);
+ entrances.add(a.el('game').dataset.motion);
+ assert(a.el('cinemaName').textContent.length);assert(a.el('cinemaLine').textContent.includes('“'));
+ a.key('a');a.key('f');a.step(700);
+ assert.equal(a.el('hp').style.width,'100%');assert.equal(a.el('enemy').style.width,'100%');assert.equal(a.el('remaining').style.width,'100%');
+ a.el('cinemaSkip').onclick();assert.equal(a.el('game').dataset.cinema,'');assert(a.el('cinematic').hidden);
+ a.cue();assert.equal(a.el('hp').style.width,'100%');
+}
+assert.equal(entrances.size,20);
+console.log('PASS: all 20 distinct intro motions; no damage or clock loss; skip enters fight');
+const cinematicWin=run(twenty,true);cinematicWin.start(10);cinematicWin.step(2400);
+assert.equal(cinematicWin.el('game').dataset.cinema,'');assert(parseFloat(cinematicWin.el('remaining').style.width)>99.8);
+cinematicWin.win();assert(cinematicWin.el('overlay').innerHTML.includes('CORPORATE LADDER COMPLETE'));
+console.log('PASS: CEO cinematic completes naturally, victory & progression remain intact');
+const ko=run([],true);ko.start(11);ko.el('cinemaSkip').onclick();
+for(let i=0;i<10&&!ko.el('game').dataset.cinema;i++){ko.react();for(let j=0;j<3&&!ko.el('game').dataset.cinema;j++){ko.key(' ');if(!ko.el('game').dataset.cinema)ko.step(350)}if(!ko.el('game').dataset.cinema)ko.step(550)}
+assert.equal(ko.el('game').dataset.cinema,'ko');assert.equal(ko.el('cinemaName').textContent,'K.O.');
+assert.equal(ko.el('enemy').style.width,'0%');assert(ko.el('overlay').hidden);
+ko.el('cinemaSkip').onclick();assert(ko.el('overlay').innerHTML.includes('PROMOTION EARNED'));assert(ko.el('cinematic').hidden);
+console.log('PASS: knockout exposes skip and saves promotion immediately');
+const loss=run([],true);loss.start(20);loss.el('cinemaSkip').onclick();loss.until(()=>loss.el('game').dataset.cinema==='loss'||!loss.el('overlay').hidden,65000);
+if(loss.el('game').dataset.cinema==='loss'){loss.el('cinemaSkip').onclick();assert(loss.el('overlay').innerHTML.includes('BACK TO WORK!'))}
+else assert(loss.el('overlay').innerHTML.includes('OVERTIME!'));
+console.log('PASS: player defeat or timed loss reaches retry screen');
