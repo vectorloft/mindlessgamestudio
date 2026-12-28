@@ -11,10 +11,12 @@ The studio website and its games. It's plain HTML, CSS and JavaScript, so it run
 | `games/tapwrap/` | Tap Wrap, ready to play |
 | `games/hugthegrumps/` | Hug the Grumps, ready to play |
 | `games/frenchiebandits/` | Frenchie Bandits, ready to play |
+| `games/blubblub/` | Blub Blub, the toddler game. A first version, not listed on the home page yet |
 | `source/crumbbums/` | Crumb Bums source code and iPhone project |
 | `source/tapwrap/` | Tap Wrap source code and iPhone project |
 | `source/hugthegrumps/` | Hug the Grumps source code and iPhone project |
 | `source/frenchiebandits/` | Frenchie Bandits source code and iPhone project |
+| `source/blubblub/` | Blub Blub source code. Website only so far |
 
 ## Put it online
 
@@ -72,9 +74,18 @@ The iPhone app sells every stage after the first in one purchase, `com.mindlessg
 
 The game used to be called Sock Bandits. `games/sockbandits/` only sends old links to the new address.
 
+## Change Blub Blub
+
+Edit the files in `source/blubblub/game/`. Speeds and timings are in `TUNE` in `index.html`, and the drawings are in `art.js`.
+
+    cd source/blubblub
+    node build.mjs   # updates games/blubblub/
+
+There's no practice and no score. If nobody taps, a fish gets a bubble by itself to show how. Grown-ups hold the three dots in the corner for sound and the way out.
+
 ## Change the how-to-play practice
 
-Every game opens with a short practice the first time someone plays, and the `?` on the title screen replays it. The steps are in `lessons` in each game's `index.html`: what to say, what to put on the screen, and how to tell it's done.
+Every game but Blub Blub opens with a short practice the first time someone plays, and the `?` on the title screen replays it. The steps are in `lessons` in each game's `index.html`: what to say, what to put on the screen, and how to tell it's done.
 
 ## Open Frenchie Bandits on an iPhone with Xcode
 
