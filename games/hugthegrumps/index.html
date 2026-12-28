@@ -491,6 +491,7 @@ const SAY={
   hmph:[.26,.3,[0,.8,'m',0],[.18,.9,'e',1],[.5,.72,'m',.7],[1,.6,'m',0]],
   grumble:[.6,.15,[0,.8,'m',0],[.15,1.05,'o',1],[.55,.8,'u',.9],[1,.6,'m',0]],
   sad:[1.1,.1,[0,1,'a',0],[.1,1.12,'a',1],[.45,.92,'o',.85],[1,.66,'u',0]]};
+const VOICES=.21,SNAP=1.2; // how loud the voices are, and how loud the snap of a hug is
 let mouths=[],buzzes=null,busy=-1; // everybody who's making a noise right now
 const voiceOf=t=>{const id=typeof t==='string'?t:t?t.kind==='rare'?t.id:t.kind==='grump'?'grump'+t.col:t.kind:'grump0';return VOICE[id]?id:RARES[id]?RARES[id][1]:'grump0'};
 function sing(who,what,{pitch=1,vol=1,at=0,lag=0,note=0,name=who}={}){ // `note` is an exact pitch, for singing together
@@ -499,7 +500,7 @@ function sing(who,what,{pitch=1,vol=1,at=0,lag=0,note=0,name=who}={}){ // `note`
   if(mouths.length>=5)return;const t=now+.005+at+lag+mouths.filter(m=>m.from>now-.05&&!m.at&&!at).length*.075; // a crowd answers one after another
   const n=Math.max(10,Math.ceil(len*70)),C=Array.from({length:5},()=>new Float32Array(n)),base=(note||f*pitch*rnd(.97,1.03));
   for(let i=0,j=0;i<n;i++){const k=i/(n-1);while(j<steps.length-2&&k>steps[j+1][0])j++;const a=steps[j],b=steps[j+1],q=ease01((k-a[0])/(b[0]-a[0])),A=VOWEL[a[2]],B=VOWEL[b[2]],mix=x=>A[x]+(B[x]-A[x])*q;
-    const F=base*Math.pow(a[1],1-q)*Math.pow(b[1],q)*(1+Math.sin(k*len*TAU*5.6)*.014*Math.min(1,k*2.5));C[0][i]=F;C[1][i]=Math.max(mix(0)*small,F*1.03);C[2][i]=Math.max(mix(1)*small,F*1.9);C[3][i]=mix(2);C[4][i]=(a[3]+(b[3]-a[3])*q)*mix(3)*loud*vol*.36}
+    const F=base*Math.pow(a[1],1-q)*Math.pow(b[1],q)*(1+Math.sin(k*len*TAU*5.6)*.014*Math.min(1,k*2.5));C[0][i]=F;C[1][i]=Math.max(mix(0)*small,F*1.03);C[2][i]=Math.max(mix(1)*small,F*1.9);C[3][i]=mix(2);C[4][i]=(a[3]+(b[3]-a[3])*q)*mix(3)*loud*vol*VOICES}
   if(!buzzes||buzzes.ctx!==AC){const im=new Float32Array(26);for(let i=1;i<26;i++)im[i]=1/Math.pow(i,1.25);buzzes={ctx:AC,wave:AC.createPeriodicWave(new Float32Array(26),im)}}
   const o=AC.createOscillator(),h=AC.createBufferSource(),breath=AC.createGain(),mouth=AC.createGain(),out=AC.createGain(),run=(p,c)=>p.setValueCurveAtTime(c,t,len);
   o.setPeriodicWave(buzzes.wave);o.frequency.value=C[0][0];run(o.frequency,C[0]);h.buffer=noise;h.loop=true;breath.gain.value=air+sigh;h.connect(breath);mouth.gain.value=0;run(mouth.gain,C[4]);
@@ -509,7 +510,7 @@ function sing(who,what,{pitch=1,vol=1,at=0,lag=0,note=0,name=who}={}){ // `note`
   mouth.connect(out);out.connect(OUT);if(ROOM)out.connect(ROOM);o.start(t);h.start(t,rnd(0,.3));o.stop(t+len+.02);h.stop(t+len+.02);mouths.push({name,out,from:t,end:t+len,at})}
 const chorus=(what,notes,gap=0,vol=.7,at=0)=>notes.forEach((f,i)=>sing(['grump0','grump4','bunny','grump2'][i%4],what,{note:f,vol,at:at+i*gap+.001,name:'chorus'+i+what}));
 const bell=(f,len=.3,vol=.06,at=0)=>{if(!AC||muted)return;const t=AC.currentTime+at,g=AC.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.001,t+len+.012);g.connect(OUT);for(const[k,q]of[[1,1],[2,.2]]){const o=AC.createOscillator(),w=AC.createGain();o.frequency.value=f*k;w.gain.value=q;o.connect(w);w.connect(g);o.start(t);o.stop(t+len+.02)}};
-const pop=(m=0,vol=1)=>{tone(340+m*30,1050+m*60,.06,.6*vol,'sine');rustle(3400,.035,1.7*vol);rustle(900,.1,.9*vol)}; // the crisp bit, right as you touch: a pop, a snap of paper and a squish. The voice comes in just behind it
+const pop=(m=0,v=1)=>{const vol=v*SNAP;tone(340+m*30,1050+m*60,.06,.6*vol,'sine');rustle(3400,.035,1.7*vol);rustle(900,.1,.9*vol)}; // the crisp bit, right as you touch: a pop, a snap of paper and a squish. The voice comes in just behind it
 const SND={ // `who` is whoever is making the noise
   hug(m=0,who){const v=voiceOf(who);pop(m);tone(300+m*70,520+m*90,.13,.17);tone(620+m*80,760+m*90,.1,.08,'sine',.08);sing(v,turn('coo '+v,v==='cat'?['mmm','coo','mrow']:['coo','mmm','ooh']),{pitch:1+Math.min(m,6)*.045,vol:.66,lag:.06})},
   happy(m=1,who){const v=voiceOf(who),f=523*Math.pow(2,(m-1)/6);pop(2+m,1.1);[1,1.26,1.5].forEach((k,i)=>tone(f*k,f*k*1.04,.14,.13,'triangle',i*.055));tone(f*3,f*3.6,.09,.06,'sine',.17);if(!AC||AC.currentTime-busy>.1)sing(v,turn('ahh '+v,v==='cat'?['mrow','hehe','ahh']:['aww','hehe','ahh','coocoo']),{pitch:1+(m-1)*.035,vol:.74,lag:.075})},
