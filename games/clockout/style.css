@@ -902,3 +902,97 @@ button{font-family:var(--ui)}
 .overlay .audio-toggle{gap:5px}
 @media(max-height:620px){#arcadeTitle .arcade-start{top:64%}#arcadeTitle .arcade-caption{top:78%}#overlay.home-screen{gap:10px}}
 .overlay .roster-top .secondary.roster-back{width:auto;flex:none;min-width:88px}
+
+/* Practice is a full-height training arena, not a scrolling menu card.
+   The shared overlay rules give the first/last children auto margins and
+   set flex:none on every child. A dedicated grid prevents the arena from
+   collapsing and keeps the coaching controls anchored to the bottom. */
+#overlay.practice-screen{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  grid-template-rows:auto auto minmax(0,1fr) auto auto;
+  grid-auto-rows:auto;
+  align-items:stretch;
+  align-content:stretch;
+  justify-content:stretch;
+  gap:clamp(8px,2.4cqw,12px);
+  padding:max(14px,env(safe-area-inset-top)) 5.5% max(14px,env(safe-area-inset-bottom));
+  overflow:hidden;
+}
+#overlay.practice-screen[hidden]{display:none}
+#overlay.practice-screen>*{min-width:0;max-width:none;margin:0}
+#overlay.practice-screen .roster-top{justify-content:space-between;align-items:center}
+#overlay.practice-screen .practice-art{
+  min-height:0;
+  max-height:none;
+  height:100%;
+  width:100%;
+  container-type:size;
+  background-position:center;
+  background-size:cover;
+}
+#overlay.practice-screen .practice-art .chef{
+  top:4%;
+  left:13%;
+  width:min(84%,67cqh);
+}
+#overlay.practice-screen .practice-art .player{
+  left:-5%;
+  bottom:-5%;
+  width:min(94%,73cqh);
+}
+#overlay.practice-screen .practice-art-label{
+  padding:10px 6px;
+  background:linear-gradient(transparent,#090d15ed);
+}
+#overlay.practice-screen .practice-instruction{min-height:0;text-align:center;padding:5px 0 3px}
+#overlay.practice-screen .practice-instruction h2{
+  font-size:clamp(26px,8.4cqw,46px);
+  line-height:1.05;
+  margin:5px 0;
+}
+#overlay.practice-screen .practice-instruction p{
+  max-width:none;
+  margin:0;
+  font-size:clamp(14px,3.8cqw,20px);
+}
+#overlay.practice-screen>.primary,#overlay.practice-screen>.secondary{
+  min-height:44px;
+  padding:10px 14px;
+}
+@media(max-height:620px){
+  #overlay.practice-screen{gap:6px;padding-top:max(9px,env(safe-area-inset-top));padding-bottom:max(9px,env(safe-area-inset-bottom))}
+  #overlay.practice-screen .practice-instruction{padding:1px 0}
+  #overlay.practice-screen .practice-instruction h2{font-size:clamp(23px,7.4cqw,35px);margin:3px 0}
+}
+
+/* First-person title impact: no rival portrait, only the incoming glove,
+   a camera jolt, one comic flash, then the title. */
+.title-pov{position:absolute;inset:-8%;background:linear-gradient(180deg,#09111b70,#07101cbc 76%),url('assets/office-arena.webp') center/cover;box-shadow:inset 0 0 100px 38px #03070bc0;transform:scale(.96);will-change:transform,filter}
+.title-glove{
+  position:absolute;left:29%;top:34%;width:45%;aspect-ratio:249/215;
+  background-image:url('assets/intern-sprites.webp');
+  background-size:616.867% 476.279%;
+  background-position:10.467% 100%;
+  background-repeat:no-repeat;
+  clip-path:polygon(3% 44%,7% 31%,17% 19%,29% 9%,44% 3%,60% 2%,76% 7%,89% 17%,96% 30%,98% 43%,94% 58%,87% 73%,76% 87%,63% 95%,50% 96%,37% 96%,24% 93%,13% 84%,5% 71%,2% 59%);
+  transform-origin:center;opacity:0;will-change:transform,opacity;
+}
+.arcade-title[data-intro="playing"] .title-pov{animation:pov-camera 2.1s both}
+.arcade-title[data-intro="playing"] .title-glove{animation:pov-punch 1.35s both}
+.arcade-title[data-intro="playing"] .title-punch-rays{animation:pov-rays 1.6s both}
+.arcade-title[data-intro="playing"] .title-impact{animation:pov-pow 1.85s both}
+.arcade-title[data-intro="playing"] .title-impact-flash{animation:pov-flash 1.5s both;background:radial-gradient(ellipse at center,#ffe5aa 0%,#ffbb4b50 28%,#a9241529 68%,transparent 90%)}
+.arcade-title[data-intro="playing"] .arcade-logo{animation:pov-logo 2.24s both}
+.arcade-title[data-intro="playing"] .arcade-start,.arcade-title[data-intro="playing"] .arcade-caption{animation:pov-start 2.4s both}
+@keyframes pov-camera{0%{transform:scale(1);filter:brightness(.8)}33%{transform:scale(1.08);filter:brightness(.9)}43%{transform:scale(1.13) translate(2%,1%)}48%{transform:scale(1.38) translate(-5%,2%) rotate(-5deg);filter:brightness(.6)}56%{transform:scale(1.2) translate(4%,-2%) rotate(3deg);filter:brightness(.75)}65%{transform:scale(1.12) rotate(-1deg)}100%{transform:scale(1);filter:brightness(.65)}}
+@keyframes pov-punch{0%,24%{opacity:0;transform:translate(80%,3%) rotate(-10deg) scale(.22)}33%{opacity:.95;transform:translate(42%,4%) rotate(-7deg) scale(.45)}50%{opacity:1;transform:translate(0,4%) rotate(0) scale(1.1)}70%{opacity:1;transform:translate(-4%,2%) scale(3.7)}78%,100%{opacity:0;transform:scale(5.2)}}
+@keyframes pov-rays{0%,24%{opacity:0;transform:scale(.65)}51%{opacity:.8;transform:scale(1)}61%{opacity:.95;transform:scale(1.4)}100%{opacity:0;transform:scale(1.9)}}
+@keyframes pov-pow{0%,48%{opacity:0;transform:scale(.15) rotate(-11deg)}58%{opacity:1;transform:scale(1.19) rotate(-4deg)}70%{opacity:1;transform:scale(1) rotate(2deg)}91%,100%{opacity:0;transform:scale(1.24)}}
+@keyframes pov-flash{0%,60%{opacity:0}65%{opacity:.5}85%,100%{opacity:0}}
+@keyframes pov-logo{0%,62%{opacity:0;transform:scale(.25) rotate(-9deg)}74%{opacity:1;transform:scale(1.12) rotate(-4deg)}85%{opacity:1;transform:scale(.97) rotate(1deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes pov-start{0%,83%{opacity:0;transform:translateY(9px)}100%{opacity:1;transform:none}}
+.game[data-has-perk="false"] .rage-row{display:none!important}
+.overlay.loadout .practice-opponent{flex:1;position:relative;min-height:0;overflow:hidden;max-height:none;aspect-ratio:auto}
+.overlay.loadout .practice-opponent .portrait{position:absolute;top:5%;right:4%;width:92%;height:auto;aspect-ratio:1}
+.overlay .first-perk-tip{color:#b9d9df;font-size:clamp(13px,3.5cqw,17px);line-height:1.3;margin:0}
