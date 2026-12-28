@@ -92,6 +92,11 @@ window.makeArt = (scale, only) => {
       card(round(0, 28, 21, 20, 14), '#FFE14D', 4); line([[-18, 23], [18, 23]], 4, '#E9B021'); card(round(0, 8, 22, 16, 13), '#5B4A8A', 3); for (const q of [-1, 1]) { line([[q * 9, -40], [q * 20, -58]], 4); card(round(q * 21, -60, 5, 5, 8), '#FFE14D', 1); }
       card(round(0, -19, 29, 24), '#7360A8'); face(0, -21, 12, 9, m, '#57478A');
     },
+    squirrel(m) { // a flying squirrel, with its arms held wide
+      card([[20, 34], [40, 34], [56, 14], [58, -14], [46, -26], [34, -16], [38, 0], [28, 16]], '#8E5A34'); for (const q of [-1, 1]) card([[q * 12, -4], [q * 48, -8], [q * 54, 2], [q * 40, 28], [q * 16, 40]], '#D9A877', 3);
+      for (const x of [-15, 15]) card(round(x, 41, 11, 7), '#8E5A34'); card(round(0, 18, 25, 25), '#B9774A'); flat(round(0, 22, 15, 17), '#F3DDBD');
+      for (const q of [-1, 1]) card([[q * 12, -38], [q * 27, -62], [q * 31, -30]], '#8E5A34'); card(round(0, -20, 31, 25), '#B9774A'); flat(round(0, -8, 16, 10, 12), '#F3DDBD'); face(0, -22, 12, 9, m, '#96603A'); flat(round(0, -12, 4.5, 3.6, 8), INK);
+    },
     king(m) {
       const c = '#C93A55'; for (const x of [-32, 12]) card(box(x, 28, 20, 18), dark(c, .55)); for (const q of [-1, 1]) card(round(q * 50, 8, 11, 20), dark(c, .8));
       card([[-42, -24], [-26, -44], [0, -50], [26, -44], [42, -24], [52, 14], [42, 40], [-42, 40], [-52, 14]], c); g.globalAlpha = .28; flat(round(0, 26, 27, 13), WHITE); g.globalAlpha = 1;
@@ -171,6 +176,16 @@ window.makeArt = (scale, only) => {
     ghost() { card([[-38, 14], [-37, -26], [-24, -50], [0, -58], [24, -50], [37, -26], [38, 14], [26, 6], [13, 15], [0, 6], [-13, 15], [-26, 6]], '#F4F1FF', 3); for (const q of [-1, 1]) flat(round(q * 13, -14, 9, 11, 12), INK); for (const q of [-1, 1]) flat(round(q * 13 + 3, -18, 3, 3, 8), WHITE); flat(round(0, -1, 5, 4, 8), INK); },
     ember() { card([[-24, -38], [-30, -58], [-17, -54], [-15, -76], [-3, -64], [3, -94], [15, -66], [24, -74], [28, -52], [24, -38]], '#F5782E', 3); flat([[-14, -39], [-16, -52], [-5, -50], [1, -72], [9, -52], [16, -54], [15, -39]], YEL); }
   });
+  const leafy = (x, y, q, c, a = 0) => { g.save(); g.translate(x, y); g.rotate(a); card([[0, -q], [q * .3, -q * .55], [q * .85, -q * .5], [q * .6, 0], [q * .8, q * .5], [q * .2, q * .5], [0, q * .8], [-q * .2, q * .5], [-q * .8, q * .5], [-q * .6, 0], [-q * .85, -q * .5], [-q * .3, -q * .55]], c, 2); line([[0, -q * .5], [0, q]], Math.max(1.5, q * .1), dark(c, .7)); g.restore(); };
+  Object.assign(hats, { // from the Leafy Woods
+    acorn() { line([[0, -66], [4, -80]], 6, '#6B4427'); card([[-36, -36], [-33, -52], [-18, -64], [0, -68], [18, -64], [33, -52], [36, -36], [20, -33], [-20, -33]], '#8A5A3C', 4); for (const [x, y] of [[-20, -46], [-6, -54], [9, -46], [22, -50], [-10, -41], [24, -40]]) flat(round(x, y, 4, 3, 6), '#6B4427'); },
+    toadstool() { card(box(-12, -50, 24, 14, 1), '#FFF3DF', 2); card([[-42, -46], [-35, -68], [-16, -82], [0, -85], [16, -82], [35, -68], [42, -46]], RED, 4); for (const [x, y, q] of [[-22, -60, 7], [2, -72, 8], [23, -58, 6], [-2, -52, 4]]) flat(round(x, y, q, q * .8, 9), WHITE); },
+    nest() { card([[-34, -52], [34, -54], [26, -36], [-26, -36]], '#A67C56', 3); for (const [a, b] of [[-30, -44], [-12, -40], [8, -46]]) line([[a, b], [a + 24, b - 5]], 3, '#7A5238'); for (const [x, c] of [[-14, '#8FD3F0'], [2, '#A9DDF3'], [17, '#8FD3F0']]) card(round(x, -58, 9, 11, 11), c, 1); },
+    fox() { for (const q of [-1, 1]) { card([[q * 9, -40], [q * 24, -76], [q * 37, -32]], '#E8702A', 3); flat([[q * 16, -44], [q * 24, -64], [q * 30, -39]], '#FFF3DF'); } band(-28, -42, 56, 7, '#C2581C'); },
+    hood() { card([[-34, -37], [-20, -60], [6, -66], [46, -48], [28, -42], [34, -36]], '#3E9A50', 3); band(-33, -43, 58, 8, '#2C7A3C'); card([[-16, -52], [-30, -72], [-26, -92], [-12, -74]], RED, 2); },
+    bear() { for (const q of [-1, 1]) { card(round(q * 25, -47, 14, 14, 13), '#7A5238', 3); flat(round(q * 25, -45, 7, 7, 10), '#C59B6E'); } card([[-32, -34], [-22, -46], [0, -51], [22, -46], [32, -34], [18, -38], [-18, -38]], '#7A5238', 2); },
+    maple() { for (const [x, y, q, c, a] of [[-28, -44, 15, '#F5923E', -.7], [28, -44, 15, '#F5923E', .7], [-14, -56, 16, YEL, -.3], [14, -56, 16, YEL, .3], [0, -64, 19, RED, 0]]) leafy(x, y, q, c, a); }
+  });
   draw('back_wheel', () => { g.lineWidth = 5; g.strokeStyle = '#7C5BD6'; for (const r of [60, 42]) { trace(round(0, -8, r, r, 24)); g.stroke(); } for (let i = 0; i < 8; i++) { const a = i * TAU / 8 + .2, x = Math.cos(a), y = Math.sin(a); line([[x * 20, -8 + y * 20], [x * 60, -8 + y * 60]], 4, '#7C5BD6'); card(round(x * 62, -8 + y * 62, 10, 9, 9), [RED, YEL, '#3FA9DC', '#4FB56B'][i % 4], 2); } });
   draw('back_halo', () => { for (const q of [-1, 1]) card([[q * 30, -8], [q * 48, -34], [q * 66, -36], [q * 62, -20], [q * 66, -10], [q * 56, -2], [q * 56, 8], [q * 34, 16]], WHITE, 3); });
   draw('back_sunny', () => { card(Array.from({length: 28}, (_, i) => { const a = i * TAU / 28, k = i % 2 ? 50 : 70; return [Math.cos(a) * k, -3 + Math.sin(a) * k]; }), YEL, 4); });
@@ -215,6 +230,16 @@ window.makeArt = (scale, only) => {
     for (const [x, c] of [[-32, '#3FA9DC'], [32, '#F5923E']]) { card(round(x, 10, 14, 9, 10), c, 2); card(round(x + 11, -3, 7, 7, 9), c, 1); }
     card([[-54, -18], [-40, -36], [0, -60], [40, -36], [54, -18]], RED, 4); for (const q of [-1, 1]) flat([[q * 12, -52], [q * 26, -44], [q * 32, -19], [q * 14, -19]], WHITE); card(round(0, -61, 7, 7, 9), YEL, 2);
   });
+  // the Leafy Woods: clumps of leaves, single leaves, and the pile
+  const AUTUMN = ['#E8702A', '#F2B12E', '#D8432F'];
+  AUTUMN.forEach((c, i) => {
+    draw('clump' + i, () => { card([[-62, 8], [-54, -20], [-30, -26], [-16, -44], [12, -42], [30, -28], [54, -22], [62, 6], [46, 24], [22, 22], [2, 34], [-22, 24], [-46, 26]], c, 5); g.globalAlpha = .35; for (const [x, y] of [[-34, -4], [-6, -22], [24, -8], [4, 10], [40, 6]]) leafy(x, y, 10, dark(c, .8), x); g.globalAlpha = 1; });
+    draw('leaf' + i, () => leafy(0, 0, 38, c, .3));
+  });
+  draw('leafpile', () => { // 0,0 is the middle of the bottom
+    card([[-64, 20], [-56, 0], [-36, -16], [-12, -27], [12, -28], [36, -17], [56, -1], [64, 20]], '#C9541F', 5);
+    for (const [x, y, q, c, a] of [[-50, 8, 15, 1, .5], [48, 8, 15, 2, -.4], [-32, -6, 17, 0, -.5], [31, -8, 17, 1, .6], [-10, -18, 17, 2, .2], [12, -19, 16, 0, -.3], [-22, 11, 15, 1, 1.1], [0, 4, 18, 1, -.2], [22, 9, 15, 2, .9]]) leafy(x, y, q, AUTUMN[c], a);
+  });
   // the campfire
   const logs = () => { for (const q of [-1, 1]) card([[q * -44, 40], [q * -40, 28], [q * 42, 44], [q * 38, 56]], '#8A5A3C', 4); };
   [0, 1, 2].forEach(i => draw('fire' + i, () => { const w = [-7, 0, 7][i], h = [0, 9, 3][i]; logs(); card([[-30, 38], [-37, 8], [-23, 14 - h], [-20 + w, -26], [-6, -6], [w, -54 - h], [12, -12], [24 - w, -30], [27, 10], [37, 4 + h], [30, 38]], '#F5782E', 4); flat([[-18, 38], [-22, 14], [-10, 14], [w * .6, -24 - h], [10, 10], [20, 6], [18, 38]], YEL); flat([[-8, 38], [-9, 22], [w * .3, 5], [9, 22], [8, 38]], '#FFF3C4'); }));
@@ -240,7 +265,7 @@ window.makeArt = (scale, only) => {
        lid    how far the eyelids have dropped, from 0 to 1    big    how big the pupils are, 1 is normal
        brow   1 is worried, -1 is cross                        mouth  smile, soft, flat, wobble, pout, open, chew, lick or blow
        open   how wide an open mouth is, from 0 to 1           cheeks, drool, stache (the king's), t (a clock, for the parts that wobble) */
-  const FACES = {hog: [2, 12, 9, '#C98A56'], bunny: [-24, 12, 9, '#CDB9E8'], big: [-24, 15, 12, '#7159B8'], cloud: [-8, 14, 10, '#8B94AB'], gummy: [-13, 12, 9, '#C33C75'], pup: [-23, 12, 9, '#128A83'], cat: [-22, 13, 9, '#D9BE97'], fly: [-21, 12, 9, '#57478A'], king: [-20, 15, 12, '#9D2D42'], gold: [-14, 13, 10, '#D9AD27'], rainbow: [-14, 13, 10, '#D97A2E']};
+  const FACES = {hog: [2, 12, 9, '#C98A56'], bunny: [-24, 12, 9, '#CDB9E8'], big: [-24, 15, 12, '#7159B8'], cloud: [-8, 14, 10, '#8B94AB'], gummy: [-13, 12, 9, '#C33C75'], pup: [-23, 12, 9, '#128A83'], cat: [-22, 13, 9, '#D9BE97'], fly: [-21, 12, 9, '#57478A'], squirrel: [-22, 12, 9, '#96603A'], king: [-20, 15, 12, '#9D2D42'], gold: [-14, 13, 10, '#D9AD27'], rainbow: [-14, 13, 10, '#D97A2E']};
   colours.forEach((c, i) => FACES['grump' + i] = [-14, 13, 10, dark(c, .85)]);
   function liveEye(ex, y, r, q, f, lid, ink) {
     seed = 41 + q;
