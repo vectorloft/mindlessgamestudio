@@ -468,9 +468,9 @@ const VOICE={grump0:[335,1.12,.1,0,1],grump1:[375,1.15,.1,0,1],grump2:[295,1.06,
   gummy:[395,1.12,.06,0,1],pup:[510,1.28,.1,0,.9],cat:[470,1.26,.08,0,.95],fly:[700,1.45,.14,0,.75],squirrel:[560,1.32,.12,0,.85],dragon:[300,1.08,.12,.15,1.05]};
 // what they can say: [seconds, breath, [when, pitch, vowel, loudness]...]. Each one glides from step to step
 const SAY={
-  coo:[.4,0,[0,.92,'m',0],[.2,1,'u',.9],[.52,1.2,'u',1],[1,1,'u',0]],
-  ooh:[.36,0,[0,1.02,'u',0],[.2,1,'u',.9],[.6,1.3,'o',1],[1,1.34,'u',0]],
-  mmm:[.44,0,[0,.94,'m',0],[.2,1.02,'m',1],[.5,1.2,'m',1],[1,.98,'m',0]],
+  coo:[.38,0,[0,.92,'m',0],[.12,1,'u',1],[.52,1.2,'u',1],[1,1,'u',0]],
+  ooh:[.34,0,[0,1.02,'u',0],[.12,1,'u',1],[.6,1.3,'o',1],[1,1.34,'u',0]],
+  mmm:[.4,0,[0,.94,'m',0],[.12,1.02,'m',1],[.5,1.2,'m',1],[1,.98,'m',0]],
   aww:[.66,.06,[0,1.02,'a',0],[.12,1.2,'a',1],[.5,1.06,'o',.85],[1,.8,'u',0]],
   ahh:[.72,.22,[0,1.1,'a',0],[.16,1.16,'a',1],[.55,.98,'a',.6],[1,.8,'e',0]],
   coocoo:[.6,0,[0,1,'u',0],[.12,1.02,'u',1],[.34,.94,'u',.12],[.46,1.24,'u',1],[.7,1.2,'o',.8],[1,1.04,'u',0]],
@@ -485,10 +485,10 @@ const SAY={
   sad:[1.1,.1,[0,1,'a',0],[.1,1.12,'a',1],[.45,.92,'o',.85],[1,.66,'u',0]]};
 let mouths=[],buzzes=null,busy=-1; // everybody who's making a noise right now
 const voiceOf=t=>{const id=typeof t==='string'?t:t?t.kind==='rare'?t.id:t.kind==='grump'?'grump'+t.col:t.kind:'grump0';return VOICE[id]?id:RARES[id]?RARES[id][1]:'grump0'};
-function sing(who,what,{pitch=1,vol=1,at=0,note=0,name=who}={}){ // `note` is an exact pitch, for singing together
+function sing(who,what,{pitch=1,vol=1,at=0,lag=0,note=0,name=who}={}){ // `note` is an exact pitch, for singing together
   if(!AC||muted)return;const now=AC.currentTime,[f,small,air,growl,loud]=VOICE[who],[len,sigh,...steps]=SAY[what];mouths=mouths.filter(m=>m.end>now);
   const same=mouths.find(m=>m.name===name);if(same){same.out.gain.cancelScheduledValues(now);same.out.gain.setTargetAtTime(0,now,.018);same.end=now;mouths=mouths.filter(m=>m!==same)} // one mouth, one noise
-  if(mouths.length>=5)return;const t=now+.005+at+mouths.filter(m=>m.from>now-.05&&!m.at&&!at).length*.075; // a crowd answers one after another
+  if(mouths.length>=5)return;const t=now+.005+at+lag+mouths.filter(m=>m.from>now-.05&&!m.at&&!at).length*.075; // a crowd answers one after another
   const n=Math.max(10,Math.ceil(len*70)),C=Array.from({length:5},()=>new Float32Array(n)),base=(note||f*pitch*rnd(.97,1.03));
   for(let i=0,j=0;i<n;i++){const k=i/(n-1);while(j<steps.length-2&&k>steps[j+1][0])j++;const a=steps[j],b=steps[j+1],q=ease01((k-a[0])/(b[0]-a[0])),A=VOWEL[a[2]],B=VOWEL[b[2]],mix=x=>A[x]+(B[x]-A[x])*q;
     const F=base*Math.pow(a[1],1-q)*Math.pow(b[1],q)*(1+Math.sin(k*len*TAU*5.6)*.014*Math.min(1,k*2.5));C[0][i]=F;C[1][i]=Math.max(mix(0)*small,F*1.03);C[2][i]=Math.max(mix(1)*small,F*1.9);C[3][i]=mix(2);C[4][i]=(a[3]+(b[3]-a[3])*q)*mix(3)*loud*vol*.36}
@@ -496,21 +496,22 @@ function sing(who,what,{pitch=1,vol=1,at=0,note=0,name=who}={}){ // `note` is an
   const o=AC.createOscillator(),h=AC.createBufferSource(),breath=AC.createGain(),mouth=AC.createGain(),out=AC.createGain(),run=(p,c)=>p.setValueCurveAtTime(c,t,len);
   o.setPeriodicWave(buzzes.wave);o.frequency.value=C[0][0];run(o.frequency,C[0]);h.buffer=noise;h.loop=true;breath.gain.value=air+sigh;h.connect(breath);mouth.gain.value=0;run(mouth.gain,C[4]);
   const ring=(freq,q,level)=>{const b=AC.createBiquadFilter(),g=AC.createGain();b.type='bandpass';b.Q.value=q;if(freq.length){b.frequency.value=freq[0];run(b.frequency,freq)}else b.frequency.value=freq;if(level.length){g.gain.value=level[0];run(g.gain,level)}else g.gain.value=level;o.connect(b);breath.connect(b);b.connect(g);g.connect(mouth)};
-  ring(C[1],3.2,1);ring(C[2],5,C[3]);ring(3100*small,6,.1);
+  ring(C[1],3.2,1);ring(C[2],5,C[3]);ring(3100*small,5,.17);
   if(growl||what==='hmph'||what==='grumble'){const l=AC.createOscillator(),d=AC.createGain();l.frequency.value=26;d.gain.value=growl||.12;l.connect(d);d.connect(out.gain);l.start(t);l.stop(t+len)}
   mouth.connect(out);out.connect(OUT);if(ROOM)out.connect(ROOM);o.start(t);h.start(t,rnd(0,.3));o.stop(t+len+.02);h.stop(t+len+.02);mouths.push({name,out,from:t,end:t+len,at})}
 const chorus=(what,notes,gap=0,vol=.7,at=0)=>notes.forEach((f,i)=>sing(['grump0','grump4','bunny','grump2'][i%4],what,{note:f,vol,at:at+i*gap+.001,name:'chorus'+i+what}));
 const bell=(f,len=.3,vol=.06,at=0)=>{if(!AC||muted)return;const t=AC.currentTime+at,g=AC.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.001,t+len+.012);g.connect(OUT);for(const[k,q]of[[1,1],[2,.2]]){const o=AC.createOscillator(),w=AC.createGain();o.frequency.value=f*k;w.gain.value=q;o.connect(w);w.connect(g);o.start(t);o.stop(t+len+.02)}};
+const pop=(m=0,vol=1)=>{tone(340+m*30,1050+m*60,.06,.6*vol,'sine');rustle(3400,.035,1.7*vol);rustle(900,.1,.9*vol)}; // the crisp bit, right as you touch: a pop, a snap of paper and a squish. The voice comes in just behind it
 const SND={ // `who` is whoever is making the noise
-  hug(m=0,who){const v=voiceOf(who);sing(v,turn('coo '+v,v==='cat'?['mmm','coo','mrow']:['coo','mmm','ooh']),{pitch:1+Math.min(m,6)*.045});rustle(480,.12,.22)},
-  happy(m=1,who){const v=voiceOf(who);if(!AC||AC.currentTime-busy>.1)sing(v,turn('ahh '+v,v==='cat'?['mrow','hehe','ahh']:['aww','hehe','ahh','coocoo']),{pitch:1+(m-1)*.035,vol:1.1});bell(784*Math.pow(2,(m-1)/6),.28,.045,.03)},
+  hug(m=0,who){const v=voiceOf(who);pop(m);tone(300+m*70,520+m*90,.13,.17);tone(620+m*80,760+m*90,.1,.08,'sine',.08);sing(v,turn('coo '+v,v==='cat'?['mmm','coo','mrow']:['coo','mmm','ooh']),{pitch:1+Math.min(m,6)*.045,vol:.66,lag:.06})},
+  happy(m=1,who){const v=voiceOf(who),f=523*Math.pow(2,(m-1)/6);pop(2+m,1.1);[1,1.26,1.5].forEach((k,i)=>tone(f*k,f*k*1.04,.14,.13,'triangle',i*.055));tone(f*3,f*3.6,.09,.06,'sine',.17);if(!AC||AC.currentTime-busy>.1)sing(v,turn('ahh '+v,v==='cat'?['mrow','hehe','ahh']:['aww','hehe','ahh','coocoo']),{pitch:1+(m-1)*.035,vol:.74,lag:.075})},
   grr(who){sing(voiceOf(who),'hmph',{vol:.95})},
   ouch(){sing('grump4','ow',{vol:1.1});rustle(3600,.06,.35);tone(210,110,.14,.16,'sine')},
   boing(){tone(230,560,.13,.13,'sine')},
-  stick(n,who){sing(voiceOf(who),'boo',{note:300*Math.pow(2,Math.min(n,16)/12),vol:.9});rustle(600,.07,.2)},
-  bop(n){const f=330*Math.pow(2,Math.min(n,19)/12);tone(f,f*1.25,.13,.17,'sine');rustle(700,.06,.25)},
+  stick(n,who){const f=330*Math.pow(2,Math.min(n,19)/12);pop(n/3,.8);tone(f,f*1.5,.11,.17);sing(voiceOf(who),'boo',{note:300*Math.pow(2,Math.min(n,16)/12),vol:.8,lag:.04})},
+  bop(n){const f=330*Math.pow(2,Math.min(n,19)/12);pop(n/3,.7);tone(f,f*1.5,.11,.2)},
   topple(){[1.35,1.2,1].forEach((k,i)=>sing(['grump4','hog','grump0'][i],'ow',{pitch:k*.75,vol:.7,at:i*.09+.001,name:'topple'+i}));rustle(500,.3,.5)},
-  group(who){if(who)sing(voiceOf(who),'aww',{vol:1});chorus('laa',who?[392,494]:[392,494,587],.06,.55,who?.12:0);rustle(700,.3,.25)},
+  group(who){pop(1,1.2);[392,523,659,784].forEach((f,i)=>tone(f,f*1.02,.24,.12,'triangle',i*.07));if(who)sing(voiceOf(who),'aww',{lag:.06});chorus('laa',who?[392,523]:[392,523,659],.06,.45,who?.14:.08)},
   sun(){[659,784,988,1319].forEach((f,i)=>bell(f,.34,.07,i*.08))},
   grabbed(){tone(240,310,.1,.11,'sine');rustle(500,.1,.3)},
   squeeze(k){tone(260+k*260,280+k*280,.07,.045,'sine');rustle(900+k*600,.05,.12)},
@@ -518,8 +519,8 @@ const SND={ // `who` is whoever is making the noise
   fling(){tone(280,800,.2,.13,'sine');rustle(1300,.16,.35)},
   rustle(){rustle(2600,.16,.4);rustle(1300,.22,.35,.04)},
   sizzle(){rustle(5200,.7,.4);rustle(2600,.4,.35,.05);tone(420,110,.4,.1,'sine')},
-  giggle(m,who){if(AC)busy=AC.currentTime;sing(voiceOf(who),'hehe',{pitch:rnd(1,1.12),vol:1.05})},
-  jingle(m,who){if(AC)busy=AC.currentTime;const v=voiceOf(who),f=VOICE[v][0];[1,1.189,1.498,1.189].forEach((k,i)=>sing(v,'la',{note:f*k*1.1,vol:.95,at:i*.11+.001,name:'la'+i}))},
+  giggle(m,who){if(AC)busy=AC.currentTime;pop(3,.8);sing(voiceOf(who),'hehe',{pitch:rnd(1,1.12),vol:1.05,lag:.04})},
+  jingle(m,who){if(AC)busy=AC.currentTime;pop(2,.8);const v=voiceOf(who),f=VOICE[v][0];[1,1.189,1.498,1.189].forEach((k,i)=>sing(v,'la',{note:f*k*1.1,vol:.95,at:i*.11+.001,name:'la'+i}))},
   whizz(){sing('pup','ooh',{pitch:1.35,vol:.8});tone(500,1300,.5,.05,'sine')},
   whoosh(){rustle(700,.7,.35);rustle(1200,.5,.2,.15)},
   sticky(){tone(380,170,.18,.15,'sine');rustle(500,.14,.5)},
@@ -528,8 +529,8 @@ const SND={ // `who` is whoever is making the noise
   roar(){sing('king','grumble',{vol:1.2});rustle(300,.35,.35)},
   miss(){rustle(900,.05,.22)},
   land(){tone(190,90,.08,.2,'sine');rustle(1900,.05,.25)},
-  praise(p){[659,784,p>2?1047:988].forEach((f,i)=>bell(f,.24,.05,.1+i*.08))},
-  win(){chorus('la',[392,494,587],.13,.8);chorus('laa',[392,494,587,784],0,.6,.42);bell(1568,.5,.04,.46)},
+  praise(p){[659,784,p>2?1047:988].forEach((f,i)=>tone(f,f,.12,.09,'triangle',.08+i*.07))},
+  win(){pop(3,1.1);[392,494,587,784,988].forEach((f,i)=>tone(f,f,.22,.15,'triangle',i*.11));chorus('la',[392,494,587],.11,.6,.01);chorus('laa',[392,494,587,784],0,.5,.36)},
   lose(){sing('grump0','sad',{vol:1});sing('grump2','sad',{pitch:.96,vol:.7,at:.14})},
   on(){[523,659,784].forEach((f,i)=>bell(f,.26,.09,i*.07))},
   grab(){SND.on()},
