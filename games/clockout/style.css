@@ -661,3 +661,21 @@ button{font-family:var(--ui)}
 @keyframes cinema-title{from{opacity:0;transform:translateX(-11%) skew(-4deg) scale(.94)}to{opacity:1;transform:skew(-4deg) scale(1)}}
 @keyframes cinema-fade{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.game[data-cinema] .chef,.game[data-cinema] .player,.cinema-title,.cinema-rays{animation:none!important}.game[data-cinema=ko] .chef,.game[data-cinema=loss] .player{opacity:.5}}
+
+/* Gesture-first combat. Touch HUD is informational, never a row of virtual buttons. */
+.gesture-perk{display:none}
+.game[data-input=touch] .controls{pointer-events:none;bottom:max(12px,env(safe-area-inset-bottom));left:6%;right:6%;padding:8px 0 0;background:linear-gradient(0deg,#090c10dc 0%,#090c10a6 80%,transparent 100%)}
+.game[data-input=touch] .controls .buttons,.game[data-input=touch] .controls .special{display:none!important}
+.game[data-input=touch] .desktop-only{display:none}
+.game[data-input=touch] .touch-only{display:inline}
+.game[data-input=touch] .rage-row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 10px;margin:0 2px 5px}
+.game[data-input=touch] .rage-label{font-size:clamp(12px,3.6cqw,18px)}
+.game[data-input=touch] .rage-track{height:5px}
+.game[data-input=touch] .gesture-perk{display:block;grid-column:1/-1;text-align:right;color:#bdced5;font:700 clamp(11px,3.1cqw,16px)/1.2 var(--display);letter-spacing:.075em}
+.game[data-input=touch][data-perk-ready=true] .gesture-perk{color:#ffdc89;text-shadow:0 0 13px #e9aa4859;font-size:clamp(13px,3.9cqw,21px)}
+.game[data-input=touch][data-perk-ready=true] .rage-fill{box-shadow:0 0 13px #ffd06dcc;background:#ffd779}
+.game[data-input=touch] .hint{margin:7px 0 0;padding:3px 4px;color:#b2c0ca;font:700 clamp(12px,3.5cqw,18px)/1.2 var(--display);letter-spacing:.055em;min-height:25px}
+.game[data-input=touch] .hint.guide{color:#ffda83;font-size:clamp(15px,4.5cqw,23px);text-shadow:0 2px 5px #000,0 0 12px #ffb55244}
+.game[data-input=touch][data-guide=punch] .hint.guide{color:#8bfaff}
+.game[data-input=touch] .pause{min-width:44px;min-height:44px}
+.game[data-input=touch]:not(.menu-mode){touch-action:none}

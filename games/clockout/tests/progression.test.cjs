@@ -1,7 +1,7 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert'); const source=fs.readFileSync(require('path').join(__dirname,'../game.js'),'utf8');
-function run(initial=[],cinematics=false){let t=0,cb,timers=[];const storage={'clock-out-cleared-v1':JSON.stringify(initial)},els={},handlers={},buttons=['left','duck','punch','right'].map(action=>({dataset:{action},classList:{toggle(){}},addEventListener(){}}));
+function run(initial=[],cinematics=false,touch=false){let t=0,cb,timers=[];const storage={'clock-out-cleared-v1':JSON.stringify(initial)},els={},handlers={},buttons=['left','duck','punch','right'].map(action=>({dataset:{action},classList:{toggle(){}},addEventListener(){}}));
 function el(id){return els[id]??=({id,style:{},dataset:{pose:'guard'},innerHTML:'<button id="start">CHOOSE A FIGHT</button>',hidden:false,classList:{add(k){this[k]=true},remove(k){this[k]=false},contains(k){return !!this[k]},toggle(k,v){this[k]=!!v}},addEventListener(k,v){this[k]=v},setPointerCapture(){}})}
-const doc={getElementById:el,querySelectorAll:()=>buttons,addEventListener:(k,v)=>handlers[k]=v};const context=vm.createContext({document:doc,localStorage:{getItem:k=>storage[k],setItem:(k,v)=>storage[k]=v},window:{addEventListener(){}},matchMedia:()=>({matches:true}),performance:{now:()=>t},requestAnimationFrame:x=>cb=x,setTimeout:(fn,d)=>timers.push({fn,end:t+d}),navigator:{},console});vm.runInContext(fs.readFileSync(require('path').join(__dirname,'../cinema.js'),'utf8'),context);vm.runInContext(source,context);
+const doc={getElementById:el,querySelectorAll:()=>buttons,addEventListener:(k,v)=>handlers[k]=v};const context=vm.createContext({document:doc,localStorage:{getItem:k=>storage[k],setItem:(k,v)=>storage[k]=v},window:{addEventListener(){}},matchMedia:()=>({matches:!touch}),performance:{now:()=>t},requestAnimationFrame:x=>cb=x,setTimeout:(fn,d)=>timers.push({fn,end:t+d}),navigator:{},console});vm.runInContext(fs.readFileSync(require('path').join(__dirname,'../cinema.js'),'utf8'),context);vm.runInContext(source,context);
 function step(ms){const end=t+ms;while(t<end){t=Math.min(t+16,end);cb(t);if(!cinematics&&el('game').dataset.cinema)el('cinemaSkip').onclick();let fire=timers.filter(a=>a.end<=t);timers=timers.filter(a=>a.end>t);fire.forEach(a=>a.fn())}}
 function key(k){handlers.keydown({key:k,preventDefault(){}});handlers.keyup({key:k})}
 function until(fn,ms=12000){let n=0;while(!fn()&&n<ms){step(25);n+=25}assert(fn(),'timed out: '+el('callout').textContent+'; '+el('chef').dataset.pose)}
@@ -11,7 +11,9 @@ function react(){let count=0;do{cue();key(cues[el('callout').textContent]);step(
 function hits(n=3,delay=350){for(let i=0;i<n;i++){key(' ');step(delay)}}
 function start(id,perk=0){el('start').onclick();if(id<=7||id>=18)el('sideTab').onclick();assert(el('fight'+id).onclick,'fight locked '+id);el('fight'+id).onclick();assert(el('perk'+perk).onclick,'perk locked '+perk);el('perk'+perk).onclick();el('loadStart').onclick();if(!cinematics)el('cinemaSkip').onclick()}
 function win(){for(let i=0;i<10;i++){if(parseInt(el('enemy').style.width)===0)break;react();hits();if(parseInt(el('rage').style.width)>=100&&parseInt(el('enemy').style.width)>0){key('w');step(350);hits()}step(600)}step(cinematics?1800:500);assert(el('overlay').innerHTML.includes('PERK UNLOCKED')||el('overlay').innerHTML.includes('PROMOTION EARNED')||el('overlay').innerHTML.includes('SHIFT COMPLETE')||el('overlay').innerHTML.includes('CORPORATE LADDER COMPLETE'),'did not win');assert.equal(el('enemy').style.width,'0%')}
-return{el,step,key,until,cue,react,hits,start,win,storage}}
+function pointerEvent(type,x,y,id=1,opts={}){el('game')[type]({pointerId:id,pointerType:'touch',isPrimary:id===1,button:0,clientX:x,clientY:y,target:{closest:()=>null},...opts})}
+function gesture(dx=0,dy=0,move=true){pointerEvent('pointerdown',160,300);if(move)pointerEvent('pointermove',160+dx,300+dy);pointerEvent('pointerup',160+dx,300+dy)}
+return{el,step,key,until,cue,react,hits,start,win,storage,pointerEvent,gesture}}
 const before=[11,12,9,13];
 for(const id of [1,2,3,11,12,9,13]){let a=run(before.filter(x=>x!==id));a.start(id);a.win();console.log('PASS: regression win',id)}
 let a=run(before);a.start(8);a.cue();assert.equal(a.el('callout').textContent,'DODGE LEFT!');a.key('d');a.step(100);assert.equal(a.el('callout').textContent,'DODGE LEFT!');a.key('a');a.step(210);assert.equal(a.el('chef').dataset.pose,'stun');a.hits();a.cue();assert.equal(a.el('callout').textContent,'DODGE RIGHT!');a.key('d');a.step(210);a.hits();a.react();a.hits();a.key('w');a.step(500);assert(a.el('overlay').innerHTML.includes('SYSTEM OVERLOAD'));assert(a.el('overlay').innerHTML.includes('NEXT · THE SCRUM MASTER'));console.log('PASS: opposite-side dodge rejected, correct dodge, alternating directions, promotion');
@@ -75,3 +77,30 @@ const loss=run([],true);loss.start(20);loss.el('cinemaSkip').onclick();loss.unti
 if(loss.el('game').dataset.cinema==='loss'){loss.el('cinemaSkip').onclick();assert(loss.el('overlay').innerHTML.includes('BACK TO WORK!'))}
 else assert(loss.el('overlay').innerHTML.includes('OVERTIME!'));
 console.log('PASS: player defeat or timed loss reaches retry screen');
+
+const touch=run([],false,true);touch.start(11);
+assert.equal(touch.el('game').dataset.input,'touch');
+touch.cue();assert(touch.el('hint').textContent.includes('SWIPE TO DODGE'));
+touch.gesture(-45,1);touch.step(210);assert.equal(touch.el('chef').dataset.pose,'stun');
+assert(touch.el('hint').textContent.includes('TAP TO COUNTER'));
+const health=parseInt(touch.el('enemy').style.width);
+touch.gesture(2,2);assert.equal(parseInt(touch.el('enemy').style.width),health-12);touch.step(350);
+touch.gesture();touch.step(350);touch.gesture();touch.step(350);
+touch.cue();assert(touch.el('hint').textContent.includes('SWIPE DOWN'));
+touch.gesture(1,42,false);touch.step(210);assert.equal(touch.el('chef').dataset.pose,'stun');
+for(let i=0;i<3;i++){touch.gesture();touch.step(350)}
+assert.equal(touch.el('rage').style.width,'100%');assert(touch.el('gesturePerk').textContent.includes('SWIPE UP'));
+const beforePerk=parseInt(touch.el('enemy').style.width);touch.gesture(0,-50);assert.equal(parseInt(touch.el('enemy').style.width),Math.max(0,beforePerk-25));
+assert.equal(touch.el('rage').style.width,'0%');
+console.log('PASS: touch left dodge, duck, tap combos and upward perk activation');
+const right=run([11,12,9,13],false,true);right.start(8);right.cue();right.gesture(-45,0);right.step(210);right.gesture();right.step(350);right.gesture();right.step(350);right.gesture();right.step(350);right.cue();
+assert(right.el('hint').textContent.includes('SWIPE RIGHT'));right.gesture(48,0);right.step(210);assert.equal(right.el('chef').dataset.pose,'stun');
+console.log('PASS: right swipe and direction-specific touch cue');
+const once=run([],false,true);once.start(11);once.cue();
+once.pointerEvent('pointerdown',150,300);once.pointerEvent('pointermove',100,300);once.pointerEvent('pointermove',90,300);once.step(210);
+const beforeRelease=once.el('enemy').style.width;
+once.pointerEvent('pointerup',85,300);assert.equal(once.el('enemy').style.width,beforeRelease,'swipe release must not punch');
+once.pointerEvent('pointerdown',150,300);once.pointerEvent('pointerdown',160,320,2);once.pointerEvent('pointerup',160,320,2);assert.equal(once.el('enemy').style.width,beforeRelease,'second finger must not steal gesture');
+once.pointerEvent('pointercancel',150,300);once.pointerEvent('pointerup',150,300);assert.equal(once.el('enemy').style.width,beforeRelease,'cancel must not punch');
+once.gesture();assert.equal(parseInt(once.el('enemy').style.width),parseInt(beforeRelease)-12,'next gesture works after cancel');
+console.log('PASS: swipe fires once, secondary fingers ignored, canceled touch never punches');
