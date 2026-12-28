@@ -1,5 +1,5 @@
 // Keeps the game playable with no internet. Newest version wins when online.
-const CACHE='blubblub-cc753d8a9c',FILES=["./","index.html","letters.js?v=e2b28de8","art.js?v=a1082f51","farm.js?v=85e8967d","logo.js?v=5003549b","manifest.webmanifest","icons/icon-192.png","icons/apple-touch-icon.png"];
+const CACHE='blubblub-1e1c3f2a36',FILES=["./","index.html","letters.js?v=e2b28de8","art.js?v=a1082f51","farm.js?v=85e8967d","jungle.js?v=90d649c8","logo.js?v=5003549b","manifest.webmanifest","icons/icon-192.png","icons/apple-touch-icon.png"];
 addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>skipWaiting())));
 addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('blubblub-')&&n!==CACHE).map(n=>caches.delete(n)))).then(()=>clients.claim())));
 addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
