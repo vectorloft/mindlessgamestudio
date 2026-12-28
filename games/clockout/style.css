@@ -1451,16 +1451,16 @@ button{font-family:var(--ui)}
  position:absolute;left:0;top:0;width:clamp(25px,7.6cqw,36px);height:clamp(25px,7.6cqw,36px);
  display:grid;place-items:center;font:normal clamp(15px,4.6cqw,22px)/1 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif;
  isolation:isolate;text-shadow:0 1px 2px #0008;will-change:transform;
- animation:knockout-orbit 2s linear infinite;
+ animation:knockout-orbit var(--orbit-duration,2s) linear infinite;
 }
 .ko-star::before{
  content:"";position:absolute;inset:0;z-index:-1;
- background:linear-gradient(140deg,#fff9c7 10%,#ffe16a 48%,#f4a82f 95%);
+ background:linear-gradient(140deg,var(--ko-star-light,#fff9c7) 10%,var(--ko-star-mid,#ffe16a) 48%,var(--ko-star-dark,#f4a82f) 95%);
  clip-path:polygon(50% 0%,64% 29%,96% 22%,81% 51%,100% 76%,66% 73%,50% 100%,34% 73%,0 76%,19% 51%,4% 22%,36% 29%);
  filter:drop-shadow(0 2px 1px #0008);
 }
-.ko-star:nth-child(2){animation-delay:-.67s}
-.ko-star:nth-child(3){animation-delay:-1.33s}
+.ko-star:nth-child(2){animation-delay:calc(var(--orbit-duration,2s)*-.3333)}
+.ko-star:nth-child(3){animation-delay:calc(var(--orbit-duration,2s)*-.6667)}
 @keyframes knockout-orbit{
  0%,100%{transform:translate(-50%,-50%) translateX(var(--orbit-x)) scale(.93);opacity:1;z-index:2}
  12.5%{transform:translate(-50%,-50%) translate(calc(var(--orbit-x)*.707),calc(var(--orbit-y)*.707)) scale(1.03);opacity:1;z-index:2}
@@ -1781,3 +1781,73 @@ button{font-family:var(--ui)}
    rival and K.O. illustrations are unchanged; the original legs can be
    re-enabled once each is drawn and registered to its corresponding pose. */
 :is(#chef,#practiceRival)::before{display:none}
+
+
+/* Dedicated defeated paintings for the roster, independent of ordinary
+   recoverable stuns. Load only the current fighter's KO texture. */
+.game[data-cinema="ko"]:not([data-level="11"]) #chef::after{
+ background-image:var(--ko-art);background-size:100% 100%;background-position:center;
+ transform:none;filter:none;
+}
+/* Head tilt is already painted into the new illustrations; avoid doubling
+   the lean through a large rotation of the whole character. */
+.game[data-cinema="ko"]:not([data-level="11"]) #chef{--ko-dx:1%;--ko-dy:5%;--ko-lean:2deg;--ko-rebound:-2deg}
+.game[data-cinema="ko"][data-motion="slide"]:not([data-level="11"]) #chef{--ko-dx:-2.5%;--ko-dy:4%;--ko-lean:-3deg;--ko-rebound:2deg}
+.game[data-cinema="ko"][data-motion="fold"]:not([data-level="11"]) #chef{--ko-dx:0%;--ko-dy:6%;--ko-lean:-2deg;--ko-rebound:1deg}
+.game[data-cinema="ko"][data-motion="spin"]:not([data-level="11"]) #chef{--ko-dx:2%;--ko-dy:5%;--ko-lean:3deg;--ko-rebound:-2deg}
+.game[data-cinema="ko"][data-motion="tumble"]:not([data-level="11"]) #chef{--ko-dx:-1.5%;--ko-dy:5%;--ko-lean:-2deg;--ko-rebound:2deg}
+.game[data-cinema="ko"][data-motion="glitch"]:not([data-level="11"]) #chef{--ko-dx:1%;--ko-dy:5%;--ko-lean:2deg;--ko-rebound:-2deg}
+.game[data-cinema="ko"][data-motion="blackout"]:not([data-level="11"]) #chef{--ko-dx:0%;--ko-dy:5%;--ko-lean:1deg;--ko-rebound:-1deg}
+.game[data-cinema="ko"][data-motion="executive"]:not([data-level="11"]) #chef{--ko-dx:1%;--ko-dy:6%;--ko-lean:3deg;--ko-rebound:-2deg}
+/* HR's combat atlas is rectangular. The dedicated defeat image is square,
+   so switch the rig just for the tableau instead of stretching its artwork. */
+.game[data-level="9"][data-cinema="ko"] #chef{width:94%;left:6%;aspect-ratio:1}
+.game[data-level="1"]{--ko-art:url('assets/chef-sear-knockout.webp')}
+.game[data-level="2"]{--ko-art:url('assets/special-delivery-knockout.webp')}
+.game[data-level="3"]{--ko-art:url('assets/dr-drill-knockout.webp')}
+.game[data-level="4"]{--ko-art:url('assets/pipe-wrench-knockout.webp')}
+.game[data-level="5"]{--ko-art:url('assets/torque-knockout.webp')}
+.game[data-level="6"]{--ko-art:url('assets/coach-pain-knockout.webp')}
+.game[data-level="7"]{--ko-art:url('assets/auditor-knockout.webp')}
+.game[data-level="8"]{--ko-art:url('assets/sprint-lord-knockout.webp')}
+.game[data-level="9"]{--ko-art:url('assets/hr-knockout.webp')}
+.game[data-level="10"]{--ko-art:url('assets/boss-knockout.webp')}
+.game[data-level="12"]{--ko-art:url('assets/office-manager-knockout.webp')}
+.game[data-level="13"]{--ko-art:url('assets/product-manager-knockout.webp')}
+.game[data-level="14"]{--ko-art:url('assets/scrum-master-knockout.webp')}
+.game[data-level="15"]{--ko-art:url('assets/director-knockout.webp')}
+.game[data-level="16"]{--ko-art:url('assets/vp-knockout.webp')}
+.game[data-level="17"]{--ko-art:url('assets/cfo-knockout.webp')}
+.game[data-level="18"]{--ko-art:url('assets/double-shot-knockout.webp')}
+.game[data-level="19"]{--ko-art:url('assets/night-shift-knockout.webp')}
+.game[data-level="20"]{--ko-art:url('assets/last-call-knockout.webp')}
+
+/* Roster-specific dizzy tempo: caffeine races, executives stagger slowly. */
+.game[data-level="1"] #koOrbit{--orbit-duration:1.7s}
+.game[data-level="2"] #koOrbit{--orbit-duration:1.8s}
+.game[data-level="3"] #koOrbit{--orbit-duration:2.2s}
+.game[data-level="4"] #koOrbit{--orbit-duration:2.7s}
+.game[data-level="5"] #koOrbit{--orbit-duration:1.75s}
+.game[data-level="6"] #koOrbit{--orbit-duration:2.35s}
+.game[data-level="7"] #koOrbit{--orbit-duration:2.4s}
+.game[data-level="8"] #koOrbit{--orbit-duration:1.55s}
+.game[data-level="9"] #koOrbit{--orbit-duration:2.6s}
+.game[data-level="10"] #koOrbit{--orbit-duration:3.0s}
+.game[data-level="12"] #koOrbit{--orbit-duration:2.5s}
+.game[data-level="13"] #koOrbit{--orbit-duration:2.05s}
+.game[data-level="14"] #koOrbit{--orbit-duration:1.6s}
+.game[data-level="15"] #koOrbit{--orbit-duration:2.7s}
+.game[data-level="16"] #koOrbit{--orbit-duration:2.85s}
+.game[data-level="17"] #koOrbit{--orbit-duration:2.65s}
+.game[data-level="18"] #koOrbit{--orbit-duration:1.45s}
+.game[data-level="19"] #koOrbit{--orbit-duration:2.8s}
+.game[data-level="20"] #koOrbit{--orbit-duration:2.2s}
+/* KO icon bursts use each rival's established cinematic accent. The original
+   Intern retains the approved gold star treatment. */
+.game[data-cinema="ko"][data-accent="ember"]:not([data-level="11"]){--ko-star-light:#fff2c8;--ko-star-mid:#ff9d62;--ko-star-dark:#e65b33}
+.game[data-cinema="ko"][data-accent="sky"]:not([data-level="11"]),.game[data-cinema="ko"][data-accent="ice"]{--ko-star-light:#e9ffff;--ko-star-mid:#7de7ff;--ko-star-dark:#4496d9}
+.game[data-cinema="ko"][data-accent="teal"]{--ko-star-light:#ddfff1;--ko-star-mid:#65f2cc;--ko-star-dark:#2fa995}
+.game[data-cinema="ko"][data-accent="orange"]{--ko-star-light:#fff2c7;--ko-star-mid:#ffb64f;--ko-star-dark:#e67b24}
+.game[data-cinema="ko"][data-accent="lime"]{--ko-star-light:#f8ffb7;--ko-star-mid:#d7f66c;--ko-star-dark:#83ae34}
+.game[data-cinema="ko"][data-accent="rose"]{--ko-star-light:#ffe9f2;--ko-star-mid:#f99bbd;--ko-star-dark:#c65387}
+.game[data-cinema="ko"][data-accent="violet"]{--ko-star-light:#f9edff;--ko-star-mid:#c9a0ff;--ko-star-dark:#9363ca}

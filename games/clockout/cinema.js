@@ -24,30 +24,53 @@ const beats={
  19:['night','ice','watch','blackout','SHIFT OVER'],
  20:['bouncer','violet','wind','executive','LAST CALL']
 };
-// Head coordinates follow the existing stunned artwork. Each icon trio is
+// Head coordinates follow the dedicated knockout artwork. Each icon trio is
 // deliberately different, so the victory gag belongs to the defeated rival.
 const knockoutThemes={
- 1:[63,20,'🌶️','🍳','🔥'],       // Chef Sear
- 2:[57,15,'✉️','📦','📮'],       // Special Delivery
- 3:[58,15,'🦷','🪥','✨'],       // Dr. Drill
- 4:[53,12,'🔧','🔩','💧'],       // Pipe Wrench
- 5:[58,13,'⚙️','🛠️','🔋'],       // Torque
- 6:[55,13,'🏋️','⏱️','💪'],       // Coach Pain
- 7:[52,15,'🧮','🧾','❌'],       // Auditor
- 8:[54,13,'💻','🐛','⚠️'],       // Sprint Lord
- 9:[54,15,'📋','📎','❗'],       // HR
- 10:[50,13,'👑','💰','🏆'],      // CEO
+ 1:[42,20,'🌶️','🍳','🔥'],       // Chef Sear
+ 2:[49,21,'✉️','📦','📮'],       // Special Delivery
+ 3:[44,20,'🦷','🪥','✨'],       // Dr. Drill
+ 4:[35,24,'🔧','🔩','💧'],       // Pipe Wrench
+ 5:[46,23,'⚙️','🛠️','🔋'],       // Torque
+ 6:[41,15,'🏋️','⏱️','💪'],       // Coach Pain
+ 7:[44,22,'🧮','🧾','❌'],       // Auditor
+ 8:[43,19,'💻','🐛','⚠️'],       // Sprint Lord
+ 9:[40,18,'📋','📎','❗'],       // HR
+ 10:[41,22,'👑','💰','🏆'],      // CEO
  11:[44,20,'☕','✏️','📓'],      // Intern
- 12:[53,14,'📁','📌','🗝️'],      // Office Manager
- 13:[57,14,'💡','🗺️','📊'],      // Product Manager
- 14:[55,13,'⏱️','📝','🏃'],      // Scrum Master
- 15:[54,14,'🎯','📣','🗂️'],      // Director
- 16:[53,13,'💼','📈','⚡'],      // VP
- 17:[53,14,'🪙','💵','📉'],      // CFO
- 18:[53,12,'☕','🫘','💨'],      // Double Shot
- 19:[54,13,'🩹','🩺','💊'],      // Night Shift
- 20:[51,13,'🔑','🚧','🚫']       // Last Call
+ 12:[44,24,'📁','📌','🗝️'],      // Office Manager
+ 13:[36,29,'💡','🗺️','📊'],      // Product Manager
+ 14:[32,20,'⏱️','📝','🏃'],      // Scrum Master
+ 15:[57,19,'🎯','📣','🗂️'],      // Director
+ 16:[44,17,'💼','📈','⚡'],      // VP
+ 17:[44,29,'🪙','💵','📉'],      // CFO
+ 18:[45,32,'☕','🫘','💨'],      // Double Shot
+ 19:[44,20,'🩹','🩺','💊'],      // Night Shift
+ 20:[39,16,'🔑','🚧','🚫']       // Last Call
 };
+const knockoutArt={
+ 1:'assets/chef-sear-knockout.webp',
+ 2:'assets/special-delivery-knockout.webp',
+ 3:'assets/dr-drill-knockout.webp',
+ 4:'assets/pipe-wrench-knockout.webp',
+ 5:'assets/torque-knockout.webp',
+ 6:'assets/coach-pain-knockout.webp',
+ 7:'assets/auditor-knockout.webp',
+ 8:'assets/sprint-lord-knockout.webp',
+ 9:'assets/hr-knockout.webp',
+ 10:'assets/boss-knockout.webp',
+ 11:'assets/intern-knockout.webp',
+ 12:'assets/office-manager-knockout.webp',
+ 13:'assets/product-manager-knockout.webp',
+ 14:'assets/scrum-master-knockout.webp',
+ 15:'assets/director-knockout.webp',
+ 16:'assets/vp-knockout.webp',
+ 17:'assets/cfo-knockout.webp',
+ 18:'assets/double-shot-knockout.webp',
+ 19:'assets/night-shift-knockout.webp',
+ 20:'assets/last-call-knockout.webp',
+};
+window.ClockKnockoutArt=Object.freeze(knockoutArt);
 window.ClockKnockoutThemes=Object.freeze(knockoutThemes);
 window.ClockCinema=Object.freeze(beats);
 })();

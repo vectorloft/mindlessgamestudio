@@ -152,3 +152,13 @@ punchClock.step(42);assert.equal(punchClock.el('player').style['--punch-transfor
 punchClock.step(121);assert.equal(punchClock.el('player').dataset.artFrame,'punch-guard');
 punchClock.step(25);assert.equal(punchClock.el('player').dataset.punchVisual,'idle');
 console.log('PASS: both punch hands arrive at original contact coordinates and physically recover before input cooldown, no combat changes');
+for(const id of all){
+ const rival=run(all,true,true);rival.start(id);rival.el('cinemaSkip').onclick();rival.win();
+ assert.equal(rival.el('game').dataset.cinema,'ko','held KO '+id);
+ assert.equal(rival.el('koOrbit').hidden,false);
+ const theme=rival.el('koStar0').textContent;assert(theme);
+ rival.step(2500);assert.equal(rival.el('game').dataset.cinema,'ko');
+ rival.el('cinemaSkip').onclick();assert(rival.el('koOrbit').hidden);
+ rival.el('retry').onclick();assert.notEqual(rival.el('game').dataset.cinema,'ko');assert(rival.el('koOrbit').hidden);
+}
+console.log('PASS: every opponent holds their own knockout scene and themed effects until continue; replay clears them');

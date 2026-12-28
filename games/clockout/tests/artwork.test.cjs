@@ -45,7 +45,7 @@ assert.equal(Object.keys(themes).length,20);
 const combinations=new Set();
 for(let level=1;level<=20;level++){
  const [x,y,...icons]=themes[level];
- assert(x>=35&&x<=70&&y>=5&&y<=30,'dazed orbit anchor '+level);
+ assert(x>=25&&x<=75&&y>=5&&y<=40,'dazed orbit anchor '+level);
  assert.equal(icons.length,3);
  assert.equal(new Set(icons).size,3);
  combinations.add(icons.join('|'));
@@ -171,3 +171,20 @@ assert(css.includes('#player[data-pose="punch"][data-art-frame="punch-guard"]'))
 assert(js.includes("art='punch-guard'"));
 assert(css.includes(':is(#chef,#practiceRival)::before{display:none}'));
 console.log('PASS: render-clock punch motion, early guard artwork for all injury/outfit variants, and generic leg extensions hidden');
+
+const koAssets=cinemaContext.window.ClockKnockoutArt;
+assert.equal(Object.keys(koAssets).length,20);
+const koHashes=new Set();
+for(let id=1;id<=20;id++){
+ const file=koAssets[id],bytes=fs.readFileSync(path.join(base,file));
+ assert.equal(bytes.toString('ascii',8,12),'WEBP');
+ assert.equal(bytes.toString('ascii',12,16),'VP8X');assert(bytes[20]&16,'alpha knockout asset '+id);
+ assert.equal(bytes.readUIntLE(24,3),bytes.readUIntLE(27,3),'square knockout art '+id);
+ assert(css.includes(file),'missing KO CSS asset '+id);
+ koHashes.add(require('node:crypto').createHash('sha256').update(bytes).digest('hex'));
+ if(id!==11)assert(css.includes('.game[data-level="'+id+'"] #koOrbit{--orbit-duration:'),'missing unique orbit timing '+id);
+}
+assert.equal(koHashes.size,20,'unique knockout drawings');
+assert(css.includes('.game[data-level="9"][data-cinema="ko"] #chef{width:94%;left:6%;aspect-ratio:1}'));
+assert(js.includes('prewarmKnockout(level)'));
+console.log('PASS: twenty distinct transparent KO portraits, theme anchors and current-rival preload; undistorted HR knockout rig');
