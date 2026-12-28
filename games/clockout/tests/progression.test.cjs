@@ -1,6 +1,6 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert'); const gamePath=require('path').join(__dirname,'../game.js'); const source=fs.readFileSync(gamePath,'utf8').replace(/requestAnimationFrame\(frame\)\}\)\(\);\s*$/, 'window.__probe=()=>({level,phase,phaseEnd,attack,round,hp,enemy,rage,left,elapsed:performanceStats.elapsed,tauntCount,tauntEnd,tauntDuration,combo,chainLeft,chainTotal,hitZone,equipped,perfectCounter,signatureUsed,signatureActive:signatureActive?.[0],timing:timing(),teaching:teaching(),state,cinema:!!cinema});requestAnimationFrame(frame)})();');
-function run(initial=[],cinematics=false,touch=false,fixedDate=null){let t=0,cb,timers=[];const storage={'clock-out-cleared-v1':JSON.stringify(initial)},els={},handlers={},buttons=['left','duck','punch','right'].map(action=>({dataset:{action},classList:{toggle(){}},addEventListener(){}}));
-function el(id){return els[id]??=({id,style:{setProperty(k,v){this[k]=v}},dataset:{pose:'guard'},innerHTML:'<button id="start">CHOOSE A FIGHT</button>',hidden:false,classList:{add(k){this[k]=true},remove(k){this[k]=false},contains(k){return !!this[k]},toggle(k,v){this[k]=!!v}},addEventListener(k,v){this[k]=v},setPointerCapture(){},getBoundingClientRect(){if(id==='targetMarker')return {left:170,top:els.game?.dataset.target==='body'?270:135,width:70,height:70};if(id==='targetAnchor')return {left:170,top:els.game?.dataset.target==='body'?270:135,width:70,height:70};if(id==='game')return {left:0,top:0,width:390,height:844};return {left:45,top:100,width:300,height:300}}})}
+function run(initial=[],cinematics=false,touch=false,fixedDate=null){let t=0,cb,timers=[],geometryReads=0;const storage={'clock-out-cleared-v1':JSON.stringify(initial)},els={},handlers={},buttons=['left','duck','punch','right'].map(action=>({dataset:{action},classList:{toggle(){}},addEventListener(){}}));
+function el(id){return els[id]??=({id,style:{setProperty(k,v){this[k]=v}},dataset:{pose:'guard'},innerHTML:'<button id="start">CHOOSE A FIGHT</button>',hidden:false,classList:{add(k){this[k]=true},remove(k){this[k]=false},contains(k){return !!this[k]},toggle(k,v){this[k]=!!v}},addEventListener(k,v){this[k]=v},setPointerCapture(){},getBoundingClientRect(){geometryReads++;if(id==='targetMarker')return {left:170,top:els.game?.dataset.target==='body'?270:135,width:70,height:70};if(id==='targetAnchor')return {left:170,top:els.game?.dataset.target==='body'?270:135,width:70,height:70};if(id==='game')return {left:0,top:0,width:390,height:844};return {left:45,top:100,width:300,height:300}}})}
 const doc={getElementById:el,querySelectorAll:()=>buttons,addEventListener:(k,v)=>handlers[k]=v};const TestDate=class extends Date{constructor(...a){super(...(a.length?a:fixedDate?[fixedDate]:[]))}};const context=vm.createContext({Date:TestDate,document:doc,localStorage:{getItem:k=>storage[k],setItem:(k,v)=>storage[k]=v},window:{addEventListener(){}},matchMedia:()=>({matches:!touch}),performance:{now:()=>t},requestAnimationFrame:x=>cb=x,setTimeout:(fn,d)=>timers.push({fn,end:t+d}),navigator:{},console});vm.runInContext(fs.readFileSync(require('path').join(__dirname,'../cinema.js'),'utf8'),context);vm.runInContext(fs.readFileSync(require('path').join(__dirname,'../records.js'),'utf8'),context);vm.runInContext(fs.readFileSync(require('path').join(__dirname,'../overtime.js'),'utf8'),context);vm.runInContext(fs.readFileSync(require('path').join(__dirname,'../rewards.js'),'utf8'),context);vm.runInContext(source,context);
 function step(ms){const end=t+ms;while(t<end){t=Math.min(t+16,end);cb(t);if(!cinematics&&el('game').dataset.cinema)el('cinemaSkip').onclick();let fire=timers.filter(a=>a.end<=t);timers=timers.filter(a=>a.end>t);fire.forEach(a=>a.fn())}}
 function key(k){handlers.keydown({key:k,preventDefault(){}});handlers.keyup({key:k})}
@@ -13,7 +13,7 @@ function start(id,perk){el('start').onclick();if(id<=7||id>=18)el('sideTab').onc
 function win(){for(let i=0;i<20&&probe().enemy>0&&probe().state==='play';i++){react();hits();step(300)}step(cinematics?1800:500);assert.equal(probe().enemy,0,JSON.stringify(probe()))}
 function pointerEvent(type,x,y,id=1,opts={}){el('game')[type]({pointerId:id,pointerType:'touch',isPrimary:id===1,button:0,clientX:x,clientY:y,target:{closest:()=>null},...opts})}
 function gesture(dx=0,dy=0,move=true){pointerEvent('pointerdown',160,300);if(move)pointerEvent('pointermove',160+dx,300+dy);pointerEvent('pointerup',160+dx,300+dy)}
-return{el,step,key,until,cue,react,hits,start,win,storage,pointerEvent,gesture,probe,now:()=>t,rewards:context.window.ClockRewards}}
+return{el,step,key,until,cue,react,hits,start,win,storage,pointerEvent,gesture,probe,now:()=>t,geometryReads:()=>geometryReads,rewards:context.window.ClockRewards}}
 
 const corporate=[11,12,9,13,8,14,15,16,17,10],side=[1,2,3,4,5,6,7,18,19,20],all=[...corporate,...side];
 for(const track of [corporate,side]){
@@ -49,3 +49,16 @@ for(const id of all){
  assert(hands.has('left')&&hands.has('right'),'both attack hands not observed in rival '+id);
 }
 console.log('PASS: both punch hands observed in every rival’s existing attack sequence');
+
+const fluid=run(all,false,true);fluid.start(13);fluid.react();
+assert.equal(fluid.probe().phase,'open');
+const geom=fluid.geometryReads();fluid.step(1000);
+const delta=fluid.geometryReads()-geom;
+assert(delta<=64,'aim marker geometry refresh exceeded ~30Hz: '+delta);
+const wrong=fluid.probe().hitZone==='body'?'f':'j';const beforeBlocks=fluid.probe().enemy;
+fluid.key(wrong);const firstCycle=fluid.el('burst').dataset.cycle;
+fluid.step(290);fluid.key(wrong);
+assert.equal(fluid.probe().enemy,beforeBlocks);
+assert.notEqual(fluid.el('burst').dataset.cycle,firstCycle);
+assert(fluid.el('chef').classList.contains('parry'));
+console.log('PASS: throttled geometry and repeated block impact animation without changing damage');

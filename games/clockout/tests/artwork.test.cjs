@@ -29,3 +29,13 @@ const js=fs.readFileSync(path.join(base,'game.js'),'utf8');
 assert(js.includes("chef.dataset.hand=dir?attack:(punchHand++%2?'left':'right')"));
 assert(js.includes("phaseEnd-now-95"),'block pose should clear before attack');
 console.log('PASS: all 20 dedicated defensive poses, both attack hands and short visual-only block windows');
+for(let level=1;level<=20;level++){
+ const rule=css.match(new RegExp('\\.game\\[data-level="'+level+'"\\]\\{--block-art:[^}]*--block-stretch:([0-9.]+)'));
+ assert(rule&&Number(rule[1])>=1&&Number(rule[1])<=1.55,'missing block width correction '+level);
+}
+assert(css.includes('transform:scaleX(var(--block-stretch,1))'));
+assert(css.includes('calc(var(--block-span) * var(--block-stretch,1))'));
+assert(!js.includes('void b.offsetWidth')&&!js.includes('void chef.offsetWidth'));
+assert(js.includes('prewarmBlock(level)'));
+assert(!html.includes('rel="preload" as="image" href="assets/rival-blocks-'));
+console.log('PASS: per-rival block proportions, grounded waist, asynchronous current-rival preload and layout-free impact restart');

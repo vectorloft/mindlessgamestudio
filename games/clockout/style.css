@@ -1226,53 +1226,11 @@ button{font-family:var(--ui)}
 
 .game[data-level="11"]:not([data-cinema="intro"]):not([data-cinema="ko"]):not([data-cinema="loss"]) #chef[data-pose="guard"][data-stance="alt"]{--waist-x:53.2%;--leg-span:72.9%;--leg-top:91.9%}
 .game[data-level="11"]:not([data-cinema="intro"]):not([data-cinema="ko"]):not([data-cinema="loss"]) #chef[data-pose="guard"][data-stance="alt"]::after{background-image:url('assets/rookie-extra-poses.webp');background-size:200% 200%;background-position:0% 0%}
-.game[data-level="11"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry{--waist-x:51.8%;--leg-span:73.7%;--leg-top:91.9%}
-.game[data-level="11"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry::after{background-image:url('assets/rookie-extra-poses.webp');background-size:200% 200%;background-position:100% 0%}
 .game[data-level="12"]:not([data-cinema="intro"]):not([data-cinema="ko"]):not([data-cinema="loss"]) #chef[data-pose="guard"][data-stance="alt"]{--waist-x:55.6%;--leg-span:84.1%;--leg-top:92.4%}
 .game[data-level="12"]:not([data-cinema="intro"]):not([data-cinema="ko"]):not([data-cinema="loss"]) #chef[data-pose="guard"][data-stance="alt"]::after{background-image:url('assets/rookie-extra-poses.webp');background-size:200% 200%;background-position:0% 100%}
-.game[data-level="12"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry{--waist-x:53.7%;--leg-span:84.3%;--leg-top:92.4%}
-.game[data-level="12"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry::after{background-image:url('assets/rookie-extra-poses.webp');background-size:200% 200%;background-position:100% 100%}
 
-.game[data-level="1"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry{--waist-x:50.9%;--leg-span:84.3%;--leg-top:89.6%}
-.game[data-level="1"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry::after{background-position:0 100%}
-.game[data-level="2"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry{--waist-x:48.6%;--leg-span:70.4%;--leg-top:91.2%}
-.game[data-level="2"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry::after{background-position:0 0}
-.game[data-level="3"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry{--waist-x:47.2%;--leg-span:81.8%;--leg-top:90.9%}
-.game[data-level="3"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry::after{background-position:0 0}
-.game[data-level="4"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry{--waist-x:45.2%;--leg-span:84.1%;--leg-top:93.0%}
-.game[data-level="4"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry::after{background-position:0 0}
-.game[data-level="5"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry{--waist-x:44.4%;--leg-span:75.7%;--leg-top:92.6%}
-.game[data-level="5"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry::after{background-position:0 0}
-.game[data-level="6"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry{--waist-x:45.3%;--leg-span:76.5%;--leg-top:92.2%}
-.game[data-level="6"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry::after{background-position:0 0}
-.game[data-level="7"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry{--waist-x:45.2%;--leg-span:72.9%;--leg-top:93.0%}
-.game[data-level="7"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry::after{background-position:0 0}
-.game[data-level="8"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry{--waist-x:47.7%;--leg-span:65.4%;--leg-top:92.2%}
-.game[data-level="8"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry::after{background-position:0 0}
-.game[data-level="9"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry{--waist-x:46.4%;--leg-span:108.0%;--leg-top:92.0%}
-.game[data-level="9"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry::after{background-position:0 0}
-.game[data-level="10"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry{--waist-x:45.9%;--leg-span:83.8%;--leg-top:92.6%}
-.game[data-level="10"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry::after{background-position:0 0}
-.game[data-level="13"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry{--waist-x:47.7%;--leg-span:83.2%;--leg-top:93.0%}
-.game[data-level="13"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry::after{background-position:0 0}
-.game[data-level="14"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry{--waist-x:47.8%;--leg-span:76.2%;--leg-top:92.8%}
-.game[data-level="14"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry::after{background-position:0 0}
-.game[data-level="15"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry{--waist-x:47.6%;--leg-span:78.5%;--leg-top:93.0%}
-.game[data-level="15"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry::after{background-position:0 0}
-.game[data-level="16"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry{--waist-x:45.0%;--leg-span:85.7%;--leg-top:93.0%}
-.game[data-level="16"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry::after{background-position:0 0}
-.game[data-level="17"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry{--waist-x:43.6%;--leg-span:76.5%;--leg-top:92.4%}
-.game[data-level="17"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry::after{background-position:0 0}
-.game[data-level="18"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry{--waist-x:41.9%;--leg-span:74.6%;--leg-top:92.8%}
-.game[data-level="18"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry::after{background-position:0 0}
-.game[data-level="19"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry{--waist-x:44.9%;--leg-span:77.6%;--leg-top:92.8%}
-.game[data-level="19"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry::after{background-position:0 0}
-.game[data-level="20"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry{--waist-x:44.7%;--leg-span:79.9%;--leg-top:92.8%}
-.game[data-level="20"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry::after{background-position:0 0}
 /* On the tutorial rival, show the block artwork even if a novice taps during
    the indefinite coached windup; a real timed tell is never obscured. */
-.game[data-level="11"][data-phase="wind"] #chef.parry{--waist-x:51.8%;--leg-span:73.7%;--leg-top:91.9%}
-.game[data-level="11"][data-phase="wind"] #chef.parry::after{background-image:url('assets/rookie-extra-poses.webp');background-size:200% 200%;background-position:100% 0}
 
 /* Put the actual touch target above both fighters, rather than beneath the foreground player. */
 #targetAnchor{visibility:hidden;animation:none!important;pointer-events:none}
@@ -1402,28 +1360,119 @@ button{font-family:var(--ui)}
 .game .fight-card .fight-action{font-family:'Oswald Buttons','Oswald',sans-serif;align-items:center;justify-content:center;line-height:1.15}
 @media(max-height:620px){.game :is(button.primary,button.secondary,button.roster-back,.roster-tabs button){padding-block:9px}}
 @media(prefers-reduced-motion:reduce){.game #chef,.game #player{transition:none!important;animation:none!important}}
-.game[data-level="1"]{--block-art:url("assets/rival-blocks-1.webp");--block-pos:0% 0%;--block-waist:50.9%;--block-span:67.0%;--block-top:89.6%}
-.game[data-level="2"]{--block-art:url("assets/rival-blocks-1.webp");--block-pos:50% 0%;--block-waist:48.4%;--block-span:63.4%;--block-top:91.2%}
-.game[data-level="3"]{--block-art:url("assets/rival-blocks-1.webp");--block-pos:100% 0%;--block-waist:47.1%;--block-span:71.0%;--block-top:90.9%}
-.game[data-level="4"]{--block-art:url("assets/rival-blocks-1.webp");--block-pos:0% 100%;--block-waist:45.0%;--block-span:73.6%;--block-top:93.0%}
-.game[data-level="5"]{--block-art:url("assets/rival-blocks-1.webp");--block-pos:50% 100%;--block-waist:44.2%;--block-span:66.0%;--block-top:92.6%}
-.game[data-level="6"]{--block-art:url("assets/rival-blocks-1.webp");--block-pos:100% 100%;--block-waist:45.1%;--block-span:69.1%;--block-top:92.2%}
-.game[data-level="7"]{--block-art:url("assets/rival-blocks-2.webp");--block-pos:0% 0%;--block-waist:45.0%;--block-span:61.7%;--block-top:93.0%}
-.game[data-level="8"]{--block-art:url("assets/rival-blocks-2.webp");--block-pos:50% 0%;--block-waist:47.6%;--block-span:57.9%;--block-top:92.2%}
-.game[data-level="9"]{--block-art:url("assets/rival-blocks-2.webp");--block-pos:100% 0%;--block-waist:46.3%;--block-span:63.9%;--block-top:92.0%}
-.game[data-level="10"]{--block-art:url("assets/rival-blocks-2.webp");--block-pos:0% 100%;--block-waist:45.8%;--block-span:69.8%;--block-top:92.6%}
-.game[data-level="13"]{--block-art:url("assets/rival-blocks-2.webp");--block-pos:50% 100%;--block-waist:47.7%;--block-span:72.0%;--block-top:93.0%}
-.game[data-level="14"]{--block-art:url("assets/rival-blocks-2.webp");--block-pos:100% 100%;--block-waist:47.8%;--block-span:61.7%;--block-top:92.8%}
-.game[data-level="15"]{--block-art:url("assets/rival-blocks-3.webp");--block-pos:0% 0%;--block-waist:47.6%;--block-span:62.2%;--block-top:93.0%}
-.game[data-level="16"]{--block-art:url("assets/rival-blocks-3.webp");--block-pos:50% 0%;--block-waist:44.9%;--block-span:70.5%;--block-top:93.0%}
-.game[data-level="17"]{--block-art:url("assets/rival-blocks-3.webp");--block-pos:100% 0%;--block-waist:43.6%;--block-span:64.8%;--block-top:92.4%}
-.game[data-level="18"]{--block-art:url("assets/rival-blocks-3.webp");--block-pos:0% 100%;--block-waist:41.9%;--block-span:64.6%;--block-top:92.8%}
-.game[data-level="19"]{--block-art:url("assets/rival-blocks-3.webp");--block-pos:50% 100%;--block-waist:44.8%;--block-span:66.5%;--block-top:92.8%}
-.game[data-level="20"]{--block-art:url("assets/rival-blocks-3.webp");--block-pos:100% 100%;--block-waist:44.6%;--block-span:66.5%;--block-top:92.8%}
-.game[data-level="11"]{--block-art:url("assets/rookie-extra-poses.webp");--block-pos:100% 0%;--block-waist:51.8%;--block-span:73.7%;--block-top:91.9%;--block-size:200% 200%}
-.game[data-level="12"]{--block-art:url("assets/rookie-extra-poses.webp");--block-pos:100% 100%;--block-waist:53.7%;--block-span:84.3%;--block-top:92.4%;--block-size:200% 200%}
+.game[data-level="1"]{--block-art:url("assets/rival-blocks-1.webp");--block-pos:0% 0%;--block-waist:50.9%;--block-span:67.0%;--block-top:89.6%;--block-stretch:1.23}
+.game[data-level="2"]{--block-art:url("assets/rival-blocks-1.webp");--block-pos:50% 0%;--block-waist:48.4%;--block-span:63.4%;--block-top:91.2%;--block-stretch:1.11}
+.game[data-level="3"]{--block-art:url("assets/rival-blocks-1.webp");--block-pos:100% 0%;--block-waist:47.1%;--block-span:71.0%;--block-top:90.9%;--block-stretch:1.19}
+.game[data-level="4"]{--block-art:url("assets/rival-blocks-1.webp");--block-pos:0% 100%;--block-waist:45.0%;--block-span:73.6%;--block-top:93.0%;--block-stretch:1.21}
+.game[data-level="5"]{--block-art:url("assets/rival-blocks-1.webp");--block-pos:50% 100%;--block-waist:44.2%;--block-span:66.0%;--block-top:92.6%;--block-stretch:1.15}
+.game[data-level="6"]{--block-art:url("assets/rival-blocks-1.webp");--block-pos:100% 100%;--block-waist:45.1%;--block-span:69.1%;--block-top:92.2%;--block-stretch:1.25}
+.game[data-level="7"]{--block-art:url("assets/rival-blocks-2.webp");--block-pos:0% 0%;--block-waist:45.0%;--block-span:61.7%;--block-top:93.0%;--block-stretch:1.26}
+.game[data-level="8"]{--block-art:url("assets/rival-blocks-2.webp");--block-pos:50% 0%;--block-waist:47.6%;--block-span:57.9%;--block-top:92.2%;--block-stretch:1.22}
+.game[data-level="9"]{--block-art:url("assets/rival-blocks-2.webp");--block-pos:100% 0%;--block-waist:46.3%;--block-span:63.9%;--block-top:92.0%;--block-stretch:1.54}
+.game[data-level="10"]{--block-art:url("assets/rival-blocks-2.webp");--block-pos:0% 100%;--block-waist:45.8%;--block-span:69.8%;--block-top:92.6%;--block-stretch:1.34}
+.game[data-level="13"]{--block-art:url("assets/rival-blocks-2.webp");--block-pos:50% 100%;--block-waist:47.7%;--block-span:72.0%;--block-top:93.0%;--block-stretch:1.21}
+.game[data-level="14"]{--block-art:url("assets/rival-blocks-2.webp");--block-pos:100% 100%;--block-waist:47.8%;--block-span:61.7%;--block-top:92.8%;--block-stretch:1.27}
+.game[data-level="15"]{--block-art:url("assets/rival-blocks-3.webp");--block-pos:0% 0%;--block-waist:47.6%;--block-span:62.2%;--block-top:93.0%;--block-stretch:1.27}
+.game[data-level="16"]{--block-art:url("assets/rival-blocks-3.webp");--block-pos:50% 0%;--block-waist:44.9%;--block-span:70.5%;--block-top:93.0%;--block-stretch:1.36}
+.game[data-level="17"]{--block-art:url("assets/rival-blocks-3.webp");--block-pos:100% 0%;--block-waist:43.6%;--block-span:64.8%;--block-top:92.4%;--block-stretch:1.28}
+.game[data-level="18"]{--block-art:url("assets/rival-blocks-3.webp");--block-pos:0% 100%;--block-waist:41.9%;--block-span:64.6%;--block-top:92.8%;--block-stretch:1.33}
+.game[data-level="19"]{--block-art:url("assets/rival-blocks-3.webp");--block-pos:50% 100%;--block-waist:44.8%;--block-span:66.5%;--block-top:92.8%;--block-stretch:1.24}
+.game[data-level="20"]{--block-art:url("assets/rival-blocks-3.webp");--block-pos:100% 100%;--block-waist:44.6%;--block-span:66.5%;--block-top:92.8%;--block-stretch:1.49}
+.game[data-level="11"]{--block-art:url("assets/rookie-extra-poses.webp");--block-pos:100% 0%;--block-waist:51.8%;--block-span:73.7%;--block-top:91.9%;--block-size:200% 200%;--block-stretch:1.24}
+.game[data-level="12"]{--block-art:url("assets/rookie-extra-poses.webp");--block-pos:100% 100%;--block-waist:53.7%;--block-span:84.3%;--block-top:92.4%;--block-size:200% 200%;--block-stretch:1.06}
 /* Every blocked punch shows a real defensive drawing, including during a
    wrong-zone counter. The JS releases it before the next committed strike. */
 .game[data-level]:not([data-cinema="intro"]):not([data-cinema="ko"]):not([data-cinema="loss"]) #chef.parry{--waist-x:var(--block-waist);--leg-span:var(--block-span);--leg-top:var(--block-top)}
 .game[data-level]:not([data-cinema="intro"]):not([data-cinema="ko"]):not([data-cinema="loss"]) #chef.parry::after{background-image:var(--block-art);background-position:var(--block-pos);background-size:var(--block-size,300% 200%);transform:none}
 .game .fight-card .card-cta{font-family:'Oswald Buttons','Oswald',sans-serif;line-height:1.15;padding-block:9px}
+
+/* V33: match the original guard silhouette width while leaving the waist
+   anchored to the same rig coordinate. The actual blocked pose is untouched. */
+.game[data-level]:not([data-cinema="intro"]):not([data-cinema="ko"]):not([data-cinema="loss"]) #chef.parry{
+  --leg-span:calc(var(--block-span) * var(--block-stretch,1));
+}
+.game[data-level]:not([data-cinema="intro"]):not([data-cinema="ko"]):not([data-cinema="loss"]) #chef.parry::after{
+  transform:scaleX(var(--block-stretch,1));transform-origin:var(--block-waist) 92%;
+}
+/* A short, drawn-out return replaces the instant jump to the guard image.
+   Separate the idle breath from the return transform, rather than fighting
+   two animations on the same property. No gameplay phase is delayed. */
+.game:not(.menu-mode) #player[data-pose="guard"]{
+ --return-transform:none;
+ --breath-duration:1.65s;
+ --breath-top:1.012;
+ animation:player-settle .135s cubic-bezier(.24,.72,.3,1) both,player-breath var(--breath-duration) .14s ease-in-out infinite;
+ transform:none;
+}
+.game:not(.menu-mode) #player[data-pose="guard"][data-return-pose="punch"]{--return-transform:translate(-6%,0) rotate(-18deg)}
+.game:not(.menu-mode) #player[data-pose="guard"][data-return-pose="left"]{--return-transform:translateX(-14%) rotate(-7deg)}
+.game:not(.menu-mode) #player[data-pose="guard"][data-return-pose="right"]{--return-transform:translateX(12%) rotate(5deg)}
+.game:not(.menu-mode) #player[data-pose="guard"][data-return-pose="duck"]{--return-transform:translateY(10%)}
+.game:not(.menu-mode) #player[data-pose="guard"][data-return-pose="hit"]{--return-transform:translate(-5%,7%) rotate(-9deg)}
+.game:not(.menu-mode) #player[data-pose="guard"][data-return-pose="block"]{--return-transform:scale(.94) translateY(1%)}
+.game[data-health="worn"]:not(.menu-mode) #player[data-pose="guard"]{--breath-duration:1.10s;--breath-top:1.025;animation:player-settle .135s cubic-bezier(.24,.72,.3,1) both,player-breath var(--breath-duration) .14s ease-in-out infinite}
+.game[data-health="critical"]:not(.menu-mode) #player[data-pose="guard"]{--breath-duration:.76s;--breath-top:1.045;animation:player-settle .135s cubic-bezier(.24,.72,.3,1) both,player-breath var(--breath-duration) .14s ease-in-out infinite}
+@keyframes player-settle{0%{transform:var(--return-transform,none)}100%{transform:none}}
+@keyframes player-breath{0%,100%{scale:1}24%{scale:1 1.004}50%{scale:1 var(--breath-top,1.012)}76%{scale:1 1.005}}
+.game:not(.menu-mode) #player[data-pose="punch"]{animation:player-punch-flow .155s cubic-bezier(.2,.7,.35,1) both}
+@keyframes player-punch-flow{
+ 0%{transform:translate(-6%,0) rotate(-18deg)}
+ 26%{transform:translate(-6.35%,-.3%) rotate(-18.5deg)}
+ 54%{transform:translate(-6.2%,-.18%) rotate(-18.2deg)}
+ 78%{transform:translate(-5.9%,0) rotate(-17.8deg)}
+ 100%{transform:translate(-6%,0) rotate(-18deg)}
+}
+.game:not(.menu-mode) #player:is([data-pose="left"],[data-pose="right"],[data-pose="duck"]){transition:transform .115s cubic-bezier(.22,.76,.28,1),translate .115s ease-out,rotate .115s ease-out}
+@keyframes shake{0%,100%{transform:none}15%{transform:translate(-.65%,.2%)}33%{transform:translate(.65%,-.2%)}54%{transform:translate(-.25%,.1%)}76%{transform:translate(.10%,-.025%)}}
+@keyframes rival-parry{
+ 0%,100%{translate:0 0;rotate:0deg;scale:1}
+ 20%{translate:.4% .35%;rotate:.25deg;scale:1}
+ 40%{translate:.8% .65%;rotate:.5deg;scale:1.007}
+ 65%{translate:.35% .25%;rotate:.18deg;scale:1.003}
+}
+.game[data-input="touch"] #chef,.game[data-input="touch"][data-health="fresh"]:not([data-perfect="true"]) #player{filter:none}
+.game[data-input="touch"][data-health="worn"] #player[data-pose="guard"]{filter:saturate(.85)}
+.game[data-input="touch"][data-health="critical"] #player[data-pose="guard"]{filter:saturate(.68) brightness(.87)}
+
+@keyframes burst-repeat{0%{opacity:0;transform:scale(.52) rotate(-6deg)}16%{opacity:1;transform:scale(1.12) rotate(1deg)}30%{opacity:1;transform:scale(.99) rotate(0)}70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translate(0,-7%) scale(1.12) rotate(-3deg)}}
+@keyframes clack-repeat{0%{opacity:0;transform:scale(.65)}18%{opacity:1;transform:scale(1.05)}65%{opacity:.9;transform:translate(5%,-5%) scale(1)}100%{opacity:0;transform:translate(12%,-12%) scale(.87)}}
+@keyframes shake-repeat{0%,100%{transform:none}15%{transform:translate(-.65%,.2%)}33%{transform:translate(.65%,-.2%)}54%{transform:translate(-.25%,.1%)}76%{transform:translate(.10%,-.025%)}}
+@keyframes combo-smash-repeat{0%{opacity:0;transform:scale(.55) rotate(-8deg)}19%{opacity:1;transform:scale(1.38) rotate(4deg)}45%{opacity:1;transform:scale(1.08)}75%{opacity:1;transform:scale(1.12)}100%{opacity:0;transform:translateY(-8%) scale(1.25)}}
+@keyframes combo-camera-repeat{0%{transform:scale(1.025) translate(-1%,.5%)}25%{transform:scale(1.045) translate(1%,-.5%)}60%{transform:scale(1.018) translate(-.4%,.3%)}100%{transform:none}}
+@keyframes rival-parry-repeat{
+ 0%,100%{translate:0 0;rotate:0deg;scale:1}
+ 20%{translate:.4% .35%;rotate:.25deg;scale:1}
+ 40%{translate:.8% .65%;rotate:.5deg;scale:1.007}
+ 65%{translate:.35% .25%;rotate:.18deg;scale:1.003}
+}
+@keyframes head-counter-recoil-repeat{
+  0%{transform:translateY(-2%) rotate(1.5deg)}
+  18%{transform:translate(1%,-2.7%) rotate(3deg)}
+  36%{transform:translate(2%,-3.5%) rotate(4.5deg) scale(1.012)}
+  62%{transform:translate(.9%,-2.7%) rotate(2.7deg)}
+  82%{transform:translate(.25%,-2.2%) rotate(1.8deg)}
+  100%{transform:translateY(-2%) rotate(1.5deg)}
+}
+@keyframes body-counter-recoil-repeat{
+  0%{transform:translateY(-2%) rotate(1.5deg)}
+  18%{transform:translate(-.7%,-.1%) rotate(-1deg) scaleY(.98)}
+  38%{transform:translate(-1.2%,1.25%) rotate(-2.7deg) scaleY(.955)}
+  63%{transform:translate(-.6%,-.5%) rotate(-.5deg) scaleY(.98)}
+  84%{transform:translate(-.15%,-1.5%) rotate(1deg)}
+  100%{transform:translateY(-2%) rotate(1.5deg)}
+}
+@keyframes recoil-repeat{0%{transform:translateY(-2%) rotate(3deg)}40%{transform:translate(3%,-4%) rotate(5deg)}100%{transform:translateY(-2%) rotate(3deg)}}
+#burst.pop[data-cycle="b"]{animation-name:burst-repeat}
+#burst.pop[data-cycle="b"][data-fx="block"]{animation-name:clack-repeat}
+.game[data-finisher="true"] #burst.pop[data-cycle="b"]{animation-name:combo-smash-repeat}
+.scene.shake[data-cycle="b"]{animation-name:shake-repeat}
+.game[data-finisher="true"] .scene.shake[data-cycle="b"]{animation-name:combo-camera-repeat}
+#chef.parry[data-cycle="b"]{animation-name:rival-parry-repeat!important}
+#chef[data-cycle="b"][data-pose="stun"].recoil{animation-name:recoil-repeat}
+#chef[data-cycle="b"][data-pose="stun"][data-hit-zone="head"].recoil{animation-name:head-counter-recoil-repeat}
+#chef[data-cycle="b"][data-pose="stun"][data-hit-zone="body"].recoil{animation-name:body-counter-recoil-repeat}
+@media(prefers-reduced-motion:reduce){
+ .game #player[data-pose],.game #chef[data-pose],.game #chef.parry[data-cycle]{animation:none!important;transition:none!important}
+ .game #burst.pop[data-cycle]{animation:reducedFx .4s linear both!important}
+ .game .scene.shake[data-cycle]{animation:none!important}
+}
