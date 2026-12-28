@@ -157,10 +157,10 @@ function showAbilities(back=showHome){if(!hasPerks())return;menuState();equipBac
 function showLoadout(n){if(!available(n))return;mode=isCorporate(n)?'corporate':'side';menuState();start(n)}
 let cinema=null;
 const cast=window.ClockCinema||{};
-function clearCinema(){cinema=null;g.dataset.cinema='';g.dataset.motion='';g.dataset.accent='';$('cinematic').hidden=true}
+function clearCinema(){cinema=null;g.dataset.cinema='';g.dataset.motion='';g.dataset.accent='';$('cinematic').hidden=true;$('koOrbit').hidden=true}
 function openCinema(kind,motion,accent,kicker,name,line,duration,complete,stance='guard'){
  clearCinema();const t=performance.now();cinema={kind,start:t,end:t+duration,complete,stance,posed:false};
- g.dataset.cinema=kind;g.dataset.motion=motion;g.dataset.accent=accent;$('cinemaKicker').textContent=kicker;$('cinemaName').textContent=name;$('cinemaLine').textContent=line;$('cinematic').hidden=false;call.classList.remove('visible');guide('');heldPunch=false;pointer=null;$('special').disabled=true;
+ g.dataset.cinema=kind;g.dataset.motion=motion;g.dataset.accent=accent;$('cinemaKicker').textContent=kicker;$('cinemaName').textContent=name;$('cinemaLine').textContent=line;$('cinematic').hidden=false;$('cinemaSkip').textContent=kind==='ko'?'CONTINUE':'SKIP';call.classList.remove('visible');guide('');heldPunch=false;pointer=null;$('special').disabled=true;
 }
 function skipCinema(){if(!cinema)return;const done=cinema.complete;clearCinema();done()}
 function cinemaTick(t){if(!cinema)return;if(cinema.kind==='intro'&&!cinema.posed&&t>=cinema.start+430){cinema.posed=true;pose(chef,cinema.stance)}if(t>=cinema.end)skipCinema()}
@@ -173,8 +173,16 @@ function introCinema(){
 function knockoutCinema(win,result){
  const beat=cast[level]||['rookie','sky','watch','stagger','SHIFT COMPLETE'];
  chef.classList.remove('recoil');scene.classList.remove('shake');$('flash').classList.remove('hit');
- if(win)pose(chef,'stun');else pose(player,'hit');
- openCinema(win?'ko':'loss',win?beat[3]:'player-fall',win?beat[1]:'ember',win?'KNOCKOUT':'KNOCKED OUT',win?'K.O.':'DOWN!',win?beat[4]:'BACK TO WORK',level===10&&win?1550:1100,result);
+ chef.classList.remove('parry');blockUntil=0;
+ if(win){pose(chef,'stun');pose(player,'guard')}else pose(player,'hit');
+ // A win is a victory tableau, not an automatic fade. Continue when ready.
+ openCinema(win?'ko':'loss',win?beat[3]:'player-fall',win?beat[1]:'ember',win?'KNOCKOUT':'KNOCKED OUT',win?'K.O.':'DOWN!',win?beat[4]:'BACK TO WORK',win?Infinity:1100,result);
+ if(win){
+  const theme=window.ClockKnockoutThemes?.[level]||[50,15,'⭐','✨','⭐'];
+  const orbit=$('koOrbit');orbit.style.setProperty('--ko-head-x',theme[0]+'%');orbit.style.setProperty('--ko-head-y',theme[1]+'%');
+  for(let i=0;i<3;i++)$('koStar'+i).textContent=theme[i+2];
+  orbit.hidden=false;
+ }
 }
 function start(nextLevel=level){clearCombatEffects();overlay.classList.remove('reward-screen');overlay.classList.remove('overtime-screen');overlay.classList.remove('result-screen');performanceStats={elapsed:0,damage:0,counters:0,blocked:0,evades:0,combo:0};resetPointer();clearCinema();sound.resume();g.classList.remove('menu-mode');if(typeof nextLevel==='number'&&LEVELS[nextLevel])level=nextLevel;g.dataset.level=String(level);prewarmBlock(level);$('opponentName').textContent=config().name;chainLeft=chainTotal=0;evadeCooldown=blockUntil=tauntCount=lastTauntAt=blockedAtTaunt=0;hitZone='any';learnTargets=targeting()&&!targetingLearned&&!overtimeRun&&!dailyRun;targetLesson=0;chef.classList.remove('parry');punchHand=0;chef.dataset.hand='right';g.dataset.phase='idle';chef.dataset.direction='';overlay.classList.remove('victory');overlay.classList.remove('fight-select');overlay.classList.remove('loadout');$('burst').classList.remove('pop');doubleNext=false;slowUntil=0;shield=false;extraHits=false;rapidUntil=0;pressure=0;armorUntil=0;lastDodge='';habit=0;vpRage=false;expense=0;bailout=bailoutUsed=false;bossStage=1;turbo=0;fitness=false;flurryMax=3;flurryDamage=10;flurryHits=0;heldPunch=false;state='play';phase='idle';hp=overtimeRun?overtimeRun.hp:100;enemy=100;rage=0;left=60000;round=combo=0;defense='';defenseEnd=poseEnd=punchEnd=callEnd=flashEnd=0;now=performance.now();last=now;phaseEnd=now+450;overlay.hidden=true;pose(player,'guard');pose(chef,'guard');guide('');hideTaunt();hud();introCinema()}
 function finish(win,timeout=false){if(state!=='play')return;if(overtimeRun){finishOvertime(win,timeout);return;}if(dailyRun){finishDaily(win,timeout);return;}const priorGear=unlockedGear();const matchRecord=records.record(level,{...performanceStats,win});sound.finish(win);hideTaunt();heldPunch=false;state='over';const newPerk=win&&!cleared.has(level),firstPerk=newPerk&&!hasPerks();if(win)storeWin();const newGear=gearRewards(priorGear);const next=nextFight(level);guide('');hud();$('clock').textContent='5:00 PM';const result=()=>{overlay.classList.toggle('victory',win);overlay.classList.add('result-screen');overlay.hidden=false;overlay.innerHTML='<div class="eyebrow">'+(win?(level===10?'CORPORATE LADDER COMPLETE':isCorporate(level)?'PROMOTION EARNED':'SHIFT COMPLETE'):'SHIFT EXTENDED')+'</div>'+(win?'<h2 class="victory-title"><img src="assets/clocked-out-logo.webp" alt="CLOCKED OUT!"></h2>':'<h2>'+(timeout?'OVERTIME!':'BACK TO WORK!')+'</h2>')+(newPerk?'<button class="ability-unlocked" id="resultEquip"><span>NEW ABILITY UNLOCKED</span><strong>VIEW ABILITY →</strong></button>':'')+(win&&next?'<button class="primary" id="next">'+(isCorporate(level)?'NEXT FLOOR':'NEXT SHIFT')+'</button><button class="secondary" id="retry">REPLAY FIGHT</button>':'<button class="primary" id="retry">'+(win?'PLAY AGAIN':'TRY AGAIN')+'</button>')+'<div class="result-links"><button class="menu-link" id="resultMenu">FIGHT SELECT</button></div>';$('retry').onclick=()=>start(level);if(win&&next)$('next').onclick=()=>showLoadout(next);$('resultMenu').onclick=showSelect;if(newPerk)$('resultEquip').onclick=()=>showAbilities(result)};if(timeout){result();return}knockoutCinema(win,result)}

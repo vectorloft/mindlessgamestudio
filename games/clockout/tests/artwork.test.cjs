@@ -29,13 +29,31 @@ const js=fs.readFileSync(path.join(base,'game.js'),'utf8');
 assert(js.includes("chef.dataset.hand=dir?attack:(punchHand++%2?'left':'right')"));
 assert(js.includes("phaseEnd-now-95"),'block pose should clear before attack');
 console.log('PASS: all 20 dedicated defensive poses, both attack hands and short visual-only block windows');
-for(let level=1;level<=20;level++){
- const rule=css.match(new RegExp('\\.game\\[data-level="'+level+'"\\]\\{--block-art:[^}]*--block-stretch:([0-9.]+)'));
- assert(rule&&Number(rule[1])>=1&&Number(rule[1])<=1.55,'missing block width correction '+level);
-}
-assert(css.includes('transform:scaleX(var(--block-stretch,1))'));
-assert(css.includes('calc(var(--block-span) * var(--block-stretch,1))'));
+assert(!css.includes('--block-stretch'),'block art must not use horizontal stretching');
+assert(css.includes('width:var(--block-cell-width,100%)'));
+assert(css.includes('height:100%;\n  aspect-ratio:1;'));
+assert(css.includes('transform:translateX(calc(-1 * var(--block-waist)))'));
+assert(css.includes('--block-cell-width:150%;--block-cell-factor:1.5'),'rectangular HR rig needs a square art box');
+assert(css.includes('calc(var(--block-span) * var(--block-cell-factor,1))'));
 assert(!js.includes('void b.offsetWidth')&&!js.includes('void chef.offsetWidth'));
 assert(js.includes('prewarmBlock(level)'));
 assert(!html.includes('rel="preload" as="image" href="assets/rival-blocks-'));
-console.log('PASS: per-rival block proportions, grounded waist, asynchronous current-rival preload and layout-free impact restart');
+console.log('PASS: natural square block artwork, rectangular-rig correction, grounded waist, asynchronous current-rival preload and layout-free impact restart');
+const vm=require('node:vm'),cinemaContext={window:{}};vm.runInNewContext(fs.readFileSync(path.join(base,'cinema.js'),'utf8'),cinemaContext);
+const themes=cinemaContext.window.ClockKnockoutThemes;
+assert.equal(Object.keys(themes).length,20);
+const combinations=new Set();
+for(let level=1;level<=20;level++){
+ const [x,y,...icons]=themes[level];
+ assert(x>=35&&x<=70&&y>=5&&y<=30,'dazed orbit anchor '+level);
+ assert.equal(icons.length,3);
+ assert.equal(new Set(icons).size,3);
+ combinations.add(icons.join('|'));
+}
+assert.equal(combinations.size,20,'each rival has a distinct KO theme');
+assert(html.includes('id="koOrbit" hidden'));
+assert(css.includes('@keyframes knockout-orbit'));
+assert(css.includes('@keyframes knockout-settle'));
+assert(!css.includes('@keyframes cinema-stagger{'));
+assert(js.includes('win?Infinity:1100'));
+console.log('PASS: all twenty themed victory emblems and in-ring knockout tableau');

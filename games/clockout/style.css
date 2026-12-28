@@ -636,31 +636,15 @@ button{font-family:var(--ui)}
 @keyframes cinema-glitch{0%{opacity:.15;transform:translate(-45%,3%) skew(16deg);filter:hue-rotate(100deg)}20%{opacity:.9;transform:translate(13%,-4%) skew(-12deg)}40%{opacity:.5;transform:translate(-8%,0) skew(8deg);filter:hue-rotate(-90deg)}65%{opacity:1;transform:translate(3%,0);filter:none}100%{opacity:1;transform:none}}
 @keyframes cinema-night{0%{opacity:0;filter:brightness(.1);transform:scale(1.01)}40%{opacity:.85;filter:brightness(.4)}75%{opacity:1;filter:brightness(1.25)}100%{filter:none}}
 @keyframes cinema-executive{0%{opacity:0;transform:translateY(8%) scale(.72);filter:brightness(.45)}60%{opacity:1;transform:scale(1.09);filter:drop-shadow(0 0 15px #e6b34b88)}100%{transform:none}}
-.game[data-cinema=ko] .chef{animation:cinema-stagger .95s ease-in both!important;transition:none}
-.game[data-cinema=ko][data-motion=slide] .chef{animation-name:cinema-slide!important}
-.game[data-cinema=ko][data-motion=fold] .chef{animation-name:cinema-fold!important}
-.game[data-cinema=ko][data-motion=spin] .chef{animation-name:cinema-spin!important}
-.game[data-cinema=ko][data-motion=tumble] .chef{animation-name:cinema-tumble!important}
-.game[data-cinema=ko][data-motion=glitch] .chef{animation-name:cinema-offline!important}
-.game[data-cinema=ko][data-motion=blackout] .chef{animation-name:cinema-blackout!important}
-.game[data-cinema=ko][data-motion=executive] .chef{animation-name:cinema-exit-executive!important;animation-duration:1.05s!important}
 .game[data-cinema=ko] .player{animation:cinema-victor .65s ease-out both!important}
 .game[data-cinema=loss] .player{animation:cinema-player-fall .95s ease-in both!important}
 .game[data-cinema=ko] .cinema-title,.game[data-cinema=loss] .cinema-title{bottom:15%;background:linear-gradient(105deg,#201710ef,#15141aed);border-width:2px;box-shadow:0 0 35px #000b}
 .game:is([data-cinema=ko],[data-cinema=loss]) .cinema-title h2{font-size:clamp(55px,20cqw,109px);color:#ffe8aa;line-height:.92;letter-spacing:-.055em;text-shadow:3px 4px #000,0 0 16px #f0b94266}
-@keyframes cinema-stagger{0%{transform:translateY(-2%) rotate(3deg)}22%{transform:translate(-6%,-3%) rotate(-12deg)}48%{transform:translate(8%,2%) rotate(14deg)}100%{transform:translate(15%,54%) rotate(35deg);opacity:.12}}
-@keyframes cinema-slide{0%{transform:none}25%{transform:translate(-6%,-4%) rotate(-7deg)}100%{transform:translate(-65%,18%) rotate(-29deg);opacity:0}}
-@keyframes cinema-fold{0%{transform:none}30%{transform:translateY(2%) scaleY(.93) rotate(4deg)}100%{transform:translateY(40%) scaleY(.55) rotate(-20deg);opacity:.1}}
-@keyframes cinema-spin{0%{transform:none}30%{transform:translate(9%,-2%) rotate(18deg)}100%{transform:translate(48%,42%) rotate(68deg) scale(.85);opacity:0}}
-@keyframes cinema-tumble{0%{transform:none}28%{transform:translate(-8%,-8%) rotate(-13deg)}100%{transform:translate(-27%,72%) rotate(-52deg);opacity:.05}}
-@keyframes cinema-offline{0%{transform:none}20%{transform:translateX(-7%) skew(9deg);filter:hue-rotate(90deg)}42%{transform:translateX(7%) skew(-12deg);opacity:.4}70%{transform:translateY(27%);opacity:.85}100%{transform:translateY(54%) scaleY(.15);opacity:0}}
-@keyframes cinema-blackout{0%{filter:brightness(1)}35%{filter:brightness(.4);transform:translateY(5%)}100%{filter:brightness(0);opacity:0;transform:translateY(50%)}}
-@keyframes cinema-exit-executive{0%{transform:none}20%{transform:translateY(-2%) rotate(-4deg)}58%{transform:translateY(12%) rotate(8deg) scale(.95)}100%{transform:translateY(57%) rotate(26deg) scale(.89);opacity:.08}}
 @keyframes cinema-player-fall{0%{transform:translate(-5%,7%) rotate(-9deg)}35%{transform:translate(-8%,12%) rotate(-15deg)}100%{transform:translate(-12%,65%) rotate(-37deg);opacity:.1}}
 @keyframes cinema-victor{0%{transform:translate(-6%,0) rotate(-18deg)}70%{transform:translateY(-2%) scale(1.02)}100%{transform:none}}
 @keyframes cinema-title{from{opacity:0;transform:translateX(-11%) skew(-4deg) scale(.94)}to{opacity:1;transform:skew(-4deg) scale(1)}}
 @keyframes cinema-fade{from{opacity:0}to{opacity:1}}
-@media(prefers-reduced-motion:reduce){.game[data-cinema] .chef,.game[data-cinema] .player,.cinema-title,.cinema-rays{animation:none!important}.game[data-cinema=ko] .chef,.game[data-cinema=loss] .player{opacity:.5}}
+@media(prefers-reduced-motion:reduce){.game[data-cinema] .chef,.game[data-cinema] .player,.cinema-title,.cinema-rays{animation:none!important}.game[data-cinema=loss] .player{opacity:.5}}
 
 /* Gesture-first combat. Touch HUD is informational, never a row of virtual buttons. */
 .gesture-perk{display:none}
@@ -1037,7 +1021,7 @@ button{font-family:var(--ui)}
 @keyframes rival-footwork{0%,100%{translate:-1% 0;rotate:-1deg}50%{translate:1.6% -1.7%;rotate:1deg;scale:1.015 .99}}
 @keyframes rival-watch{to{translate:2% -1%;rotate:2deg}}
 @keyframes rival-lunge{0%{scale:1.04}35%{scale:1.16;translate:0 3%}100%{scale:1;translate:0 0}}
-@keyframes rival-parry{0%,100%{translate:0 0;rotate:0deg}40%{translate:3% -1%;rotate:5deg;scale:.99 1.02}}
+
 @keyframes injured-breathe{0%,100%{transform:translateY(2%) rotate(-1deg)}50%{transform:translateY(-.5%) scaleY(1.035)}}
 @keyframes injured-pant{0%,100%{transform:translateY(4%) rotate(-2deg)}35%{transform:translateY(-.5%) scaleY(1.055) rotate(.5deg)}65%{transform:translateY(2%) rotate(-1deg)}}
 @media(prefers-reduced-motion:reduce){#chef,#player,.target-ring{animation:none!important}}
@@ -1360,39 +1344,45 @@ button{font-family:var(--ui)}
 .game .fight-card .fight-action{font-family:'Oswald Buttons','Oswald',sans-serif;align-items:center;justify-content:center;line-height:1.15}
 @media(max-height:620px){.game :is(button.primary,button.secondary,button.roster-back,.roster-tabs button){padding-block:9px}}
 @media(prefers-reduced-motion:reduce){.game #chef,.game #player{transition:none!important;animation:none!important}}
-.game[data-level="1"]{--block-art:url("assets/rival-blocks-1.webp");--block-pos:0% 0%;--block-waist:50.9%;--block-span:67.0%;--block-top:89.6%;--block-stretch:1.23}
-.game[data-level="2"]{--block-art:url("assets/rival-blocks-1.webp");--block-pos:50% 0%;--block-waist:48.4%;--block-span:63.4%;--block-top:91.2%;--block-stretch:1.11}
-.game[data-level="3"]{--block-art:url("assets/rival-blocks-1.webp");--block-pos:100% 0%;--block-waist:47.1%;--block-span:71.0%;--block-top:90.9%;--block-stretch:1.19}
-.game[data-level="4"]{--block-art:url("assets/rival-blocks-1.webp");--block-pos:0% 100%;--block-waist:45.0%;--block-span:73.6%;--block-top:93.0%;--block-stretch:1.21}
-.game[data-level="5"]{--block-art:url("assets/rival-blocks-1.webp");--block-pos:50% 100%;--block-waist:44.2%;--block-span:66.0%;--block-top:92.6%;--block-stretch:1.15}
-.game[data-level="6"]{--block-art:url("assets/rival-blocks-1.webp");--block-pos:100% 100%;--block-waist:45.1%;--block-span:69.1%;--block-top:92.2%;--block-stretch:1.25}
-.game[data-level="7"]{--block-art:url("assets/rival-blocks-2.webp");--block-pos:0% 0%;--block-waist:45.0%;--block-span:61.7%;--block-top:93.0%;--block-stretch:1.26}
-.game[data-level="8"]{--block-art:url("assets/rival-blocks-2.webp");--block-pos:50% 0%;--block-waist:47.6%;--block-span:57.9%;--block-top:92.2%;--block-stretch:1.22}
-.game[data-level="9"]{--block-art:url("assets/rival-blocks-2.webp");--block-pos:100% 0%;--block-waist:46.3%;--block-span:63.9%;--block-top:92.0%;--block-stretch:1.54}
-.game[data-level="10"]{--block-art:url("assets/rival-blocks-2.webp");--block-pos:0% 100%;--block-waist:45.8%;--block-span:69.8%;--block-top:92.6%;--block-stretch:1.34}
-.game[data-level="13"]{--block-art:url("assets/rival-blocks-2.webp");--block-pos:50% 100%;--block-waist:47.7%;--block-span:72.0%;--block-top:93.0%;--block-stretch:1.21}
-.game[data-level="14"]{--block-art:url("assets/rival-blocks-2.webp");--block-pos:100% 100%;--block-waist:47.8%;--block-span:61.7%;--block-top:92.8%;--block-stretch:1.27}
-.game[data-level="15"]{--block-art:url("assets/rival-blocks-3.webp");--block-pos:0% 0%;--block-waist:47.6%;--block-span:62.2%;--block-top:93.0%;--block-stretch:1.27}
-.game[data-level="16"]{--block-art:url("assets/rival-blocks-3.webp");--block-pos:50% 0%;--block-waist:44.9%;--block-span:70.5%;--block-top:93.0%;--block-stretch:1.36}
-.game[data-level="17"]{--block-art:url("assets/rival-blocks-3.webp");--block-pos:100% 0%;--block-waist:43.6%;--block-span:64.8%;--block-top:92.4%;--block-stretch:1.28}
-.game[data-level="18"]{--block-art:url("assets/rival-blocks-3.webp");--block-pos:0% 100%;--block-waist:41.9%;--block-span:64.6%;--block-top:92.8%;--block-stretch:1.33}
-.game[data-level="19"]{--block-art:url("assets/rival-blocks-3.webp");--block-pos:50% 100%;--block-waist:44.8%;--block-span:66.5%;--block-top:92.8%;--block-stretch:1.24}
-.game[data-level="20"]{--block-art:url("assets/rival-blocks-3.webp");--block-pos:100% 100%;--block-waist:44.6%;--block-span:66.5%;--block-top:92.8%;--block-stretch:1.49}
-.game[data-level="11"]{--block-art:url("assets/rookie-extra-poses.webp");--block-pos:100% 0%;--block-waist:51.8%;--block-span:73.7%;--block-top:91.9%;--block-size:200% 200%;--block-stretch:1.24}
-.game[data-level="12"]{--block-art:url("assets/rookie-extra-poses.webp");--block-pos:100% 100%;--block-waist:53.7%;--block-span:84.3%;--block-top:92.4%;--block-size:200% 200%;--block-stretch:1.06}
+.game[data-level="1"]{--block-art:url("assets/rival-blocks-1.webp");--block-pos:0% 0%;--block-waist:50.9%;--block-span:67.0%;--block-top:89.6%}
+.game[data-level="2"]{--block-art:url("assets/rival-blocks-1.webp");--block-pos:50% 0%;--block-waist:48.4%;--block-span:63.4%;--block-top:91.2%}
+.game[data-level="3"]{--block-art:url("assets/rival-blocks-1.webp");--block-pos:100% 0%;--block-waist:47.1%;--block-span:71.0%;--block-top:90.9%}
+.game[data-level="4"]{--block-art:url("assets/rival-blocks-1.webp");--block-pos:0% 100%;--block-waist:45.0%;--block-span:73.6%;--block-top:93.0%}
+.game[data-level="5"]{--block-art:url("assets/rival-blocks-1.webp");--block-pos:50% 100%;--block-waist:44.2%;--block-span:66.0%;--block-top:92.6%}
+.game[data-level="6"]{--block-art:url("assets/rival-blocks-1.webp");--block-pos:100% 100%;--block-waist:45.1%;--block-span:69.1%;--block-top:92.2%}
+.game[data-level="7"]{--block-art:url("assets/rival-blocks-2.webp");--block-pos:0% 0%;--block-waist:45.0%;--block-span:61.7%;--block-top:93.0%}
+.game[data-level="8"]{--block-art:url("assets/rival-blocks-2.webp");--block-pos:50% 0%;--block-waist:47.6%;--block-span:57.9%;--block-top:92.2%}
+.game[data-level="9"]{--block-art:url("assets/rival-blocks-2.webp");--block-pos:100% 0%;--block-waist:46.3%;--block-span:63.9%;--block-top:92.0%;--block-cell-width:150%;--block-cell-factor:1.5}
+.game[data-level="10"]{--block-art:url("assets/rival-blocks-2.webp");--block-pos:0% 100%;--block-waist:45.8%;--block-span:69.8%;--block-top:92.6%}
+.game[data-level="13"]{--block-art:url("assets/rival-blocks-2.webp");--block-pos:50% 100%;--block-waist:47.7%;--block-span:72.0%;--block-top:93.0%}
+.game[data-level="14"]{--block-art:url("assets/rival-blocks-2.webp");--block-pos:100% 100%;--block-waist:47.8%;--block-span:61.7%;--block-top:92.8%}
+.game[data-level="15"]{--block-art:url("assets/rival-blocks-3.webp");--block-pos:0% 0%;--block-waist:47.6%;--block-span:62.2%;--block-top:93.0%}
+.game[data-level="16"]{--block-art:url("assets/rival-blocks-3.webp");--block-pos:50% 0%;--block-waist:44.9%;--block-span:70.5%;--block-top:93.0%}
+.game[data-level="17"]{--block-art:url("assets/rival-blocks-3.webp");--block-pos:100% 0%;--block-waist:43.6%;--block-span:64.8%;--block-top:92.4%}
+.game[data-level="18"]{--block-art:url("assets/rival-blocks-3.webp");--block-pos:0% 100%;--block-waist:41.9%;--block-span:64.6%;--block-top:92.8%}
+.game[data-level="19"]{--block-art:url("assets/rival-blocks-3.webp");--block-pos:50% 100%;--block-waist:44.8%;--block-span:66.5%;--block-top:92.8%}
+.game[data-level="20"]{--block-art:url("assets/rival-blocks-3.webp");--block-pos:100% 100%;--block-waist:44.6%;--block-span:66.5%;--block-top:92.8%}
+.game[data-level="11"]{--block-art:url("assets/rookie-extra-poses.webp");--block-pos:100% 0%;--block-waist:51.8%;--block-span:73.7%;--block-top:91.9%;--block-size:200% 200%}
+.game[data-level="12"]{--block-art:url("assets/rookie-extra-poses.webp");--block-pos:100% 100%;--block-waist:53.7%;--block-span:84.3%;--block-top:92.4%;--block-size:200% 200%}
 /* Every blocked punch shows a real defensive drawing, including during a
    wrong-zone counter. The JS releases it before the next committed strike. */
 .game[data-level]:not([data-cinema="intro"]):not([data-cinema="ko"]):not([data-cinema="loss"]) #chef.parry{--waist-x:var(--block-waist);--leg-span:var(--block-span);--leg-top:var(--block-top)}
 .game[data-level]:not([data-cinema="intro"]):not([data-cinema="ko"]):not([data-cinema="loss"]) #chef.parry::after{background-image:var(--block-art);background-position:var(--block-pos);background-size:var(--block-size,300% 200%);transform:none}
 .game .fight-card .card-cta{font-family:'Oswald Buttons','Oswald',sans-serif;line-height:1.15;padding-block:9px}
 
-/* V33: match the original guard silhouette width while leaving the waist
-   anchored to the same rig coordinate. The actual blocked pose is untouched. */
+/* V34: preserve the proportions of the square block artwork. The one
+   rectangular rival rig (HR) receives a square art box, aligned by the
+   waist rather than stretched to fill its narrower container. */
 .game[data-level]:not([data-cinema="intro"]):not([data-cinema="ko"]):not([data-cinema="loss"]) #chef.parry{
-  --leg-span:calc(var(--block-span) * var(--block-stretch,1));
+  --leg-span:calc(var(--block-span) * var(--block-cell-factor,1));
 }
 .game[data-level]:not([data-cinema="intro"]):not([data-cinema="ko"]):not([data-cinema="loss"]) #chef.parry::after{
-  transform:scaleX(var(--block-stretch,1));transform-origin:var(--block-waist) 92%;
+  inset:0 auto auto var(--block-waist);
+  width:var(--block-cell-width,100%);
+  height:100%;
+  aspect-ratio:1;
+  transform:translateX(calc(-1 * var(--block-waist)));
+  transform-origin:var(--block-waist) 92%;
 }
 /* A short, drawn-out return replaces the instant jump to the guard image.
    Separate the idle breath from the return transform, rather than fighting
@@ -1475,4 +1465,82 @@ button{font-family:var(--ui)}
  .game #player[data-pose],.game #chef[data-pose],.game #chef.parry[data-cycle]{animation:none!important;transition:none!important}
  .game #burst.pop[data-cycle]{animation:reducedFx .4s linear both!important}
  .game .scene.shake[data-cycle]{animation:none!important}
+}
+
+/* A knockout is a held victory tableau. Keep both fighters in the ring;
+   each old exit direction now becomes a controlled, visible stagger. */
+.game[data-cinema="ko"] #chef{
+ --ko-dx:3%;--ko-dy:6%;--ko-lean:6deg;--ko-rebound:-3deg;
+ opacity:1;filter:none;transition:none;transform-origin:50% 95%;
+ animation:knockout-settle .82s cubic-bezier(.18,.68,.27,1) both!important;
+}
+.game[data-cinema="ko"][data-motion="slide"] #chef{--ko-dx:-5%;--ko-dy:4%;--ko-lean:-7deg;--ko-rebound:4deg}
+.game[data-cinema="ko"][data-motion="fold"] #chef{--ko-dx:0%;--ko-dy:9%;--ko-lean:-5deg;--ko-rebound:3deg}
+.game[data-cinema="ko"][data-motion="spin"] #chef{--ko-dx:4%;--ko-dy:5%;--ko-lean:9deg;--ko-rebound:-4deg}
+.game[data-cinema="ko"][data-motion="tumble"] #chef{--ko-dx:-3%;--ko-dy:7%;--ko-lean:-8deg;--ko-rebound:4deg}
+.game[data-cinema="ko"][data-motion="glitch"] #chef{--ko-dx:2%;--ko-dy:7%;--ko-lean:5deg;--ko-rebound:-3deg}
+.game[data-cinema="ko"][data-motion="blackout"] #chef{--ko-dx:0%;--ko-dy:8%;--ko-lean:3deg;--ko-rebound:-2deg}
+.game[data-cinema="ko"][data-motion="executive"] #chef{--ko-dx:2%;--ko-dy:9%;--ko-lean:8deg;--ko-rebound:-4deg;animation-duration:1.08s!important}
+@keyframes knockout-settle{
+ 0%{opacity:1;transform:translateY(-2%) rotate(2deg)}
+ 18%{opacity:1;transform:translate(-1%,-3%) rotate(var(--ko-rebound))}
+ 43%{opacity:1;transform:translate(var(--ko-dx),var(--ko-dy)) rotate(var(--ko-lean))}
+ 68%{opacity:1;transform:translate(calc(var(--ko-dx)*.72),calc(var(--ko-dy)*.84)) rotate(calc(var(--ko-lean)*.74))}
+ 100%{opacity:1;transform:translate(var(--ko-dx),var(--ko-dy)) rotate(var(--ko-lean))}
+}
+.game[data-cinema="ko"] #chef::after{filter:saturate(.82) contrast(1.04)}
+.game[data-cinema="ko"] #player{animation:knockout-victor .66s ease-out both!important}
+@keyframes knockout-victor{
+ 0%{transform:translate(-2%,2%) rotate(-4deg)}
+ 36%{transform:translateY(-1.4%) scale(1.017)}
+ 74%{transform:translateY(.3%) scale(1.005)}
+ 100%{transform:none}
+}
+.ko-orbit[hidden]{display:none!important}
+.ko-orbit{
+ position:absolute;left:var(--ko-head-x,50%);top:var(--ko-head-y,15%);
+ width:1px;height:1px;z-index:4;pointer-events:none;
+ --orbit-x:clamp(30px,11cqw,58px);--orbit-y:clamp(12px,4.6cqw,24px);
+ transform:rotate(-12deg);
+}
+.ko-star{
+ position:absolute;left:0;top:0;width:clamp(29px,8.4cqw,42px);height:clamp(29px,8.4cqw,42px);
+ display:grid;place-items:center;font:normal clamp(17px,5cqw,25px)/1 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif;
+ isolation:isolate;text-shadow:0 1px 2px #0008;will-change:transform;
+ animation:knockout-orbit 2s linear infinite;
+}
+.ko-star::before{
+ content:"";position:absolute;inset:0;z-index:-1;
+ background:linear-gradient(140deg,#fff9c7 10%,#ffe16a 48%,#f4a82f 95%);
+ clip-path:polygon(50% 0%,64% 29%,96% 22%,81% 51%,100% 76%,66% 73%,50% 100%,34% 73%,0 76%,19% 51%,4% 22%,36% 29%);
+ filter:drop-shadow(0 2px 1px #0008);
+}
+.ko-star:nth-child(2){animation-delay:-.67s}
+.ko-star:nth-child(3){animation-delay:-1.33s}
+@keyframes knockout-orbit{
+ 0%,100%{transform:translate(-50%,-50%) translateX(var(--orbit-x)) scale(.95);opacity:1}
+ 12.5%{transform:translate(-50%,-50%) translate(calc(var(--orbit-x)*.707),var(--orbit-y)) scale(1.08);opacity:1}
+ 25%{transform:translate(-50%,-50%) translateY(calc(var(--orbit-y)*1.22)) scale(1.12);opacity:1}
+ 37.5%{transform:translate(-50%,-50%) translate(calc(var(--orbit-x)*-.707),var(--orbit-y)) scale(1.08);opacity:1}
+ 50%{transform:translate(-50%,-50%) translateX(calc(var(--orbit-x)*-1)) scale(.95);opacity:1}
+ 62.5%{transform:translate(-50%,-50%) translate(calc(var(--orbit-x)*-.707),calc(var(--orbit-y)*-1)) scale(.78);opacity:.78}
+ 75%{transform:translate(-50%,-50%) translateY(calc(var(--orbit-y)*-1.22)) scale(.73);opacity:.7}
+ 87.5%{transform:translate(-50%,-50%) translate(calc(var(--orbit-x)*.707),calc(var(--orbit-y)*-1)) scale(.78);opacity:.78}
+}
+/* A lighter victory overlay leaves the rival and player unobstructed. */
+.game[data-cinema="ko"] .cinema-rays{background:linear-gradient(180deg,#090c1080 0%,transparent 25%,transparent 72%,#090c10a6 100%);animation:none}
+.game[data-cinema="ko"] .cinema-title{bottom:13%;padding:2.2cqw 4cqw 3cqw;background:linear-gradient(105deg,#201710dc,#15141adb);border-color:#ffe19b}
+.game[data-cinema="ko"] .cinema-title h2{font-size:clamp(48px,18cqw,90px);margin:.12em 0 .13em}
+.game[data-cinema="ko"] .cinema-skip{
+ left:8%;right:8%;width:84%;bottom:max(3%,env(safe-area-inset-bottom));min-height:48px;
+ color:#07191b;background:#38e0e4;border:0;border-radius:8px;box-shadow:0 4px 0 #116770;
+ font-size:clamp(16px,4.8cqw,25px);
+}
+@media(prefers-reduced-motion:reduce){
+ .game[data-cinema="ko"] #chef{opacity:1!important;animation:none!important;transform:translate(var(--ko-dx),var(--ko-dy)) rotate(var(--ko-lean))}
+ .game[data-cinema="ko"] #player{animation:none!important;transform:none}
+ .ko-star{animation:none!important;opacity:1}
+ .ko-star:nth-child(1){transform:translate(-50%,-50%) translateX(var(--orbit-x))}
+ .ko-star:nth-child(2){transform:translate(-50%,-50%) translateX(calc(var(--orbit-x)*-1))}
+ .ko-star:nth-child(3){transform:translate(-50%,-50%) translateY(calc(var(--orbit-y)*-1.22))}
 }
