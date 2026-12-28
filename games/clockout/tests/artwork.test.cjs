@@ -104,3 +104,12 @@ assert(css.includes('#player::after'));
 assert(css.includes('.perk-card.selected .perk-art-emblem'));
 assert(css.includes('data-perk-visual="active"'));
 console.log('PASS: 21 distinct illustrated perk insignia cells, shared ability preview, pose anchoring and activation styling');
+for(const [name,width,height] of [
+ ['player-motion-fresh.webp',1329,886],['player-motion-worn.webp',1329,886],['player-motion-critical.webp',1329,886],['intern-motion.webp',1536,1024]]){
+ const b=fs.readFileSync(path.join(base,'assets',name));
+ assert.equal(b.toString('ascii',8,12),'WEBP');assert.equal(b.toString('ascii',12,16),'VP8X');assert(b[20]&16);
+ assert.equal(b.readUIntLE(24,3)+1,width);assert.equal(b.readUIntLE(27,3)+1,height);
+ assert(html.includes('href="assets/'+name+'"'));assert(css.includes('assets/'+name));
+}
+for(const frame of ['right-mid','left-mid','side-mid','duck-mid','brace','hurt','idle-mid','jab-mid','hook-mid','strike-mid','recoil-mid','brace-mid'])assert(css.includes('data-art-frame="'+frame+'"'),frame);
+console.log('PASS: 24 registered intermediate drawings, health/hand coverage, grounded Intern transitions and asset preloads');

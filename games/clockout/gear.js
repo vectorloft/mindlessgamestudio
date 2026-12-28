@@ -1,6 +1,6 @@
 (()=>{
 'use strict';
-const paths=['chef-sear-sprites.webp','player-worn-sprites.webp','player-critical-sprites.webp','player-left-punches.webp'];
+const paths=['chef-sear-sprites.webp','player-worn-sprites.webp','player-critical-sprites.webp','player-left-punches.webp','player-motion-fresh.webp','player-motion-worn.webp','player-motion-critical.webp'];
 const palette={gold:42,violet:266,red:351,silver:205};
 const cache=new Map();
 function render(src,gear){
@@ -21,9 +21,9 @@ function render(src,gear){
 let token=0;
 async function apply(game,gear){
  const seq=++token;game.dataset.outfit=gear;
- for(const p of ['--gear-fresh','--gear-worn','--gear-critical','--gear-left-punch'])game.style.removeProperty(p);
+ for(const p of ['--gear-fresh','--gear-worn','--gear-critical','--gear-left-punch','--gear-motion-fresh','--gear-motion-worn','--gear-motion-critical'])game.style.removeProperty(p);
  if(!palette[gear])return;
- try{const urls=await Promise.all(paths.map(p=>render(p,gear)));if(seq!==token)return;['--gear-fresh','--gear-worn','--gear-critical','--gear-left-punch'].forEach((p,i)=>game.style.setProperty(p,'url("'+urls[i]+'")'))}catch{}
+ try{const urls=await Promise.all(paths.map(p=>render(p,gear)));if(seq!==token)return;['--gear-fresh','--gear-worn','--gear-critical','--gear-left-punch','--gear-motion-fresh','--gear-motion-worn','--gear-motion-critical'].forEach((p,i)=>game.style.setProperty(p,'url("'+urls[i]+'")'))}catch{}
 }
 window.ClockGear={apply};
 })();

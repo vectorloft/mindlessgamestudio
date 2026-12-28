@@ -1678,3 +1678,130 @@ button{font-family:var(--ui)}
 .game[data-equipped-perk="18"],.perk-card[data-perk="18"]{--perk-color:#e8b78b;--insignia-pos:75% 75%}
 .game[data-equipped-perk="19"],.perk-card[data-perk="19"]{--perk-color:#ff878e;--insignia-pos:100% 75%}
 .game[data-equipped-perk="20"],.perk-card[data-perk="20"]{--perk-color:#ffb566;--insignia-pos:0% 100%}
+
+/* V39 motion pass: actual drawn in-betweens are selected by the render clock,
+   never by the collision clock. A reduced-motion user retains endpoint poses. */
+.game{--motion-sheet:var(--gear-motion-fresh,url('assets/player-motion-fresh.webp'))}
+.game[data-health="worn"]{--motion-sheet:var(--gear-motion-worn,url('assets/player-motion-worn.webp'))}
+.game[data-health="critical"]{--motion-sheet:var(--gear-motion-critical,url('assets/player-motion-critical.webp'))}
+.game:not(.menu-mode):not([data-cinema="intro"]):not([data-cinema="ko"]):not([data-cinema="loss"]) #player[data-art-frame]:not([data-art-frame="base"]){
+ background-image:var(--motion-sheet);
+ background-size:300% 200%;
+ background-position:var(--motion-cell,0% 0%);
+}
+#player[data-art-frame="right-mid"]{--motion-cell:0% 0%;--insignia-x:32%;--insignia-y:53%}
+#player[data-art-frame="left-mid"]{--motion-cell:50% 0%;--insignia-x:34%;--insignia-y:53%}
+#player[data-art-frame="side-mid"]{--motion-cell:100% 0%;--insignia-x:38%;--insignia-y:57%;--insignia-angle:-20deg}
+#player[data-art-frame="duck-mid"]{--motion-cell:0% 100%;--insignia-x:38%;--insignia-y:64%;--insignia-angle:-24deg}
+#player[data-art-frame="brace"]{--motion-cell:50% 100%}
+#player[data-art-frame="hurt"]{--motion-cell:100% 100%;--insignia-x:34%;--insignia-y:54%}
+#player[data-art-frame="right-mid"],#player[data-art-frame="left-mid"]{--perk-glove-x:76%;--perk-glove-y:32%}
+#player[data-art-frame="side-mid"]{--perk-glove-x:70%;--perk-glove-y:48%}
+#player[data-art-frame="duck-mid"]{--perk-glove-x:70%;--perk-glove-y:59%}
+
+/* Eleven contact/return samples preserve the established full extension while
+   easing the torso into and out of the new intermediate drawings. */
+@keyframes player-punch-flow{
+ 0%{transform:translate(-2%,0) rotate(-6deg)}
+ 10%{transform:translate(-3.1%,0) rotate(-9deg)}
+ 20%{transform:translate(-4.7%,-.1%) rotate(-13.5deg)}
+ 30%{transform:translate(-6%,0) rotate(-18deg)}
+ 40%{transform:translate(-6.35%,-.3%) rotate(-18.5deg)}
+ 50%{transform:translate(-6.2%,-.18%) rotate(-18.2deg)}
+ 60%{transform:translate(-6%,0) rotate(-18deg)}
+ 70%{transform:translate(-5.8%,0) rotate(-17deg)}
+ 80%{transform:translate(-4.6%,.1%) rotate(-13deg)}
+ 90%{transform:translate(-3.4%,.1%) rotate(-10deg)}
+ 100%{transform:translate(-2.8%,.1%) rotate(-8deg)}
+}
+@keyframes player-left-punch-flow{
+ 0%{transform:translate(-3%,.3%) rotate(-6deg)}
+ 10%{transform:translate(-4.5%,.5%) rotate(-9deg)}
+ 20%{transform:translate(-6.8%,.8%) rotate(-13.5deg)}
+ 30%{transform:translate(-8.5%,1%) rotate(-18deg)}
+ 40%{transform:translate(-8.85%,.7%) rotate(-18.5deg)}
+ 50%{transform:translate(-8.7%,.82%) rotate(-18.2deg)}
+ 60%{transform:translate(-8.5%,1%) rotate(-18deg)}
+ 70%{transform:translate(-8.1%,1%) rotate(-17deg)}
+ 80%{transform:translate(-6.5%,.7%) rotate(-13deg)}
+ 90%{transform:translate(-4.8%,.5%) rotate(-10deg)}
+ 100%{transform:translate(-3.8%,.35%) rotate(-8deg)}
+}
+.game:not(.menu-mode) #player[data-pose="guard"][data-return-pose="punch"]{--return-transform:translate(-2.8%,.1%) rotate(-8deg)}
+.game:not(.menu-mode) #player[data-pose="guard"][data-return-pose="punch"][data-return-hand="left"]{--return-transform:translate(-3.8%,.35%) rotate(-8deg)}
+#burst.pop[data-contact-delay="true"]{animation-delay:32ms;animation-fill-mode:both}
+
+/* Roster-wide weight shifts and follow-through use twice the former sample
+   density. These are transform keyframes; the Intern also has six new drawings. */
+@keyframes rival-footwork{
+ 0%,100%{translate:-.45% 0;rotate:-.25deg;scale:1}
+ 11%{translate:-.23% -.23%;rotate:-.15deg;scale:1.001 1.003}
+ 23%{translate:0 -.55%;rotate:0deg;scale:1.003 1.007}
+ 35%{translate:.3% -.76%;rotate:.17deg;scale:1.005 1.009}
+ 49%{translate:.6% -.8%;rotate:.35deg;scale:1.007 1.009}
+ 60%{translate:.58% -.59%;rotate:.28deg;scale:1.005 1.006}
+ 72%{translate:.4% -.25%;rotate:.18deg;scale:1.003 1.004}
+ 85%{translate:0 -.12%;rotate:0deg;scale:1.001 1.002}
+ 93%{translate:-.25% -.03%;rotate:-.15deg;scale:1}
+}
+@keyframes rival-lunge{
+ 0%{scale:1.015;translate:0 -.3%}
+ 10%{scale:1.032;translate:0 .2%}
+ 22%{scale:1.055;translate:0 1%}
+ 33%{scale:1.068;translate:0 1.45%}
+ 44%{scale:1.075;translate:0 1.7%}
+ 56%{scale:1.062;translate:0 1.25%}
+ 68%{scale:1.035;translate:0 .65%}
+ 77%{scale:1.022;translate:0 .35%}
+ 86%{scale:1.012;translate:0 .15%}
+ 93%{scale:1.005;translate:0 .04%}
+ 100%{scale:1;translate:0 0}
+}
+@keyframes head-counter-recoil{
+ 0%{transform:translateY(-2%) rotate(1.5deg)}
+ 9%{transform:translate(.5%,-2.35%) rotate(2.2deg)}
+ 18%{transform:translate(1%,-2.7%) rotate(3deg)}
+ 27%{transform:translate(1.6%,-3.2%) rotate(3.9deg)}
+ 36%{transform:translate(2%,-3.5%) rotate(4.5deg) scale(1.012)}
+ 49%{transform:translate(1.5%,-3.1%) rotate(3.5deg) scale(1.006)}
+ 62%{transform:translate(.9%,-2.7%) rotate(2.7deg)}
+ 72%{transform:translate(.55%,-2.4%) rotate(2.2deg)}
+ 82%{transform:translate(.25%,-2.2%) rotate(1.8deg)}
+ 91%{transform:translate(.08%,-2.05%) rotate(1.6deg)}
+ 100%{transform:translateY(-2%) rotate(1.5deg)}
+}
+@keyframes body-counter-recoil{
+ 0%{transform:translateY(-2%) rotate(1.5deg)}
+ 9%{transform:translate(-.35%,-1%) rotate(.2deg) scaleY(.99)}
+ 18%{transform:translate(-.7%,-.1%) rotate(-1deg) scaleY(.98)}
+ 28%{transform:translate(-1%,.65%) rotate(-1.9deg) scaleY(.966)}
+ 38%{transform:translate(-1.2%,1.25%) rotate(-2.7deg) scaleY(.955)}
+ 50%{transform:translate(-.9%,.4%) rotate(-1.7deg) scaleY(.968)}
+ 63%{transform:translate(-.6%,-.5%) rotate(-.5deg) scaleY(.98)}
+ 73%{transform:translate(-.35%,-1%) rotate(.2deg) scaleY(.99)}
+ 84%{transform:translate(-.15%,-1.5%) rotate(1deg)}
+ 92%{transform:translate(-.05%,-1.8%) rotate(1.35deg)}
+ 100%{transform:translateY(-2%) rotate(1.5deg)}
+}
+/* Avoid stretching the replacement drawings or the existing grounded leg rig. */
+.game[data-level="11"]:not([data-cinema="intro"]):not([data-cinema="ko"]):not([data-cinema="loss"]):not(.menu-mode) #chef[data-art-frame]:not([data-art-frame="base"])::after{
+ background-image:url('assets/intern-motion.webp');background-size:300% 200%;background-position:var(--intern-motion-cell,0% 0%);
+ inset:0;width:100%;height:100%;aspect-ratio:1;transform:none;
+}
+.game[data-level="11"]:not([data-cinema="intro"]):not([data-cinema="ko"]):not([data-cinema="loss"]):not(.menu-mode) #chef[data-art-frame]:not([data-art-frame="base"])[data-hand="left"]:is([data-pose="wind"],[data-pose="jabwind"],[data-pose="strike"]):not(.parry)::after{transform:scaleX(-1)}
+#chef[data-art-frame="idle-mid"]{--intern-motion-cell:0% 0%}
+#chef[data-art-frame="jab-mid"]{--intern-motion-cell:50% 0%}
+#chef[data-art-frame="hook-mid"]{--intern-motion-cell:100% 0%}
+#chef[data-art-frame="strike-mid"]{--intern-motion-cell:0% 100%}
+#chef[data-art-frame="recoil-mid"]{--intern-motion-cell:50% 100%}
+#chef[data-art-frame="brace-mid"]{--intern-motion-cell:100% 100%}
+/* Individually registered new waist anchors keep the existing trousers attached
+   during each intermediate drawing. All measurements are in the 512px cell. */
+.game[data-level="11"] #chef[data-art-frame="idle-mid"]{--waist-x:51.4%;--leg-span:62%;--leg-top:92.8%}
+.game[data-level="11"] #chef[data-art-frame="jab-mid"]{--waist-x:49.4%;--leg-span:67%;--leg-top:92.8%}
+.game[data-level="11"] #chef[data-art-frame="hook-mid"]{--waist-x:45.3%;--leg-span:67%;--leg-top:92.8%}
+.game[data-level="11"] #chef[data-art-frame="strike-mid"]{--waist-x:49.4%;--leg-span:70%;--leg-top:93%}
+.game[data-level="11"] #chef[data-art-frame="recoil-mid"]{--waist-x:43%;--leg-span:73%;--leg-top:93%}
+.game[data-level="11"] #chef.parry[data-art-frame="brace-mid"]{--waist-x:51.4%;--leg-span:70%;--leg-top:92.9%}
+.game[data-level="11"]:not([data-cinema="intro"]):not([data-cinema="ko"]):not([data-cinema="loss"]) #chef[data-pose="guard"][data-stance="alt"][data-art-frame="idle-mid"]{--waist-x:51.4%;--leg-span:62%;--leg-top:92.8%}
+.game[data-level="11"]:not([data-cinema="intro"]):not([data-cinema="ko"]):not([data-cinema="loss"]) #chef.parry[data-art-frame="brace-mid"]{--waist-x:51.4%;--leg-span:70%;--leg-top:92.9%}
