@@ -40,6 +40,8 @@ function awards(cleared){
   {name:'PROBATION PASSED',desc:'Clear your first rival',count:cleared.size,goal:1},
   {name:'EMPLOYEE OF THE MONTH',desc:'Win 10 recorded fights',count:t.wins,goal:10},
   {name:'PERFECT SHIFT',desc:'Win without taking a hit',count:t.perfects,goal:1},
+  {name:'FLAWLESS FIVE',desc:'Perfect 5 different career rivals',count:Object.values(rows).filter(r=>r.perfects>0).length,goal:5},
+  {name:'NO SWEAT',desc:'Win 10 perfect career fights',count:t.perfects,goal:10},
   {name:'TOP PERFORMER',desc:'Earn S rank against 5 different rivals',count:t.sRanks,goal:5},
   {name:'OVERACHIEVER',desc:'Land a 5-hit counter combo',count:t.combo,goal:5},
   {name:'CLOCKED OUT',desc:'Defeat all 20 rivals',count:cleared.size,goal:20}
