@@ -442,7 +442,7 @@ function sprHat(k,hat,kind,x,y,s,rot=0,sx=1,sy=1,slip=0){cx.save();cx.translate(
 
 /* ---------- sound: everything is made on the fly, no files ---------- */
 let AC=null,noise=null,muted=!!store.get('muted');
-let OUT=null,hush=null;
+let OUT=null,ROOM=null,hush=null;
 // iPhones treat web sound as a ringtone and silence it in silent mode. Asking for "playback" makes it behave like a game or video.
 function session(){try{if(navigator.audioSession)navigator.audioSession.type=muted?'ambient':'playback'}catch(e){}}
 function silentTrack(){ // the same trick for iPhones too old for the line above: a silent looping track
@@ -451,7 +451,7 @@ function silentTrack(){ // the same trick for iPhones too old for the line above
   hush=new Audio('data:audio/wav;base64,'+btoa(String.fromCharCode(...b)));hush.loop=true;hush.setAttribute('playsinline','')}
 function wake(){
   session();if(!AC||AC.state==='closed'){try{AC=new(window.AudioContext||window.webkitAudioContext)();
-    const c=AC.createDynamicsCompressor(),g=AC.createGain();c.threshold.value=-20;c.ratio.value=5;c.attack.value=.002;c.release.value=.12;g.gain.value=1.15;c.connect(g);g.connect(AC.destination);OUT=c; // evens out loud and quiet so it carries on a phone speaker
+    const c=AC.createDynamicsCompressor(),g=AC.createGain();c.threshold.value=-20;c.ratio.value=5;c.attack.value=.002;c.release.value=.12;g.gain.value=1.15;c.connect(g);g.connect(AC.destination);OUT=c;ROOM=AC.createGain();ROOM.gain.value=.16;for(const[d,k]of[[.031,1],[.053,.7],[.083,.45]]){const l=AC.createDelay(.2),w=AC.createBiquadFilter(),q=AC.createGain();l.delayTime.value=d;w.type='lowpass';w.frequency.value=2200;q.gain.value=k;ROOM.connect(l);l.connect(w);w.connect(q);q.connect(c)} // evens out loud and quiet so it carries on a phone speaker
     noise=AC.createBuffer(1,AC.sampleRate*.5,AC.sampleRate);const d=noise.getChannelData(0);let v=0;for(let i=0;i<d.length;i++){if(Math.random()<.12)v=Math.random()*2-1;d[i]=v*(.4+Math.random()*.6)}}catch(e){AC=null}}
   if(AC&&AC.state!=='running'){AC.resume().catch(()=>{});try{const n=AC.createBufferSource();n.buffer=AC.createBuffer(1,1,22050);n.connect(AC.destination);n.start(0)}catch(e){}}
   silentTrack();if(hush&&!muted&&hush.paused)hush.play().catch(()=>{});
@@ -460,39 +460,82 @@ for(const t of['touchend','pointerup','click','keydown'])document.addEventListen
 function env(vol,t,len){const g=AC.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);g.connect(OUT);return g}
 function tone(f0,f1,len,vol=.2,type='triangle',at=0){if(!AC||muted)return;const t=AC.currentTime+at,o=AC.createOscillator();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+len);o.connect(env(vol,t,len));o.start(t);o.stop(t+len)}
 function rustle(f,len,vol=.3,at=0,q=.8){if(!AC||muted)return;const t=AC.currentTime+at,n=AC.createBufferSource(),b=AC.createBiquadFilter();n.buffer=noise;n.playbackRate.value=rnd(.85,1.2);b.type='bandpass';b.frequency.value=f;b.Q.value=q;n.connect(b);b.connect(env(vol,t,len));n.start(t,rnd(0,.2),len)}
-const SND={
-  hug(m=0){tone(300+m*70,520+m*90,.13,.2);rustle(700,.12,.5);tone(620+m*80,760+m*90,.1,.1,'sine',.08)},
-  happy(m=1){const f=523*Math.pow(2,(m-1)/6);[1,1.26,1.5].forEach((k,i)=>tone(f*k,f*k*1.04,.14,.17,'triangle',i*.055));tone(f*3,f*3.6,.09,.07,'sine',.17)},
-  grr(){tone(130,85,.24,.16,'sawtooth');rustle(300,.2,.4)},
-  ouch(){tone(880,420,.12,.18,'square');tone(300,150,.2,.16,'sawtooth',.08);rustle(4200,.07,.6)},
-  boing(){tone(240,660,.13,.13)},
-  stick(n){const f=330*Math.pow(2,Math.min(n,19)/12);tone(f,f*1.5,.11,.2);rustle(800,.09,.4)},
-  topple(){[520,440,350,260].forEach((f,i)=>tone(f,f*.7,.12,.17,'triangle',i*.07));rustle(600,.3,.7)},
-  group(){[392,523,659,784].forEach((f,i)=>tone(f,f*1.02,.24,.16,'triangle',i*.07));rustle(900,.3,.5)},
-  sun(){[659,784,988,1319].forEach((f,i)=>tone(f,f,.18,.13,'triangle',i*.08))},
-  grabbed(){tone(260,340,.09,.14);rustle(600,.1,.4)},
-  squeeze(k){tone(280+k*320,300+k*340,.06,.06,'sine');rustle(1100+k*900,.05,.16)},
-  ready(){tone(988,1047,.12,.13,'triangle')},
-  fling(){tone(300,1100,.2,.17);rustle(1500,.16,.4)},
+/* ---------- the grumps' voices: coos, ahhs and giggles, made from a buzz and a breath shaped like an open mouth ----------
+   A vowel is where the mouth rings: [first ring, second ring, how loud the second is, how loud the vowel is] */
+const VOWEL={m:[270,1150,.08,.3],u:[370,900,.32,.42],o:[540,1000,.5,.6],a:[880,1420,.75,.9],e:[540,1950,.55,.75],i:[330,2500,.5,.5]};
+// who has which voice: [pitch, how small the mouth is, breath, growl, loudness]
+const VOICE={grump0:[335,1.12,.1,0,1],grump1:[375,1.15,.1,0,1],grump2:[295,1.06,.12,0,1],grump3:[355,1.14,.1,0,1],grump4:[415,1.2,.1,0,1],gold:[440,1.22,.1,0,1],rainbow:[400,1.18,.12,0,1],hog:[455,1.22,.12,0,1],bunny:[590,1.36,.18,0,.85],big:[205,.9,.14,0,1.25],cloud:[265,1,.4,0,1.1],king:[168,.84,.12,.25,1.35],
+  gummy:[395,1.12,.06,0,1],pup:[510,1.28,.1,0,.9],cat:[470,1.26,.08,0,.95],fly:[700,1.45,.14,0,.75],squirrel:[560,1.32,.12,0,.85],dragon:[300,1.08,.12,.15,1.05]};
+// what they can say: [seconds, breath, [when, pitch, vowel, loudness]...]. Each one glides from step to step
+const SAY={
+  coo:[.4,0,[0,.92,'m',0],[.2,1,'u',.9],[.52,1.2,'u',1],[1,1,'u',0]],
+  ooh:[.36,0,[0,1.02,'u',0],[.2,1,'u',.9],[.6,1.3,'o',1],[1,1.34,'u',0]],
+  mmm:[.44,0,[0,.94,'m',0],[.2,1.02,'m',1],[.5,1.2,'m',1],[1,.98,'m',0]],
+  aww:[.66,.06,[0,1.02,'a',0],[.12,1.2,'a',1],[.5,1.06,'o',.85],[1,.8,'u',0]],
+  ahh:[.72,.22,[0,1.1,'a',0],[.16,1.16,'a',1],[.55,.98,'a',.6],[1,.8,'e',0]],
+  coocoo:[.6,0,[0,1,'u',0],[.12,1.02,'u',1],[.34,.94,'u',.12],[.46,1.24,'u',1],[.7,1.2,'o',.8],[1,1.04,'u',0]],
+  hehe:[.52,.18,[0,1.25,'i',0],[.06,1.34,'e',1],[.2,1.2,'e',0],[.3,1.42,'e',1],[.44,1.26,'e',0],[.54,1.34,'e',.9],[.68,1.2,'e',0],[.8,1.22,'e',.6],[1,1.1,'e',0]],
+  mrow:[.56,0,[0,.95,'m',0],[.16,1.05,'i',.8],[.42,1.28,'a',1],[.72,1.08,'o',.7],[1,.88,'u',0]],
+  boo:[.2,0,[0,.95,'m',0],[.2,1,'u',1],[1,1.03,'u',0]],
+  la:[.17,0,[0,.97,'e',0],[.18,1,'a',1],[1,1,'a',0]],
+  laa:[.8,.05,[0,.97,'e',0],[.08,1,'a',1],[.6,1,'a',.7],[1,1,'o',0]],
+  ow:[.3,.05,[0,1.4,'a',0],[.1,1.55,'a',1],[.5,1.25,'o',.8],[1,.95,'u',0]],
+  hmph:[.26,.3,[0,.8,'m',0],[.18,.9,'e',1],[.5,.72,'m',.7],[1,.6,'m',0]],
+  grumble:[.6,.15,[0,.8,'m',0],[.15,1.05,'o',1],[.55,.8,'u',.9],[1,.6,'m',0]],
+  sad:[1.1,.1,[0,1,'a',0],[.1,1.12,'a',1],[.45,.92,'o',.85],[1,.66,'u',0]]};
+let mouths=[],buzzes=null,busy=-1; // everybody who's making a noise right now
+const voiceOf=t=>{const id=typeof t==='string'?t:t?t.kind==='rare'?t.id:t.kind==='grump'?'grump'+t.col:t.kind:'grump0';return VOICE[id]?id:RARES[id]?RARES[id][1]:'grump0'};
+function sing(who,what,{pitch=1,vol=1,at=0,note=0,name=who}={}){ // `note` is an exact pitch, for singing together
+  if(!AC||muted)return;const now=AC.currentTime,[f,small,air,growl,loud]=VOICE[who],[len,sigh,...steps]=SAY[what];mouths=mouths.filter(m=>m.end>now);
+  const same=mouths.find(m=>m.name===name);if(same){same.out.gain.cancelScheduledValues(now);same.out.gain.setTargetAtTime(0,now,.018);same.end=now;mouths=mouths.filter(m=>m!==same)} // one mouth, one noise
+  if(mouths.length>=5)return;const t=now+.005+at+mouths.filter(m=>m.from>now-.05&&!m.at&&!at).length*.075; // a crowd answers one after another
+  const n=Math.max(10,Math.ceil(len*70)),C=Array.from({length:5},()=>new Float32Array(n)),base=(note||f*pitch*rnd(.97,1.03));
+  for(let i=0,j=0;i<n;i++){const k=i/(n-1);while(j<steps.length-2&&k>steps[j+1][0])j++;const a=steps[j],b=steps[j+1],q=ease01((k-a[0])/(b[0]-a[0])),A=VOWEL[a[2]],B=VOWEL[b[2]],mix=x=>A[x]+(B[x]-A[x])*q;
+    const F=base*Math.pow(a[1],1-q)*Math.pow(b[1],q)*(1+Math.sin(k*len*TAU*5.6)*.014*Math.min(1,k*2.5));C[0][i]=F;C[1][i]=Math.max(mix(0)*small,F*1.03);C[2][i]=Math.max(mix(1)*small,F*1.9);C[3][i]=mix(2);C[4][i]=(a[3]+(b[3]-a[3])*q)*mix(3)*loud*vol*.36}
+  if(!buzzes||buzzes.ctx!==AC){const im=new Float32Array(26);for(let i=1;i<26;i++)im[i]=1/Math.pow(i,1.25);buzzes={ctx:AC,wave:AC.createPeriodicWave(new Float32Array(26),im)}}
+  const o=AC.createOscillator(),h=AC.createBufferSource(),breath=AC.createGain(),mouth=AC.createGain(),out=AC.createGain(),run=(p,c)=>p.setValueCurveAtTime(c,t,len);
+  o.setPeriodicWave(buzzes.wave);o.frequency.value=C[0][0];run(o.frequency,C[0]);h.buffer=noise;h.loop=true;breath.gain.value=air+sigh;h.connect(breath);mouth.gain.value=0;run(mouth.gain,C[4]);
+  const ring=(freq,q,level)=>{const b=AC.createBiquadFilter(),g=AC.createGain();b.type='bandpass';b.Q.value=q;if(freq.length){b.frequency.value=freq[0];run(b.frequency,freq)}else b.frequency.value=freq;if(level.length){g.gain.value=level[0];run(g.gain,level)}else g.gain.value=level;o.connect(b);breath.connect(b);b.connect(g);g.connect(mouth)};
+  ring(C[1],3.2,1);ring(C[2],5,C[3]);ring(3100*small,6,.1);
+  if(growl||what==='hmph'||what==='grumble'){const l=AC.createOscillator(),d=AC.createGain();l.frequency.value=26;d.gain.value=growl||.12;l.connect(d);d.connect(out.gain);l.start(t);l.stop(t+len)}
+  mouth.connect(out);out.connect(OUT);if(ROOM)out.connect(ROOM);o.start(t);h.start(t,rnd(0,.3));o.stop(t+len+.02);h.stop(t+len+.02);mouths.push({name,out,from:t,end:t+len,at})}
+const chorus=(what,notes,gap=0,vol=.7,at=0)=>notes.forEach((f,i)=>sing(['grump0','grump4','bunny','grump2'][i%4],what,{note:f,vol,at:at+i*gap+.001,name:'chorus'+i+what}));
+const bell=(f,len=.3,vol=.06,at=0)=>{if(!AC||muted)return;const t=AC.currentTime+at,g=AC.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.001,t+len+.012);g.connect(OUT);for(const[k,q]of[[1,1],[2,.2]]){const o=AC.createOscillator(),w=AC.createGain();o.frequency.value=f*k;w.gain.value=q;o.connect(w);w.connect(g);o.start(t);o.stop(t+len+.02)}};
+const SND={ // `who` is whoever is making the noise
+  hug(m=0,who){const v=voiceOf(who);sing(v,turn('coo '+v,v==='cat'?['mmm','coo','mrow']:['coo','mmm','ooh']),{pitch:1+Math.min(m,6)*.045});rustle(480,.12,.22)},
+  happy(m=1,who){const v=voiceOf(who);if(!AC||AC.currentTime-busy>.1)sing(v,turn('ahh '+v,v==='cat'?['mrow','hehe','ahh']:['aww','hehe','ahh','coocoo']),{pitch:1+(m-1)*.035,vol:1.1});bell(784*Math.pow(2,(m-1)/6),.28,.045,.03)},
+  grr(who){sing(voiceOf(who),'hmph',{vol:.95})},
+  ouch(){sing('grump4','ow',{vol:1.1});rustle(3600,.06,.35);tone(210,110,.14,.16,'sine')},
+  boing(){tone(230,560,.13,.13,'sine')},
+  stick(n,who){sing(voiceOf(who),'boo',{note:300*Math.pow(2,Math.min(n,16)/12),vol:.9});rustle(600,.07,.2)},
+  bop(n){const f=330*Math.pow(2,Math.min(n,19)/12);tone(f,f*1.25,.13,.17,'sine');rustle(700,.06,.25)},
+  topple(){[1.35,1.2,1].forEach((k,i)=>sing(['grump4','hog','grump0'][i],'ow',{pitch:k*.75,vol:.7,at:i*.09+.001,name:'topple'+i}));rustle(500,.3,.5)},
+  group(who){if(who)sing(voiceOf(who),'aww',{vol:1});chorus('laa',who?[392,494]:[392,494,587],.06,.55,who?.12:0);rustle(700,.3,.25)},
+  sun(){[659,784,988,1319].forEach((f,i)=>bell(f,.34,.07,i*.08))},
+  grabbed(){tone(240,310,.1,.11,'sine');rustle(500,.1,.3)},
+  squeeze(k){tone(260+k*260,280+k*280,.07,.045,'sine');rustle(900+k*600,.05,.12)},
+  ready(){bell(988,.2,.1)},
+  fling(){tone(280,800,.2,.13,'sine');rustle(1300,.16,.35)},
   rustle(){rustle(2600,.16,.4);rustle(1300,.22,.35,.04)},
   sizzle(){rustle(5200,.7,.4);rustle(2600,.4,.35,.05);tone(420,110,.4,.1,'sine')},
-  giggle(){[0,.07,.14,.21].forEach((a,i)=>tone(760+i%2*180,900+i%2*160,.06,.12,'triangle',a))},
-  jingle(){[523,659,784,659].forEach((f,i)=>tone(f,f,.09,.12,'square',i*.08))},
-  whizz(){tone(500,1500,.5,.1,'sine');tone(700,1900,.4,.06,'triangle',.1)},
+  giggle(m,who){if(AC)busy=AC.currentTime;sing(voiceOf(who),'hehe',{pitch:rnd(1,1.12),vol:1.05})},
+  jingle(m,who){if(AC)busy=AC.currentTime;const v=voiceOf(who),f=VOICE[v][0];[1,1.189,1.498,1.189].forEach((k,i)=>sing(v,'la',{note:f*k*1.1,vol:.95,at:i*.11+.001,name:'la'+i}))},
+  whizz(){sing('pup','ooh',{pitch:1.35,vol:.8});tone(500,1300,.5,.05,'sine')},
   whoosh(){rustle(700,.7,.35);rustle(1200,.5,.2,.15)},
-  sticky(){tone(420,180,.18,.16,'sine');rustle(500,.14,.5)},
+  sticky(){tone(380,170,.18,.15,'sine');rustle(500,.14,.5)},
   drip(){tone(900,500,.07,.09,'sine')},
-  stomp(){tone(150,50,.2,.5,'sine');rustle(500,.16,.8);tone(247,140,.35,.16,'triangle',.18)},
-  roar(){tone(170,70,.5,.3,'sawtooth');rustle(420,.45,.8)},
+  stomp(){tone(150,50,.2,.45,'sine');rustle(500,.16,.7);sing('grump2','hmph',{vol:.6,at:.12})},
+  roar(){sing('king','grumble',{vol:1.2});rustle(300,.35,.35)},
   miss(){rustle(900,.05,.22)},
   land(){tone(190,90,.08,.2,'sine');rustle(1900,.05,.25)},
-  praise(p){[659,784,p>2?1047:988].forEach((f,i)=>tone(f,f,.12,.13,'triangle',.08+i*.07))},
-  win(){[392,494,587,784,988].forEach((f,i)=>tone(f,f,.22,.2,'triangle',i*.11))},
-  lose(){[392,330,262,196].forEach((f,i)=>tone(f,f*.96,.26,.2,'triangle',i*.15))},
-  on(){[523,784,1047].forEach((f,i)=>tone(f,f,.13,.15,'triangle',i*.06))},
+  praise(p){[659,784,p>2?1047:988].forEach((f,i)=>bell(f,.24,.05,.1+i*.08))},
+  win(){chorus('la',[392,494,587],.13,.8);chorus('laa',[392,494,587,784],0,.6,.42);bell(1568,.5,.04,.46)},
+  lose(){sing('grump0','sad',{vol:1});sing('grump2','sad',{pitch:.96,vol:.7,at:.14})},
+  on(){[523,659,784].forEach((f,i)=>bell(f,.26,.09,i*.07))},
   grab(){SND.on()},
   tap(){rustle(1800,.05,.35)}
 };
+
 function buzz(k){try{const h=window.capacitorHaptics;if(h&&window.Capacitor&&Capacitor.isNativePlatform())h.Haptics.impact({style:k>1?'HEAVY':k?'MEDIUM':'LIGHT'});else if(navigator.vibrate)navigator.vibrate(k>1?40:k?18:8)}catch(e){}}
 
 /* ---------- state ---------- */
@@ -630,7 +673,7 @@ function moveGrump(t,dt){
   return true;
 }
 function leap(t,x,y,d,h){t.leap={k:0,x0:t.x,y0:t.y,x:clamp(x,EDGE,W-EDGE),y:Math.min(y,LINE()),d,h};t.dir=x<t.x?-1:1}
-function sulk(t,s=turn('grr',TUNE.oops.grr)){t.sulked=true;t.taps=Math.max(0,t.taps-1);t.since=0;t.pop=1;SND.grr();popUp({s,x:t.x,y:t.y-54*(K(t).size||1),t:0,m:0,col:WHITE})}
+function sulk(t,s=turn('grr',TUNE.oops.grr)){t.sulked=true;t.taps=Math.max(0,t.taps-1);t.since=0;t.pop=1;SND.grr(t);popUp({s,x:t.x,y:t.y-54*(K(t).size||1),t:0,m:0,col:WHITE})}
 function trample(t){if(endT)return;const f=flowers[t.aim];if(!f.up){target(t);if(!flowers[t.aim].up)return;t.x=clamp(t.x,EDGE,W-EDGE);if(Math.abs(flowerX(t.aim)-t.x)>12)return}
   const F=flowers[t.aim];F.up=false;F.pop=1;heat=0;mult=1;comboT=0;streak=0;SND.stomp();buzz(2);kick=Math.max(kick,.7);scraps(flowerX(t.aim),flowerY()-10,['#FF5C8A',YEL,WHITE,'#3E9A50'],14,200);
   if(t.kind==='king'){t.back=1.5;t.pop=1}else{t.state='leave';t.dir=t.x<W/2?-1:1}
@@ -654,15 +697,15 @@ function prick(t){ouches++;ouchT=1;ouchAt={x:t.x,y:t.y-20};heat=0;t.sore=TUNE.ho
     if(ouches>=TUNE.ouches)finish(false);else announce(turn('spikes',TUNE.oops.spikes),1.2,ouches===TUNE.ouches-1?'ONE MORE ENDS IT!':ouches+' OF '+TUNE.ouches+' SAD FACES')}
 function hugOne(t,free){
   const q=K(t),air=t.z>12,wet=t.wet>0;t.taps++;t.hug=t.hug>0?.7:1;t.pop=1;t.since=0;t.stun=q.stun||TUNE.stun;t.boost=0;if(t.kind==='hog')t.clock=0;if(!free)score+=TUNE.points.tap;love(t.x,t.y-46*(q.size||1),t.taps>=q.taps?8:2);
-  if(t.taps<q.taps){if(t.kind==='grump'&&t.col===1&&!lesson&&!t.ran){t.ran=true;t.boost=1.2;t.stun=.22}SND.hug(Math.min(4,t.taps));buzz(0);if(level===0&&hugged<3||(t.kind==='big'||t.q)&&t.taps===1)popUp({s:t.kind==='big'||t.q?'MORE!':'AGAIN!',x:t.x,y:t.y-56*(q.size||1),t:0,m:1,col:WHITE});
+  if(t.taps<q.taps){if(t.kind==='grump'&&t.col===1&&!lesson&&!t.ran){t.ran=true;t.boost=1.2;t.stun=.22}SND.hug(Math.min(4,t.taps),t);buzz(0);if(level===0&&hugged<3||(t.kind==='big'||t.q)&&t.taps===1)popUp({s:t.kind==='big'||t.q?'MORE!':'AGAIN!',x:t.x,y:t.y-56*(q.size||1),t:0,m:1,col:WHITE});
     if(t.kind==='bunny'&&!free&&!t.shy){t.shy=true;t.shyAt=time;t.stun=0;const p=openSpot(t,110,190);leap(t,p.x,p.y,.42,70);SND.boing();popUp({s:'EEP!',x:t.x,y:t.y-62,t:0,m:1,col:WHITE})}return}
   // happy!
   t.taps=q.taps;t.leap=null;t.wind=false;hugged++;streak=comboT>0?streak+1:1;bestStreak=Math.max(bestStreak,streak);meet(t);mult=comboT>0?Math.min(TUNE.comboMax,mult+1):1;comboT=TUNE.comboTime;const pts=(q.points||TUNE.points.hug)*mult*(t.kind==='big'?2:1);score+=pts;
-  SND.happy(mult);buzz(1);hold=calm.matches?0:.05;rings.push({x:t.x,y:t.y,t:0,r:76*(q.size||1),col:WHITE});popUp({s:'+'+pts,x:t.x,y:t.y-58*(q.size||1),t:0,m:mult,col:mult>1?YEL:WHITE});
+  SND.happy(mult,t);buzz(1);hold=calm.matches?0:.05;rings.push({x:t.x,y:t.y,t:0,r:76*(q.size||1),col:WHITE});popUp({s:'+'+pts,x:t.x,y:t.y-58*(q.size||1),t:0,m:mult,col:mult>1?YEL:WHITE});
   const near=t.kind!=='cloud'&&LINE()-t.y<95;
   if(t.kind==='cloud'){t.state='rise';t.k=0;SND.sun();const i=flowers.findIndex(f=>!f.up);if(i>=0){flowers[i]={up:true,pop:1};scraps(flowerX(i),flowerY()-10,[PINK,YEL,WHITE],14,200);praise('bloom')}else praise('rainbow')}
   else Object.assign(t,{state:'join',k:0,wait:HUGTIME,x0:t.x,y0:t.y-t.z,slot:freeSlot()});
-  if(t.kind==='big'){SND.group();rings.push({x:t.x,y:t.y,t:0,r:q.ripple,col:PINK});kick=Math.max(kick,.4);let n=0;for(const o of[...grumps])if(o!==t&&o.state==='run'&&o.kind!=='king'&&o.kind!=='rare'&&Math.hypot(o.x-t.x,o.y-t.y)<q.ripple){hugOne(o,true);n++}if(n)praise('group',n*50);else praise('alone')}
+  if(t.kind==='big'){SND.group(t);rings.push({x:t.x,y:t.y,t:0,r:q.ripple,col:PINK});kick=Math.max(kick,.4);let n=0;for(const o of[...grumps])if(o!==t&&o.state==='run'&&o.kind!=='king'&&o.kind!=='rare'&&Math.hypot(o.x-t.x,o.y-t.y)<q.ripple){hugOne(o,true);n++}if(n)praise('group',n*50);else praise('alone')}
   else if(t.kind==='king')praise('king');else if(t.kind==='rare');else if(TUNE.streaks[streak])showToast(turn('streak'+streak,TUNE.streaks[streak]),0,HOT,'star',3);else if(!free&&t.kind!=='cloud')clever(t,{near,air,wet});
   if(t.kind==='grump')colours=[...colours,t.col].slice(-3);lastHug=time;
 }
@@ -686,7 +729,7 @@ const shout=(t,s,col=WHITE)=>popUp({s,x:t.x,y:t.y-62,t:0,m:1,col});
 const TRICKS={
   party:{hint:'IT HOPS AWAY! HUG IT 4 TIMES',need:4,stay:11,move(t,dt){t.wait-=dt;if(!t.leap&&t.wait<=0){bounce(t,somewhere(t));t.wait=1.05}},tap(t){scraps(t.x,t.y-30,[YEL,PINK,BLUE,WHITE],12,220);return true},after(t){bounce(t,somewhere(t,170),.38,110);t.wait=.95}},
   shades:{hint:'HUG IT WHEN IT PEEKS',need:3,stay:14,move(t,dt){t.wait-=dt;if(t.wait<=0){t.peek=!t.peek;t.wait=t.peek?.65:rnd(1,2.2);t.pop=1;if(t.peek)SND.drip()}if(!t.peek){t.x+=t.dir*62*dt;t.walk+=62*dt;if(t.x<60&&t.dir<0||t.x>W-60&&t.dir>0)t.dir*=-1}},tap(t){if(t.peek)return true;shout(t,'TOO COOL!');SND.miss();return false},after(t){t.peek=false;t.wait=rnd(1.2,2)}},
-  nightcap:{hint:'SHH! HUG IT SLOWLY, 3 TIMES',need:3,stay:15,move(t,dt){t.rest=Math.max(0,(t.rest||0)-dt);t.wait-=dt;if(t.wait<=0){t.wait=1.4;popUp({s:'ZZZ',x:t.x+34,y:t.y-46,t:0,m:0,col:WHITE})}},tap(t){if(t.rest<=0)return true;shout(t,'WOKE IT UP!',RED);SND.grr();t.state='leave';t.dir=t.x<W/2?-1:1;return false},after(t){t.rest=1.5;t.wait=1.6}},
+  nightcap:{hint:'SHH! HUG IT SLOWLY, 3 TIMES',need:3,stay:15,move(t,dt){t.rest=Math.max(0,(t.rest||0)-dt);t.wait-=dt;if(t.wait<=0){t.wait=1.4;popUp({s:'ZZZ',x:t.x+34,y:t.y-46,t:0,m:0,col:WHITE})}},tap(t){if(t.rest<=0)return true;shout(t,'WOKE IT UP!',RED);SND.grr(t);t.state='leave';t.dir=t.x<W/2?-1:1;return false},after(t){t.rest=1.5;t.wait=1.6}},
   hero:{hint:'SUPER FAST! HUG IT TWICE',need:2,stay:12,tapR:42,move(t,dt){t.x+=t.dir*(390+t.laps*25)*dt;t.y=t.y0+Math.sin(t.t*5)*46;t.z=14;if(Math.random()<dt*20)puff(t.x-t.dir*34,t.y+8);if(t.dir<0?t.x<-90:t.x>W+90){t.laps++;t.dir*=-1;t.y0=rnd(H*.26,H*.62)}},tap:()=>true},
   chef:{hint:'WATCH THE DISHES CLOSELY',need:1,stay:30,setup(t){t.x=W/2;t.y=H*.52;t.dish=[0,1,2];t.go=0;t.k=0;t.tries=2;t.swaps=0},move:shuffle,tap:()=>false},
   pirate:{hint:'X MARKS THE SPOT. HUG IT 3 TIMES',need:3,stay:16,setup(t){t.holes=[[85,H*.45],[W-85,H*.5],[W/2-20,H*.64]];t.hide=true;t.wait=1.2;t.x=t.holes[0][0];t.y=t.holes[0][1]},move(t,dt){t.wait-=dt;t.rise=clamp((t.rise||0)+(t.hide?-dt:dt)*7,0,1);if(t.wait<=0){if(t.hide){const[x,y]=pick(t.holes.filter(h=>h[0]!==t.x));t.x=x;t.y=y;t.hide=false;t.wait=.72;SND.boing()}else{t.hide=true;t.wait=rnd(.5,1.1)}scraps(t.x,t.y+24,['#B98C5A','#8A5A3C'],7,120)}},tap(t){return !t.hide},after(t){t.hide=true;t.wait=.8}},
@@ -764,7 +807,7 @@ function special(t,dt){
   if(Math.random()<dt*6&&!t.hide&&!t.out&&t.id!=='chef')bits.push({x:t.x+rnd(30,46)*(Math.random()<.5?-1:1),y:t.y-t.z+rnd(-36,30),z:0,vx:0,vy:-20,vz:20,a:0,va:3,t:0,d:.7,c:YEL,p:starShape(0,0,rnd(4,8))});
   if(t.t0>q.stay&&!t.leap&&!t.hide){popUp({s:'MAYBE NEXT TIME!',x:W/2,y:clamp(t.y,170,H-200)-50,t:0,m:0,col:WHITE});t.out=false;t.z=0;t.state='leave';t.dir=t.x<W/2?-1:1}
   return true}
-function tapSpecial(t){const q=TRICKS[t.id];if(!q.tap||!q.tap(t))return;t.n=(t.n||0)+1;if(t.n>=q.need){hugOne(t);return}t.hug=t.pop=1;score+=50;SND.hug(t.n);buzz(0);love(t.x,t.y-40,4);shout(t,t.n+' OF '+q.need);if(q.after)q.after(t)}
+function tapSpecial(t){const q=TRICKS[t.id];if(!q.tap||!q.tap(t))return;t.n=(t.n||0)+1;if(t.n>=q.need){hugOne(t);return}t.hug=t.pop=1;score+=50;SND.hug(t.n,t);buzz(0);love(t.x,t.y-40,4);shout(t,t.n+' OF '+q.need);if(q.after)q.after(t)}
 const mastered=p=>Array.from({length:PER},(_,i)=>prog.stars[p*PER+i]||0).every(n=>n>2);
 function guest(){ // once a round, if it's going well, somebody special turns up
   if(rareDone||endT||wave<1||standing()<TUNE.flowers-1||ouches||(piling()?bestPile<TUNE.rare.pile:squeezing()?bestBounce<TUNE.rare.bounce:flinging()?bestBounce<TUNE.rare.run:reading()?bestBounce<TUNE.rare.right:linking()?bestBounce<TUNE.rare.line:catching()?bestBounce<TUNE.rare.leaves:stacking()?bestBounce<TUNE.rare.stack:bestStreak<TUNE.rare.streak))return false;rareDone=true;
@@ -803,10 +846,10 @@ function bump(t){
   if(t.kind==='king'){if(!n)return;hugKing(t,n);return}
   if(need&&n<need){t.free=.9;t.pop=1;if(t.kind==='cloud'&&!n)return;popUp({s:'NEEDS '+need+'!',x:t.x,y:t.y-58*(K(t).size||1),t:0,m:2,col:YEL});SND.boing();if(pile&&t.kind==='big'){const a=Math.atan2(pile.y-t.y,pile.x-t.x);pile.x+=Math.cos(a)*42;pile.y+=Math.sin(a)*42}return}
   if(t.kind==='cloud'){t.taps=K(t).taps;t.state='rise';t.k=0;hugged++;score+=300;SND.sun();love(t.x,t.y,10);meet(t);bloom()||praise('rainbow');return}
-  if(t.kind==='rare'){const q=TRICKS[t.id];t.n=(t.n||0)+1;if(t.n<q.need){t.free=.9;t.pop=1;score+=50;SND.stick(n);buzz(0);love(t.x,t.y-30,4);shout(t,t.n+' OF '+q.need);if(q.after)q.after(t);else bounce(t,somewhere(t,170),.45,90);return}}
+  if(t.kind==='rare'){const q=TRICKS[t.id];t.n=(t.n||0)+1;if(t.n<q.need){t.free=.9;t.pop=1;score+=50;SND.stick(n,t);buzz(0);love(t.x,t.y-30,4);shout(t,t.n+' OF '+q.need);if(q.after)q.after(t);else bounce(t,somewhere(t,170),.45,90);return}}
   if(!pile)pile={x:t.x,y:t.y,who:[],w:0,t:0,lean:0,home:0,rain:0,safe:0,v:0,told:false};
   t.state='pile';t.wr=0;t.taps=9;t.leap=null;t.z=0;t.pop=t.hug=1;t.stun=0;pile.who.push(t);if(t.kind==='big'&&!lesson)praise('alone');
-  const k=many();score+=TUNE.points.tap*(t.kind==='rare'?50:1);SND.stick(k);buzz(0);love(t.x,t.y-30,2);meet(t);rings.push({x:t.x,y:t.y,t:0,r:46,col:WHITE});bestPile=Math.max(bestPile,k);
+  const k=many();score+=TUNE.points.tap*(t.kind==='rare'?50:1);SND.stick(k,t);buzz(0);love(t.x,t.y-30,2);meet(t);rings.push({x:t.x,y:t.y,t:0,r:46,col:WHITE});bestPile=Math.max(bestPile,k);
 }
 function fall(t){t.state='run';t.taps=0;t.free=.9;t.stun=0;t.pop=1;t.clock=0;t.hug=0;if(t.kind==='rare'){t.state='leave';return}const p=openSpot(t,70,150);leap(t,p.x,p.y,.42,60)}
 function topple(part,s){ // the outside of the pile falls off, and everybody who falls is grumpy again
@@ -860,7 +903,7 @@ function landOn(t,d){
   const C=tower,T=TUNE.stack,q=t.kind==='rare'?TRICKS[t.id]:null,snug=Math.abs(d)<T.snug,o=C.who.at(-1),king=kingUp();C.hook=null;C.gap=.3;
   if(t.sharp){Object.assign(t,{hang:3,vx:d<0?-150:150,vy:-620});hits=0;C.snugs=0;prick(t);return true} // spikes first
   SND.land();buzz(1);for(const w of C.who.slice(-4))w.pop=1;for(let i=0;i<4;i++)puff(t.x+rnd(-26,26),t.y+34);
-  if(q){if(q.snug&&!snug){shout(t,'IN THE MIDDLE!');poof(t);t.hang=0;t.x=t.y=-90;return true}t.n=(t.n||0)+1;if(t.n<q.need){score+=50;shout(t,t.n+' OF '+q.need);SND.hug(t.n);poof(t);love(t.x,t.y-30,4);t.hang=0;t.x=t.y=-90;return true}}
+  if(q){if(q.snug&&!snug){shout(t,'IN THE MIDDLE!');poof(t);t.hang=0;t.x=t.y=-90;return true}t.n=(t.n||0)+1;if(t.n<q.need){score+=50;shout(t,t.n+' OF '+q.need);SND.hug(t.n,t);poof(t);love(t.x,t.y-30,4);t.hang=0;t.x=t.y=-90;return true}}
   hits++;bestBounce=Math.max(bestBounce,hits);C.snugs=snug?C.snugs+1:0;C.wob=clamp(C.wob+(snug?-.3:Math.abs(d)/T.half.grump*.32),0,1);
   const lo=king?95:110,hi=king?W-160:W-110;C.who.push({kind:t.kind,col:t.col,id:t.id,taps:99,x:o.x+d,to:clamp(o.to+(snug?0:d*T.settle),lo,hi),at:o.at+o.h,h:tallOf(t),pop:1,hug:1,t:0});
   if(t.kind==='king'){t.taps=K(t).taps-1;hugOne(t);queue=[];for(const w of grumps)if(w!==t){w.state='leave';w.x=-99}return false}
@@ -912,18 +955,18 @@ function missed(t){ // it lands on its feet, and there's still a moment to scoop
   if(!(t.kind==='hog'&&t.curl)&&!t.got&&oops(t))return; // a bounce that gets away can still stomp a flower, but there's no sad face for it
   t.foot=true;t.y=floor();t.stun=T.climb;t.clock=0;t.curl=false;t.aim=flowers.map((f,i)=>[f.up?Math.abs(flowerX(i)-t.x):1e9,i]).sort((a,b)=>a[0]-b[0])[0][1]}
 function oops(t){ // a miss is an unhappy face. True if that was the last one
-  ouches++;ouchT=1;ouchAt={x:t.x,y:t.y-20};mult=1;comboT=0;streak=0;heat=0;buzz(2);SND.grr();popUp({s:turn('miss',TUNE.oops.miss),x:t.x,y:t.y-58,t:0,m:3,col:RED});
+  ouches++;ouchT=1;ouchAt={x:t.x,y:t.y-20};mult=1;comboT=0;streak=0;heat=0;buzz(2);SND.grr(t);popUp({s:turn('miss',TUNE.oops.miss),x:t.x,y:t.y-58,t:0,m:3,col:RED});
   if(ouches>=TUNE.ouches){finish(false);return true}announce('MISSED ONE!',1.1,ouches===TUNE.ouches-1?'ONE MORE ENDS IT!':ouches+' OF '+TUNE.ouches+' SAD FACES');return false}
 function caught(t,mid){
   const T=TUNE.catch,q=t.kind==='rare'&&TRICKS[t.id],need=q?q.need:T.again[t.kind]||(t.kind==='grump'&&t.col===4&&!lesson?2:1),scooped=t.foot;
   if(t.kind==='hog'&&t.curl){t.fall=null;if(!(t.sore>0)){heap.w=T.least;leafs(heap.x,floor(),14);prick(t)}t.curl=false;t.foot=true;t.y=floor();t.stun=T.climb;t.boost=0;return}
   heap.pop=1;SND.rustle();leafs(t.x,floor()-6,mid?9:6);buzz(1);if(!mid)heap.w=Math.max(T.least,heap.w-T.lose);
-  if(q){const ok=q.catch?q.catch(t,mid):true;if(ok!==true){if(t.t0>q.stay)return offHome(t);shout(t,ok);t.got=0;jump(t,true);return}t.n=(t.n||0)+1;if(t.n<need){t.hug=t.pop=1;score+=50;shout(t,t.n+' OF '+need);SND.hug(t.n);if(q.up)jump(t,true);else{t.fall=null;poof(t);perch(t);t.sit=.35}return}bounceHug(t);return}
+  if(q){const ok=q.catch?q.catch(t,mid):true;if(ok!==true){if(t.t0>q.stay)return offHome(t);shout(t,ok);t.got=0;jump(t,true);return}t.n=(t.n||0)+1;if(t.n<need){t.hug=t.pop=1;score+=50;shout(t,t.n+' OF '+need);SND.hug(t.n,t);if(q.up)jump(t,true);else{t.fall=null;poof(t);perch(t);t.sit=.35}return}bounceHug(t);return}
   if(!scooped){hits++;bestBounce=Math.max(bestBounce,hits);if(ouches&&hits%T.cheer===0){ouches--;popUp({s:'ONE LESS SAD FACE!',x:W/2,y:H*.4,t:0,m:3,col:YEL});SND.sun()}}
   if(t.kind==='king'){t.taps=K(t).taps-1;t.fall=null;hugOne(t);leafs(t.x,floor()-20,30);return}
   t.got=(t.got||0)+1;const king=grumps.find(o=>o.kind==='king'&&o.state==='run'&&!o.fall);if(king){const n=mid?2:1;king.taps=Math.min(K(king).taps-1,king.taps+n);king.hug=Math.max(king.hug,.5);score+=50*n;for(let i=0;i<n;i++)bits.push({x:t.x+i*14,y:floor()-30,z:0,vx:(king.x-t.x)/.7,vy:(king.y-floor())/.7,vz:0,a:0,va:0,t:0,d:.7,drop:true,img:'heart',c:RED,p:[]})}
-  if(t.got<need&&!scooped){t.taps=1;t.pop=1;score+=TUNE.points.tap;SND.hug(t.got);popUp({s:t.kind==='big'?t.got+' OF '+need:t.kind==='bunny'?'EEP!':'BOING!',x:t.x,y:t.y-60,t:0,m:1,col:WHITE});jump(t,true);return}
-  t.foot=false;t.sit=null;bounceHug(t);if(hits===10||hits===20)praise('catch10');else if(hits===5)praise('catch5');else if(t.kind==='big'){SND.group();praise('alone')}else if(scooped)praise('scoop');else if(mid)praise('middle')}
+  if(t.got<need&&!scooped){t.taps=1;t.pop=1;score+=TUNE.points.tap;SND.hug(t.got,t);popUp({s:t.kind==='big'?t.got+' OF '+need:t.kind==='bunny'?'EEP!':'BOING!',x:t.x,y:t.y-60,t:0,m:1,col:WHITE});jump(t,true);return}
+  t.foot=false;t.sit=null;bounceHug(t);if(hits===10||hits===20)praise('catch10');else if(hits===5)praise('catch5');else if(t.kind==='big'){SND.group(t);praise('alone')}else if(scooped)praise('scoop');else if(mid)praise('middle')}
 function moveLeaves(dt){
   const T=TUNE.catch;heap.pop=Math.max(0,heap.pop-dt*4);const x0=heap.x;if(finger&&finger.x!=null&&mode==='play'&&!endT){const d=clamp(finger.x,38,W-38)-heap.x;heap.x+=clamp(d*Math.min(1,dt*22),-T.speed*dt,T.speed*dt)}heap.v+=((heap.x-x0)/dt-heap.v)*Math.min(1,dt*10);
   if(mode!=='play'||endT)return;if((leafT-=dt)<=0&&(!lesson||lesson.n>0)){leafT=T.every*rnd(.7,1.3);fallen.push({x:rnd(40,W-40),y:BRANCH+30,p:rnd(0,9),c:Math.random()*3|0})}
@@ -958,7 +1001,7 @@ function handAt(x,y){let hit=null,bd=1e9;for(const t of[...grumps,...(camp.out?[
 const K0=t=>t===FIRE?1:K(t).size||1;
 function startLine(x,y){const t=handAt(x,y);if(t&&spiky(t)){touchSpikes(t);return}line={who:[],t:0,x,y,left:false};if(t)takeHand(t)}
 function touchSpikes(t){letLine();if(sharp0(t)&&!(t.sore>0))prick(t)}
-function takeHand(t){line.who.push(t);if(t!==FIRE){t.held=true;t.pop=1;t.leap=null;t.z=0}else camp.pop=1;SND.stick(line.who.length*2);buzz(0)}
+function takeHand(t){line.who.push(t);if(t!==FIRE){t.held=true;t.pop=1;t.leap=null;t.z=0}else camp.pop=1;SND.stick(line.who.length*2,t);buzz(0)}
 function letLine(){if(!line)return;for(const t of line.who)if(t!==FIRE)t.held=false;line=null} // everybody lets go, and nothing happens
 function drag(x,y){ // called as the finger moves, in small steps so a quick finger doesn't miss anybody
   const n=Math.max(1,Math.ceil(Math.hypot(x-line.x,y-line.y)/16)),x0=line.x,y0=line.y;
@@ -979,7 +1022,7 @@ function finishLine(closed){
     if(t.kind==='rare'){const q=TRICKS[t.id],ok=q.link({n,closed,fire:warm,at});if(ok!==true){shout(t,ok);SND.boing();t.free=.3;continue}t.n=(t.n||0)+1;if(t.n<q.need){t.hug=t.pop=1;t.free=.8;score+=50;love(t.x,t.y-40,4);shout(t,t.n+' OF '+q.need);continue}bounceHug(t);hugs++;continue}
     if(t.kind==='king'){const k=(all.length-1+(warm?1:0))*(at<0?2:1);t.taps+=k;t.since=0;t.hug=t.pop=1;score+=50*k;love(t.x,t.y-40,6);if(k>5)t.back=.7;if(t.taps>=K(t).taps){t.taps=K(t).taps-1;hugOne(t)}else popUp({s:k+(k===1?' HUG':' HUGS'),x:t.x,y:t.y-92,t:0,m:3,col:YEL});continue}
     if(spiky(t)&&at<0)continue;
-    if(t.kind==='big'&&!closed&&n<wanted(t)){popUp({s:'I NEED '+wanted(t)+'!',x:t.x,y:t.y-78,t:0,m:2,col:WHITE});t.free=.4;SND.grr();continue}
+    if(t.kind==='big'&&!closed&&n<wanted(t)){popUp({s:'I NEED '+wanted(t)+'!',x:t.x,y:t.y-78,t:0,m:2,col:WHITE});t.free=.4;SND.grr(t);continue}
     if(t.kind==='cloud'){t.state='rise';t.k=0;t.taps=K(t).taps;hugged++;score+=300;SND.sun();meet(t);if(camp.out){camp.out=false;camp.pop=1;popUp({s:'FIRE\'S BACK!',x:FIRE.x,y:FIRE.y-40,t:0,m:2,col:YEL})}bloom()||praise('rainbow');continue}
     bounceHug(t);hugs++}
   bestBounce=Math.max(bestBounce,hugs);buzz(hugs>3?2:1);if(warm)camp.pop=1;
@@ -1018,18 +1061,18 @@ function letUp(){const f=finger;if(f.used)return;if(!f.t){marks.push({x:f.x,y:f.
   const d=Math.hypot(f.x-f.x0,f.y-f.y0);doMove(f.t,f.turns?1:d>=TUNE.read.flick?2:0)}
 function jig(t,a,k=1){ // how it looks when it gets what it wants
   t.act=a;t.jig=k;t.pop=1;if(a===0){t.hug=1;love(t.x,t.y-40,4)}else{t.hug=0;for(let i=0;i<5;i++)bits.push({x:t.x+rnd(-34,34),y:t.y+rnd(-40,10),z:0,vx:rnd(-70,70),vy:rnd(-130,-50),vz:0,a:rnd(-.5,.5),va:rnd(-3,3),t:0,d:.8,drop:true,img:a===1?'feather':'note',c:WHITE,p:[]})}
-  [SND.hug,SND.giggle,SND.jingle][a](2)}
+  [SND.hug,SND.giggle,SND.jingle][a](2,t)}
 function doMove(t,a){
   if(t.state!=='run'||t.free>0)return;const T=TUNE.read,q=t.kind==='rare'&&TRICKS[t.id],is=o=>a===o.wish||o.wasT>0&&a===o.was,easy=lesson&&(lesson.misses||0)>=3;
   if(t.kind==='hog'&&spiky(t)){if(sharp0(t)&&!(t.sore>0))prick(t);return}
   const copy=()=>{lastMove=a;for(const o of grumps)if(o.kind==='cat'&&o.state==='run'&&o.wish!==a){o.was=o.wish;o.wasT=0;o.wish=a;o.wpop=1}},ok=q&&q.read?q.read(t,a):is(t)||easy;
-  if(ok!==true){hits=0;mult=1;comboT=0;streak=0;t.pop=1;t.free=.35;SND.grr();popUp({s:ok||(lesson?"THAT'S A "+MOVE[a]+'!':'NOT A '+MOVE[a]+'!'),x:t.x,y:t.y-66*(K(t).size||1),t:0,m:1,col:WHITE});if(lesson)lesson.misses=(lesson.misses||0)+1;else if(!q&&t.kind!=='king')t.boost=T.huff;copy();return}
+  if(ok!==true){hits=0;mult=1;comboT=0;streak=0;t.pop=1;t.free=.35;SND.grr(t);popUp({s:ok||(lesson?"THAT'S A "+MOVE[a]+'!':'NOT A '+MOVE[a]+'!'),x:t.x,y:t.y-66*(K(t).size||1),t:0,m:1,col:WHITE});if(lesson)lesson.misses=(lesson.misses||0)+1;else if(!q&&t.kind!=='king')t.boost=T.huff;copy();return}
   hits++;bestBounce=Math.max(bestBounce,hits);buzz(1);
   if(q){t.n=(t.n||0)+1;if(t.n<q.need){jig(t,a);t.free=.3;score+=50;shout(t,t.n+' OF '+q.need);if(!t.order)newWish(t);if(q.after)q.after(t);copy();return}bounceHug(t);jig(t,a);copy();return}
   const same=[t],list=grumps.filter(o=>o!==t&&o.state==='run'&&o.y>100&&!/king|rare|big/.test(o.kind)&&!spiky(o)&&!(o.free>0)&&is(o));if(!lesson)for(const g of same)for(const o of list)if(!same.includes(o)&&Math.hypot(o.x-g.x,o.y-g.y)<T.spread)same.push(o);
   if(t.kind==='king'){const n=Math.min(4,same.length);t.taps+=n;t.since=0;score+=50*n;jig(t,a);if(hits%3===0)t.back=.6;newWish(t);t.mind=LEVELS[level].fickle;if(t.taps>=K(t).taps){t.taps=K(t).taps-1;hugOne(t)}else popUp({s:'+'+n,x:t.x+rnd(-30,30),y:t.y-92,t:0,m:1+n,col:YEL})}
   else if(t.kind==='big'&&t.wants.length>1){t.wants.shift();t.was=t.wish;t.wish=t.wants[0];t.wpop=1;t.free=.2;jig(t,a);score+=50;popUp({s:'MORE!',x:t.x,y:t.y-78,t:0,m:1,col:WHITE})}
-  else{bounceHug(t);jig(t,a);if(t.kind==='big'){SND.group();praise('alone')}}
+  else{bounceHug(t);jig(t,a);if(t.kind==='big'){SND.group(t);praise('alone')}}
   same.slice(1).forEach(o=>{rings.push({x:o.x,y:o.y,t:0,r:T.spread*.7,col:YEL});bounceHug(o);jig(o,a)});const n=same.length;if(n>4)praise('party5');else if(n>2)praise('party3');else if(n>1)praise('party2');else if(hits%10===0)praise('right');
   copy()}
 function drawWish(t){ // the thought bubble
@@ -1068,13 +1111,13 @@ function skyHug(t,h){ // a heart got there. True if the heart carries on
   if(t.kind==='hog'&&spiky(t)){if(sharp0(t)&&!(t.sore>0))prick(t);return false}
   if(t.kind==='cloud'){t.taps++;t.pop=t.hug=1;h.shot.hit=true;if(t.taps>=K(t).taps){t.state='rise';t.k=0;hugged++;score+=300;SND.sun();love(t.x,t.y,10);meet(t);bloom()||praise('rainbow')}else{SND.drip();popUp({s:'SOAKED!',x:t.x,y:t.y-46,t:0,m:0,col:WHITE})}return false}
   if(t.kind==='rare'){const r=TRICKS[t.id],ok=t.t0<1.2?'':r.can?r.can(t,h):true;if(ok!==true){if(ok){shout(t,ok);SND.boing()}h.shot.hit=true;t.free=.3;return false}
-    h.shot.hit=true;t.n=(t.n||0)+1;if(t.n<r.need){t.hug=t.pop=1;t.free=.7;score+=50;SND.hug(t.n);buzz(0);love(t.x,t.y-40,4);shout(t,t.n+' OF '+r.need);return false}t.hide=false;score+=TUNE.kinds.rare.points}
+    h.shot.hit=true;t.n=(t.n||0)+1;if(t.n<r.need){t.hug=t.pop=1;t.free=.7;score+=50;SND.hug(t.n,t);buzz(0);love(t.x,t.y-40,4);shout(t,t.n+' OF '+r.need);return false}t.hide=false;score+=TUNE.kinds.rare.points}
   h.shot.hit=true;
-  if(t.kind==='king'){const n=1+Math.min(2,hits/T.hot|0);t.taps+=n;t.hug=Math.max(t.hug,.6);t.pop=1;t.since=0;score+=50;SND.stick(Math.min(12,hits));love(t.x,t.y-40,5);buzz(1);if(hits&&hits%6===0)t.back=.7;if(t.taps>=K(t).taps){t.taps=K(t).taps-1;hugOne(t)}else popUp({s:n+(n>1?' HUGS':' HUG'),x:t.x+rnd(-30,30),y:t.y-92,t:0,m:1+n,col:YEL});return false}
+  if(t.kind==='king'){const n=1+Math.min(2,hits/T.hot|0);t.taps+=n;t.hug=Math.max(t.hug,.6);t.pop=1;t.since=0;score+=50;SND.stick(Math.min(12,hits),t);love(t.x,t.y-40,5);buzz(1);if(hits&&hits%6===0)t.back=.7;if(t.taps>=K(t).taps){t.taps=K(t).taps-1;hugOne(t)}else popUp({s:n+(n>1?' HUGS':' HUG'),x:t.x+rnd(-30,30),y:t.y-92,t:0,m:1+n,col:YEL});return false}
   const need=T.hits[t.kind]||1;t.got=(t.got||0)+1;
-  if(t.got<need){t.taps=1;t.hug=t.pop=1;score+=TUNE.points.tap;love(t.x,t.y-40,3);SND.hug(t.got);if(t.kind==='pup'){const a=rnd(-2.6,-.5);t.whizz=.9;t.wx=Math.cos(a)*420;t.wy=Math.sin(a)*420;SND.whizz();popUp({s:'WHEEE!',x:t.x,y:t.y-60,t:0,m:1,col:WHITE})}else popUp({s:t.got+' OF '+need,x:t.x,y:t.y-70,t:0,m:1,col:WHITE});return false}
+  if(t.got<need){t.taps=1;t.hug=t.pop=1;score+=TUNE.points.tap;love(t.x,t.y-40,3);SND.hug(t.got,t);if(t.kind==='pup'){const a=rnd(-2.6,-.5);t.whizz=.9;t.wx=Math.cos(a)*420;t.wy=Math.sin(a)*420;SND.whizz();popUp({s:'WHEEE!',x:t.x,y:t.y-60,t:0,m:1,col:WHITE})}else popUp({s:t.got+' OF '+need,x:t.x,y:t.y-70,t:0,m:1,col:WHITE});return false}
   h.n++;if(t.ball!=null&&t.kind!=='pup'&&t.kind!=='rare')loose.push({x:t.x,y:t.y-(t.kind==='big'?106:86),i:t.ball,v:60,t:0});bounceHug(t);
-  if(t.kind==='big'){SND.group();rings.push({x:t.x,y:t.y,t:0,r:140,col:PINK});for(const o of[...grumps])if(o!==t&&o.state==='run'&&o.y>100&&!/king|rare|cloud/.test(o.kind)&&Math.hypot(o.x-t.x,o.y-t.y)<140){h.n++;loose.push({x:o.x,y:o.y-86,i:o.ball,v:60,t:0});bounceHug(o)}praise('group')}
+  if(t.kind==='big'){SND.group(t);rings.push({x:t.x,y:t.y,t:0,r:140,col:PINK});for(const o of[...grumps])if(o!==t&&o.state==='run'&&o.y>100&&!/king|rare|cloud/.test(o.kind)&&Math.hypot(o.x-t.x,o.y-t.y)<140){h.n++;loose.push({x:o.x,y:o.y-86,i:o.ball,v:60,t:0});bounceHug(o)}praise('group')}
   else if(h.n>2)praise('fly3');else if(h.n>1)praise('fly2');else if(h.bank)praise('bank');else if(top)praise('far');
   return true}
 function moveSling(dt){
@@ -1113,25 +1156,25 @@ function grab(x,y,wide=0){
   sq={t,k:t.taps&&!r?TUNE.squeeze.again:0,rate:(r&&r.hold.rate||TUNE.squeeze.rate[t.kind]||1)*(lesson?.75:1)/TUNE.squeeze.time,a,b:a+w,tick:0};t.state='held';t.leap=null;t.z=0;t.stun=0;t.pop=1;t.wind=false;SND.grabbed();buzz(0);return true}
 const middle=(k,q=sq)=>Math.abs(k-(q.a+q.b)/2)<(q.b-q.a)*TUNE.squeeze.perfect/2;
 function drop(){letLine();if(sq){const t=sq.t;sq=null;if(t.state==='held'){t.state='run';t.free=.15}}} // let go without anything happening, as when the game is paused
-function slip(s){const t=sq.t;drop();t.taps=t.kind==='rare'?t.taps:0;t.free=.45;t.pop=1;t.boost=t.kind==='rare'?0:.9;t.since=0;SND.grr();popUp({s,x:t.x,y:t.y-58,t:0,m:1,col:WHITE})}
+function slip(s){const t=sq.t;drop();t.taps=t.kind==='rare'?t.taps:0;t.free=.45;t.pop=1;t.boost=t.kind==='rare'?0:.9;t.since=0;SND.grr(t);popUp({s,x:t.x,y:t.y-58,t:0,m:1,col:WHITE})}
 function aimOf(t){ // towards the finger if it has slid away from the grump, or else at whoever is nearest
   if(finger&&finger.x!=null&&Math.hypot(finger.x-t.x,finger.y-t.y)>46)return{a:Math.atan2(finger.y-t.y,finger.x-t.x),mine:true};
   const o=nearest(t);return{a:o?Math.atan2(o.y-t.y,o.x-t.x):-Math.PI/2+(t.x<W/2?.5:-.5)}}
 function nearest(t,far=1e9){let o=null,b=far;for(const g of grumps)if(g!==t&&g.state==='run'&&g.y>110&&!spiky(g)){const d=Math.hypot(g.x-t.x,g.y-t.y)-(g.kind==='rare'?90:0);if(d<b){b=d;o=g}}return o}
 function letGo(){
   const q=sq,t=q.t,k=q.k;if(lesson&&(k<q.a||k>q.b))lesson.misses=(lesson.misses||0)+1; // the practice gets easier with every miss
-  if(k<q.a){const quick=k<.14;drop();t.taps=t.kind==='rare'?0:Math.min(1,K(t).taps-1);t.since=0;t.stun=.25;t.pop=1;SND.hug(0);popUp({s:quick?'KEEP HOLDING!':'TOO SOON!',x:t.x,y:t.y-58,t:0,m:1,col:WHITE});return}
+  if(k<q.a){const quick=k<.14;drop();t.taps=t.kind==='rare'?0:Math.min(1,K(t).taps-1);t.since=0;t.stun=.25;t.pop=1;SND.hug(0,t);popUp({s:quick?'KEEP HOLDING!':'TOO SOON!',x:t.x,y:t.y-58,t:0,m:1,col:WHITE});return}
   if(k>q.b){slip('TOO LATE!');return}
   const best=middle(k,q),dir=aimOf(t);sq=null;t.state='run';
   if(t.kind==='rare'){if(TRICKS[t.id].hold.perfect&&!best){t.free=.4;shout(t,'NOT QUITE PERFECT!');SND.miss();return}if(!hitRare(t))return}
   else bounceHug(t);
   if(best){popUp({s:'PERFECT!',x:t.x,y:t.y-70,t:0,m:4,col:YEL});score+=50;rings.push({x:t.x,y:t.y,t:0,r:120,col:YEL});kick=Math.max(kick,.3)}
   fling(t,dir.a,t.kind==='big'?TUNE.squeeze.heavy:TUNE.squeeze.speed,TUNE.squeeze.life[best?1:0],{n:1,out:0,done:false},best);buzz(1)}
-function hitRare(t){const q=TRICKS[t.id];t.n=(t.n||0)+1;if(t.n>=q.need){bounceHug(t);return true}t.hug=t.pop=1;t.free=.8;score+=50;SND.hug(t.n);love(t.x,t.y-40,4);shout(t,t.n+' OF '+q.need);bounce(t,somewhere(t,150),.4,90);return false}
+function hitRare(t){const q=TRICKS[t.id];t.n=(t.n||0)+1;if(t.n>=q.need){bounceHug(t);return true}t.hug=t.pop=1;t.free=.8;score+=50;SND.hug(t.n,t);love(t.x,t.y-40,4);shout(t,t.n+' OF '+q.need);bounce(t,somewhere(t,150),.4,90);return false}
 function fling(t,a,v,life,chain,perfect,gen=0){t.state='fly';t.leap=null;t.fly={vx:Math.cos(a)*v,vy:Math.sin(a)*v,life,chain,perfect,gen,a:0,spin:Math.cos(a)<0?-1:1,lolly:false,quiet:0};chain.out++;SND.fling()}
 function bounceHug(t){ // cheered up, by a squeeze or by somebody bouncing into it
   t.taps=K(t).taps;t.leap=null;t.z=0;t.hug=t.pop=1;hugged++;streak=comboT>0?streak+1:1;mult=comboT>0?Math.min(TUNE.comboMax,mult+1):1;comboT=TUNE.comboTime;bestStreak=Math.max(bestStreak,streak);meet(t);
-  const pts=(K(t).points||TUNE.points.hug)*mult*(t.kind==='big'?2:1);score+=pts;SND.happy(mult);love(t.x,t.y-40,6);rings.push({x:t.x,y:t.y,t:0,r:70,col:WHITE});popUp({s:'+'+pts,x:t.x,y:t.y-58,t:0,m:mult,col:mult>1?YEL:WHITE});lastHug=time;
+  const pts=(K(t).points||TUNE.points.hug)*mult*(t.kind==='big'?2:1);score+=pts;SND.happy(mult,t);love(t.x,t.y-40,6);rings.push({x:t.x,y:t.y,t:0,r:70,col:WHITE});popUp({s:'+'+pts,x:t.x,y:t.y-58,t:0,m:mult,col:mult>1?YEL:WHITE});lastHug=time;
   Object.assign(t,{state:'join',k:0,wait:HUGTIME*.7,x0:t.x,y0:t.y,slot:freeSlot()})}
 function land(t){const c=t.fly.chain;Object.assign(t,{state:'join',k:0,wait:.12,x0:t.x,y0:t.y,slot:freeSlot()});if(--c.out>0||c.done)return;c.done=true;bestBounce=Math.max(bestBounce,c.n);if(c.n>=8)praise('bounce8');else if(c.n>=5)praise('bounce5');else if(c.n>=3)praise('bounce3')}
 function moveFly(t,dt){
@@ -1142,10 +1185,10 @@ function moveFly(t,dt){
   for(const l of lollies)if(Math.hypot(l.x-t.x,l.y-t.y)<q.lolly+R){const a=Math.atan2(t.y-l.y,t.x-l.x);t.x=l.x+Math.cos(a)*(q.lolly+R+1);t.y=l.y+Math.sin(a)*(q.lolly+R+1);off(l.x,l.y,q.speed);if(!l.pop){f.life+=.3;score+=25;popUp({s:'BOING!',x:l.x,y:l.y-46,t:0,m:0,col:WHITE})}l.pop=1;f.lolly=true;SND.boing()}
   for(const o of[...grumps]){if(o===t||o.state!=='run'||o.free>0||o.y<92||o.out)continue;if(Math.hypot(o.x-t.x,o.y-o.z*.5-t.y)>R+24*(K(o).size||1))continue;
     if(o.kind==='hog'&&spiky(o)){popUp({s:turn('spikes',TUNE.oops.spikes),x:o.x,y:o.y-56,t:0,m:1,col:WHITE});SND.boing();o.pop=1;o.free=.4;land(t);return true}
-    if(o.kind==='king'){f.chain.n++;off(o.x,o.y,q.speed*.9);o.taps+=f.chain.n>=3?2:1;if(f.perfect)o.taps++;o.hug=Math.max(o.hug,.6);o.pop=1;o.free=.12;o.since=0;score+=50;SND.stick(f.chain.n);love(o.x,o.y-40,5);kick=Math.max(kick,.35);buzz(1);if(o.taps>=K(o).taps){o.taps=K(o).taps-1;hugOne(o)}else popUp({s:'+'+(f.chain.n>=3?2:1)+(f.perfect?'+1':'')+' HUG',x:o.x,y:o.y-92,t:0,m:2,col:YEL});continue}
+    if(o.kind==='king'){f.chain.n++;off(o.x,o.y,q.speed*.9);o.taps+=f.chain.n>=3?2:1;if(f.perfect)o.taps++;o.hug=Math.max(o.hug,.6);o.pop=1;o.free=.12;o.since=0;score+=50;SND.stick(f.chain.n,o);love(o.x,o.y-40,5);kick=Math.max(kick,.35);buzz(1);if(o.taps>=K(o).taps){o.taps=K(o).taps-1;hugOne(o)}else popUp({s:'+'+(f.chain.n>=3?2:1)+(f.perfect?'+1':'')+' HUG',x:o.x,y:o.y-92,t:0,m:2,col:YEL});continue}
     if(o.kind==='rare'){const r=TRICKS[o.id];if(o.t0<1.4)continue;off(o.x,o.y);if(!r.hit){o.free=.4;shout(o,'SQUEEZE IT!');continue}if(r.hit==='lolly'&&!f.lolly){o.free=.4;shout(o,'LOLLIPOP FIRST!');SND.boing();continue}f.chain.n++;hitRare(o);continue}
     if(o.kind==='gummy'&&++o.taps<2){o.since=0;o.pop=1;o.stun=.6;f.chain.n+=0;popUp({s:'STUCK! 1 MORE',x:o.x,y:o.y-58,t:0,m:1,col:WHITE});SND.sticky();land(t);return true}
-    if(o.kind==='big'&&(o.taps+=2)<K(o).taps){o.since=0;o.pop=1;o.free=.25;off(o.x,o.y);SND.hug(o.taps);love(o.x,o.y-40,3);continue}
+    if(o.kind==='big'&&(o.taps+=2)<K(o).taps){o.since=0;o.pop=1;o.free=.25;off(o.x,o.y);SND.hug(o.taps,o);love(o.x,o.y-40,3);continue}
     const jelly=o.kind==='gummy';f.chain.n++;bounceHug(o);if(jelly){land(t);return true}
     if(t.kind!=='big')off(o.x,o.y);
     if(f.perfect&&!f.gen&&o.kind!=='big')fling(o,Math.atan2(o.y-t.y,o.x-t.x)+rnd(-.3,.3),q.speed*.75,.9,f.chain,false,1); // after a perfect squeeze, the ones it hits go flying too
@@ -1382,7 +1425,7 @@ function care(k){
 }
 function caredFor(k,how=1){ // topped up, and a little more love for it
   const p=pet,n=needs(p.id),full=CARE[k][2]*36e5,now=level01(p.id,k);n[k]=Date.now()-(1-Math.max(now,how))*full;p.mood=2;p.since=0;p.pop=1;stopCare();p.napping=false;feel(how<.5?'aw':{feed:'yum',play:'joy',wash:'fresh',nap:'morning'}[k],1.5);adore(how<.5?1:p.wished?4:2);paintCare();if(p.wished&&how>=.5)popUp({s:pick(['JUST WHAT IT WANTED!','THANK YOU!','SO HAPPY!']),x:W/2,y:petSpot().y-78*petSpot().k,t:0,m:1,col:YEL});if(how>=.5)p.next=true}
-function adore(n){const p=pet,P=petSpot(),hearts=()=>PETHEARTS.filter(q=>(prog.pets[p.id]||0)>=q).length,was=hearts();prog.pets[p.id]=(prog.pets[p.id]||0)+n;save();SND.happy(1+Math.random()*4|0);buzz(0);love(P.x,P.y-50*P.k,4+n);if(hearts()>was){p.beat=1;SND.sun();scraps(P.x,P.y-40*P.k,[YEL,PINK,WHITE,PURPLE],20,260)}}
+function adore(n){const p=pet,P=petSpot(),hearts=()=>PETHEARTS.filter(q=>(prog.pets[p.id]||0)>=q).length,was=hearts();prog.pets[p.id]=(prog.pets[p.id]||0)+n;save();SND.happy(1+Math.random()*4|0,p.id);buzz(0);love(P.x,P.y-50*P.k,4+n);if(hearts()>was){p.beat=1;SND.sun();scraps(P.x,P.y-40*P.k,[YEL,PINK,WHITE,PURPLE],20,260)}}
 function moveCare(dt){
   const p=pet,P=petSpot();p.at=(p.at||0)+dt;let goal=0;
   if(p.act==='feed'&&p.item){const o=p.item,mx=P.x,my=P.y+4*P.k;
@@ -1390,20 +1433,20 @@ function moveCare(dt){
     if(Math.hypot(o.x-mx,o.y-my)<34*P.k/1.6||o.eat){o.eat=true;o.held=false;o.x=mx;o.y=my+10;if((o.wait-=dt)<=0){o.bites++;o.wait=.34;p.pop=1;SND.tap();rustle(1200,.07,.6);scraps(mx,my+6,o.img==='berry'||o.img==='melon'?[RED,'#4FB56B']:['#D9954E','#8A4F2A',CREAM],6,130);if(o.bites>3){popUp({s:pick(['YUM!','NOM NOM!','TASTY!','MORE PLEASE!']),x:P.x,y:P.y-66*P.k,t:0,m:2,col:WHITE});caredFor('feed')}}}}
   if(p.act==='play'&&p.ball){const b=p.ball,head=P.y-50*P.k,px=P.x+p.ox;b.vy+=(760+b.n*24)*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.a+=b.vx*dt*.03;if(b.x<30&&b.vx<0||b.x>W-30&&b.vx>0)b.vx*=-1;goal=clamp((b.x-W/2)*.8,-62,62);
     // it takes turns: after the grump heads the ball, it waits for you to tap before it heads it again
-    if(!b.yours&&b.vy>0&&b.y>head-24&&b.y<head+40&&Math.abs(b.x-px)<34*P.k){b.vy=-rnd(560,640);b.vx=rnd(110,190+b.n*7)*(Math.random()<.5?-1:1);b.y=head-24;b.n++;b.yours=true;p.pop=1;p.mood=2;SND.stick(b.n);popUp({s:String(b.n),x:b.x,y:b.y-40,t:0,m:1,col:YEL})}
+    if(!b.yours&&b.vy>0&&b.y>head-24&&b.y<head+40&&Math.abs(b.x-px)<34*P.k){b.vy=-rnd(560,640);b.vx=rnd(110,190+b.n*7)*(Math.random()<.5?-1:1);b.y=head-24;b.n++;b.yours=true;p.pop=1;p.mood=2;SND.bop(b.n);popUp({s:String(b.n),x:b.x,y:b.y-40,t:0,m:1,col:YEL})}
     if(b.y>feet()-18){const n=b.n,best=n>(prog.ball||0);if(best)prog.ball=n;SND.land();const w=p.wished;caredFor('play',n>=3?1:.3);popUp({s:n+(n===1?' BOUNCE':' BOUNCES')+(best&&n>2?'! NEW BEST!':n<3?'. TAP THE BALL!':'!'),x:W/2,y:H*.27,t:0,m:1,col:WHITE})}}
   if(p.act==='wash'&&p.mud){if(Math.random()<dt*9)p.foam=[...(p.foam||[]),{x:rnd(-38,38),y:rnd(-34,36),r:rnd(5,11),t:0}].slice(-16);if(p.mud.every(m=>m.left<=0)){popUp({s:'SQUEAKY CLEAN!',x:W/2,y:P.y-70*P.k,t:0,m:1,col:WHITE});scraps(P.x,P.y,['#BFEAFF',WHITE,'#8FD3F0'],26,300);caredFor('wash')}}
   if(p.foam){for(const f of p.foam)f.t+=dt;p.foam=p.foam.filter(f=>f.t<2);if(!p.foam.length)p.foam=null}
   if(p.act==='nap'){if((p.z=(p.z||0)-dt)<=0){p.z=1.1;popUp({s:'ZZZ',x:P.x+rnd(50,90),y:P.y-58*P.k,t:0,m:rnd(0,3),col:WHITE})}if(p.at>5.5){popUp({s:'GOOD MORNING!',x:W/2,y:P.y-72*P.k,t:0,m:1,col:YEL});caredFor('nap')}else if(!p.napping){p.act=null;p.mood=1;p.pop=1;feel('woken',2.4)}}
   p.dark=clamp((p.dark||0)+(p.act==='nap'?dt:-dt)*2.5,0,1);p.ox+=(goal-p.ox)*Math.min(1,dt*7);
 }
-function petDown(x,y){const p=pet;if(p.ball&&Math.hypot(x-p.ball.x,y-p.ball.y)<62){const b=p.ball;b.vy=-rnd(560,620);b.vx=clamp((W/2-b.x)*1.1+(b.x-x)*2,-190,190);b.n++;b.yours=false;finger.used=true;SND.stick(b.n);popUp({s:String(b.n),x:b.x,y:b.y-40,t:0,m:1,col:YEL});return}
+function petDown(x,y){const p=pet;if(p.ball&&Math.hypot(x-p.ball.x,y-p.ball.y)<62){const b=p.ball;b.vy=-rnd(560,620);b.vx=clamp((W/2-b.x)*1.1+(b.x-x)*2,-190,190);b.n++;b.yours=false;finger.used=true;SND.bop(b.n);popUp({s:String(b.n),x:b.x,y:b.y-40,t:0,m:1,col:YEL});return}
   if(p.item&&!p.item.eat&&Math.hypot(x-p.item.x,y-p.item.y)<58){p.item.held=true;finger.used=true;finger.grab=true}if(p.mud)scrub(x,y,.5)}
 function scrub(x,y,much){const P=petSpot();for(const m of pet.mud||[])if(m.left>0&&Math.hypot(P.x+m.x*P.k-x,P.y+m.y*P.k-y)<20*P.k){m.left-=much;if(m.left<=0){SND.drip();buzz(0);pet.pop=1}}if(Math.random()<.4)pet.foam=[...(pet.foam||[]),{x:(x-P.x)/P.k,y:(y-P.y)/P.k,r:rnd(6,12),t:0}].slice(-22)}
 function petUp(f){const p=pet;if(f.grab&&p.item&&!p.item.eat){p.item.held=false;if(f.far<14)p.item.fly=true;return}if(f.used||f.far>=14)return;
   if(p.act==='nap'){p.napping=false;return}if(p.act==='feed'&&p.item){p.item.fly=true;return}if(!p.act&&onPet(f.x,f.y))petHug()}
 function petHug(){
-  if(mode!=='pet'||pet.act||pet.move&&pet.k<.8)return;const p=pet;p.hug=p.hug>0?.7:1;p.feel=null;p.mood=2;p.since=0;p.n++;SND.hug(Math.min(4,p.n));adore(1);if(p.n%3===0)p.next=true; // every third hug, it shows off
+  if(mode!=='pet'||pet.act||pet.move&&pet.k<.8)return;const p=pet;p.hug=p.hug>0?.7:1;p.feel=null;p.mood=2;p.since=0;p.n++;SND.hug(Math.min(4,p.n),p.id);adore(1);if(p.n%3===0)p.next=true; // every third hug, it shows off
 }
 function showOff(){
   const p=pet,P=petSpot(),m=TRICKOF[p.id];p.move=m;p.k=0;p.did=false;p.next=false;
@@ -1418,7 +1461,7 @@ function movePet(dt){
   moveFace(dt);
   if(p.since>12&&p.mood===2&&!p.move&&!p.act){p.mood=1;p.pop=1} // it would like another
 }
-function rubPet(d){const p=pet,P=petSpot();if(p.act)return;p.rub+=d;if(p.rub>170&&!p.move){p.rub=0;p.giggle=.7;p.mood=2;p.since=0;love(P.x,P.y-30,3);SND.stick(6+Math.random()*7|0);popUp({s:pick(['HEE HEE!','HA HA!','TICKLES!','TEE HEE!']),x:P.x+rnd(-60,60),y:P.y-62*P.k,t:0,m:1,col:WHITE})}}
+function rubPet(d){const p=pet,P=petSpot();if(p.act)return;p.rub+=d;if(p.rub>170&&!p.move){p.rub=0;p.giggle=.7;p.mood=2;p.since=0;love(P.x,P.y-30,3);SND.giggle(1,p.id);popUp({s:pick(['HEE HEE!','HA HA!','TICKLES!','TEE HEE!']),x:P.x+rnd(-60,60),y:P.y-62*P.k,t:0,m:1,col:WHITE})}}
 /* What its face is doing. Every grump in its room has the same feelings, and `face` in art.js draws them */
 const feel=(k,t)=>{pet.feel={k,t}}; // a look that lasts a moment after something happens
 const FEELS={
@@ -1568,7 +1611,7 @@ addEventListener('pointermove',e=>{if(!finger&&mode==='play'&&(piling()||catchin
 const onPet=(x,y)=>{const P=petSpot();return Math.abs(x-P.x)<58*P.k&&y>P.y-66*P.k&&y<P.y+54*P.k};
 for(const t of['pointerup','pointercancel'])addEventListener(t,e=>{if(!finger||finger.id!==e.pointerId||mode==='play'&&(piling()||catching())&&e.pointerType==='mouse')return;if(sq&&mode==='play')t==='pointerup'?letGo():drop();if(mode==='play'&&flinging()&&t==='pointerup'&&!endT)fire();if(mode==='play'&&reading()&&t==='pointerup'&&!endT)letUp();if(line)t==='pointerup'&&mode==='play'&&!endT?finishLine(false):letLine();const f=finger;finger=null;if(mode==='pet'){if(t==='pointerup')petUp(f);else if(pet.item)pet.item.held=false}}); // in its room, a tap hugs and a rub tickles
 function tap(x,y){
-  if(mode==='title'){const b=titleSpot();if(Math.abs(x-b.x)<48*b.k&&Math.abs(y-b.y)<52*b.k){titleHug=titleHug>0?.7:1;titleMood=Math.min(2,titleMood+1);titleSpot.t=time;titleMood===2?SND.happy(2):SND.hug(1);buzz(0);love(b.x,b.y-60,titleMood===2?14:4)}return}
+  if(mode==='title'){const b=titleSpot();if(Math.abs(x-b.x)<48*b.k&&Math.abs(y-b.y)<52*b.k){titleHug=titleHug>0?.7:1;titleMood=Math.min(2,titleMood+1);titleSpot.t=time;titleMood===2?SND.happy(2,'grump0'):SND.hug(1,'grump0');buzz(0);love(b.x,b.y-60,titleMood===2?14:4)}return}
   const chef=grumps.find(t=>t.id==='chef'&&t.state==='run');if(chef&&tapDish(chef,x,y))return;
   let hit=null,bd=1e9;for(const t of grumps){if(t.state!=='run'||t.y<70||t.hide||t.id==='chef')continue;const d=Math.hypot(t.x-x,(t.y-4-t.z*.7-y)*.9)+(spiky(t)?14:0);if(d<(t.kind==='rare'&&TRICKS[t.id].tapR||K(t).tapR||TUNE.tapR*(K(t).size||1))&&d<bd){hit=t;bd=d}} // a hug wins a close call with spikes
   if(hit){tapGrump(hit);return}
@@ -1581,7 +1624,7 @@ addEventListener('blur',pause);document.addEventListener('visibilitychange',()=>
 let opening=true; // the title screen waits behind the loading screen, until a heart opens up in the middle of it
 const squeak=()=>{tone(620,1500,.09,.2);tone(1500,980,.13,.16,'triangle',.08);tone(760,1750,.08,.17,'triangle',.24);tone(1750,900,.16,.13,'triangle',.31);rustle(3200,.1,.12,.02)}; // tap the brain and it squeaks like a bath toy. The website's fart stays out, because it would cost the 4+ age rating
 function heartOpens(pic,el,svg){
-  const done=()=>el.remove(),BEAT=.34,OPEN=.62;opening=false;$('stage').inert=false;el.style.pointerEvents='none';SND.happy(2);buzz(1); // it beats once, then opens
+  const done=()=>el.remove(),BEAT=.34,OPEN=.62;opening=false;$('stage').inert=false;el.style.pointerEvents='none';SND.happy(2,'grump0');buzz(1); // it beats once, then opens
   if(calm.matches||!pic.complete||!pic.naturalWidth){done();return}
   const r=el.getBoundingClientRect(),v=svg.getBoundingClientRect(),q=Math.min(2,devicePixelRatio||1),w=r.width,h=r.height,k=document.createElement('canvas'),g=k.getContext('2d'),far=Math.hypot(w,h);k.width=w*q;k.height=h*q;k.style.cssText='position:absolute;inset:0;width:100%;height:100%';let start=0;
   const heart=z=>{g.beginPath();for(const[x,y]of[[0,-.42],[.2,-.72],[.52,-.78],[.82,-.56],[.88,-.2],[.66,.2],[.3,.58],[0,.86],[-.32,.57],[-.68,.19],[-.88,-.22],[-.8,-.57],[-.5,-.79],[-.19,-.71]])g.lineTo(w/2+x*z,h*.5+y*z);g.closePath()};
@@ -1705,7 +1748,7 @@ function loop(t){requestAnimationFrame(loop);ease(t-last);const dt=Math.min(.05,
 IM=makeArt(2.5);resize();menu();
 addEventListener('resize',resize);$('stage').addEventListener('scroll',e=>{e.target.scrollTop=e.target.scrollLeft=0}); // tapping a button low down can nudge the screen up
 for(const ms of[250,900,2500])setTimeout(resize,ms);addEventListener('pageshow',resize);requestAnimationFrame(loop);meetStudio();
-window.hugGrumps={SHOP,unlockScreen,praise,showToast,TUNE,LEVELS,prog,step,draw,tap,grump,spiky,picker,book,menu,teach,RARES,TRICKS,invite,visit,petHug,care,CARE,wish,feel,MOVES,TRICKOF,pet:()=>pet,grab,letGo,sq:()=>sq,fire,tower:()=>tower,topOf,cut,heap:()=>heap,fallen:()=>fallen,floor,startLine,drag,finishLine,letLine,handAt,line:()=>line,campfire:()=>camp,FIRE,slingAt,doMove,touched,wishOf:t=>t.wish,hearts:()=>hearts,wind:()=>wind,pull(x,y,x0,y0){finger={x,y,x0,y0,id:-1}},GUESTS,hand(x,y){finger=x==null?null:{x,y,id:-1}},begin(l=0){level=l;start()},peek:()=>({mode,level,score,mult,ouches,flowers,hugged,time,wave,grumps,crowd,endT,lesson,H,toast,streak,pile,many:many(),mat,bestPile,bestBounce,lollies,news})}; // for testing from the console
+window.hugGrumps={SND,SAY,VOICE,sing,SHOP,unlockScreen,praise,showToast,TUNE,LEVELS,prog,step,draw,tap,grump,spiky,picker,book,menu,teach,RARES,TRICKS,invite,visit,petHug,care,CARE,wish,feel,MOVES,TRICKOF,pet:()=>pet,grab,letGo,sq:()=>sq,fire,tower:()=>tower,topOf,cut,heap:()=>heap,fallen:()=>fallen,floor,startLine,drag,finishLine,letLine,handAt,line:()=>line,campfire:()=>camp,FIRE,slingAt,doMove,touched,wishOf:t=>t.wish,hearts:()=>hearts,wind:()=>wind,pull(x,y,x0,y0){finger={x,y,x0,y0,id:-1}},GUESTS,hand(x,y){finger=x==null?null:{x,y,id:-1}},begin(l=0){level=l;start()},peek:()=>({mode,level,score,mult,ouches,flowers,hugged,time,wave,grumps,crowd,endT,lesson,H,toast,streak,pile,many:many(),mat,bestPile,bestBounce,lollies,news})}; // for testing from the console
 }
 </script>
 </body>
