@@ -18,3 +18,14 @@ assert(html.includes('href="assets/rookie-extra-poses.webp"'));
 assert(css.includes('#chef[data-pose="guard"][data-stance="alt"]'));
 assert(css.includes('#chef.parry::after'));
 console.log('PASS: all 20 rivals and 120 pose alignments, six lower-body illustrations, dedicated alternate and parry art, preload');
+for(let level=1;level<=20;level++){
+ const blockRule=css.match(new RegExp('\\.game\\[data-level="'+level+'"\\]\\{--block-art:url\\("assets/([^"]+)"\\);--block-pos:([^;]+);--block-waist:([^;]+);--block-span:([^;]+);--block-top:([^;}]+)'));
+ assert(blockRule,'missing dedicated block drawing '+level);
+ assert(fs.existsSync(path.join(base,'assets',blockRule[1])),'missing block atlas '+level);
+ assert(parseFloat(blockRule[4])>45,'narrow block waist '+level);
+}
+assert(css.includes('#chef[data-hand="left"]'));
+const js=fs.readFileSync(path.join(base,'game.js'),'utf8');
+assert(js.includes("chef.dataset.hand=dir?attack:(punchHand++%2?'left':'right')"));
+assert(js.includes("phaseEnd-now-95"),'block pose should clear before attack');
+console.log('PASS: all 20 dedicated defensive poses, both attack hands and short visual-only block windows');

@@ -36,3 +36,16 @@ const ot=run([11,12,9]);ot.el('overtimeHome').onclick();ot.el('otStart').onclick
 const dailyDate=Array.from({length:44},(_,i)=>new Date(2026,11,1+i,12)).find(d=>Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000)%11===0);
 const daily=run([],false,false,dailyDate.toISOString());daily.el('dailyHome').onclick();daily.el('dailyStart').onclick();daily.el('cinemaSkip').onclick();assert.equal(daily.el('game').dataset.daily,'true');daily.win();assert(daily.storage['clock-out-rewards-v1']);assert.equal(daily.rewards.stats(dailyDate).total,1);assert(!daily.storage['clock-out-records-v1']);console.log('PASS: daily reward and career separation');
 const pauseTest=run([]);pauseTest.start(11);pauseTest.cue();pauseTest.el('pause').onclick();pauseTest.step(30000);pauseTest.el('resume').onclick();pauseTest.win();assert(JSON.parse(pauseTest.storage['clock-out-records-v1'])[11].bestMs<30000);console.log('PASS: pause does not count toward fight clock or records');
+for(const id of all){
+ const a=run(all);a.start(id);const hands=new Set();
+ for(let i=0;i<12&&hands.size<2;i++){
+  a.cue();const first=a.probe();
+  hands.add(a.el('chef').dataset.hand);
+  if(first.attack==='left'||first.attack==='right')assert.equal(a.el('chef').dataset.hand,first.attack);
+  a.react();
+  if(id===11||a.probe().phaseEnd===Infinity)a.hits();
+  a.step(250);
+ }
+ assert(hands.has('left')&&hands.has('right'),'both attack hands not observed in rival '+id);
+}
+console.log('PASS: both punch hands observed in every rival’s existing attack sequence');
