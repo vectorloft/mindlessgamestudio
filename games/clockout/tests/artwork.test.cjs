@@ -132,3 +132,35 @@ assert(css.includes("background-image:url('assets/intern-knockout.webp');backgro
 assert(html.includes('href="assets/intern-knockout.webp"'));
 assert.equal(themes[11][0],44);assert.equal(themes[11][1],20);
 console.log('PASS: dedicated transparent Intern knockout art, independent of ordinary stun, registered halo and preloaded asset');
+
+// A single branded intro: the already-mounted title is revealed by translating
+// the loader away; no second title attract sequence or pulsing start prompt.
+assert(html.includes('id="arcadeTitle" inert'));
+assert(!html.includes('class="title-reveal"'));
+assert(!css.includes('@keyframes pov-logo')&&!css.includes('@keyframes intro-logo')&&!css.includes('@keyframes press-start'));
+assert(html.includes('#load.done{transform:translate3d(0,105%,0)}'));
+assert(html.includes('prefers-reduced-motion:reduce'));
+const loaderScript=html.match(/<script>\s*\(\(\)=>\{\s*const el=document.getElementById\('load'\)[\s\S]*?<\/script>/)[0].replace(/^<script>|<\/script>$/g,'');
+function testLoader({loaded=true,reduced=false}={}){
+ let now=0,seq=0,timers=new Map(),events={},docEvents={},removed=false,readyEvents=0,classes=new Set(['loading']),slide=false;
+ const face={setAttribute(){}};const title={inert:true};
+ const svg={dataset:{},querySelectorAll:()=>[],querySelector:()=>face,getBoundingClientRect:()=>({width:300})};
+ const el={querySelector:()=>svg,offsetHeight:844,isConnected:true,classList:{add:k=>{if(k==='done')slide=true}},addEventListener:(k,v)=>events[k]=v,remove(){removed=true;this.isConnected=false}};
+ const document={readyState:loaded?'complete':'loading',documentElement:{classList:{remove:k=>classes.delete(k)}},getElementById:id=>id==='load'?el:title,addEventListener:(k,fn)=>docEvents[k]=fn,removeEventListener(){},dispatchEvent:()=>readyEvents++};
+ const ctx={document,window:{addEventListener:(k,fn)=>events[k]=fn,removeEventListener(){}},matchMedia:()=>({matches:reduced}),innerHeight:844,Event:function(){},requestAnimationFrame:fn=>fn(),setTimeout:(fn,d)=>{const id=++seq;timers.set(id,{fn,end:now+d});return id},clearTimeout:id=>timers.delete(id)};
+ vm.runInNewContext(loaderScript,ctx);
+ const advance=ms=>{const end=now+ms;while(true){const next=[...timers.entries()].sort((a,b)=>a[1].end-b[1].end)[0];if(!next||next[1].end>end)break;timers.delete(next[0]);now=next[1].end;next[1].fn()}now=end};
+ return {advance,svg,title,events,docEvents,status:()=>({removed,readyEvents,slide,loading:classes.has('loading')})};
+}
+const boot=testLoader();
+boot.advance(700);assert.equal(boot.svg.dataset.punch,'left');
+boot.advance(480);assert.equal(boot.svg.dataset.punch,'right');
+boot.advance(480);assert.equal(boot.svg.dataset.punch,'finish');
+boot.advance(560);assert.equal(boot.svg.dataset.punch,'dazed');assert.equal(boot.svg.dataset.beat,8);
+boot.advance(540);assert(boot.status().slide);assert(boot.title.inert);
+boot.events.transitionend({target:null,propertyName:'transform'});assert(!boot.status().removed);
+boot.advance(780);assert(boot.status().removed);assert(!boot.title.inert);assert.equal(boot.status().readyEvents,1);
+const slowBoot=testLoader({loaded:false});slowBoot.advance(5000);assert(!slowBoot.status().slide);slowBoot.events.load();assert(slowBoot.status().slide);slowBoot.advance(800);assert(slowBoot.status().removed);
+const skipBoot=testLoader();skipBoot.events.pointerup();assert(skipBoot.status().slide);skipBoot.advance(800);assert(skipBoot.status().removed);
+const accessibleBoot=testLoader({reduced:true});accessibleBoot.advance(450);assert(accessibleBoot.status().removed);assert(!accessibleBoot.status().slide);assert(!accessibleBoot.title.inert);
+console.log('PASS: three-punch studio loader, load readiness, downward reveal, skip, reduced motion and static arcade title');
