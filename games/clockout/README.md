@@ -7,7 +7,7 @@ Run `python3 -m http.server 8000` from this directory, then open http://localhos
 - Tap to punch, swipe left/right to dodge, down to duck, up to use an equipped perk when Rage is full. Keyboard: A/D (or arrows), S/down, Space, W/up.
 - **Corporate Ladder:** ten floors, beginning with The Intern, The Office Manager, HR, The Product Manager, Sprint Lord, The Scrum Master, The Director, The VP, The CFO and The Boss (CEO). All ten floors are playable. Win to unlock the next playable floor.
 - **Side Hustles:** ten playable rivals: Chef Sear, Special Delivery, Dr. Drill, Pipe Wrench, Torque, Coach Pain, The Auditor, Double Shot, Night Shift and Last Call. All twenty fighters have original mechanics, reward perks and two unique taunts.
-- Win to unlock Employee Perks, equip one before a fight. Overtime is available from the start. Perks can be used in either mode.
+- Win to unlock Employee Perks, equip one before a fight. Overtime unlocks after the first three career promotions. Perks can be used in career, Side Hustles, and Overtime. Daily Fight and Locker Room are also available.
 - Player artwork changes at 60% and 25% health, including all punch, dodge and duck poses. Healing reverses the art phase.
 - Existing completion and equipment are preserved using localStorage.
 
@@ -17,3 +17,6 @@ Development build; not registered in the studio homepage/game catalog.
 ## Tests
 Run `node tests/progression.test.cjs` to simulate wins, promotions, new defensive mechanics and perks. Real-device timing and visuals require manual playtesting.
 
+
+## iPhone release candidate
+Open [ios/ClockOut.xcodeproj](ios/ClockOut.xcodeproj) in Xcode. See [iOS setup, preflight, and device acceptance checklist](ios/README.md) and [App Store metadata draft](ios/AppStore/STORE-LISTING.md). Publish and verify `privacy.html` before submitting. The native archive is not yet signed or device-tested.

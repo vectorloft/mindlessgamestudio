@@ -1,0 +1,232 @@
+import UIKit
+import WebKit
+import AVFoundation
+
+final class GameViewController: UIViewController, WKNavigationDelegate, WKScriptMessageHandlerWithReply {
+    private var webView: WKWebView!
+    private let audio = GameAudio()
+    private let saveKey = "ClockOut.localGameSaves.v1"
+    private let keys: Set<String> = [
+        "clock-out-cleared-v1", "clock-out-equipped-v1", "clock-out-records-v1",
+        "clock-out-overtime-v1", "clock-out-rewards-v1", "clock-out-audio-v1",
+        "clock-out-haptics-v1"
+    ]
+    private let spriteNames: Set<String> = [
+        "chef-sear-sprites.webp", "player-worn-sprites.webp", "player-critical-sprites.webp"
+    ]
+    private var retryButton: UIButton?
+    private var bundleRoot: URL? { Bundle.main.resourceURL?.appendingPathComponent("Web", isDirectory: true) }
+
+    override var prefersStatusBarHidden: Bool { true }
+    override var supportedInterfaceOrientations: UIInterfaceOrientationMask { .portrait }
+    override var preferredScreenEdgesDeferringSystemGestures: UIRectEdge { [.bottom] }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.backgroundColor = UIColor(red: 11/255, green: 13/255, blue: 16/255, alpha: 1)
+        let configuration = WKWebViewConfiguration()
+        configuration.websiteDataStore = .nonPersistent()
+        configuration.allowsInlineMediaPlayback = true
+        configuration.mediaTypesRequiringUserActionForPlayback = []
+        configuration.preferences.javaScriptCanOpenWindowsAutomatically = false
+        configuration.userContentController.addScriptMessageHandler(self, contentWorld: .page, name: "clockout")
+        configuration.userContentController.addUserScript(makeBridge())
+        webView = WKWebView(frame: .zero, configuration: configuration)
+        webView.navigationDelegate = self
+        webView.isOpaque = false
+        webView.backgroundColor = view.backgroundColor
+        webView.scrollView.backgroundColor = view.backgroundColor
+        webView.scrollView.contentInsetAdjustmentBehavior = .never
+        webView.scrollView.bounces = false
+        webView.scrollView.showsVerticalScrollIndicator = false
+        webView.scrollView.showsHorizontalScrollIndicator = false
+        webView.allowsBackForwardNavigationGestures = false
+        webView.allowsLinkPreview = false
+        webView.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(webView)
+        NSLayoutConstraint.activate([
+            webView.topAnchor.constraint(equalTo: view.topAnchor),
+            webView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            webView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            webView.trailingAnchor.constraint(equalTo: view.trailingAnchor)
+        ])
+        NotificationCenter.default.addObserver(self, selector: #selector(audioInterrupted(_:)),
+            name: AVAudioSession.interruptionNotification, object: nil)
+        loadGame()
+    }
+
+    private func makeBridge() -> WKUserScript {
+        let stored = UserDefaults.standard.dictionary(forKey: saveKey) ?? [:]
+        let snapshot = stored.filter { keys.contains($0.key) && $0.value is String }
+        let data = (try? JSONSerialization.data(withJSONObject: snapshot)) ?? Data("{}".utf8)
+        let json = String(data: data, encoding: .utf8) ?? "{}"
+        let url = Bundle.main.url(forResource: "NativeBridge", withExtension: "js")
+        let source = url.flatMap { try? String(contentsOf: $0, encoding: .utf8) } ?? ""
+        return WKUserScript(source: "window.__clockOutSaves = \(json);\n" + source,
+                            injectionTime: .atDocumentStart, forMainFrameOnly: true)
+    }
+
+    private func loadGame() {
+        guard let root = bundleRoot else { showRetry(); return }
+        retryButton?.removeFromSuperview()
+        retryButton = nil
+        // Rebuild the injected snapshot on each reload, including process recovery.
+        webView.configuration.userContentController.removeAllUserScripts()
+        webView.configuration.userContentController.addUserScript(makeBridge())
+        webView.loadFileURL(root.appendingPathComponent("index.html"), allowingReadAccessTo: root)
+    }
+
+    func suspendGame() {
+        audio.suspend()
+        webView?.evaluateJavaScript("window.ClockNative?.suspend();", completionHandler: nil)
+    }
+
+    @objc private func audioInterrupted(_ notification: Notification) {
+        guard let value = notification.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
+              value == AVAudioSession.InterruptionType.began.rawValue else { return }
+        suspendGame()
+    }
+
+    // Only the packaged file origin may navigate. The app never opens arbitrary web pages.
+    func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction,
+                 decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+        guard let url = navigationAction.request.url, let root = bundleRoot,
+              url.isFileURL, url.standardizedFileURL.path == root.appendingPathComponent("index.html").standardizedFileURL.path,
+              navigationAction.targetFrame?.isMainFrame == true else {
+            decisionHandler(.cancel); return
+        }
+        decisionHandler(.allow)
+    }
+
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        audio.suspend()
+        loadGame()
+    }
+    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) { showRetry() }
+    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) { showRetry() }
+
+    private func showRetry() {
+        guard retryButton == nil else { return }
+        let button = UIButton(type: .system)
+        button.setTitle("CLOCK OUT! — RELOAD GAME", for: .normal)
+        button.setTitleColor(.white, for: .normal)
+        button.titleLabel?.font = .boldSystemFont(ofSize: 18)
+        button.backgroundColor = UIColor(red: 0.1, green: 0.5, blue: 0.55, alpha: 1)
+        button.layer.cornerRadius = 12
+        button.translatesAutoresizingMaskIntoConstraints = false
+        button.addTarget(self, action: #selector(retry), for: .touchUpInside)
+        view.addSubview(button)
+        NSLayoutConstraint.activate([
+            button.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            button.centerYAnchor.constraint(equalTo: view.centerYAnchor),
+            button.widthAnchor.constraint(equalTo: view.widthAnchor, multiplier: 0.85),
+            button.heightAnchor.constraint(equalToConstant: 56)
+        ])
+        retryButton = button
+    }
+    @objc private func retry() { loadGame() }
+
+    private func haptic(_ kind: String) {
+        let saved = UserDefaults.standard.dictionary(forKey: saveKey)
+        guard (saved?["clock-out-haptics-v1"] as? String) != "off" else { return }
+        switch kind {
+        case "hurt": UINotificationFeedbackGenerator().notificationOccurred(.warning)
+        case "special": UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
+        case "block": UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        default: UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        }
+    }
+
+    private func showPrivacy() {
+        let controller = UIAlertController(title: "Privacy Policy",
+            message: "Clock Out! is an offline game. Mindless Game Studio does not collect, transmit, sell, or share personal information through this app. Career progress, records, daily challenges, selected gear and preferences are saved on your device only. The game has no accounts, ads, analytics, purchases or tracking. Your local saves remain until you remove the app or its data. Device backups may be managed by iOS according to your settings. For privacy questions, contact Mindless Game Studio via its support website.",
+            preferredStyle: .alert)
+        controller.addAction(UIAlertAction(title: "Done", style: .default))
+        present(controller, animated: true)
+    }
+
+    func userContentController(_ userContentController: WKUserContentController,
+        didReceive message: WKScriptMessage, replyHandler: @escaping (Any?, String?) -> Void) {
+        guard message.frameInfo.isMainFrame,
+              let body = message.body as? [String: Any],
+              let action = body["action"] as? String else {
+            replyHandler(nil, "Invalid request"); return
+        }
+        switch action {
+        case "save":
+            guard let key = body["key"] as? String, keys.contains(key),
+                  let value = body["value"] as? String, value.utf8.count <= 512_000 else {
+                replyHandler(nil, "Invalid save"); return
+            }
+            var saves = UserDefaults.standard.dictionary(forKey: saveKey) ?? [:]
+            saves[key] = value
+            UserDefaults.standard.set(saves, forKey: saveKey)
+            replyHandler(true, nil)
+        case "sound":
+            if let name = body["name"] as? String { audio.play(name) }
+            replyHandler(true, nil)
+        case "music":
+            audio.setMusic(body["playing"] as? Bool == true, reset: body["reset"] as? Bool == true)
+            replyHandler(true, nil)
+        case "haptic":
+            if let kind = body["kind"] as? String { haptic(kind) }
+            replyHandler(true, nil)
+        case "sprite":
+            guard let name = body["name"] as? String, spriteNames.contains(name),
+                  let url = bundleRoot?.appendingPathComponent("assets").appendingPathComponent(name),
+                  let data = try? Data(contentsOf: url) else {
+                replyHandler(nil, "Sprite unavailable"); return
+            }
+            replyHandler("data:image/webp;base64," + data.base64EncodedString(), nil)
+        case "privacy":
+            showPrivacy()
+            replyHandler(true, nil)
+        default: replyHandler(nil, "Unknown request")
+        }
+    }
+}
+
+private final class GameAudio {
+    private var music: AVAudioPlayer?
+    private var effects: [String: [AVAudioPlayer]] = [:]
+    private let allowed: Set<String> = ["hit", "heavy", "block", "dodge", "bell", "special"]
+
+    init() {
+        try? AVAudioSession.sharedInstance().setCategory(.ambient, mode: .default)
+    }
+
+    private func player(_ name: String, ext: String) -> AVAudioPlayer? {
+        guard let url = Bundle.main.url(forResource: name, withExtension: ext, subdirectory: "Web/assets/audio"),
+              let player = try? AVAudioPlayer(contentsOf: url) else { return nil }
+        player.prepareToPlay()
+        return player
+    }
+
+    func play(_ name: String) {
+        guard allowed.contains(name) else { return }
+        var pool = effects[name] ?? []
+        if pool.isEmpty {
+            pool = (0..<3).compactMap { _ in player(name, ext: "wav") }
+            effects[name] = pool
+        }
+        guard let p = pool.first(where: { !$0.isPlaying }) ?? pool.first else { return }
+        p.currentTime = 0
+        p.volume = 0.8
+        p.play()
+    }
+
+    func setMusic(_ playing: Bool, reset: Bool) {
+        if playing && music == nil {
+            music = player("shift", ext: "mp3")
+            music?.numberOfLoops = -1
+            music?.volume = 0.22
+        }
+        if reset { music?.currentTime = 0 }
+        if playing { music?.play() } else { music?.pause() }
+    }
+
+    func suspend() {
+        music?.pause()
+        effects.values.flatMap { $0 }.forEach { $0.stop(); $0.currentTime = 0 }
+    }
+}

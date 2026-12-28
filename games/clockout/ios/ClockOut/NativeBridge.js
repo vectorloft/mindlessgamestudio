@@ -1,0 +1,43 @@
+(() => {
+  'use strict';
+  const values = Object.assign({}, window.__clockOutSaves || {});
+  delete window.__clockOutSaves;
+  const send = (action, payload = {}) => window.webkit.messageHandlers.clockout.postMessage({action, ...payload});
+  const quiet = (action, payload) => { send(action, payload).catch(() => {}); };
+  window.ClockStorage = {
+    getItem: key => Object.prototype.hasOwnProperty.call(values, key) ? values[key] : null,
+    setItem(key, value) { values[key] = String(value); quiet('save', {key, value: String(value)}); }
+  };
+  window.ClockNative = {
+    play: name => quiet('sound', {name}),
+    music: (playing, reset = false) => quiet('music', {playing, reset}),
+    haptic: kind => quiet('haptic', {kind}),
+    sprite: name => send('sprite', {name}),
+    suspend() { this.onSuspend?.(); },
+    onSuspend: null
+  };
+  const syncHaptics = () => {
+    const button = document.getElementById('nativeHaptics');
+    if (button) {
+      const enabled = window.ClockStorage.getItem('clock-out-haptics-v1') !== 'off';
+      button.innerHTML = 'HAPTICS <b>' + (enabled ? 'ON' : 'OFF') + '</b>';
+      button.setAttribute('aria-pressed', String(enabled));
+    }
+  };
+  document.addEventListener('DOMContentLoaded', () => {
+    syncHaptics();
+    const overlay = document.getElementById('overlay');
+    if (overlay) new MutationObserver(syncHaptics).observe(overlay, {childList: true});
+  });
+  document.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    if (button.id === 'nativePrivacy') quiet('privacy');
+    if (button.id === 'nativeHaptics') {
+      const prev = window.ClockStorage.getItem('clock-out-haptics-v1');
+      window.ClockStorage.setItem('clock-out-haptics-v1', prev === 'off' ? 'on' : 'off');
+      syncHaptics();
+      if (prev === 'off') window.ClockNative.haptic('block');
+    }
+  });
+})();

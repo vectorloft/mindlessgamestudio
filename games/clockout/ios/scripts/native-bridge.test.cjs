@@ -1,0 +1,18 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+const calls=[],handlers={},buttons={nativeHaptics:{id:'nativeHaptics',setAttribute(k,v){this[k]=v}},nativePrivacy:{id:'nativePrivacy'}};
+const document={hidden:false,addEventListener:(e,fn)=>handlers[e]=fn,getElementById:id=>buttons[id]};
+const window={__clockOutSaves:{'clock-out-cleared-v1':'[11]'},webkit:{messageHandlers:{clockout:{postMessage(data){calls.push(data);return Promise.resolve(data.action==='sprite'?'data:image/webp;base64,AA==':true)}}}}};
+const ctx=vm.createContext({window,document,console,Promise,MutationObserver:class{observe(){}}});
+vm.runInContext(fs.readFileSync(path.join(__dirname,'../ClockOut/NativeBridge.js'),'utf8'),ctx);
+assert.equal(window.ClockStorage.getItem('clock-out-cleared-v1'),'[11]');
+window.ClockStorage.setItem('clock-out-cleared-v1','[11,12]');
+assert.equal(window.ClockStorage.getItem('clock-out-cleared-v1'),'[11,12]');
+assert.equal(calls.at(-1).action,'save');assert.equal(calls.at(-1).value,'[11,12]');
+handlers.DOMContentLoaded();assert.equal(buttons.nativeHaptics['aria-pressed'],'true');
+handlers.click({target:{closest:()=>buttons.nativeHaptics}});assert.equal(window.ClockStorage.getItem('clock-out-haptics-v1'),'off');assert.equal(buttons.nativeHaptics['aria-pressed'],'false');
+handlers.click({target:{closest:()=>buttons.nativePrivacy}});assert.equal(calls.at(-1).action,'privacy');
+window.ClockNative.play('hit');assert.equal(calls.at(-1).action,'sound');
+window.ClockNative.music(true);assert.equal(calls.at(-1).playing,true);
+window.ClockNative.haptic('special');assert.equal(calls.at(-1).kind,'special');
+let suspended=false;window.ClockNative.onSuspend=()=>suspended=true;window.ClockNative.suspend();assert(suspended);
+window.ClockNative.sprite('chef-sear-sprites.webp').then(s=>{assert(s.startsWith('data:image/webp'));console.log('PASS: native bridge routes saves, preferences, audio, haptics, privacy, sprites and suspension')}).catch(e=>{console.error(e);process.exitCode=1});
