@@ -586,3 +586,10 @@ button{font-family:var(--ui)}
 .game[data-health="worn"] .player[data-pose="guard"]{animation:weary-breathe 1.3s ease-in-out infinite}
 .game[data-health="critical"] .player[data-pose="guard"]{animation:weary-breathe .95s ease-in-out infinite}
 @keyframes weary-breathe{0%,100%{transform:translateY(.5%)}50%{transform:translateY(-.6%) scaleY(1.018)}}
+
+/* Discrete audio preferences, shared by title and pause screens. */
+.audio-settings{display:flex;justify-content:center;gap:8px;width:100%;max-width:320px;margin:0 auto;flex-shrink:0}
+.audio-toggle{flex:1;min-width:0;min-height:44px;padding:7px 10px;border:1px solid #49545c;border-radius:7px;background:#141d25b8;color:#b6c2cc;font:inherit;font-size:13px;letter-spacing:.08em;cursor:pointer;touch-action:manipulation}
+.audio-toggle b{margin-left:5px;color:#56e5e8}
+.audio-toggle[aria-pressed=false] b{color:#8d99a4}
+.audio-toggle:focus-visible{outline:2px solid #56e5e8;outline-offset:2px}
