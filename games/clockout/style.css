@@ -1273,3 +1273,26 @@ button{font-family:var(--ui)}
    the indefinite coached windup; a real timed tell is never obscured. */
 .game[data-level="11"][data-phase="wind"] #chef.parry{--waist-x:51.8%;--leg-span:73.7%;--leg-top:91.9%}
 .game[data-level="11"][data-phase="wind"] #chef.parry::after{background-image:url('assets/rookie-extra-poses.webp');background-size:200% 200%;background-position:100% 0}
+
+/* Put the actual touch target above both fighters, rather than beneath the foreground player. */
+#targetAnchor{visibility:hidden;animation:none!important;pointer-events:none}
+.target-marker{position:absolute;z-index:9;pointer-events:none;aspect-ratio:1;transform:translate(-50%,-50%);border:2px solid #adfff6;border-radius:50%;box-shadow:0 0 0 3px #09262ddd,0 0 20px #50ffe4bb,inset 0 0 12px #52ffe555;color:#fff;background:#032a2c42;font:700 clamp(11px,3cqw,16px)/1 var(--display);letter-spacing:.08em;display:grid;place-items:center;text-shadow:0 2px 4px #000}
+.target-marker::before{content:"";position:absolute;inset:-6px;border:1px dashed #a0fff4;border-radius:50%;animation:target-pulse .8s ease-in-out infinite alternate}
+.target-marker[hidden]{display:none}
+@keyframes target-pulse{to{opacity:.55;transform:scale(1.12)}}
+.game[data-target="head"] #targetAnchor{top:21%;left:51%}
+.game[data-target="body"] #targetAnchor{top:54%;left:61%}
+#burst.pop[data-zone="head"],#burst.pop[data-zone="body"]{left:calc(var(--impact-x,55%) - 22%);top:calc(var(--impact-y,48%) - 20cqw)}
+.overlay.result-screen:not(.victory):not(.fight-select):not(.loadout){justify-content:center;gap:clamp(12px,3cqw,20px);padding-bottom:max(8%,env(safe-area-inset-bottom))}
+.overlay.result-screen:not(.victory) h2+.primary{margin-top:clamp(30px,10dvh,90px)}
+.overlay.result-screen:not(.victory) .result-links{margin-top:clamp(3px,1.8dvh,18px)}
+.overlay.result-screen.victory .victory-title+.primary,.overlay.result-screen.victory .ability-unlocked+.primary{margin-top:clamp(14px,3dvh,28px)}
+@media(max-height:600px){.overlay.result-screen:not(.victory) h2+.primary{margin-top:22px}}
+@media(prefers-reduced-motion:reduce){.target-marker::before{animation:none}}
+
+/* Head and body counters now read differently even on existing sprite art. */
+#chef[data-pose="stun"][data-hit-zone="body"].recoil{animation:body-counter-recoil .23s ease-out both}
+#chef[data-pose="stun"][data-hit-zone="head"].recoil{animation:head-counter-recoil .23s ease-out both}
+@keyframes body-counter-recoil{0%{transform:translateY(-2%) rotate(3deg)}35%{transform:translate(-2%,3%) rotate(-5deg) scaleY(.91)}100%{transform:translateY(-2%) rotate(3deg)}}
+@keyframes head-counter-recoil{0%{transform:translateY(-2%) rotate(3deg)}35%{transform:translate(4%,-5%) rotate(9deg) scale(1.025)}100%{transform:translateY(-2%) rotate(3deg)}}
+@media(prefers-reduced-motion:reduce){#chef[data-pose="stun"].recoil{animation:none!important}}

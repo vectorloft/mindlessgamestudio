@@ -221,7 +221,7 @@ private final class GameAudio {
         if playing && music == nil {
             music = player("shift", ext: "mp3")
             music?.numberOfLoops = -1
-            music?.volume = 0.22
+            music?.volume = 0.29
         }
         if reset { music?.currentTime = 0 }
         if playing {

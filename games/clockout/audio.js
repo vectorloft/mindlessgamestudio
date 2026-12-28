@@ -9,7 +9,7 @@ function unlock(){
   if(!ctx){const Context=window.AudioContext||window.webkitAudioContext;if(Context)try{ctx=new Context();bus=ctx.createGain();bus.gain.value=.8;bus.connect(ctx.destination)}catch{ctx=null}}
   if(ctx?.state==='suspended')ctx.resume().catch(()=>{});
   if(!loaded&&ctx){loaded=true;for(const n of names)fetch(path+n+'.wav').then(r=>{if(!r.ok)throw Error('audio');return r.arrayBuffer()}).then(b=>ctx.decodeAudioData(b)).then(b=>{buffers[n]=b;const req=pending[n];delete pending[n];if(req&&req.serial===serial&&Date.now()-req.time<900)play(n)}).catch(()=>{});}
-  if(!track&&typeof Audio==='function'){track=new Audio(path+'shift.mp3');track.loop=true;track.preload='auto';track.volume=.22;}
+  if(!track&&typeof Audio==='function'){track=new Audio(path+'shift.mp3');track.loop=true;track.preload='auto';track.volume=.29;}
 }
 function play(name){
   if(!settings.sfx||!names.includes(name))return;
