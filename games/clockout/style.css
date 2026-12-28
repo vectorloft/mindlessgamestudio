@@ -1627,7 +1627,7 @@ button{font-family:var(--ui)}
 .game{--motion-sheet:var(--gear-motion-fresh,url('assets/player-motion-fresh.webp'))}
 .game[data-health="worn"]{--motion-sheet:var(--gear-motion-worn,url('assets/player-motion-worn.webp'))}
 .game[data-health="critical"]{--motion-sheet:var(--gear-motion-critical,url('assets/player-motion-critical.webp'))}
-.game:not(.menu-mode):not([data-cinema="intro"]):not([data-cinema="ko"]):not([data-cinema="loss"]) #player[data-art-frame]:not([data-art-frame="base"]){
+.game:not(.menu-mode):not([data-cinema="intro"]):not([data-cinema="ko"]):not([data-cinema="loss"]) #player[data-art-frame]:not([data-art-frame="base"]):not([data-art-frame="punch-guard"]){
  background-image:var(--motion-sheet);
  background-size:300% 200%;
  background-position:var(--motion-cell,0% 0%);
@@ -1670,8 +1670,8 @@ button{font-family:var(--ui)}
  90%{transform:translate(-4.8%,.5%) rotate(-10deg)}
  100%{transform:translate(-3.8%,.35%) rotate(-8deg)}
 }
-.game:not(.menu-mode) #player[data-pose="guard"][data-return-pose="punch"]{--return-transform:translate(-2.8%,.1%) rotate(-8deg)}
-.game:not(.menu-mode) #player[data-pose="guard"][data-return-pose="punch"][data-return-hand="left"]{--return-transform:translate(-3.8%,.35%) rotate(-8deg)}
+.game:not(.menu-mode) #player[data-pose="guard"][data-return-pose="punch"]{--return-transform:none}
+.game:not(.menu-mode) #player[data-pose="guard"][data-return-pose="punch"][data-return-hand="left"]{--return-transform:none}
 #burst.pop[data-contact-delay="true"]{animation-delay:32ms;animation-fill-mode:both}
 
 /* Roster-wide weight shifts and follow-through use twice the former sample
@@ -1759,3 +1759,25 @@ button{font-family:var(--ui)}
  background-image:url('assets/intern-knockout.webp');background-size:100% 100%;
  background-position:center;transform:none;filter:none;
 }
+
+
+/* Punch-only render clock. The visual hand returns to a planted guard before
+   the logical punch ends, eliminating the old second recovery animation. */
+.game{--punch-guard-art:var(--gear-fresh,var(--fighters1))}
+.game[data-health="worn"]{--punch-guard-art:var(--gear-worn,url('assets/player-worn-sprites.webp'))}
+.game[data-health="critical"]{--punch-guard-art:var(--gear-critical,url('assets/player-critical-sprites.webp'))}
+.game:not(.menu-mode):not([data-cinema="intro"]):not([data-cinema="ko"]):not([data-cinema="loss"]) #player[data-pose="punch"][data-punch-visual="active"]{
+ animation:none;transition:none;transform:var(--punch-transform,none);
+ translate:none;rotate:none;scale:1;
+}
+.game:not(.menu-mode):not([data-cinema="intro"]):not([data-cinema="ko"]):not([data-cinema="loss"]) #player[data-pose="punch"][data-art-frame="punch-guard"]{
+ background-image:var(--punch-guard-art);background-size:400% 200%;background-position:0 0;
+ --insignia-x:56%;--insignia-y:59%;--insignia-size:9.5%;--insignia-angle:-16deg;
+ --perk-glove-x:65%;--perk-glove-y:48%;
+}
+.game[data-health="critical"] #player[data-pose="punch"][data-art-frame="punch-guard"]{--insignia-size:8.5%}
+
+/* Temporarily retire the generic lower-body extensions. The commissioned
+   rival and K.O. illustrations are unchanged; the original legs can be
+   re-enabled once each is drawn and registered to its corresponding pose. */
+:is(#chef,#practiceRival)::before{display:none}

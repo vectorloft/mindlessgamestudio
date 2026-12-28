@@ -164,3 +164,10 @@ const slowBoot=testLoader({loaded:false});slowBoot.advance(5000);assert(!slowBoo
 const skipBoot=testLoader();skipBoot.events.pointerup();assert(skipBoot.status().slide);skipBoot.advance(800);assert(skipBoot.status().removed);
 const accessibleBoot=testLoader({reduced:true});accessibleBoot.advance(450);assert(accessibleBoot.status().removed);assert(!accessibleBoot.status().slide);assert(!accessibleBoot.title.inert);
 console.log('PASS: three-punch studio loader, load readiness, downward reveal, skip, reduced motion and static arcade title');
+
+assert(css.includes('#player[data-pose="punch"][data-punch-visual="active"]'));
+assert(css.includes('transform:var(--punch-transform,none)'));
+assert(css.includes('#player[data-pose="punch"][data-art-frame="punch-guard"]'));
+assert(js.includes("art='punch-guard'"));
+assert(css.includes(':is(#chef,#practiceRival)::before{display:none}'));
+console.log('PASS: render-clock punch motion, early guard artwork for all injury/outfit variants, and generic leg extensions hidden');

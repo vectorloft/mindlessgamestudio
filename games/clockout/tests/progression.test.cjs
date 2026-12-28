@@ -130,3 +130,25 @@ motion.step(165);assert.equal(motion.probe().phase,'open');motion.key('f',true);
 assert.equal(motion.el('player').dataset.artFrame,'left-mid');assert.equal(motion.el('chef').dataset.artFrame,'recoil-mid');
 motion.step(60);assert.equal(motion.el('player').dataset.artFrame,'base');
 console.log('PASS: illustrated anticipation, contact, recovery, block and both hand sequences without altered combat state');
+
+// Visual-only punch clock: the same damage/cooldown is enforced while the
+// rendered fighter has already come back to guard, leaving no recoil jump.
+const punchClock=run([],false,true);punchClock.start(11);punchClock.cue();punchClock.react();
+const beforePunch=punchClock.probe().enemy;
+punchClock.key('f');
+assert.equal(punchClock.probe().enemy,beforePunch-punchClock.probe().timing.damage);
+assert.equal(punchClock.el('player').dataset.punchVisual,'active');
+punchClock.step(42);
+assert.equal(punchClock.el('player').dataset.artFrame,'base');
+assert.equal(punchClock.el('player').style['--punch-transform'],'translate(-6.00%,0.00%) rotate(-18.00deg)');
+punchClock.step(103);assert.equal(punchClock.el('player').dataset.artFrame,'right-mid');
+punchClock.step(18);assert.equal(punchClock.el('player').dataset.artFrame,'punch-guard');
+assert.equal(punchClock.el('player').style['--punch-transform'],'translate(0.00%,0.00%) rotate(0.00deg)');
+punchClock.key('f',true);assert.equal(punchClock.probe().enemy,beforePunch-punchClock.probe().timing.damage,'no earlier second punch');
+punchClock.step(113);
+punchClock.key('f',true);
+assert.equal(punchClock.el('player').dataset.artFrame,'left-mid');
+punchClock.step(42);assert.equal(punchClock.el('player').style['--punch-transform'],'translate(-8.50%,1.00%) rotate(-18.00deg)');
+punchClock.step(121);assert.equal(punchClock.el('player').dataset.artFrame,'punch-guard');
+punchClock.step(25);assert.equal(punchClock.el('player').dataset.punchVisual,'idle');
+console.log('PASS: both punch hands arrive at original contact coordinates and physically recover before input cooldown, no combat changes');
