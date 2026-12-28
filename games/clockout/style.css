@@ -825,3 +825,80 @@ button{font-family:var(--ui)}
 .coach-note{position:absolute;z-index:11;bottom:17%;left:5%;right:5%;text-align:center;background:#0a1322ed;border:1px solid #e8bb67a0;border-radius:7px;padding:9px;color:#ffe3ad;font:700 clamp(11px,3.2cqw,16px)/1.3 var(--ui);pointer-events:none;box-shadow:0 2px 12px #0008}.coach-note[hidden]{display:none}.game[data-input=touch] .coach-note{bottom:12%}
 @media(max-height:620px){.overlay.practice-screen{gap:7px}.arcade-title .arcade-logo{width:82%;margin-bottom:6%}.gesture-guide>div{min-height:44px;padding:6px}}
 .arcade-logo img,.menu-mark img{display:block;width:100%;height:auto;max-height:42dvh;object-fit:contain}.menu-mark img{max-height:26dvh}.practice-art{background-image:url('assets/office-arena.webp')}
+
+/* Arcade attract sequence: the Intern's actual guard/windup/punch poses. */
+.arcade-title.overlay{isolation:isolate;overflow:hidden;justify-content:center;gap:8px}
+.arcade-title.overlay>.arcade-brand{margin:0;z-index:5;top:max(7%,env(safe-area-inset-top));left:0;right:0;text-align:center}
+.arcade-title .arcade-logo{position:relative;z-index:6;margin:0 0 12%;transform:none;will-change:transform,opacity}
+.arcade-title .arcade-start{position:relative;z-index:6;min-height:56px;display:flex;justify-content:center;align-items:center;padding:14px 8px}
+.arcade-title .arcade-caption{position:relative;z-index:6;margin:0!important}
+.title-reveal{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2;opacity:0}
+.title-fighter{position:absolute;left:0;top:20%;width:100%;aspect-ratio:1;background:url('assets/intern-sprites.webp') 0 0/300% 200% no-repeat;transform-origin:50% 61%;filter:drop-shadow(0 10px 18px #000c);will-change:transform,opacity,background-position}
+.title-punch-rays{position:absolute;inset:-40%;background:repeating-conic-gradient(from -6deg at 50% 50%,transparent 0deg 8deg,#78e4f92b 8.4deg 9deg,transparent 9.5deg 18deg);mask-image:radial-gradient(circle,transparent 13%,#000 45%,transparent 69%);opacity:0}
+.title-impact{position:absolute;left:3%;top:19%;width:94%;aspect-ratio:1;background:url('assets/impact-art.webp') 50% 0/300% 200% no-repeat;opacity:0;transform:scale(.2);filter:drop-shadow(0 4px 12px #0009)}
+.title-impact-flash{position:absolute;inset:0;background:radial-gradient(ellipse at center,#fff8cd 0%,#ffc65caa 15%,#31dce855 28%,transparent 64%);opacity:0}
+.arcade-title[data-intro="waiting"] :is(.arcade-logo,.arcade-start,.arcade-caption){opacity:0}
+.arcade-title[data-intro="playing"] .title-reveal{opacity:1}
+.arcade-title[data-intro="playing"] .title-fighter{animation:intro-fighter 1.55s both}
+.arcade-title[data-intro="playing"] .title-punch-rays{animation:intro-rays 1.4s both}
+.arcade-title[data-intro="playing"] .title-impact{animation:intro-pow 1.38s both}
+.arcade-title[data-intro="playing"] .title-impact-flash{animation:intro-flash 1.3s both}
+.arcade-title[data-intro="playing"] .arcade-logo{animation:intro-logo 1.65s both}
+.arcade-title[data-intro="playing"] .arcade-start,.arcade-title[data-intro="playing"] .arcade-caption{animation:intro-start 1.8s both}
+@keyframes intro-fighter{
+  0%{opacity:0;background-position:0 0;transform:translateY(12%) scale(.78)}
+  18%{opacity:1;background-position:0 0;transform:translateY(0) scale(.98)}
+  34%{opacity:1;background-position:0 0;transform:scale(1.01)}
+  35%,49%{opacity:1;background-position:100% 0;transform:translateX(3%) rotate(-5deg) scale(.96)}
+  50%{opacity:1;background-position:0 100%;transform:translate(-2%,0) scale(1.06)}
+  60%{opacity:1;background-position:0 100%;transform:translate(-3%,0) scale(1.56)}
+  75%{opacity:0;background-position:0 100%;transform:translate(-3%,0) scale(1.85)}
+  100%{opacity:0;background-position:0 100%;transform:scale(1.85)}
+}
+@keyframes intro-rays{0%,35%{opacity:0;transform:scale(.8)}55%{opacity:.8;transform:scale(1.2)}83%,100%{opacity:0;transform:scale(1.5)}}
+@keyframes intro-pow{0%,55%{opacity:0;transform:scale(.2) rotate(-11deg)}62%{opacity:1;transform:scale(1.04) rotate(-5deg)}72%{opacity:1;transform:scale(.96) rotate(1deg)}92%,100%{opacity:0;transform:scale(1.23) rotate(3deg)}}
+@keyframes intro-flash{0%,57%{opacity:0}62%{opacity:.72}81%,100%{opacity:0}}
+@keyframes intro-logo{0%,61%{opacity:0;transform:scale(.28) rotate(-8deg)}70%{opacity:1;transform:scale(1.12) rotate(-3deg)}81%{opacity:1;transform:scale(.96) rotate(1deg)}93%,100%{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes intro-start{0%,80%{opacity:0;transform:translateY(9px)}100%{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.arcade-title .title-reveal{display:none}.arcade-title:is([data-intro="waiting"],[data-intro="playing"]) :is(.arcade-logo,.arcade-start,.arcade-caption){opacity:1;animation:none;transform:none}}
+
+/* Main menu: two actions; everything else behind a single drawer. */
+.overlay.home-screen{gap:clamp(10px,3cqw,18px);padding:8%;overflow:hidden}
+.overlay.home-screen .menu-mark{margin:0 0 7%;width:88%;max-width:340px}
+.overlay.home-screen .menu-mark img{max-height:32dvh}
+.home-menu-button{position:absolute;z-index:3;top:max(20px,env(safe-area-inset-top));right:6%;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 13px;background:#101c26d6;color:#d8e6ed;border:1px solid #50717f;border-radius:8px;font:700 clamp(13px,3.6cqw,19px)/1.15 var(--display);letter-spacing:.08em;margin:0!important}
+.menu-icon{display:grid;gap:4px;width:16px;flex:none}.menu-icon i{height:2px;background:currentColor;border-radius:2px}
+.home-actions{width:100%;display:grid;gap:12px}
+.overlay .primary,.overlay .secondary,.overlay .menu-link,.overlay .audio-toggle{display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.2;min-height:44px}
+.overlay.home-screen .home-actions .primary,.overlay.home-screen .home-actions .secondary{min-height:58px;padding:11px 14px;line-height:1.2;margin:0}
+.overlay.home-screen .home-actions .secondary{font-size:clamp(19px,5.3cqw,28px)}
+.overlay.home-screen .home-tagline{color:#b6c5cc;font:400 clamp(12px,3.5cqw,17px)/1.35 var(--ui);margin:10px 0 0;max-width:100%}
+.home-menu-layer{position:absolute;z-index:10;inset:0;display:flex;align-items:flex-end;isolation:isolate;margin:0!important}
+.home-menu-layer[hidden]{display:none}
+.menu-backdrop{position:absolute;inset:0;background:#02070bd4;backdrop-filter:blur(4px);width:100%;height:100%;border:0;touch-action:manipulation}
+.home-menu-sheet{position:relative;width:100%;padding:20px 6% max(22px,env(safe-area-inset-bottom));background:linear-gradient(155deg,#203441,#0e1720 75%);border:1px solid #52717d;border-bottom:0;border-radius:22px 22px 0 0;box-shadow:0 -10px 40px #0009;max-height:90%;overflow-y:auto;animation:menu-slide .2s ease-out both;touch-action:pan-y}
+@keyframes menu-slide{from{transform:translateY(100%)}to{transform:none}}
+.menu-sheet-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.overlay .menu-sheet-top h2{font:italic 700 clamp(25px,7.8cqw,40px)/1 var(--display);letter-spacing:.02em;color:#f3f8f8;margin:0}
+.menu-close{display:flex;align-items:center;justify-content:center;width:44px;height:44px;flex:none;border:1px solid #516a78;background:#152631;border-radius:8px;color:#eaf8f9;font:400 32px/1 system-ui,sans-serif}
+.home-menu-sheet .home-modes{display:grid;grid-template-columns:1fr;gap:9px}
+.overlay .home-menu-sheet .home-modes .secondary{min-height:52px;display:flex;justify-content:center;align-items:center;margin:0;padding:12px 10px;font-size:clamp(17px,4.6cqw,25px);line-height:1.2;background:#111e29;border:1px solid #4a6879;color:#edf5f5}
+.overlay .home-menu-sheet .home-modes .daily-home{color:#8ef2cd;border-color:#73c6ae88}
+.overlay .home-menu-sheet .home-modes .wardrobe-home{color:#d7c7ff;border-color:#a797e77a}
+@media(max-height:620px){.overlay.home-screen .menu-mark{margin-bottom:4%}.overlay.home-screen .home-actions .primary,.overlay.home-screen .home-actions .secondary{min-height:48px}.home-menu-sheet .home-modes .secondary{min-height:44px}}
+@media(prefers-reduced-motion:reduce){.home-menu-sheet{animation:none}}
+/* Keep arcade UI away from the safe-area and the drawer inside the game viewport. */
+#arcadeTitle{overflow:hidden;justify-content:center;background:radial-gradient(ellipse at 52% 45%,#15445440,transparent 62%),linear-gradient(180deg,#09121ab0,#080e16ea 73%,#080c11),url('assets/office-arena.webp') center/cover;backdrop-filter:none}
+#arcadeTitle .arcade-brand{top:max(7%,env(safe-area-inset-top))}
+#arcadeTitle .arcade-logo{position:absolute;top:22%;left:7%;width:86%;margin:0;line-height:0}
+#arcadeTitle .arcade-logo img{max-height:39dvh}
+#arcadeTitle .arcade-start{position:absolute;top:65%;left:6%;right:6%;width:88%;margin:0}
+#arcadeTitle .arcade-caption{position:absolute;top:74%;left:0;right:0;text-align:center}
+#overlay.home-screen{overflow:hidden;justify-content:center;padding:8%;gap:16px;touch-action:pan-y;background:radial-gradient(ellipse at 50% 35%,#17404a30,transparent 65%),linear-gradient(180deg,#09101980,#070c13f2 85%)}
+#overlay.home-screen>.home-menu-button,#overlay.home-screen>.home-menu-layer{margin:0!important}
+#overlay.home-screen .menu-mark{margin:0 0 5%;max-width:340px}
+#overlay.home-screen .home-menu-layer{overflow:hidden;max-width:none}
+.game.menu-mode>.hud,.game.menu-mode>.controls{visibility:hidden}
+.overlay .audio-toggle{gap:5px}
+@media(max-height:620px){#arcadeTitle .arcade-start{top:64%}#arcadeTitle .arcade-caption{top:78%}#overlay.home-screen{gap:10px}}
+.overlay .roster-top .secondary.roster-back{width:auto;flex:none;min-width:88px}
