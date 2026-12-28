@@ -526,3 +526,63 @@ button{font-family:var(--ui)}
 .game[data-boost="expense"] .special{background:#17493c;color:#a5ffdc;border-color:#76d9b7;opacity:1}
 .game[data-boost="bailout"] .special{background:#58431e;color:#ffdfa0;border-color:#ffce67;opacity:1}
 .game[data-level="10"][data-enraged="true"] .chef{filter:drop-shadow(0 0 10px #ffc55c99) drop-shadow(0 4px 6px #0007)}
+
+/* Side Hustles extended: ten original job-themed rivals. */
+.game:is([data-level="4"],[data-level="5"]) .scene{background-image:url('assets/workshop-arena.webp')}
+.game[data-level="6"] .scene{background-image:url('assets/gym-arena.webp')}
+.game[data-level="7"] .scene{background-image:url('assets/cfo-arena.webp')}
+.game[data-level="18"] .scene{background-image:url('assets/kitchen-arena.webp')}
+.game[data-level="19"] .scene{background-image:url('assets/clinic-arena.webp')}
+.game[data-level="20"] .scene{background-image:url('assets/nightclub-arena.webp')}
+.game:is([data-level="4"],[data-level="5"],[data-level="6"],[data-level="7"],[data-level="18"],[data-level="19"],[data-level="20"]) .chef[data-pose=jabwind]{background-position:50% 0;transform:translate(0,-1%) rotate(1deg)}
+.game:is([data-level="4"],[data-level="5"],[data-level="6"],[data-level="7"],[data-level="18"],[data-level="19"],[data-level="20"]) .chef[data-pose=wind]{background-position:100% 0;transform:translate(0,-1%) rotate(-1deg)}
+.game:is([data-level="4"],[data-level="5"],[data-level="6"],[data-level="7"],[data-level="18"],[data-level="19"],[data-level="20"]) .chef[data-pose=strike]{background-position:0 100%}
+.game:is([data-level="4"],[data-level="5"],[data-level="6"],[data-level="7"],[data-level="18"],[data-level="19"],[data-level="20"]) .chef[data-pose=stun]{background-position:50% 100%}
+.game:is([data-level="4"],[data-level="5"],[data-level="6"],[data-level="7"],[data-level="18"],[data-level="19"],[data-level="20"]) .chef[data-pose=watch]{background-position:100% 100%;animation:none}
+.game:is([data-level="4"],[data-level="5"],[data-level="6"],[data-level="7"],[data-level="18"],[data-level="19"],[data-level="20"]) .chef[data-direction="left"][data-pose=jabwind]{transform:translate(0,-1%) scaleX(-1) rotate(1deg)}
+.game:is([data-level="4"],[data-level="5"],[data-level="6"],[data-level="7"],[data-level="18"],[data-level="19"],[data-level="20"]) .chef[data-direction="left"][data-pose=strike]{transform:scaleX(-1)}
+.game[data-dark="true"] .scene{filter:brightness(.34)}
+.game[data-boost="turbo"] .special{background:#573019;color:#ffd5a0;border-color:#ffab6c;opacity:1}
+.game[data-boost="fitness"] .special{background:#3a4b1c;color:#e5ff9b;border-color:#b4df68;opacity:1}
+.game[data-level="4"] .chef,.fight-card[data-fight="4"] .portrait,.perk-card[data-perk="4"] .perk-art{background-image:url('assets/pipe-wrench-sprites.webp');background-size:300% 200%;background-position:0 0}
+.fight-card[data-fight="4"]{background-image:linear-gradient(90deg,#341f15fc,#341f15dc 42%,#341f1510),url('assets/workshop-arena.webp');border-color:#db9c55}
+.fight-card[data-fight="4"] .level-tag{color:#db9c55}
+.game[data-level="5"] .chef,.fight-card[data-fight="5"] .portrait,.perk-card[data-perk="5"] .perk-art{background-image:url('assets/torque-sprites.webp');background-size:300% 200%;background-position:0 0}
+.fight-card[data-fight="5"]{background-image:linear-gradient(90deg,#24202cfc,#24202cdc 42%,#24202c10),url('assets/workshop-arena.webp');border-color:#f18e91}
+.fight-card[data-fight="5"] .level-tag{color:#f18e91}
+.game[data-level="6"] .chef,.fight-card[data-fight="6"] .portrait,.perk-card[data-perk="6"] .perk-art{background-image:url('assets/coach-pain-sprites.webp');background-size:300% 200%;background-position:0 0}
+.fight-card[data-fight="6"]{background-image:linear-gradient(90deg,#252d19fc,#252d19dc 42%,#252d1910),url('assets/gym-arena.webp');border-color:#dce77a}
+.fight-card[data-fight="6"] .level-tag{color:#dce77a}
+.game[data-level="7"] .chef,.fight-card[data-fight="7"] .portrait,.perk-card[data-perk="7"] .perk-art{background-image:url('assets/auditor-sprites.webp');background-size:300% 200%;background-position:0 0}
+.fight-card[data-fight="7"]{background-image:linear-gradient(90deg,#152923fc,#152923dc 42%,#15292310),url('assets/cfo-arena.webp');border-color:#80dbbb}
+.fight-card[data-fight="7"] .level-tag{color:#80dbbb}
+.game[data-level="18"] .chef,.fight-card[data-fight="18"] .portrait,.perk-card[data-perk="18"] .perk-art{background-image:url('assets/double-shot-sprites.webp');background-size:300% 200%;background-position:0 0}
+.fight-card[data-fight="18"]{background-image:linear-gradient(90deg,#402b20fc,#402b20dc 42%,#402b2010),url('assets/kitchen-arena.webp');border-color:#e6b782}
+.fight-card[data-fight="18"] .level-tag{color:#e6b782}
+.game[data-level="19"] .chef,.fight-card[data-fight="19"] .portrait,.perk-card[data-perk="19"] .perk-art{background-image:url('assets/night-shift-sprites.webp');background-size:300% 200%;background-position:0 0}
+.fight-card[data-fight="19"]{background-image:linear-gradient(90deg,#112e36fc,#112e36dc 42%,#112e3610),url('assets/clinic-arena.webp');border-color:#7bd3fc}
+.fight-card[data-fight="19"] .level-tag{color:#7bd3fc}
+.game[data-level="20"] .chef,.fight-card[data-fight="20"] .portrait,.perk-card[data-perk="20"] .perk-art{background-image:url('assets/last-call-sprites.webp');background-size:300% 200%;background-position:0 0}
+.fight-card[data-fight="20"]{background-image:linear-gradient(90deg,#261a35fc,#261a35dc 42%,#261a3510),url('assets/nightclub-arena.webp');border-color:#d5a5ff}
+.fight-card[data-fight="20"] .level-tag{color:#d5a5ff}
+
+/* Rival banter is only displayed between attacks; never masks a defensive cue. */
+.taunt{position:absolute;z-index:9;top:16%;left:16%;right:10%;width:max-content;max-width:74%;margin-inline:auto;background:#f5ead8;color:#15151a;border:3px solid #17191d;border-radius:10px;padding:8px 13px;font-family:var(--display);font-weight:700;font-size:4.6cqw;line-height:1.18;text-align:center;letter-spacing:.04em;box-shadow:3px 4px 0 #0009;pointer-events:none;animation:taunt-pop .18s cubic-bezier(.18,.8,.35,1) both}
+.taunt:after{content:"";position:absolute;bottom:-10px;right:25%;width:13px;height:13px;background:#f5ead8;border-right:3px solid #17191d;border-bottom:3px solid #17191d;transform:rotate(45deg)}
+.taunt[hidden]{display:none}
+@keyframes taunt-pop{from{opacity:0;transform:rotate(-2deg) scale(.8)}to{opacity:1;transform:rotate(-2deg) scale(1)}}
+@media(prefers-reduced-motion:reduce){.taunt{animation:none}}
+.game[data-taunting="true"] .chef{animation:taunt-stance .9s ease-in-out both}
+@keyframes taunt-stance{0%,100%{transform:translateY(0)}35%{transform:translateY(-1.7%) rotate(-1deg)}65%{transform:translateY(-.5%) rotate(.5deg)}}
+
+/* Visual health phases: same 4×2 atlas positions, same hitbox and input timing. */
+.game[data-health="worn"] .player{background-image:url('assets/player-worn-sprites.webp')}
+.game[data-health="critical"] .player{background-image:url('assets/player-critical-sprites.webp')}
+.game[data-health="worn"] #hp{background:linear-gradient(90deg,#e29b35,#ffe69b)}
+.game[data-health="critical"] #hp{background:linear-gradient(90deg,#b82937,#ff7569)}
+.health-status{font-family:var(--display);font-size:2.2cqw;font-weight:700;letter-spacing:.04em;margin-left:4px;color:#ffcf85}
+.health-status[hidden]{display:none}
+.game[data-health="critical"] .health-status{color:#ff978e}
+.game[data-health="worn"] .player[data-pose="guard"]{animation:weary-breathe 1.3s ease-in-out infinite}
+.game[data-health="critical"] .player[data-pose="guard"]{animation:weary-breathe .95s ease-in-out infinite}
+@keyframes weary-breathe{0%,100%{transform:translateY(.5%)}50%{transform:translateY(-.6%) scaleY(1.018)}}
