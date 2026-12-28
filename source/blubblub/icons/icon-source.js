@@ -1,9 +1,9 @@
-// Draws the icon: node icon-source.js, from this folder. The clownfish laughing in its bubble
-const {chromium}=require('playwright'),fs=require('fs'),art=fs.readFileSync(__dirname+'/../game/art.js','utf8');
-(async()=>{const b=await chromium.launch(),p=await b.newPage();await p.setContent('<body></body>');await p.addScriptTag({content:art});
-const out=await p.evaluate(()=>{const o={};for(const[name,size,z]of[['icon-1024',1024,1],['icon-512',512,1],['icon-192',192,1],['apple-touch-icon',180,1],['icon-maskable-512',512,.82]]){
-  const c=document.createElement('canvas');c.width=c.height=size;const g=c.getContext('2d',{alpha:false}),u=size/200,IM=makeArt(size/200*z*1.05);g.scale(u,u);
-  g.fillStyle='#2FA9D9';g.fillRect(0,0,200,200);poly(g,[[0,0],[200,0],[200,62],[0,78]],'#49BDE6');paperQ=u;lit(g,[[-9,214],[-9,172],[60,163],[140,170],[209,160],[209,214]],'#F6D79A',4);
-  const put=(n,x=0,y=0,r=0,sx=1)=>{const c=IM[n];g.save();g.translate(x,y);g.rotate(r);g.scale(sx,1);g.drawImage(c,-c.w/2,-c.h/2,c.w,c.h);g.restore()};
-  g.translate(100,97);g.scale(z,z);g.save();g.rotate(-.12);g.scale(1.05,1.05);g.translate(8,4);put('clownTail',-46,0,0,.8);put('clown_happy');put('clownFin',-8,20,.1);g.restore();g.scale(.84,.84);g.drawImage(IM.bubble,-110,-110,220,220);o[name]=c.toDataURL()}return o});
+// Draws the icon: node icon-source.js, from this folder. Blub, the smiling bubble (no see-through pixels, because Apple refuses them)
+const {chromium}=require('playwright'),fs=require('fs'),read=f=>fs.readFileSync(__dirname+'/../game/'+f,'utf8');
+(async()=>{const b=await chromium.launch(),p=await b.newPage();await p.setContent('<body></body>');await p.addScriptTag({content:read('art.js')+read('logo.js')});
+const out=await p.evaluate(()=>{const o={};for(const[name,size,z]of[['icon-1024',1024,1],['icon-512',512,1],['icon-192',192,1],['apple-touch-icon',180,1],['icon-maskable-512',512,.8]]){
+  const c=document.createElement('canvas');c.width=c.height=size;const g=c.getContext('2d',{alpha:false}),u=size/200;g.scale(u,u);paperQ=u;
+  g.fillStyle='#2FA9D9';g.fillRect(0,0,200,200);poly(g,[[0,0],[200,0],[200,66],[0,84]],'#4CC1EA');
+  g.translate(100,100);g.scale(z,z);g.translate(-100,-100);at(g,100,101,1,-.06,()=>{blubBody(g,0,0,80);blubFace(g,2,-2,.8,'open')});
+  g.strokeStyle='#F4FDFF';for(const[x,y,r]of[[178,31,9],[22,172,7]]){g.lineWidth=r*.3;g.beginPath();g.arc(x,y,r,0,TAU);g.stroke()}o[name]=c.toDataURL()}return o});
 for(const k in out)fs.writeFileSync(__dirname+'/'+k+'.png',Buffer.from(out[k].split(',')[1],'base64'));await b.close()})()

@@ -18,7 +18,16 @@ button:active{transform:translateY(3px)}
 button:focus-visible{outline:4px solid #2A1B4A;outline-offset:3px;border-radius:6px}
 #title,#panel{position:fixed;inset:0;display:none;pointer-events:none}
 .on{display:flex!important}
-#title{flex-direction:column;align-items:center;justify-content:center;gap:26px;padding-bottom:18vh}
+#title{flex-direction:column;align-items:center;justify-content:center;gap:10px;padding-bottom:14vh}
+.blub{position:relative}
+.blub canvas{position:absolute;left:0;top:0;width:100%;height:100%}
+.bob{animation:bob 4.6s ease-in-out infinite;transform-origin:50% 40%}
+.sway{animation:sway 6s ease-in-out infinite;transform-origin:47% 83%}
+@keyframes bob{50%{transform:translateY(-1.6%) rotate(1.4deg)}}
+@keyframes sway{50%{transform:rotate(3deg)}}
+@media(orientation:landscape){#title{padding-bottom:5vh}}
+@media(orientation:landscape) and (max-height:520px){#title{flex-direction:row;gap:30px;padding-bottom:0}}
+@media(prefers-reduced-motion:reduce){.bob,.sway{animation:none}}
 #title button{pointer-events:auto}
 #panel{align-items:center;justify-content:center;background:rgba(20,30,70,.45);pointer-events:auto}
 #card{background:#fff;box-shadow:0 6px 0 #C9C3D6,4px 14px 14px rgba(11,31,46,.45);transform:rotate(-1deg);width:min(330px,88vw);max-height:92vh;overflow:auto;padding:20px 22px 22px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
@@ -45,6 +54,7 @@ button:focus-visible{outline:4px solid #2A1B4A;outline-offset:3px;border-radius:
 <script src="letters.js"></script>
 <script src="art.js"></script>
 <script src="farm.js"></script>
+<script src="logo.js"></script>
 <script>
 {
 /* ---------- settings to play with ---------- */
@@ -356,7 +366,7 @@ function draw(){
 
 /* ---------- title and the grown-ups' card ---------- */
 const show=m=>{mode=m;$('title').classList.toggle('on',m==='title');$('panel').classList.toggle('on',m==='panel');$('grown').tabIndex=m==='play'?0:-1;holder=null;held=0;fingers.clear()};
-function paint(){const k=innerHeight<520?.6:clamp(Math.min(innerWidth,innerHeight)/390,.8,2.1),big=clamp(k,1,1.7),a=word('BLUB',1.15*k,WHITE,3),b=word('BLUB',1.15*k,YEL,4);b.style.marginTop=-26*k+'px';$('logo').replaceChildren(a,b);$('play').replaceChildren(strip('PLAY',.55*big,WHITE,RED));
+function paint(){const wide=innerWidth>innerHeight,short=wide&&innerHeight<=520,k=clamp(Math.min(innerWidth*.98/360,innerHeight*(short?.86:wide?.62:.47)/380),.5,2.1),big=clamp(Math.min(innerWidth,innerHeight)/390,1,1.7);$('logo').replaceChildren(makeLogo(k));$('play').replaceChildren(strip('PLAY',.55*big,WHITE,RED));
   $('ghead').replaceChildren(word('GROWN-UPS',.34,'#1F6FC0'));$('back').replaceChildren(strip('KEEP PLAYING',.27,WHITE,RED));$('quit').replaceChildren(strip('TITLE SCREEN',.27,WHITE,'#6A4BD1'));paintSound()}
 function paintSound(){const n=WORLDS[here().next].go;$('go').replaceChildren(strip(n,.27,WHITE,'#2F9E5B'));$('go').setAttribute('aria-label',n.toLowerCase());$('sound').replaceChildren(strip(LABEL[loud],.27,INK,YEL));$('sound').setAttribute('aria-label',['Sound on','Quiet mode','Sound off'][loud])}
 function grownUps(){show('panel');paintSound();$('back').focus({preventScroll:true})}
