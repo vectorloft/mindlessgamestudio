@@ -57,3 +57,25 @@ assert(css.includes('@keyframes knockout-settle'));
 assert(!css.includes('@keyframes cinema-stagger{'));
 assert(js.includes('win?Infinity:1100'));
 console.log('PASS: all twenty themed victory emblems and in-ring knockout tableau');
+
+assert(css.includes('top:calc(var(--ko-head-y,15%) - 14%)'),'orbit must be above the face');
+assert(css.includes('--orbit-x:clamp(62px,21cqw,108px)'),'orbit must clear the head horizontally');
+assert(css.includes('opacity:.85;z-index:0'),'rear stars must sit behind the artwork');
+console.log('PASS: clear-face KO halo with wide orbit and rear occlusion');
+
+// Health artwork must stay in the same 4x2 layout and retain alpha so it can
+// use every existing combat pose and every earned glove color without shifts.
+for(const stage of ['worn','critical']){
+ const name='player-'+stage+'-sprites.webp',b=fs.readFileSync(path.join(base,'assets',name));
+ assert.equal(b.toString('ascii',8,12),'WEBP');
+ assert.equal(b.toString('ascii',12,16),'VP8X');
+ assert.equal(1+b.readUIntLE(24,3),1774);
+ assert.equal(1+b.readUIntLE(27,3),887);
+ assert(b[20]&16,'health atlas requires alpha');
+ assert(html.includes('href="assets/'+name+'"'),'preload '+stage);
+ assert(css.includes('--gear-'+stage+',url(\'assets/'+name+'\')'));
+}
+assert(!fs.readFileSync(path.join(base,'assets','player-worn-sprites.webp')).equals(fs.readFileSync(path.join(base,'assets','player-critical-sprites.webp'))));
+assert(css.includes('--breath-duration:.68s'));
+assert(css.includes('--breath-top:1.055'));
+console.log('PASS: registered transparent health pose atlases, distinct injury art, outfit compatibility and critical breathing');

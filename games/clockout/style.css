@@ -1498,14 +1498,16 @@ button{font-family:var(--ui)}
 }
 .ko-orbit[hidden]{display:none!important}
 .ko-orbit{
- position:absolute;left:var(--ko-head-x,50%);top:var(--ko-head-y,15%);
- width:1px;height:1px;z-index:4;pointer-events:none;
- --orbit-x:clamp(30px,11cqw,58px);--orbit-y:clamp(12px,4.6cqw,24px);
- transform:rotate(-12deg);
+ /* The head anchor is the face centre, not the orbit centre. Lift the
+    halo above the forehead and keep its long axis outside the silhouette.
+    No stacking context here: the distant stars pass behind the drawn head. */
+ position:absolute;left:var(--ko-head-x,50%);top:calc(var(--ko-head-y,15%) - 14%);
+ width:1px;height:1px;pointer-events:none;z-index:auto;
+ --orbit-x:clamp(62px,21cqw,108px);--orbit-y:clamp(10px,4cqw,20px);
 }
 .ko-star{
- position:absolute;left:0;top:0;width:clamp(29px,8.4cqw,42px);height:clamp(29px,8.4cqw,42px);
- display:grid;place-items:center;font:normal clamp(17px,5cqw,25px)/1 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif;
+ position:absolute;left:0;top:0;width:clamp(25px,7.6cqw,36px);height:clamp(25px,7.6cqw,36px);
+ display:grid;place-items:center;font:normal clamp(15px,4.6cqw,22px)/1 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif;
  isolation:isolate;text-shadow:0 1px 2px #0008;will-change:transform;
  animation:knockout-orbit 2s linear infinite;
 }
@@ -1518,14 +1520,14 @@ button{font-family:var(--ui)}
 .ko-star:nth-child(2){animation-delay:-.67s}
 .ko-star:nth-child(3){animation-delay:-1.33s}
 @keyframes knockout-orbit{
- 0%,100%{transform:translate(-50%,-50%) translateX(var(--orbit-x)) scale(.95);opacity:1}
- 12.5%{transform:translate(-50%,-50%) translate(calc(var(--orbit-x)*.707),var(--orbit-y)) scale(1.08);opacity:1}
- 25%{transform:translate(-50%,-50%) translateY(calc(var(--orbit-y)*1.22)) scale(1.12);opacity:1}
- 37.5%{transform:translate(-50%,-50%) translate(calc(var(--orbit-x)*-.707),var(--orbit-y)) scale(1.08);opacity:1}
- 50%{transform:translate(-50%,-50%) translateX(calc(var(--orbit-x)*-1)) scale(.95);opacity:1}
- 62.5%{transform:translate(-50%,-50%) translate(calc(var(--orbit-x)*-.707),calc(var(--orbit-y)*-1)) scale(.78);opacity:.78}
- 75%{transform:translate(-50%,-50%) translateY(calc(var(--orbit-y)*-1.22)) scale(.73);opacity:.7}
- 87.5%{transform:translate(-50%,-50%) translate(calc(var(--orbit-x)*.707),calc(var(--orbit-y)*-1)) scale(.78);opacity:.78}
+ 0%,100%{transform:translate(-50%,-50%) translateX(var(--orbit-x)) scale(.93);opacity:1;z-index:2}
+ 12.5%{transform:translate(-50%,-50%) translate(calc(var(--orbit-x)*.707),calc(var(--orbit-y)*.707)) scale(1.03);opacity:1;z-index:2}
+ 25%{transform:translate(-50%,-50%) translateY(var(--orbit-y)) scale(1.06);opacity:1;z-index:2}
+ 37.5%{transform:translate(-50%,-50%) translate(calc(var(--orbit-x)*-.707),calc(var(--orbit-y)*.707)) scale(1.03);opacity:1;z-index:2}
+ 50%{transform:translate(-50%,-50%) translateX(calc(var(--orbit-x)*-1)) scale(.93);opacity:1;z-index:2}
+ 62.5%{transform:translate(-50%,-50%) translate(calc(var(--orbit-x)*-.707),calc(var(--orbit-y)*-.707)) scale(.78);opacity:.9;z-index:0}
+ 75%{transform:translate(-50%,-50%) translateY(calc(var(--orbit-y)*-1)) scale(.74);opacity:.85;z-index:0}
+ 87.5%{transform:translate(-50%,-50%) translate(calc(var(--orbit-x)*.707),calc(var(--orbit-y)*-.707)) scale(.78);opacity:.9;z-index:0}
 }
 /* A lighter victory overlay leaves the rival and player unobstructed. */
 .game[data-cinema="ko"] .cinema-rays{background:linear-gradient(180deg,#090c1080 0%,transparent 25%,transparent 72%,#090c10a6 100%);animation:none}
@@ -1539,8 +1541,31 @@ button{font-family:var(--ui)}
 @media(prefers-reduced-motion:reduce){
  .game[data-cinema="ko"] #chef{opacity:1!important;animation:none!important;transform:translate(var(--ko-dx),var(--ko-dy)) rotate(var(--ko-lean))}
  .game[data-cinema="ko"] #player{animation:none!important;transform:none}
- .ko-star{animation:none!important;opacity:1}
+ .ko-star{animation:none!important;opacity:1;z-index:2}
  .ko-star:nth-child(1){transform:translate(-50%,-50%) translateX(var(--orbit-x))}
  .ko-star:nth-child(2){transform:translate(-50%,-50%) translateX(calc(var(--orbit-x)*-1))}
  .ko-star:nth-child(3){transform:translate(-50%,-50%) translateY(calc(var(--orbit-y)*-1.22))}
+}
+
+/* Health should read from the rear silhouette, not just the HUD. The same
+   four registered poses run at all health tiers; only idle recovery changes. */
+.game[data-health="worn"]:not(.menu-mode) #player[data-pose="guard"]{
+ --breath-duration:1.02s;
+ --breath-top:1.032;
+ translate:0 .7%;
+ rotate:.7deg;
+ filter:drop-shadow(0 5px 6px #0007) saturate(.96);
+}
+.game[data-health="critical"]:not(.menu-mode) #player[data-pose="guard"]{
+ --breath-duration:.68s;
+ --breath-top:1.055;
+ translate:0 1.8%;
+ rotate:2deg;
+ filter:drop-shadow(0 5px 6px #0007) saturate(.92);
+}
+.game[data-input="touch"][data-health="worn"]:not(.menu-mode) #player[data-pose="guard"]{filter:none}
+.game[data-input="touch"][data-health="critical"]:not(.menu-mode) #player[data-pose="guard"]{filter:none}
+@media(prefers-reduced-motion:reduce){
+ .game[data-health="worn"]:not(.menu-mode) #player[data-pose="guard"],
+ .game[data-health="critical"]:not(.menu-mode) #player[data-pose="guard"]{animation:none!important}
 }
