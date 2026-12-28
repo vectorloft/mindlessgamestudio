@@ -1,0 +1,11 @@
+{
+  "name": "clock-out",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Clock Out! iPhone build workflow for Mindless Game Studio",
+  "scripts": {
+    "build": "bash ../../games/clockout/ios/scripts/prepare-web.sh ./www",
+    "sync": "npm run build && node ../../games/clockout/ios/scripts/validate-release.cjs",
+    "open": "open -a Xcode ../../games/clockout/ios/ClockOut.xcodeproj"
+  }
+}
