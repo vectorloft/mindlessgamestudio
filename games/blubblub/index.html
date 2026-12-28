@@ -293,8 +293,8 @@ function touch(x,y,drag){ // a tap does the first of these that fits. Nothing ev
   if(whale&&Math.hypot((whale.x-x)/170,(whale.y-y)/115)<1){whale.happy=2;whale.wob=1;({tractor:SND.honk,elephant:SND.trumpet}[whale.kind]||SND.boing)();spray(...spout(whale),6);return'whale'}
   const p=plants.find(p=>Math.abs(p.x-x)<p.w/2&&y>p.y-p.h-8&&y<p.y+14);if(p&&(p.k==='chest'||p.k==='barn'||p.k==='tree')){openChest(p);return'chest'}if(p){p.wob=1;SND.boing();spray(p.x,p.y-p.h,2);return'plant'}
   SND.drip();spray(x,y,4);return'water'}
-const inCorner=(x,y)=>x>W-64&&y<inset+64;let held=0,holder=null;
-view.addEventListener('pointerdown',e=>{e.preventDefault();if(mode!=='play')return;const x=e.clientX/S,y=e.clientY/S;fingers.set(e.pointerId,{x,y});holder=fingers.size===1&&inCorner(x,y)?e.pointerId:null;held=0;touch(x,y)});
+const inCorner=(x,y)=>x>W-64&&y<inset+64;let held=0,heldAt=0,holder=null;
+view.addEventListener('pointerdown',e=>{e.preventDefault();if(mode!=='play')return;const x=e.clientX/S,y=e.clientY/S;fingers.set(e.pointerId,{x,y});holder=fingers.size===1&&inCorner(x,y)?e.pointerId:null;held=0;heldAt=performance.now();touch(x,y)});
 view.addEventListener('pointermove',e=>{const f=fingers.get(e.pointerId);if(!f)return;const x=e.clientX/S,y=e.clientY/S;if(e.pointerId===holder&&!inCorner(x,y))holder=null;if(Math.hypot(x-f.x,y-f.y)>30){f.x=x;f.y=y;touch(x,y,true)}});
 for(const t of['pointerup','pointercancel'])addEventListener(t,e=>{fingers.delete(e.pointerId);if(e.pointerId===holder)holder=null});
 for(const t of['touchstart','touchmove','gesturestart','contextmenu','dblclick'])document.addEventListener(t,e=>{if(!e.target.closest||!e.target.closest('button,#panel'))e.preventDefault()},{passive:false});
@@ -340,7 +340,7 @@ function step(dt){
   if(mode!=='play')return;
   if(!whale&&!ride&&made>=TUNE.whale&&sinceWhale>TUNE.whaleGap)sendWhale();
   if((idle+=dt)>TUNE.hint&&!whale){const s=swimmers.find(s=>s.state==='swim'&&!KINDS[s.k].dry&&!s.leaving&&s.since>2&&s.x>80&&s.x<W-80);if(s){idle=TUNE.hint-6;rings.push({x:s.x,y:s.y,t:-.5,big:1});s.soon=.55}} // shows how it's done
-  if(holder!==null&&fingers.size===1){if((held+=dt)>TUNE.hold){holder=null;grownUps()}}else held=0}
+  if(holder!==null&&fingers.size===1){if((held=(performance.now()-heldAt)/1000)>TUNE.hold){holder=null;grownUps()}}else held=0}
 
 const pic=(n,x=0,y=0,r=0,sx=1,sy=1)=>{const c=IM[n];cx.save();cx.translate(x,y);cx.rotate(r);cx.scale(sx,sy);cx.drawImage(c,-c.w/2,-c.h/2,c.w,c.h);cx.restore()};
 const walk=(s,t,f,k,xs,y,swing=.42,z=1)=>xs.forEach((x,i)=>{const go=s.state==='bubble'?.7:s.fall?.9:1;pic(k+'Leg',x,y,Math.sin(t*6.5*f+(i%2?Math.PI:0)+(i>1?.6:0))*swing*go,z,z)});
@@ -374,7 +374,7 @@ const BODY={ // t: its own clock. f: how lively it is, 1 swimming and more when 
   frog(m,t,f,s){const q=s.state==='bubble'?Math.sin(t*4)*.2:0;for(const d of[-1,1])pic('frogLeg',d*32,34,q*d,d);pic('frog_'+m)},
   monkey(m,t,f,s){const up=s.state==='swim';if(up){vine(4,-78);pic('monkeyArm',4,-14)}pic('monkeyTail',-28,40,Math.sin(t*3)*.2);pic('monkey_'+m);pic('monkeyArm',36,24,1+Math.sin(t*(up?3:6)*f)*.4);if(!up)pic('monkeyArm',-36,24,-.9-Math.sin(t*6*f+1)*.5)},
   parrot(m,t,f){pic('parrotTail',-40,24,.35+Math.sin(t*4)*.1);pic('parrot_'+m);pic('parrotWing',-8,8,Math.sin(t*9*f)*.6+.1)},
-  butterfly(m,t,f){const q=.6+.4*Math.sin(t*9*f);pic('flyWing0',0,2,0,q);pic('flyWing0',0,2,0,-q);pic('butterfly_'+m)},
+  butterfly(m,t,f){const q=.7+.3*Math.sin(t*9*f);pic('flyWing0',0,2,0,q);pic('flyWing0',0,2,0,-q);pic('butterfly_'+m)},
   cham(m,t,f,s){walk(s,t,f*.7,'cham'+(s.hue||0),[-34,-16,12,28],38,.3);pic('cham'+(s.hue||0)+'_'+m)},
   sloth(m,t,f,s){const up=s.state==='swim';if(up){vine(0,-74);for(const d of[-1,1])pic('slothArm',d*14,-22,d*-.18)}pic('sloth_'+m);if(!up)for(const d of[-1,1])pic('slothArm',d*38,22,d*(1.1+Math.sin(t*1.5)*.2))},
   plane(m,t,f){pic('plane_'+m);pic('planeProp',110,4,0,1,Math.sin(t*30))},
