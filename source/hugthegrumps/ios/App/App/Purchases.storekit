@@ -1,0 +1,33 @@
+{
+  "identifier" : "2B9F64C7",
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
+    {
+      "displayPrice" : "2.99",
+      "familyShareable" : true,
+      "internalID" : "D15A7E30",
+      "localizations" : [
+        {
+          "description" : "Unlock six more stages and 36 levels.",
+          "displayName" : "All the Stages",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.mindlessgamestudio.hugthegrumps.allstages",
+      "referenceName" : "All the Stages",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : {
+
+  },
+  "subscriptionGroups" : [
+
+  ],
+  "version" : {
+    "major" : 3,
+    "minor" : 0
+  }
+}

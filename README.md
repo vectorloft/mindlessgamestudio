@@ -13,7 +13,7 @@ The studio website and its games. It's plain HTML, CSS and JavaScript, so it run
 | `games/frenchiebandits/` | Frenchie Bandits, ready to play |
 | `source/crumbbums/` | Crumb Bums source code and iPhone project |
 | `source/tapwrap/` | Tap Wrap source code and iPhone project |
-| `source/hugthegrumps/` | Hug the Grumps source code |
+| `source/hugthegrumps/` | Hug the Grumps source code and iPhone project |
 | `source/frenchiebandits/` | Frenchie Bandits source code and iPhone project |
 
 ## Put it online
@@ -59,6 +59,8 @@ This works the same way as Tap Wrap, in `source/hugthegrumps/`:
     cd source/hugthegrumps
     node build.mjs   # updates games/hugthegrumps/
 
+The iPhone app gives away the Park and the Quilt (levels 1 to 12) and sells the other six stages in one purchase, `com.mindlessgamestudio.hugthegrumps.allstages`. The website never locks them. The settings are in `SHOP` in `index.html`.
+
 ## Change Frenchie Bandits
 
 This works the same way too, in `source/frenchiebandits/`:
@@ -88,6 +90,15 @@ Press Play with the phone plugged in. Runs from Xcode use a pretend store (`ios/
 This works the same way as Frenchie Bandits, pretend store included, in `source/tapwrap/`:
 
     cd source/tapwrap
+    npm install
+    npm run sync
+    npm run open
+
+## Open Hug the Grumps on an iPhone with Xcode
+
+This works the same way too, in `source/hugthegrumps/`:
+
+    cd source/hugthegrumps
     npm install
     npm run sync
     npm run open
