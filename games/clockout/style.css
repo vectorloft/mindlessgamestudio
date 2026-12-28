@@ -1309,3 +1309,19 @@ button{font-family:var(--ui)}
 .game[data-finisher="true"] .scene.shake{animation:combo-camera .24s ease-out}
 @keyframes combo-camera{0%{transform:scale(1.025) translate(-1%,.5%)}25%{transform:scale(1.045) translate(1%,-.5%)}60%{transform:scale(1.018) translate(-.4%,.3%)}100%{transform:none}}
 @media(prefers-reduced-motion:reduce){.game[data-finisher="true"] .scene.shake{animation:none}.game[data-finisher="true"] #burst.pop{animation:reducedFx .4s linear both}}
+
+/* In-fight dialogue: a quiet comic-panel beat beneath the rival's face. */
+.taunt.taunt-dialogue{z-index:13;top:auto;bottom:22%;left:8%;right:8%;width:auto;max-width:none;margin:0;padding:clamp(16px,4.6cqw,25px) clamp(16px,5cqw,28px) 12px;text-align:left;border:3px solid #16181c;border-radius:12px;background:#fff1ce;color:#17191e;box-shadow:0 0 0 1px #ffedb0,5px 7px 0 #000a;transform:rotate(-1deg);animation:dialogue-arrive .22s cubic-bezier(.2,.7,.2,1) both;pointer-events:none}
+.taunt.taunt-dialogue::after{bottom:auto;top:-13px;right:19%;width:20px;height:20px;border:0;border-left:3px solid #17191d;border-top:3px solid #17191d;background:#fff1ce;transform:rotate(45deg)}
+.taunt-dialogue .taunt-speaker{display:block;font:700 clamp(13px,3.6cqw,19px)/1.1 var(--display);letter-spacing:.09em;color:#63582f;margin-bottom:8px}
+.taunt-dialogue p{font:700 clamp(22px,6.7cqw,36px)/1.12 var(--display);letter-spacing:.015em;margin:0;overflow-wrap:break-word}
+.taunt-progress{height:3px;border-radius:2px;background:#cabf9f;display:block;margin-top:15px;overflow:hidden}
+.taunt-progress i{display:block;height:100%;background:#188d91;transform-origin:left;animation:dialogue-timer var(--taunt-duration,3s) linear both}
+.game[data-taunt-paused="true"] .taunt-progress i{animation-play-state:paused}
+.game[data-taunting="true"] .controls{visibility:hidden;pointer-events:none}
+.game[data-taunting="true"] .hud{opacity:.6}
+.game[data-taunting="true"] .scene:after{background:linear-gradient(180deg,#08090a9e 0%,transparent 26%,#08090a21 67%,#08090acc 100%)}
+.game[data-taunting="true"] #chef{animation:taunt-stance 1.25s ease-in-out both}
+@keyframes dialogue-arrive{from{opacity:0;transform:translateY(7px) rotate(-1deg) scale(.97)}to{opacity:1;transform:rotate(-1deg)}}
+@keyframes dialogue-timer{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+@media(prefers-reduced-motion:reduce){.taunt.taunt-dialogue{animation:none}.taunt-progress i{animation:none}}
