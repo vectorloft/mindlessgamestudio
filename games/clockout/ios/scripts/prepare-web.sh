@@ -23,7 +23,7 @@ done
  /usr/bin/perl -pi -e 's/function unlock\(\)\{/function unlock(){if(window.ClockNative)return;/; s/if\(!settings\.sfx\|\|!names\.includes\(name\)\)return;/if(!settings.sfx||!names.includes(name))return;if(window.ClockNative){window.ClockNative.play(name);return}/; s/function updateMusic\(\)\{/function updateMusic(){if(window.ClockNative){window.ClockNative.music(active\&\&settings.music\&\&!document.hidden);return}/; s/function menu\(\)\{pause\(\);/function menu(){pause();if(window.ClockNative)window.ClockNative.music(false,true);/' "$OUT/audio.js"
 # Native data URLs allow canvas gear rendering without file-origin canvas restrictions.
  /usr/bin/perl -pi -e 's/img\.src=\x27assets\/\x27\+src/if(window.ClockNative)window.ClockNative.sprite(src).then(u=>img.src=u).catch(reject);else img.src=\x27assets\/\x27+src/' "$OUT/gear.js"
- /usr/bin/perl -pi -e 's#</div></section>\s*$#</div><div class="native-settings"><button type="button" class="audio-toggle" id="nativeHaptics" aria-pressed="true">HAPTICS <b>ON</b></button><button type="button" class="audio-toggle" id="nativePrivacy">PRIVACY POLICY</button></div></section>#' "$OUT/index.html"
+ /usr/bin/perl -pi -e 's#<!-- NATIVE_SETTINGS -->#<div class="native-settings"><button type="button" class="audio-toggle" id="nativeHaptics" aria-pressed="true">HAPTICS <b>ON</b></button><button type="button" class="audio-toggle" id="nativePrivacy">PRIVACY POLICY</button></div>#' "$OUT/index.html"
 cat >> "$OUT/style.css" <<'CSS'
 .native-settings{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;flex:none}
 .native-settings .audio-toggle{min-height:44px}
