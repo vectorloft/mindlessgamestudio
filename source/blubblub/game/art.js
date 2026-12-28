@@ -14,11 +14,11 @@ const at=(g,x,y,s,r,f)=>{g.save();g.translate(x,y);g.rotate(r);g.scale(s,s);f();
 /* mood: open (looking about), blink, happy (laughing) */
 function face(g,x,y,gap,r,mood,w=9,rosy=true){at(g,x,y,1,0,()=>{
   for(const d of[-1,1]){
-    if(mood==='happy')curve(g,d*gap,r*.3,r*.95,-r*1.7,INK,r*.45);
+    if(mood[0]==='h')curve(g,d*gap,r*.3,r*.95,-r*1.7,INK,r*.45);
     else if(mood==='blink')curve(g,d*gap,0,r*.95,r*.9,INK,r*.42);
     else{poly(g,round(d*gap,0,r,r*1.08),WHITE);poly(g,round(d*gap+r*.12,r*.04,r*.62,r*.66),INK);poly(g,round(d*gap+r*.34,-r*.24,r*.22),WHITE)}
     if(rosy)poly(g,round(d*(gap+r*1.5),r*1.1,r*.6,r*.45),'#F78FA7')}
-  const y0=r*1.3;if(mood==='happy'){poly(g,[[-w,y0],[w,y0],[w*.72,y0+w*.72],[0,y0+w*1.02],[-w*.72,y0+w*.72]],INK);poly(g,round(0,y0+w*.66,w*.42,w*.27),'#F2607E')}else curve(g,0,y0,w*.7,w*.7,INK,4)})}
+  if(!w)return;const y0=r*1.3;if(mood==='happy'){poly(g,[[-w,y0],[w,y0],[w*.72,y0+w*.72],[0,y0+w*1.02],[-w*.72,y0+w*.72]],INK);poly(g,round(0,y0+w*.66,w*.42,w*.27),'#F2607E')}else curve(g,0,y0,w*.7,w*.7,INK,4)})}
 
 const MOODS=['open','blink','happy'];
 const TINY=[RED,'#35B07A',YEL,'#8F6BF0',ORANGE];
@@ -40,6 +40,29 @@ const PIECES={ // name: [size of the picture, how to draw it]
   whaleFin:[150,g=>lit(g,[[20,-26],[-26,30],[60,6]],'#3E6FCB',5)]};
 TINY.forEach((c,i)=>{PIECES['tiny'+i]=[84,(g,m)=>at(g,2,0,.44,0,()=>{lit(g,[[-34,0],[-72,-32],[-62,0],[-72,32]],c,4);lit(g,round(0,0,52,42),c);face(g,16,-6,15,13,m,11,false)}),1]});
 
+/* the visitors. They drop in one at a time, and each has a trick */
+const JELLY=['#FF8FC7','#6FE3E8','#FFD65C'];
+Object.assign(PIECES,{
+  crabLeg:[70,g=>lit(g,[[-5,-4],[5,-4],[9,14],[3,30],[-3,16]],'#C9341F',2)],
+  crabJaw:[80,g=>lit(g,[[-8,4],[-14,-14],[-6,-34],[4,-40],[1,-20],[8,2]],'#F0563A',3)],
+  crab:[180,(g,m)=>{for(const d of[-1,1])lit(g,[[d*14-4,-22],[d*17-4,-46],[d*17+4,-46],[d*14+4,-22]],'#D9432B',2);lit(g,round(0,0,56,36),'#F0563A');poly(g,round(0,16,36,14),'#FF8A6B');face(g,0,-46,17,12,m==='happy'?'happy0':m,0);const w=13;if(m==='happy'){poly(g,[[-w,2],[w,2],[9,13],[0,17],[-9,13]],INK);poly(g,round(0,12,5,3),'#F2607E')}else curve(g,0,2,9,9,INK,4);for(const d of[-1,1])poly(g,round(d*34,0,8,6),'#FF9C8A')},1],
+  turtleFin:[110,g=>lit(g,[[10,-12],[-22,26],[-6,36],[24,4]],'#5DBE7A',4)],
+  turtle:[230,(g,m)=>{lit(g,[[-66,10],[-92,20],[-62,24]],'#5DBE7A',3);lit(g,round(74,-6,33,29),'#7FD694');const b=[[-72,20],[-62,-16],[-34,-42],[4,-48],[40,-34],[58,-4],[62,20]];lit(g,b,'#B5733C',6);for(const[x,y,q]of[[-34,-14,15],[0,-24,17],[32,-10,14]])poly(g,round(x,y,q,q*.86,6,.3),'#D99A58');lit(g,[[-78,14],[66,14],[58,30],[-68,30]],'#F1D08E',3);face(g,80,-12,11,9,m,7)},1],
+  goldTail:[130,g=>lit(g,[[8,0],[-30,-44],[-22,-6],[-40,0],[-22,6],[-30,44]],'#FFE58A',4)],
+  gold:[190,(g,m)=>{lit(g,[[-34,-32],[-6,-62],[32,-30]],'#F2A81D',3);lit(g,round(0,0,56,46),'#FFC526');for(const[x,y]of[[-30,-12],[-34,10],[-16,0],[-18,22]])curve(g,x,y,7,8,'#E59A12',3);poly(g,round(8,20,34,20),'#FFEFB0');lit(g,[[2,-40],[-2,-66],[12,-54],[22,-72],[30,-54],[45,-62],[40,-36]],'#FF6FA0',3);face(g,22,-8,13,10,m)},1],
+  prop:[80,g=>{lit(g,[[-5,0],[-9,-28],[7,-30],[5,0]],'#B9C4DA',2);lit(g,[[5,0],[9,28],[-7,30],[-5,0]],'#B9C4DA',2)}],
+  sub:[280,(g,m)=>{lit(g,[[2,-50],[2,-92],[24,-92],[24,-82],[13,-82],[13,-50]],'#8F6BF0',3);lit(g,[[-34,-44],[-26,-66],[36,-66],[44,-44]],'#C9B4F7',4);lit(g,[[-86,-22],[-112,-48],[-116,42],[-86,18]],'#8F6BF0',4);lit(g,round(0,0,104,56,30),'#19B5A5',8);g.save();path(g,[round(0,0,104,56,30)]);g.clip();poly(g,[[-110,26],[110,26],[110,60],[-110,60]],'#0F8F86');g.restore();for(const x of[-74,-54])lit(g,round(x,-4,8),YEL,2);
+    lit(g,round(26,-4,45,45,26),WHITE,4);poly(g,round(26,-4,37,37,26),'#BFEAF7');g.save();path(g,[round(26,-4,37,37,26)]);g.clip();at(g,26,4,.62,0,()=>{for(const d of[-1,1]){lit(g,[[d*14,-34],[d*26,-66],[d*42,-62],[d*46,-24]],'#4A4358',3);poly(g,[[d*22,-34],[d*29,-56],[d*37,-54],[d*39,-28]],'#F2A3B5')}lit(g,round(0,0,48,42),'#4A4358',3);poly(g,[[-6,-42],[6,-42],[11,-8],[-11,-8]],WHITE);poly(g,round(0,18,29,20),WHITE);face(g,0,-8,23,12,m==='happy'?'happy0':m,0,false);poly(g,round(0,8,9,6),INK);if(m==='happy'){poly(g,[[-13,20],[13,20],[9,30],[-9,30]],INK);poly(g,[[-7,24],[7,24],[7,38],[0,42],[-7,38]],'#F2607E')}else{curve(g,-7,18,7,7,INK,3.5);curve(g,7,18,7,7,INK,3.5)}});g.restore()},1],
+  starBit:[60,g=>lit(g,starShape(0,0,22),YEL,3)],
+  // what's in the treasure chest: little hellos from the other games
+  duck:[150,g=>{lit(g,[[-52,-6],[-30,2],[10,-4],[40,8],[34,36],[-26,38],[-46,18]],YEL,4);lit(g,round(18,-22,27,26),YEL);lit(g,[[40,-26],[64,-18],[42,-10]],ORANGE,3);lit(g,[[-24,10],[8,8],[-4,26],[-20,24]],'#F2A81D',2);face(g,22,-26,10,7,'happy0',0,false)}],
+  cookie:[140,g=>{lit(g,[...round(0,0,48,46,24).filter(([x,y])=>Math.hypot(x-38,y+36)>27),],'#D9A05B',6);for(const[x,y,q]of[[-26,-22,7],[4,-32,6],[-34,8,6],[30,20,7],[-12,34,6]])poly(g,round(x,y,q,q*.9,8),'#6B3A22');face(g,-2,-2,14,8,'happy',9)}],
+  sock:[140,g=>{lit(g,[[-22,-50],[20,-52],[20,2],[48,18],[46,40],[24,46],[-22,18]],'#38ADDA',5);poly(g,[[-22,-50],[20,-52],[20,-38],[-22,-36]],WHITE);poly(g,[[-22,-24],[20,-26],[20,-14],[-22,-12]],RED);poly(g,[[30,8],[48,18],[46,40],[34,43]],RED);face(g,2,4,10,7,'happy',7,false)}],
+  grump:[140,g=>{for(const q of[-1,1])lit(g,[[q*34,-20],[q*41,-49],[q*14,-37]],'#1A84AD',3);lit(g,[[-36,-16],[-24,-38],[0,-44],[24,-38],[36,-16],[42,18],[34,38],[-34,38],[-42,18]],'#1F9BCB',5);face(g,0,-8,15,10,'happy',9);lit(g,[[0,44],[-17,28],[-15,16],[-6,14],[0,20],[6,14],[15,16],[17,28]],RED,2)}]});
+JELLY.forEach((c,i)=>{
+  PIECES['jellyArm'+i]=[120,g=>lit(g,[[-7,-14],[7,-14],[4,8],[9,26],[2,48],[-5,28],[-2,8]],shadeCol(c,.88),2)];
+  PIECES['jelly'+i]=[170,(g,m)=>{lit(g,[[-52,14],[-50,-14],[-32,-42],[0,-52],[32,-42],[50,-14],[52,14],[36,8],[24,18],[12,8],[0,18],[-12,8],[-24,18],[-36,8]],c);poly(g,round(-22,-28,9,6),WHITE);face(g,0,-14,17,10,m,9)},1]});
+
 /* the sea floor. Tap one and it wiggles. The picture's bottom middle is where it stands */
 const blades=(g,h,c,p)=>{const L=[],R=[];for(let i=0;i<=10;i++){const q=i/10,x=Math.sin(q*6+p)*12,w=11*(1-q)+2;L.push([x-w,-h*q]);R.unshift([x+w,-h*q])}lit(g,[...L,...R],c,4)};
 const PLANTS={
@@ -47,6 +70,8 @@ const PLANTS={
   coral:[190,150,g=>{for(const[r,h]of[[-.6,74],[.55,78],[0,100]])at(g,0,-6,1,r,()=>lit(g,[[-13,0],[-11,-h],[0,-h-10],[11,-h],[13,0]],'#F2607E',4))}],
   fan:[130,100,g=>{for(const[r,h]of[[-.6,42],[.55,45],[0,58]])at(g,0,-5,1,r,()=>lit(g,[[-9,0],[-7,-h],[0,-h-7],[7,-h],[9,0]],'#8F6BF0',3))}],
   star:[80,70,g=>{lit(g,starShape(0,-28,27,.12),ORANGE,4);for(const d of[-1,1])poly(g,round(d*6,-29,3,3.6,12),INK);curve(g,0,-22,4,4,INK,2.5)}],
+  chest:[130,110,g=>{lit(g,[[-44,-46],[44,-46],[40,0],[-40,0]],'#A8632F',5);poly(g,[[-41,-28],[41,-28],[40.5,-20],[-40.5,-20]],'#7E4620');for(const x of[-30,30])poly(g,[[x-6,-46],[x+6,-46],[x+5,0],[x-5,0]],YEL);lit(g,[[-9,-50],[9,-50],[8,-30],[0,-25],[-8,-30]],YEL,2)}],
+  lid:[130,70,g=>{lit(g,[[-46,0],[-42,-22],[-24,-34],[24,-34],[42,-22],[46,0]],'#C27A3E',4);for(const x of[-30,30])poly(g,[[x-6,0],[x-5,-30],[x+5,-30],[x+6,0]],YEL)}],
   shell:[90,70,g=>{lit(g,[[-9,0],[-32,-24],[-26,-44],[-10,-54],[10,-54],[26,-44],[32,-24],[9,0]],'#FBC3D6',4);for(const x of[-17,0,17])curve(g,x*.5,-27,1,1,'#E58FB0',3);g.strokeStyle='#EE9FBC';g.lineWidth=3;for(const x of[-17,0,17]){g.beginPath();g.moveTo(x*.3,-6);g.lineTo(x,-44);g.stroke()}}]};
 
 function makeArt(q){
