@@ -996,3 +996,53 @@ button{font-family:var(--ui)}
 .overlay.loadout .practice-opponent{flex:1;position:relative;min-height:0;overflow:hidden;max-height:none;aspect-ratio:auto}
 .overlay.loadout .practice-opponent .portrait{position:absolute;top:5%;right:4%;width:92%;height:auto;aspect-ratio:1}
 .overlay .first-perk-tip{color:#b9d9df;font-size:clamp(13px,3.5cqw,17px);line-height:1.3;margin:0}
+
+/* Mobile combat polish — keep notices below the actual HUD, including the notch. */
+.combat-notices{position:absolute;left:5%;right:5%;top:calc(100% + 8px);pointer-events:none}
+.combat-notices .callout,.combat-notices .callout.cue{top:0;left:0;right:0;font-size:clamp(19px,6.8cqw,36px)}
+.combat-notices .taunt{top:0;left:0;right:0;max-width:88%;font-size:clamp(14px,4.25cqw,22px);line-height:1.15;padding:7px 11px}
+.combat-notices .callout.visible~.taunt:not([hidden]){top:0}
+.game[data-taunting="true"] .combat-notices .callout{opacity:0}
+.game[data-input="touch"]{height:100dvh;max-height:100dvh}
+.game[data-input="touch"] .hud{padding-top:max(15px,env(safe-area-inset-top))}
+.game[data-input="touch"] .controls{bottom:max(15px,env(safe-area-inset-bottom))}
+.game[data-input="touch"] .coach-note{bottom:12%}
+.roster-tools{display:flex;align-items:center;gap:7px}
+#abilitiesHome[hidden]{display:none!important}
+.ability-unlocked{width:100%;display:grid;gap:4px;text-align:center;align-items:center;justify-content:center;padding:14px 10px;border:1px solid #60E2DC99;border-radius:9px;background:linear-gradient(130deg,#143c3d,#12202c);color:#a4fff5;font-family:var(--display);font-weight:700;letter-spacing:.06em;min-height:68px}
+.ability-unlocked span{font-size:clamp(15px,4.3cqw,21px)}
+.ability-unlocked strong{color:#fff;font-size:clamp(12px,3.1cqw,16px)}
+.overlay.result-screen .victory-title{max-width:100%;margin:0 auto 12px}
+.overlay.result-screen .result-links{justify-content:center}
+.overlay.result-screen .eyebrow{margin-bottom:3px}
+.game:not([data-cinema="intro"]):not([data-cinema="ko"]):not([data-cinema="loss"]):not(.menu-mode) #chef[data-pose="guard"]{animation:rival-footwork 1.05s ease-in-out infinite}
+.game:not(.menu-mode) #chef[data-pose="watch"]{animation:rival-watch .55s ease-in-out infinite alternate}
+.game[data-phase="wind"] #chef{transform-origin:50% 91%;transition:translate .12s,rotate .12s,scale .12s;animation:none}
+.game[data-phase="wind"][data-tell="prepare"] #chef{translate:0 -1%;scale:.985 1.015}
+.game[data-phase="wind"][data-tell="commit"][data-attack="left"] #chef{translate:7% 1%;rotate:8deg;scale:1.075}
+.game[data-phase="wind"][data-tell="commit"][data-attack="right"] #chef{translate:-7% 1%;rotate:-8deg;scale:1.075}
+.game[data-phase="wind"][data-tell="commit"][data-attack="hook"] #chef{translate:0 -3%;rotate:-7deg;scale:1.08 .97}
+.game[data-phase="wind"][data-tell="commit"][data-attack="jab"] #chef{translate:0 2%;scale:1.13}
+.game[data-phase="chain-evaded"] #chef,.game[data-phase="evaded"] #chef,.game[data-phase="recover"] #chef[data-pose="strike"]{animation:rival-lunge .22s ease-out both}
+#chef.parry{animation:rival-parry .20s ease-out both!important}
+.game[data-health="worn"] #player[data-pose="guard"]{animation:injured-breathe 1.15s ease-in-out infinite;filter:drop-shadow(0 5px 6px #0007) saturate(.85)}
+.game[data-health="critical"] #player[data-pose="guard"]{animation:injured-pant .72s ease-in-out infinite;filter:drop-shadow(0 5px 6px #0007) saturate(.68) brightness(.87)}
+.game[data-health="critical"]:not(.menu-mode) .scene:after{background:radial-gradient(ellipse at 50% 45%,transparent 55%,#a11b2348 92%),linear-gradient(180deg,#08090ac0 0%,transparent 23%,transparent 73%,#08090acb 100%)}
+#player[data-pose="punch"][data-hit-zone="body"]{translate:1% 7%;rotate:7deg}
+.target-ring{display:none;position:absolute;z-index:4;left:50%;width:23%;aspect-ratio:1;transform:translate(-50%,-50%);border:2px solid #8bfff3;border-radius:50%;box-shadow:0 0 0 3px #0a141790,0 0 17px #65ffe5ab,inset 0 0 9px #65ffe533;pointer-events:none;animation:counter-ring .68s ease-in-out infinite alternate}
+.game[data-target="head"]:not(.menu-mode) #chef .target-ring{display:block;top:25%}
+.game[data-target="body"]:not(.menu-mode) #chef .target-ring{display:block;top:60%}
+.game[data-target="body"] #burst.pop{top:48%}
+@keyframes counter-ring{to{opacity:.7;scale:.85}}
+@keyframes rival-footwork{0%,100%{translate:-1% 0;rotate:-1deg}50%{translate:1.6% -1.7%;rotate:1deg;scale:1.015 .99}}
+@keyframes rival-watch{to{translate:2% -1%;rotate:2deg}}
+@keyframes rival-lunge{0%{scale:1.04}35%{scale:1.16;translate:0 3%}100%{scale:1;translate:0 0}}
+@keyframes rival-parry{0%,100%{translate:0 0;rotate:0deg}40%{translate:3% -1%;rotate:5deg;scale:.99 1.02}}
+@keyframes injured-breathe{0%,100%{transform:translateY(2%) rotate(-1deg)}50%{transform:translateY(-.5%) scaleY(1.035)}}
+@keyframes injured-pant{0%,100%{transform:translateY(4%) rotate(-2deg)}35%{transform:translateY(-.5%) scaleY(1.055) rotate(.5deg)}65%{transform:translateY(2%) rotate(-1deg)}}
+@media(prefers-reduced-motion:reduce){#chef,#player,.target-ring{animation:none!important}}
+.game[data-target="body"] #chef .target-ring{left:60%;top:58%}
+.game[data-target="head"] #chef .target-ring{left:51%;top:25%}
+.game[data-input="touch"] .hint{font-size:clamp(11px,3cqw,15px)}
+.loadout-list{scrollbar-width:thin;scrollbar-color:#4c6877 transparent}
+.game[data-input="touch"] .loadout-list{scrollbar-width:none}

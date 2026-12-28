@@ -192,18 +192,20 @@ private final class GameAudio {
     private let allowed: Set<String> = ["hit", "heavy", "block", "dodge", "bell", "special"]
 
     init() {
-        try? AVAudioSession.sharedInstance().setCategory(.ambient, mode: .default)
+        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, options: [.mixWithOthers])
     }
 
     private func player(_ name: String, ext: String) -> AVAudioPlayer? {
-        guard let url = Bundle.main.url(forResource: name, withExtension: ext, subdirectory: "Web/assets/audio"),
-              let player = try? AVAudioPlayer(contentsOf: url) else { return nil }
+        guard let root = Bundle.main.resourceURL else { return nil }
+        let url = root.appendingPathComponent("Web/assets/audio", isDirectory: true).appendingPathComponent("\(name).\(ext)")
+        guard let player = try? AVAudioPlayer(contentsOf: url) else { return nil }
         player.prepareToPlay()
         return player
     }
 
     func play(_ name: String) {
         guard allowed.contains(name) else { return }
+        try? AVAudioSession.sharedInstance().setActive(true)
         var pool = effects[name] ?? []
         if pool.isEmpty {
             pool = (0..<3).compactMap { _ in player(name, ext: "wav") }
@@ -222,7 +224,10 @@ private final class GameAudio {
             music?.volume = 0.22
         }
         if reset { music?.currentTime = 0 }
-        if playing { music?.play() } else { music?.pause() }
+        if playing {
+            try? AVAudioSession.sharedInstance().setActive(true)
+            music?.play()
+        } else { music?.pause() }
     }
 
     func suspend() {
