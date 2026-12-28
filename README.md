@@ -76,7 +76,7 @@ The game used to be called Sock Bandits. `games/sockbandits/` only sends old lin
 
 ## Change Blub Blub
 
-Edit the files in `source/blubblub/game/`. Speeds and timings are in `TUNE` in `index.html`, and the drawings are in `art.js`.
+Edit the files in `source/blubblub/game/`. Speeds and timings are in `TUNE` in `index.html`, and the drawings are in `art.js` (the sea) and `farm.js` (the farm). `WORLDS` in `index.html` lists each place: who lives there, who visits, the colors and who carries everybody to the next place.
 
     cd source/blubblub
     node build.mjs   # updates games/blubblub/

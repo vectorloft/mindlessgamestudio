@@ -74,13 +74,13 @@ const PLANTS={
   lid:[130,70,g=>{lit(g,[[-46,0],[-42,-22],[-24,-34],[24,-34],[42,-22],[46,0]],'#C27A3E',4);for(const x of[-30,30])poly(g,[[x-6,0],[x-5,-30],[x+5,-30],[x+6,0]],YEL)}],
   shell:[90,70,g=>{lit(g,[[-9,0],[-32,-24],[-26,-44],[-10,-54],[10,-54],[26,-44],[32,-24],[9,0]],'#FBC3D6',4);for(const x of[-17,0,17])curve(g,x*.5,-27,1,1,'#E58FB0',3);g.strokeStyle='#EE9FBC';g.lineWidth=3;for(const x of[-17,0,17]){g.beginPath();g.moveTo(x*.3,-6);g.lineTo(x,-44);g.stroke()}}]};
 
-function makeArt(q){
-  paperQ=q;const IM={};
-  const cut=(w,h,x,y,f)=>{const c=document.createElement('canvas');c.width=Math.ceil(w*q);c.height=Math.ceil(h*q);const g=c.getContext('2d');g.scale(q,q);g.translate(x,y);f(g);c.w=w;c.h=h;return c};
-  for(const k in PIECES){const[z,f,moods]=PIECES[k];if(moods)for(const m of MOODS)IM[k+'_'+m]=cut(z,z,z/2,z/2,g=>f(g,m));else IM[k]=cut(z,z,z/2,z/2,f)}
-  for(const k in PLANTS){const[w,h,f]=PLANTS[k];IM[k]=cut(w,h,w/2,h-12,f)}
-  IM.bubble=cut(220,220,110,110,g=>{g.globalAlpha=.24;poly(g,round(0,0,100,100,40),'#DDF7FF');g.globalAlpha=.95;g.strokeStyle='#EFFCFF';g.lineWidth=4.5;path(g,[round(0,0,100,100,40)]);g.stroke();poly(g,round(-50,-56,20,11,16,0),WHITE);poly(g,round(-72,-26,7),WHITE)});
-  return IM}
+function makeArt(q){ // each picture is cut the first time it's needed, so a place that nobody visits costs nothing
+  const IM={};
+  const cut=(name,w,h,x,y,f)=>Object.defineProperty(IM,name,{configurable:true,get(){paperQ=q;const c=document.createElement('canvas');c.width=Math.ceil(w*q);c.height=Math.ceil(h*q);const g=c.getContext('2d');g.scale(q,q);g.translate(x,y);f(g);c.w=w;c.h=h;Object.defineProperty(IM,name,{value:c});return c}});
+  for(const k in PIECES){const[z,f,moods]=PIECES[k];if(moods)for(const m of MOODS)cut(k+'_'+m,z,z,z/2,z/2,g=>f(g,m));else cut(k,z,z,z/2,z/2,f)}
+  for(const k in PLANTS){const[w,h,f]=PLANTS[k];cut(k,w,h,w/2,h-12,f)}
+  cut('bubble',220,220,110,110,g=>{g.globalAlpha=.24;poly(g,round(0,0,100,100,40),'#DDF7FF');g.globalAlpha=.95;g.strokeStyle='#EFFCFF';g.lineWidth=4.5;path(g,[round(0,0,100,100,40)]);g.stroke();poly(g,round(-50,-56,20,11,16,0),WHITE);poly(g,round(-72,-26,7),WHITE)});
+  IM.q=q;return IM}
 
 /* the water. Every whale leaves it a new colour */
 const SEAS=[
