@@ -42,6 +42,21 @@ if ($email !== '' && (strlen($email) > 254 || preg_match('/[\r\n]/', $email) || 
     finish(400, false, 'Please enter a valid email or leave email blank.');
 }
 
+// Reject unsolicited marketing before it can reach the studio inbox.
+// Require a marketing topic and a sales/outreach signal; a keyword or URL alone is not spam.
+function looksLikeMarketingPitch($idea) {
+    $text = html_entity_decode($idea, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    $text = preg_replace('/\p{Cf}/u', '', $text) ?? $text;
+    $text = preg_replace('/\s+/u', ' ', strip_tags($text)) ?? $text;
+    $topic = preg_match('~\b(?:seo|search[\s-]+engine[\s-]+optimi[sz]ation|back[\s-]?links?|link[\s-]?building|guest[\s-]?posts?|digital[\s-]+marketing|lead[\s-]+generation|domain[\s-]+authority|(?:google|search|keyword)[\s-]+rank(?:ing|ings|s)?|organic[\s-]+traffic|website[\s-]+traffic|website[\s-]+audit|website[\s-]+redesign|web[\s-]+design[\s-]+services)\b~iu', $text) === 1;
+    if (!$topic) return false;
+    $target = preg_match('~\b(?:your\s+(?:web[\s-]?site|site|domain|business|company|brand|search rankings|online presence|organic traffic)|mindlessgamestudio\.com)\b~iu', $text) === 1;
+    $outreach = preg_match('~\b(?:would you (?:be interested|like|consider)|are you interested|let me know|book a (?:call|meeting)|schedule a (?:call|meeting)|can (?:i|we) (?:send|help|offer|share)|(?:i|we) (?:noticed|checked|reviewed|visited|came across|found|can help|would like to|want to)|(?:get|rank)\s+(?:on|to)\s+(?:the\s+)?(?:first|1st)\s+page|free\s+(?:audit|consultation|proposal)|pricing\s+(?:details|plans|packages)|(?:interested|available)\s+in\s+(?:a\s+)?(?:partnership|collaboration))\b~iu', $text) === 1;
+    $offer = preg_match('~\b(?:i|we)\s+(?:can\s+|would\s+like\s+to\s+)?(?:offer|provide|sell|speciali[sz]e\s+in)\s+[^.!?]{0,55}\b(?:seo|back[\s-]?links?|link[\s-]?building|guest[\s-]?posts?|digital\s+marketing|lead\s+generation|search\s+engine\s+optimi[sz]ation|web\s+design\s+services)\b~iu', $text) === 1;
+    $directAsk = preg_match('~\b(?:buy\s+(?:high[\s-]+quality\s+)?back[\s-]?links?|back[\s-]?links?\s+for\s+sale|(?:would you be interested|are you interested)\s+in\s+(?:our\s+)?(?:seo|back[\s-]?links?|guest[\s-]?posts?|link[\s-]?building|digital\s+marketing)|(?:i|we)\s+(?:am|are)\s+(?:an?\s+)?(?:seo|digital\s+marketing)\s+(?:expert|specialist|agency|consultant|professional))\b~iu', $text) === 1;
+    return $offer || $directAsk || ($target && $outreach);
+}
+
 // Short-lived anti-spam throttle outside the public directory. No raw IP stored.
 $ratePath = sys_get_temp_dir() . '/mindless-ideas-' . hash('sha256', __DIR__) . '.json';
 $fh = @fopen($ratePath, 'c+');
@@ -72,6 +87,10 @@ $events[$key] = $current;
 $stored['events'] = $events;
 rewind($fh); ftruncate($fh, 0); fwrite($fh, json_encode($stored)); fflush($fh);
 flock($fh, LOCK_UN); fclose($fh);
+
+if (looksLikeMarketingPitch($idea)) {
+    finish(422, false, 'This form is for game ideas, not promotional or sales messages. Please revise your idea and try again.');
+}
 
 $to = 'info@mindlessgamestudio.com';
 $subject = 'New game idea — Mindless Game Studio';
