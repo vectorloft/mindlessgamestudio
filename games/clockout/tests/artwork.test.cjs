@@ -79,3 +79,12 @@ assert(!fs.readFileSync(path.join(base,'assets','player-worn-sprites.webp')).equ
 assert(css.includes('--breath-duration:.68s'));
 assert(css.includes('--breath-top:1.055'));
 console.log('PASS: registered transparent health pose atlases, distinct injury art, outfit compatibility and critical breathing');
+const leftArt=fs.readFileSync(path.join(base,'assets','player-left-punches.webp'));
+assert.equal(leftArt.toString('ascii',8,12),'WEBP');
+assert.equal(leftArt.toString('ascii',12,16),'VP8X');assert(leftArt[20]&16);
+assert.equal(leftArt.readUIntLE(24,3)+1,886);assert.equal(leftArt.readUIntLE(27,3)+1,886);
+assert(html.includes('href="assets/player-left-punches.webp"'));
+assert(css.includes('--gear-left-punch,url(\'assets/player-left-punches.webp\')'));
+assert(css.includes('data-health="worn"] #player[data-pose="punch"][data-hand="left"]'));
+assert(css.includes('data-health="critical"] #player[data-pose="punch"][data-hand="left"]'));
+console.log('PASS: registered dedicated left-hand artwork for all three health phases');

@@ -1569,3 +1569,34 @@ button{font-family:var(--ui)}
  .game[data-health="worn"]:not(.menu-mode) #player[data-pose="guard"],
  .game[data-health="critical"]:not(.menu-mode) #player[data-pose="guard"]{animation:none!important}
 }
+
+/* The far hand has its own registered illustration in all health stages.
+   The existing right-hand art and the contact timing are left untouched. */
+.game .player[data-pose="punch"][data-hand="left"]{
+ background-image:var(--gear-left-punch,url('assets/player-left-punches.webp'));
+ background-size:200% 200%;
+ background-position:0 0;
+}
+.game[data-health="worn"] #player[data-pose="punch"][data-hand="left"]{background-position:100% 0}
+.game[data-health="critical"] #player[data-pose="punch"][data-hand="left"]{background-position:0 100%}
+.game:not(.menu-mode) #player[data-pose="punch"][data-hand="left"]{animation:player-punch-flow .155s cubic-bezier(.2,.7,.35,1) both}
+.game[data-counter-hand="left"] .target-marker,.game[data-counter-hand="right"] .target-marker{
+ font-size:clamp(10px,2.65cqw,15px);
+ text-align:center;
+ letter-spacing:.025em;
+ border-color:#ffe4a0;
+ box-shadow:0 0 0 3px #2d2422dd,0 0 18px #ffc46eb0,inset 0 0 10px #ffcc6555;
+}
+.game[data-counter-hand="left"] .target-marker::before,.game[data-counter-hand="right"] .target-marker::before{border-color:#ffe4a0}
+@media(prefers-reduced-motion:reduce){.game:not(.menu-mode) #player[data-pose="punch"][data-hand="left"]{animation:none!important}}
+/* A slight inward contact offset keeps the far-hand hit visually distinct. */
+.game:not(.menu-mode) #player[data-pose="punch"][data-hand="left"]{animation:player-left-punch-flow .155s cubic-bezier(.2,.7,.35,1) both}
+.game:not(.menu-mode) #player[data-pose="guard"][data-return-pose="punch"][data-return-hand="left"]{--return-transform:translate(-8.5%,1%) rotate(-18deg)}
+@keyframes player-left-punch-flow{
+ 0%{transform:translate(-8.5%,1%) rotate(-18deg)}
+ 26%{transform:translate(-8.85%,.7%) rotate(-18.5deg)}
+ 54%{transform:translate(-8.7%,.82%) rotate(-18.2deg)}
+ 78%{transform:translate(-8.4%,1%) rotate(-17.8deg)}
+ 100%{transform:translate(-8.5%,1%) rotate(-18deg)}
+}
+@media(prefers-reduced-motion:reduce){.game:not(.menu-mode) #player[data-pose="punch"][data-hand="left"]{animation:none!important;transform:translate(-8.5%,1%) rotate(-18deg)}}
