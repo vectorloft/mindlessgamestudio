@@ -120,7 +120,7 @@ const TUNE={
     right:[['MIND READER!','YOU GET ME!','JUST WHAT I NEEDED!'],200,'#2E7D46','ribbon',3]
   },
   // the not so good news takes turns too
-  oops:{ouch:['OUCH!','YOWCH!','EEK!'],spikes:['WATCH THE SPIKES!','TOO SPIKY!','PRICKLY!'],stomp:['STOMPED!','POOR PETALS!','FLATTENED!','OH NO!'],grr:['GRR!','HMPH!','BAH!','HARUMPH!'],topple:['TIMBER!','WHOOPS!','WOBBLE WOBBLE!','DOWN WE GO!']},
+  oops:{ouch:['OUCH!','YOWCH!','EEK!'],spikes:['WATCH THE SPIKES!','TOO SPIKY!','PRICKLY!'],stomp:['STOMPED!','POOR PETALS!','FLATTENED!','OH NO!'],grr:['GRR!','HMPH!','BAH!','HARUMPH!'],miss:['OOF!','MISSED!','WHOOPS!','SO CLOSE!'],topple:['TIMBER!','WHOOPS!','WOBBLE WOBBLE!','DOWN WE GO!']},
   heat:{step:.2,max:1.1}, // grumps speed up this much for each wave cleared quickly, so good players get a chase. A stomped flower cools it off
   helpAfterLoss:.12,  // grumps slow down this much for each loss in a row, up to three
   hog:{down:1.5,warn:.4,warnPile:.7,up:1.25,grace:.15,sore:.8,bolt:.6}, // how long the spikes stay down, shake, and stay up. A tap within `grace` of them going up is still a hug. After an OUCH, taps do nothing for `sore` seconds and it runs for `bolt`
@@ -197,6 +197,7 @@ const TUNE={
     leaf:7,every:1.1,lose:7,     // how much wider a fallen leaf makes it, seconds between leaves, and how much a catch scatters
     speed:1000,                  // how fast it can slide
     fall:1.9,middle:.24,         // seconds a leap takes, and how much of the pile counts as the middle
+    cheer:6,                     // this many catches in a row takes an unhappy face away again
     climb:1.1,                   // how long a grump that missed needs to get up
     again:{bunny:2,big:3},       // these bounce back out until they've been caught this often. Yellow grumps take two
     king:52,guests:7,back:10     // catches before King Grump jumps, how many he keeps around him, and how many he wins back if he's missed
@@ -260,12 +261,12 @@ const LEVELS=[
   {speed:2.2,rope:800,min:3,meet:'RAIN ON THE FIRE',who:'cloud0',waves:[{grump:12,wait:5.5},{cloud:1,grump:12,wait:6.5},{hog:1,fly:1,grump:13,wait:6.5},{cloud:1,bunny:4,grump:10,wait:6.5},{cloud:1,hog:2,fly:2,grump:17,wait:20}]},
   {speed:2.7,rope:750,min:3,meet:'THE BIG SOFTIE',who:'big0',waves:[{grump:13,wait:5.5},{big:1,grump:10,wait:6.5},{hog:1,bunny:4,grump:10,wait:6.5},{big:1,fly:2,grump:14,wait:7.5},{big:2,hog:2,grump:16,wait:22}]},
   {speed:2.4,rope:750,min:3,meet:'KING GRUMP',who:'king0',waves:[{grump:9,bunny:3,wait:7},{hog:1,fly:1,grump:9,wait:8},{big:1,cloud:1,grump:9,wait:9},{king:1,grump:7,wait:40}]},
-  {speed:1.2,gap:.66,mark:1,meet:'LOOK OUT BELOW',who:'leafpile',waves:[{grump:3,wait:8},{grump:6,wait:9},{grump:8,wait:9},{grump:9,wait:10},{grump:12,wait:20}]},
-  {speed:1.28,gap:.62,mark:1,meet:'BOUNCY BUNNIES',who:'bunny0',waves:[{grump:5,wait:9},{bunny:2,grump:4,wait:10},{bunny:2,grump:5,wait:10},{bunny:4,grump:4,wait:11},{bunny:4,grump:7,wait:20}]},
-  {speed:1.4,gap:.54,mark:.7,meet:'FLYING SQUIRRELS',who:'squirrel0',waves:[{grump:6,wait:9},{squirrel:2,grump:5,wait:10},{squirrel:3,grump:5,wait:10},{squirrel:3,bunny:2,grump:4,wait:11},{squirrel:5,grump:7,wait:20}]},
-  {speed:1.32,gap:.64,mark:.55,meet:'MIND THE SPIKES',who:'hogUp0',waves:[{grump:6,wait:9},{hog:1,grump:6,wait:10},{hog:2,squirrel:2,grump:4,wait:10},{hog:2,bunny:2,grump:5,wait:11},{hog:3,squirrel:3,grump:6,wait:20}]},
-  {speed:1.34,gap:.62,mark:.4,meet:'THE BIG SOFTIE',who:'big0',waves:[{grump:7,wait:9},{big:1,grump:5,wait:10},{hog:2,squirrel:3,grump:5,wait:10},{big:1,bunny:2,grump:6,wait:11},{big:2,hog:2,squirrel:2,grump:6,wait:22}]},
-  {speed:1.3,gap:.62,mark:.4,meet:'KING GRUMP',who:'king0',waves:[{grump:6,bunny:2,wait:9},{hog:2,squirrel:2,grump:5,wait:10},{big:1,squirrel:2,grump:5,wait:11},{king:1,grump:5,wait:40}]}
+  {speed:1.12,gap:.76,mark:1,meet:'LOOK OUT BELOW',who:'leafpile',waves:[{grump:3,wait:8},{grump:6,wait:9},{grump:8,wait:9},{grump:9,wait:10},{grump:12,wait:20}]},
+  {speed:1.12,gap:.84,mark:1,meet:'BOUNCY BUNNIES',who:'bunny0',waves:[{grump:5,wait:9},{bunny:2,grump:4,wait:10},{bunny:2,grump:5,wait:10},{bunny:4,grump:4,wait:11},{bunny:4,grump:7,wait:20}]},
+  {speed:1.25,gap:.72,mark:.7,meet:'FLYING SQUIRRELS',who:'squirrel0',waves:[{grump:6,wait:9},{squirrel:2,grump:5,wait:10},{squirrel:3,grump:5,wait:10},{squirrel:3,bunny:2,grump:4,wait:11},{squirrel:5,grump:7,wait:20}]},
+  {speed:1.16,gap:.84,mark:.55,meet:'MIND THE SPIKES',who:'hogUp0',waves:[{grump:6,wait:9},{hog:1,grump:6,wait:10},{hog:2,squirrel:2,grump:4,wait:10},{hog:2,bunny:2,grump:5,wait:11},{hog:3,squirrel:3,grump:6,wait:20}]},
+  {speed:1.2,gap:.85,mark:.4,meet:'THE BIG SOFTIE',who:'big0',waves:[{grump:7,wait:9},{big:1,grump:5,wait:10},{hog:2,squirrel:3,grump:5,wait:10},{big:1,bunny:2,grump:6,wait:11},{big:2,hog:2,squirrel:2,grump:6,wait:22}]},
+  {speed:1.18,gap:.84,mark:.4,meet:'KING GRUMP',who:'king0',waves:[{grump:6,bunny:2,wait:9},{hog:2,squirrel:2,grump:5,wait:10},{big:1,squirrel:2,grump:5,wait:11},{king:1,grump:5,wait:40}]}
 ];
 
 /* ---------- the Grump Book: everybody to find, in order ----------
@@ -719,21 +720,26 @@ function leaper(t,dt){
     const off=Math.abs(t.x-heap.x);if(k>.93&&off<heap.w/2+13){caught(t,off<heap.w*T.middle/1.0*.5+4);return t.state!=='run'||true}
     if(k>=1)missed(t);return true}
   if(king){t.x=W/2+Math.sin(t.t*.7)*118;t.dir=Math.cos(t.t*.7)<0?-1:1;t.walk+=dt*40;t.shakeT-=dt;t.wind=t.shakeT<.5;if(t.taps>=K(t).taps-1){t.wind=false;announce('HE\'S JUMPING!',1.3,'CATCH HIM!');jump(t)}else if(t.shakeT<=0){t.shakeT=K(t).stomp;SND.roar();kick=Math.max(kick,.5);t.pop=1;popUp({s:'HMPH!',x:t.x,y:t.y+92,t:0,m:4,col:YEL});leafs(t.x,BRANCH+40,12);for(const o of grumps)if(o.sit>0&&!o.fall)o.sit=.1}return true}
-  if(q&&t.t0>q.stay){popUp({s:'MAYBE NEXT TIME!',x:W/2,y:H*.4,t:0,m:0,col:WHITE});t.state='leave';t.dir=t.x<W/2?-1:1;return true}
+  if(q&&t.t0>q.stay){offHome(t);return true}
   if(!lesson||lesson.t>1.2)t.sit-=dt;if(t.kind==='grump'&&t.col===3&&!t.faked&&t.sit<.25&&!lesson){t.faked=true;t.sit=rnd(.7,1.1);t.pop=1;SND.drip()} // green ones pretend first
   if(t.sit<=0)jump(t);return true}
+function offHome(t){popUp({s:'MAYBE NEXT TIME!',x:W/2,y:H*.4,t:0,m:0,col:WHITE});t.fall=null;t.state='leave';t.dir=t.x<W/2?-1:1} // a rare one has waited long enough
 function missed(t){ // it lands on its feet, and there's still a moment to scoop it up
   const T=TUNE.catch;t.fall=null;hits=t.kind==='hog'&&t.curl?hits:0;SND.land();for(let i=0;i<4;i++)puff(t.x+rnd(-20,20),floor()+16);
   if(t.kind==='rare'){const q=TRICKS[t.id];if(q.strict&&t.n){t.n=0;shout(t,'START AGAIN!')}poof(t);perch(t);t.sit=.7;return}
   if(t.kind==='king'){t.taps=Math.max(0,t.taps-T.back);t.sit=0;t.y=BRANCH+70;t.up=0;popUp({s:'MISSED ME!',x:W/2,y:H*.45,t:0,m:3,col:YEL});return}
   if(lesson){lesson.misses=(lesson.misses||0)+1;popUp({s:'TRY AGAIN!',x:t.x,y:t.y-50,t:0,m:1,col:WHITE});perch(t);t.sit=.8;return}
+  if(!(t.kind==='hog'&&t.curl)&&!t.got&&oops(t))return; // a bounce that gets away can still stomp a flower, but there's no sad face for it
   t.foot=true;t.y=floor();t.stun=T.climb;t.clock=0;t.curl=false;t.aim=flowers.map((f,i)=>[f.up?Math.abs(flowerX(i)-t.x):1e9,i]).sort((a,b)=>a[0]-b[0])[0][1]}
+function oops(t){ // a miss is an unhappy face. True if that was the last one
+  ouches++;ouchT=1;ouchAt={x:t.x,y:t.y-20};mult=1;comboT=0;streak=0;heat=0;buzz(2);SND.grr();popUp({s:turn('miss',TUNE.oops.miss),x:t.x,y:t.y-58,t:0,m:3,col:RED});
+  if(ouches>=TUNE.ouches){finish(false);return true}announce('MISSED ONE!',1.1,ouches===TUNE.ouches-1?'ONE MORE ENDS IT!':ouches+' OF '+TUNE.ouches+' SAD FACES');return false}
 function caught(t,mid){
   const T=TUNE.catch,q=t.kind==='rare'&&TRICKS[t.id],need=q?q.need:T.again[t.kind]||(t.kind==='grump'&&t.col===4&&!lesson?2:1),scooped=t.foot;
   if(t.kind==='hog'&&t.curl){t.fall=null;if(!(t.sore>0)){heap.w=T.least;leafs(heap.x,floor(),14);prick(t)}t.curl=false;t.foot=true;t.y=floor();t.stun=T.climb;t.boost=0;return}
   heap.pop=1;SND.rustle();leafs(t.x,floor()-6,mid?9:6);buzz(1);if(!mid)heap.w=Math.max(T.least,heap.w-T.lose);
-  if(q){const ok=q.catch?q.catch(t,mid):true;if(ok!==true){shout(t,ok);t.got=0;jump(t,true);return}t.n=(t.n||0)+1;if(t.n<need){t.hug=t.pop=1;score+=50;shout(t,t.n+' OF '+need);SND.hug(t.n);if(q.up)jump(t,true);else{t.fall=null;poof(t);perch(t);t.sit=.35}return}bounceHug(t);return}
-  if(!scooped){hits++;bestBounce=Math.max(bestBounce,hits)}
+  if(q){const ok=q.catch?q.catch(t,mid):true;if(ok!==true){if(t.t0>q.stay)return offHome(t);shout(t,ok);t.got=0;jump(t,true);return}t.n=(t.n||0)+1;if(t.n<need){t.hug=t.pop=1;score+=50;shout(t,t.n+' OF '+need);SND.hug(t.n);if(q.up)jump(t,true);else{t.fall=null;poof(t);perch(t);t.sit=.35}return}bounceHug(t);return}
+  if(!scooped){hits++;bestBounce=Math.max(bestBounce,hits);if(ouches&&hits%T.cheer===0){ouches--;popUp({s:'ONE LESS SAD FACE!',x:W/2,y:H*.4,t:0,m:3,col:YEL});SND.sun()}}
   if(t.kind==='king'){t.taps=K(t).taps-1;t.fall=null;hugOne(t);leafs(t.x,floor()-20,30);return}
   t.got=(t.got||0)+1;const king=grumps.find(o=>o.kind==='king'&&o.state==='run'&&!o.fall);if(king){const n=mid?2:1;king.taps=Math.min(K(king).taps-1,king.taps+n);king.hug=Math.max(king.hug,.5);score+=50*n;for(let i=0;i<n;i++)bits.push({x:t.x+i*14,y:floor()-30,z:0,vx:(king.x-t.x)/.7,vy:(king.y-floor())/.7,vz:0,a:0,va:0,t:0,d:.7,drop:true,img:'heart',c:RED,p:[]})}
   if(t.got<need&&!scooped){t.taps=1;t.pop=1;score+=TUNE.points.tap;SND.hug(t.got);popUp({s:t.kind==='big'?t.got+' OF '+need:t.kind==='bunny'?'EEP!':'BOING!',x:t.x,y:t.y-60,t:0,m:1,col:WHITE});jump(t,true);return}
@@ -1047,7 +1053,7 @@ const campLessons=()=>[
 ];
 const catchLessons=()=>[
   {say:()=>[mouse?'MOVE THE LEAVES':'SLIDE THE LEAVES','CATCH THE GRUMP'],set:()=>lessonGrump({col:0}),done:()=>!waiting(),point:()=>finger&&lesson.t>2?null:{x:W/2+(calm.matches?0:Math.sin(time*2.4)*90),y:floor()+4,still:true}},
-  {say:()=>['NOW CATCH THEM ALL','FALLING LEAVES MAKE A BIGGER PILE'],set:()=>{lessonGrump({col:1});lessonGrump({col:2});return lessonGrump({col:3})},done:()=>!waiting(),point:()=>null}
+  {say:()=>['NOW CATCH THEM ALL','MISS 3 AND THE ROUND IS OVER'],set:()=>{lessonGrump({col:1});lessonGrump({col:2});return lessonGrump({col:3})},done:()=>!waiting(),point:()=>null}
 ];
 const steps=()=>({catch:catchLessons,link:campLessons,read:fairLessons,tap:lessons,pile:quiltLessons,squeeze:shopLessons,sling:skyLessons})[way()]();
 function drawPath(t){const x=flowerX(2),y=flowerY()-34;for(let i=2;i<9;i++){const k=i/9;path(cx,[starShape(t.x+(x-t.x)*k,t.y+(y-t.y)*k,((time*1.4+1-k)%1)<.25?8:5)]);cx.fillStyle=HOT;cx.fill()}} // the way to the flowers
@@ -1084,7 +1090,7 @@ function direct(dt){
   if(pile&&!n&&wave>=L.length-1&&!queue.length){if((mat.wait=(mat.wait||0)+dt)>1.2&&!mat.said){mat.said=true;announce('LAST PILE!',2,'TAKE IT TO THE HEART')}}else mat.wait=0; // nobody else is coming, so say what's left to do
 }
 const earned=()=>{const n=standing();return clamp(Math.min(n>=TUNE.flowers?3:n>2?2:1,3-ouches),1,3)}; // three stars takes every flower and no unhappy faces
-const spikes=()=>LEVELS[level].waves.some(w=>w.hog); // the spots for unhappy faces only show in levels where something can prick you
+const spikes=()=>catching()||LEVELS[level].waves.some(w=>w.hog); // the spots for unhappy faces only show in levels where something can prick you, and in the Leafy Woods, where a miss earns one too
 function finish(win){
   if(endT)return;endT=.001;const best=prog.best[level]||0,record=score>best;if(record)prog.best[level]=score;prog.fails[level]=win?0:(prog.fails[level]||0)+1;
   if(win){prog.stars[level]=Math.max(prog.stars[level]||0,earned());for(const p of crowd)p.pop=1;for(let i=0;i<6;i++){love(rnd(60,330),rnd(H*.4,H*.8),9);scraps(rnd(60,330),rnd(H*.25,H*.6),[RED,YEL,PURPLE,PINK,BLUE,WHITE],12,300)}}save();
@@ -1092,13 +1098,13 @@ function finish(win){
 }
 function results(){
   const {win,record,best}=finish.info,p=$('opanel'),next=win&&level<LEVELS.length-1,done=win&&!next;mode='over';
-  const els=[win?heading('ALL','HUGGED!',.62):ouches<TUNE.ouches?heading('FLOWERS','FLATTENED',.44):heading('TOO','PRICKLY!',.56)];if(win)els.push(stars(earned()));
+  const els=[win?heading('ALL','HUGGED!',.62):ouches<TUNE.ouches?heading('FLOWERS','FLATTENED',.44):catching()?heading('TOO MANY','MISSED!',.6):heading('TOO','PRICKLY!',.56)];if(win)els.push(stars(earned()));
   els.push(own(word(score.toLocaleString('en-US'),.5,PURPLE)));
   const fine=document.createElement('div');fine.className='fine';const l1=own(word(record&&score?'NEW BEST!':'BEST '+best.toLocaleString('en-US'),.2,INK,1)),l2=own(word(done?"HAPPY VALENTINE'S DAY!":hugged+(hugged===1?' HUG':' HUGS')+' GIVEN',done?.17:.2,done?HOT:INK,1));l2.style.marginTop='-16px';fine.append(l1,l2);els.push(fine);
   const row=document.createElement('div');row.style.cssText='display:flex;gap:4px';row.append(btn('menu','LEVELS',.21,INK,'#E9E3F5',()=>picker()));if(next)row.append(btn('retry','REPLAY',.21,INK,'#E9E3F5',start));if(way()!=='tap'){const b=own(word(piling()?'BIGGEST PILE '+bestPile:catching()?bestBounce+' CAUGHT IN A ROW':linking()?'BIGGEST HUG '+bestBounce:reading()?bestBounce+' RIGHT IN A ROW':flinging()?bestBounce+(bestBounce===1?' HIT':' HITS')+' IN A ROW':'BEST BOUNCE '+bestBounce,.2,PURPLE,1));b.style.marginTop='-16px';fine.append(b)}
   if(news.length){const b=btn('newbook',news.length>1?news.length+' NEW IN THE BOOK':'NEW IN THE BOOK!',.21,INK,'#FFE27A',()=>book(news[news.length-1]));els.push(b)}
   p.replaceChildren(...els,next?btn('again','NEXT LEVEL',.34,WHITE,HOT,()=>{level++;start()}):btn('again',win?'PLAY AGAIN':'TRY AGAIN',.34,WHITE,HOT,start),row);
-  $('say').textContent=(win?'You won. ':ouches<TUNE.ouches?'All the flowers were stomped. ':'Too many spikes. ')+'Score '+score+'. '+hugged+' hugs given.';
+  $('say').textContent=(win?'You won. ':ouches<TUNE.ouches?'All the flowers were stomped. ':catching()?'Too many missed. ':'Too many spikes. ')+'Score '+score+'. '+hugged+' hugs given.';
   show('over');p.inert=true;setTimeout(()=>{p.inert=false;const b=$('again');if(b)b.focus({preventScroll:true})},650); // ignore leftover frantic taps
 }
 
