@@ -1046,3 +1046,230 @@ button{font-family:var(--ui)}
 .game[data-input="touch"] .hint{font-size:clamp(11px,3cqw,15px)}
 .loadout-list{scrollbar-width:thin;scrollbar-color:#4c6877 transparent}
 .game[data-input="touch"] .loadout-list{scrollbar-width:none}
+
+
+/* Full-body rival rendering. Existing combat art stays at its original dimensions;
+   individually aligned lower bodies sit behind the original silhouette. */
+.game{--rival-art:var(--fighters1)}
+:is(#chef,#practiceRival){background-image:none!important;overflow:visible;--leg-height:46%;--leg-top:91%;--waist-x:50%;--leg-span:78%;--leg-art:url('assets/legs-charcoal.webp');--leg-tone:none}
+:is(#chef,#practiceRival)::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background-image:var(--rival-art);background-repeat:no-repeat;background-size:inherit;background-position:inherit}
+:is(#chef,#practiceRival)::before{content:"";position:absolute;z-index:0;top:var(--leg-top);left:var(--waist-x);width:min(111%,var(--leg-span));height:var(--leg-height);transform:translateX(-54%);pointer-events:none;background:var(--leg-art) center top/100% 97% no-repeat,radial-gradient(ellipse at center,#0009 0%,#0006 42%,transparent 74%) center bottom/100% 12% no-repeat;filter:var(--leg-tone);-webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 7%);mask-image:linear-gradient(to bottom,transparent 0%,#000 7%);transform-origin:50% 8%;transition:top 80ms ease,left 80ms ease,width 80ms ease,height 100ms ease}
+.game:not([data-cinema="intro"]):not([data-cinema="ko"]):not([data-cinema="loss"]) #chef{transform-origin:50% 115%}
+.game[data-phase="wind"] #chef{transform-origin:50% 115%}
+.game[data-input="touch"] #chef{--leg-height:53%}
+.game[data-phase="wind"][data-tell="commit"] #chef::before{scale:1.015 .96}
+.game[data-phase="evaded"] #chef::before,.game[data-phase="chain-evaded"] #chef::before{scale:1.035 .94}
+.game[data-phase="recover"] #chef::before{scale:1.02 .97}
+#practiceRival{--leg-height:44%}
+@media(prefers-reduced-motion:reduce){:is(#chef,#practiceRival)::before{transition:none}}
+
+.game[data-level="1"]{--rival-art:url('assets/chef-sear-sprites.webp')}
+.game[data-level="1"] :is(#chef,#practiceRival){--leg-art:url('assets/legs-kitchen.webp');--leg-tone:brightness(.90)}
+.game[data-level="1"] :is(#chef,#practiceRival)[data-pose="guard"]{--waist-x:50.9%;--leg-span:84.3%;--leg-top:89.6%}
+.game[data-level="1"] :is(#chef,#practiceRival)[data-pose="jabwind"]{--waist-x:50.9%;--leg-span:84.3%;--leg-top:89.6%}
+.game[data-level="1"] :is(#chef,#practiceRival)[data-pose="wind"]{--waist-x:41.6%;--leg-span:93.3%;--leg-top:89.6%}
+.game[data-level="1"] :is(#chef,#practiceRival)[data-pose="strike"]{--waist-x:48.4%;--leg-span:102.3%;--leg-top:89.6%}
+.game[data-level="1"] :is(#chef,#practiceRival)[data-pose="stun"]{--waist-x:43.3%;--leg-span:79.4%;--leg-top:89.6%}
+.game[data-level="1"] :is(#chef,#practiceRival)[data-pose="watch"]{--waist-x:50.9%;--leg-span:84.3%;--leg-top:89.6%}
+.game[data-level="2"]{--rival-art:url('assets/special-delivery-sprites.webp')}
+.game[data-level="2"] :is(#chef,#practiceRival){--leg-art:url('assets/legs-workwear.webp');--leg-tone:saturate(.60) brightness(.83)}
+.game[data-level="2"] :is(#chef,#practiceRival)[data-pose="guard"]{--waist-x:48.6%;--leg-span:70.4%;--leg-top:91.2%}
+.game[data-level="2"] :is(#chef,#practiceRival)[data-pose="jabwind"]{--waist-x:46.8%;--leg-span:64.0%;--leg-top:91.2%}
+.game[data-level="2"] :is(#chef,#practiceRival)[data-pose="wind"]{--waist-x:42.3%;--leg-span:66.2%;--leg-top:91.2%}
+.game[data-level="2"] :is(#chef,#practiceRival)[data-pose="strike"]{--waist-x:49.1%;--leg-span:74.0%;--leg-top:91.2%}
+.game[data-level="2"] :is(#chef,#practiceRival)[data-pose="stun"]{--waist-x:37.5%;--leg-span:72.1%;--leg-top:91.2%}
+.game[data-level="2"] :is(#chef,#practiceRival)[data-pose="watch"]{--waist-x:48.9%;--leg-span:71.2%;--leg-top:91.0%}
+.game[data-level="3"]{--rival-art:url('assets/dr-drill-sprites.webp')}
+.game[data-level="3"] :is(#chef,#practiceRival){--leg-art:url('assets/legs-workwear.webp');--leg-tone:hue-rotate(320deg) saturate(.75) brightness(.84)}
+.game[data-level="3"] :is(#chef,#practiceRival)[data-pose="guard"]{--waist-x:47.2%;--leg-span:81.8%;--leg-top:90.9%}
+.game[data-level="3"] :is(#chef,#practiceRival)[data-pose="jabwind"]{--waist-x:46.6%;--leg-span:96.9%;--leg-top:90.9%}
+.game[data-level="3"] :is(#chef,#practiceRival)[data-pose="wind"]{--waist-x:37.1%;--leg-span:100.0%;--leg-top:90.9%}
+.game[data-level="3"] :is(#chef,#practiceRival)[data-pose="strike"]{--waist-x:47.9%;--leg-span:106.1%;--leg-top:91.2%}
+.game[data-level="3"] :is(#chef,#practiceRival)[data-pose="stun"]{--waist-x:41.1%;--leg-span:98.0%;--leg-top:91.2%}
+.game[data-level="3"] :is(#chef,#practiceRival)[data-pose="watch"]{--waist-x:50.4%;--leg-span:87.1%;--leg-top:91.2%}
+.game[data-level="4"]{--rival-art:url('assets/pipe-wrench-sprites.webp')}
+.game[data-level="4"] :is(#chef,#practiceRival){--leg-art:url('assets/legs-workwear.webp');--leg-tone:saturate(.70) brightness(.86)}
+.game[data-level="4"] :is(#chef,#practiceRival)[data-pose="guard"]{--waist-x:45.2%;--leg-span:84.1%;--leg-top:93.0%}
+.game[data-level="4"] :is(#chef,#practiceRival)[data-pose="jabwind"]{--waist-x:44.4%;--leg-span:87.4%;--leg-top:93.0%}
+.game[data-level="4"] :is(#chef,#practiceRival)[data-pose="wind"]{--waist-x:54.2%;--leg-span:96.4%;--leg-top:93.0%}
+.game[data-level="4"] :is(#chef,#practiceRival)[data-pose="strike"]{--waist-x:43.8%;--leg-span:93.8%;--leg-top:93.0%}
+.game[data-level="4"] :is(#chef,#practiceRival)[data-pose="stun"]{--waist-x:43.5%;--leg-span:93.6%;--leg-top:93.0%}
+.game[data-level="4"] :is(#chef,#practiceRival)[data-pose="watch"]{--waist-x:44.5%;--leg-span:93.8%;--leg-top:93.0%}
+.game[data-level="5"]{--rival-art:url('assets/torque-sprites.webp')}
+.game[data-level="5"] :is(#chef,#practiceRival){--leg-art:url('assets/legs-workwear.webp');--leg-tone:saturate(.75) brightness(.82)}
+.game[data-level="5"] :is(#chef,#practiceRival)[data-pose="guard"]{--waist-x:44.4%;--leg-span:75.7%;--leg-top:92.6%}
+.game[data-level="5"] :is(#chef,#practiceRival)[data-pose="jabwind"]{--waist-x:44.3%;--leg-span:78.8%;--leg-top:92.6%}
+.game[data-level="5"] :is(#chef,#practiceRival)[data-pose="wind"]{--waist-x:54.1%;--leg-span:78.8%;--leg-top:92.6%}
+.game[data-level="5"] :is(#chef,#practiceRival)[data-pose="strike"]{--waist-x:43.4%;--leg-span:90.5%;--leg-top:93.0%}
+.game[data-level="5"] :is(#chef,#practiceRival)[data-pose="stun"]{--waist-x:41.3%;--leg-span:103.1%;--leg-top:93.0%}
+.game[data-level="5"] :is(#chef,#practiceRival)[data-pose="watch"]{--waist-x:48.2%;--leg-span:87.1%;--leg-top:93.0%}
+.game[data-level="6"]{--rival-art:url('assets/coach-pain-sprites.webp')}
+.game[data-level="6"] :is(#chef,#practiceRival){--leg-art:url('assets/legs-athletic.webp');--leg-tone:brightness(.84)}
+.game[data-level="6"] :is(#chef,#practiceRival)[data-pose="guard"]{--waist-x:45.3%;--leg-span:76.5%;--leg-top:92.2%}
+.game[data-level="6"] :is(#chef,#practiceRival)[data-pose="jabwind"]{--waist-x:45.3%;--leg-span:76.5%;--leg-top:92.0%}
+.game[data-level="6"] :is(#chef,#practiceRival)[data-pose="wind"]{--waist-x:55.5%;--leg-span:77.6%;--leg-top:92.2%}
+.game[data-level="6"] :is(#chef,#practiceRival)[data-pose="strike"]{--waist-x:47.8%;--leg-span:93.6%;--leg-top:93.0%}
+.game[data-level="6"] :is(#chef,#practiceRival)[data-pose="stun"]{--waist-x:41.1%;--leg-span:85.2%;--leg-top:93.0%}
+.game[data-level="6"] :is(#chef,#practiceRival)[data-pose="watch"]{--waist-x:46.3%;--leg-span:83.8%;--leg-top:93.0%}
+.game[data-level="7"]{--rival-art:url('assets/auditor-sprites.webp')}
+.game[data-level="7"] :is(#chef,#practiceRival){--leg-art:url('assets/legs-charcoal.webp');--leg-tone:brightness(.92)}
+.game[data-level="7"] :is(#chef,#practiceRival)[data-pose="guard"]{--waist-x:45.2%;--leg-span:72.9%;--leg-top:93.0%}
+.game[data-level="7"] :is(#chef,#practiceRival)[data-pose="jabwind"]{--waist-x:44.7%;--leg-span:74.9%;--leg-top:93.0%}
+.game[data-level="7"] :is(#chef,#practiceRival)[data-pose="wind"]{--waist-x:59.9%;--leg-span:79.6%;--leg-top:93.0%}
+.game[data-level="7"] :is(#chef,#practiceRival)[data-pose="strike"]{--waist-x:45.5%;--leg-span:82.1%;--leg-top:93.0%}
+.game[data-level="7"] :is(#chef,#practiceRival)[data-pose="stun"]{--waist-x:41.7%;--leg-span:90.8%;--leg-top:93.0%}
+.game[data-level="7"] :is(#chef,#practiceRival)[data-pose="watch"]{--waist-x:46.1%;--leg-span:82.1%;--leg-top:93.0%}
+.game[data-level="8"]{--rival-art:url('assets/sprint-lord-sprites.webp')}
+.game[data-level="8"] :is(#chef,#practiceRival){--leg-art:url('assets/legs-charcoal.webp');--leg-tone:brightness(.85)}
+.game[data-level="8"] :is(#chef,#practiceRival)[data-pose="guard"]{--waist-x:47.7%;--leg-span:65.4%;--leg-top:92.2%}
+.game[data-level="8"] :is(#chef,#practiceRival)[data-pose="jabwind"]{--waist-x:47.5%;--leg-span:65.4%;--leg-top:92.2%}
+.game[data-level="8"] :is(#chef,#practiceRival)[data-pose="wind"]{--waist-x:56.2%;--leg-span:70.4%;--leg-top:92.2%}
+.game[data-level="8"] :is(#chef,#practiceRival)[data-pose="strike"]{--waist-x:48.0%;--leg-span:86.0%;--leg-top:93.0%}
+.game[data-level="8"] :is(#chef,#practiceRival)[data-pose="stun"]{--waist-x:45.1%;--leg-span:82.7%;--leg-top:93.0%}
+.game[data-level="8"] :is(#chef,#practiceRival)[data-pose="watch"]{--waist-x:49.1%;--leg-span:70.7%;--leg-top:93.0%}
+.game[data-level="9"]{--rival-art:url('assets/hr-sprites.webp')}
+.game[data-level="9"] :is(#chef,#practiceRival){--leg-art:url('assets/legs-wine.webp');--leg-tone:saturate(.38) brightness(.82)}
+.game[data-level="9"] :is(#chef,#practiceRival)[data-pose="guard"]{--waist-x:46.4%;--leg-span:108.0%;--leg-top:92.0%}
+.game[data-level="9"] :is(#chef,#practiceRival)[data-pose="jabwind"]{--waist-x:45.6%;--leg-span:108.0%;--leg-top:92.0%}
+.game[data-level="9"] :is(#chef,#practiceRival)[data-pose="wind"]{--waist-x:53.2%;--leg-span:108.0%;--leg-top:92.0%}
+.game[data-level="9"] :is(#chef,#practiceRival)[data-pose="strike"]{--waist-x:46.8%;--leg-span:108.0%;--leg-top:93.0%}
+.game[data-level="9"] :is(#chef,#practiceRival)[data-pose="stun"]{--waist-x:44.6%;--leg-span:107.1%;--leg-top:93.0%}
+.game[data-level="9"] :is(#chef,#practiceRival)[data-pose="watch"]{--waist-x:51.4%;--leg-span:108.0%;--leg-top:93.0%}
+.game[data-level="10"]{--rival-art:url('assets/boss-sprites.webp')}
+.game[data-level="10"] :is(#chef,#practiceRival){--leg-art:url('assets/legs-charcoal.webp');--leg-tone:brightness(.78)}
+.game[data-level="10"] :is(#chef,#practiceRival)[data-pose="guard"]{--waist-x:45.9%;--leg-span:83.8%;--leg-top:92.6%}
+.game[data-level="10"] :is(#chef,#practiceRival)[data-pose="jabwind"]{--waist-x:45.3%;--leg-span:85.5%;--leg-top:92.6%}
+.game[data-level="10"] :is(#chef,#practiceRival)[data-pose="wind"]{--waist-x:55.9%;--leg-span:89.9%;--leg-top:92.6%}
+.game[data-level="10"] :is(#chef,#practiceRival)[data-pose="strike"]{--waist-x:46.9%;--leg-span:93.8%;--leg-top:92.8%}
+.game[data-level="10"] :is(#chef,#practiceRival)[data-pose="stun"]{--waist-x:39.0%;--leg-span:108.0%;--leg-top:92.8%}
+.game[data-level="10"] :is(#chef,#practiceRival)[data-pose="watch"]{--waist-x:46.0%;--leg-span:89.7%;--leg-top:92.8%}
+.game[data-level="11"]{--rival-art:url('assets/intern-sprites.webp')}
+.game[data-level="11"] :is(#chef,#practiceRival){--leg-art:url('assets/legs-charcoal.webp');--leg-tone:brightness(.91)}
+.game[data-level="11"] :is(#chef,#practiceRival)[data-pose="guard"]{--waist-x:50.7%;--leg-span:59.5%;--leg-top:92.8%}
+.game[data-level="11"] :is(#chef,#practiceRival)[data-pose="jabwind"]{--waist-x:48.2%;--leg-span:71.5%;--leg-top:92.8%}
+.game[data-level="11"] :is(#chef,#practiceRival)[data-pose="wind"]{--waist-x:31.1%;--leg-span:64.2%;--leg-top:92.8%}
+.game[data-level="11"] :is(#chef,#practiceRival)[data-pose="strike"]{--waist-x:49.0%;--leg-span:76.5%;--leg-top:93.0%}
+.game[data-level="11"] :is(#chef,#practiceRival)[data-pose="stun"]{--waist-x:35.3%;--leg-span:74.0%;--leg-top:93.0%}
+.game[data-level="11"] :is(#chef,#practiceRival)[data-pose="watch"]{--waist-x:52.2%;--leg-span:65.1%;--leg-top:93.0%}
+.game[data-level="12"]{--rival-art:url('assets/office-manager-sprites.webp')}
+.game[data-level="12"] :is(#chef,#practiceRival){--leg-art:url('assets/legs-wine.webp');--leg-tone:brightness(.89) saturate(.86)}
+.game[data-level="12"] :is(#chef,#practiceRival)[data-pose="guard"]{--waist-x:48.8%;--leg-span:80.4%;--leg-top:93.0%}
+.game[data-level="12"] :is(#chef,#practiceRival)[data-pose="jabwind"]{--waist-x:49.6%;--leg-span:83.2%;--leg-top:93.0%}
+.game[data-level="12"] :is(#chef,#practiceRival)[data-pose="wind"]{--waist-x:51.1%;--leg-span:94.1%;--leg-top:93.0%}
+.game[data-level="12"] :is(#chef,#practiceRival)[data-pose="strike"]{--waist-x:50.2%;--leg-span:92.2%;--leg-top:93.0%}
+.game[data-level="12"] :is(#chef,#practiceRival)[data-pose="stun"]{--waist-x:43.1%;--leg-span:78.5%;--leg-top:93.0%}
+.game[data-level="12"] :is(#chef,#practiceRival)[data-pose="watch"]{--waist-x:45.0%;--leg-span:84.6%;--leg-top:93.0%}
+.game[data-level="13"]{--rival-art:url('assets/product-manager-sprites.webp')}
+.game[data-level="13"] :is(#chef,#practiceRival){--leg-art:url('assets/legs-workwear.webp');--leg-tone:saturate(.65) brightness(.8)}
+.game[data-level="13"] :is(#chef,#practiceRival)[data-pose="guard"]{--waist-x:47.7%;--leg-span:83.2%;--leg-top:93.0%}
+.game[data-level="13"] :is(#chef,#practiceRival)[data-pose="jabwind"]{--waist-x:51.8%;--leg-span:83.2%;--leg-top:93.0%}
+.game[data-level="13"] :is(#chef,#practiceRival)[data-pose="wind"]{--waist-x:52.8%;--leg-span:104.2%;--leg-top:93.0%}
+.game[data-level="13"] :is(#chef,#practiceRival)[data-pose="strike"]{--waist-x:51.5%;--leg-span:94.7%;--leg-top:93.0%}
+.game[data-level="13"] :is(#chef,#practiceRival)[data-pose="stun"]{--waist-x:47.2%;--leg-span:86.9%;--leg-top:93.0%}
+.game[data-level="13"] :is(#chef,#practiceRival)[data-pose="watch"]{--waist-x:47.9%;--leg-span:92.7%;--leg-top:93.0%}
+.game[data-level="14"]{--rival-art:url('assets/scrum-master-sprites.webp')}
+.game[data-level="14"] :is(#chef,#practiceRival){--leg-art:url('assets/legs-charcoal.webp');--leg-tone:brightness(.82)}
+.game[data-level="14"] :is(#chef,#practiceRival)[data-pose="guard"]{--waist-x:47.8%;--leg-span:76.2%;--leg-top:92.8%}
+.game[data-level="14"] :is(#chef,#practiceRival)[data-pose="jabwind"]{--waist-x:45.8%;--leg-span:79.6%;--leg-top:92.8%}
+.game[data-level="14"] :is(#chef,#practiceRival)[data-pose="wind"]{--waist-x:52.6%;--leg-span:91.9%;--leg-top:92.8%}
+.game[data-level="14"] :is(#chef,#practiceRival)[data-pose="strike"]{--waist-x:50.6%;--leg-span:94.4%;--leg-top:93.0%}
+.game[data-level="14"] :is(#chef,#practiceRival)[data-pose="stun"]{--waist-x:47.6%;--leg-span:89.1%;--leg-top:93.0%}
+.game[data-level="14"] :is(#chef,#practiceRival)[data-pose="watch"]{--waist-x:44.8%;--leg-span:80.7%;--leg-top:93.0%}
+.game[data-level="15"]{--rival-art:url('assets/director-sprites.webp')}
+.game[data-level="15"] :is(#chef,#practiceRival){--leg-art:url('assets/legs-charcoal.webp');--leg-tone:brightness(.84)}
+.game[data-level="15"] :is(#chef,#practiceRival)[data-pose="guard"]{--waist-x:47.6%;--leg-span:78.5%;--leg-top:93.0%}
+.game[data-level="15"] :is(#chef,#practiceRival)[data-pose="jabwind"]{--waist-x:45.2%;--leg-span:83.5%;--leg-top:93.0%}
+.game[data-level="15"] :is(#chef,#practiceRival)[data-pose="wind"]{--waist-x:53.6%;--leg-span:83.5%;--leg-top:93.0%}
+.game[data-level="15"] :is(#chef,#practiceRival)[data-pose="strike"]{--waist-x:50.5%;--leg-span:92.4%;--leg-top:93.0%}
+.game[data-level="15"] :is(#chef,#practiceRival)[data-pose="stun"]{--waist-x:49.3%;--leg-span:99.2%;--leg-top:93.0%}
+.game[data-level="15"] :is(#chef,#practiceRival)[data-pose="watch"]{--waist-x:49.3%;--leg-span:84.6%;--leg-top:93.0%}
+.game[data-level="16"]{--rival-art:url('assets/vp-sprites.webp')}
+.game[data-level="16"] :is(#chef,#practiceRival){--leg-art:url('assets/legs-charcoal.webp');--leg-tone:sepia(.24) hue-rotate(65deg) saturate(.8) brightness(.83)}
+.game[data-level="16"] :is(#chef,#practiceRival)[data-pose="guard"]{--waist-x:45.0%;--leg-span:85.7%;--leg-top:93.0%}
+.game[data-level="16"] :is(#chef,#practiceRival)[data-pose="jabwind"]{--waist-x:47.3%;--leg-span:88.3%;--leg-top:93.0%}
+.game[data-level="16"] :is(#chef,#practiceRival)[data-pose="wind"]{--waist-x:55.8%;--leg-span:91.9%;--leg-top:93.0%}
+.game[data-level="16"] :is(#chef,#practiceRival)[data-pose="strike"]{--waist-x:45.9%;--leg-span:91.1%;--leg-top:93.0%}
+.game[data-level="16"] :is(#chef,#practiceRival)[data-pose="stun"]{--waist-x:42.1%;--leg-span:92.4%;--leg-top:93.0%}
+.game[data-level="16"] :is(#chef,#practiceRival)[data-pose="watch"]{--waist-x:44.4%;--leg-span:88.5%;--leg-top:93.0%}
+.game[data-level="17"]{--rival-art:url('assets/cfo-sprites.webp')}
+.game[data-level="17"] :is(#chef,#practiceRival){--leg-art:url('assets/legs-charcoal.webp');--leg-tone:brightness(.75)}
+.game[data-level="17"] :is(#chef,#practiceRival)[data-pose="guard"]{--waist-x:43.6%;--leg-span:76.5%;--leg-top:92.4%}
+.game[data-level="17"] :is(#chef,#practiceRival)[data-pose="jabwind"]{--waist-x:45.3%;--leg-span:85.5%;--leg-top:92.4%}
+.game[data-level="17"] :is(#chef,#practiceRival)[data-pose="wind"]{--waist-x:55.4%;--leg-span:88.0%;--leg-top:92.4%}
+.game[data-level="17"] :is(#chef,#practiceRival)[data-pose="strike"]{--waist-x:46.1%;--leg-span:87.7%;--leg-top:93.0%}
+.game[data-level="17"] :is(#chef,#practiceRival)[data-pose="stun"]{--waist-x:36.9%;--leg-span:105.0%;--leg-top:93.0%}
+.game[data-level="17"] :is(#chef,#practiceRival)[data-pose="watch"]{--waist-x:47.6%;--leg-span:82.4%;--leg-top:93.0%}
+.game[data-level="18"]{--rival-art:url('assets/double-shot-sprites.webp')}
+.game[data-level="18"] :is(#chef,#practiceRival){--leg-art:url('assets/legs-tan.webp');--leg-tone:brightness(.57) saturate(.65)}
+.game[data-level="18"] :is(#chef,#practiceRival)[data-pose="guard"]{--waist-x:41.9%;--leg-span:74.6%;--leg-top:92.8%}
+.game[data-level="18"] :is(#chef,#practiceRival)[data-pose="jabwind"]{--waist-x:41.3%;--leg-span:77.4%;--leg-top:92.8%}
+.game[data-level="18"] :is(#chef,#practiceRival)[data-pose="wind"]{--waist-x:61.9%;--leg-span:82.1%;--leg-top:92.8%}
+.game[data-level="18"] :is(#chef,#practiceRival)[data-pose="strike"]{--waist-x:45.5%;--leg-span:92.2%;--leg-top:92.8%}
+.game[data-level="18"] :is(#chef,#practiceRival)[data-pose="stun"]{--waist-x:42.8%;--leg-span:108.0%;--leg-top:92.8%}
+.game[data-level="18"] :is(#chef,#practiceRival)[data-pose="watch"]{--waist-x:44.3%;--leg-span:91.1%;--leg-top:92.8%}
+.game[data-level="19"]{--rival-art:url('assets/night-shift-sprites.webp')}
+.game[data-level="19"] :is(#chef,#practiceRival){--leg-art:url('assets/legs-workwear.webp');--leg-tone:hue-rotate(320deg) saturate(.86) brightness(.77)}
+.game[data-level="19"] :is(#chef,#practiceRival)[data-pose="guard"]{--waist-x:44.9%;--leg-span:77.6%;--leg-top:92.8%}
+.game[data-level="19"] :is(#chef,#practiceRival)[data-pose="jabwind"]{--waist-x:44.2%;--leg-span:80.7%;--leg-top:92.8%}
+.game[data-level="19"] :is(#chef,#practiceRival)[data-pose="wind"]{--waist-x:55.0%;--leg-span:84.6%;--leg-top:92.8%}
+.game[data-level="19"] :is(#chef,#practiceRival)[data-pose="strike"]{--waist-x:47.4%;--leg-span:94.1%;--leg-top:93.0%}
+.game[data-level="19"] :is(#chef,#practiceRival)[data-pose="stun"]{--waist-x:42.5%;--leg-span:90.2%;--leg-top:93.0%}
+.game[data-level="19"] :is(#chef,#practiceRival)[data-pose="watch"]{--waist-x:46.0%;--leg-span:85.7%;--leg-top:93.0%}
+.game[data-level="20"]{--rival-art:url('assets/last-call-sprites.webp')}
+.game[data-level="20"] :is(#chef,#practiceRival){--leg-art:url('assets/legs-kitchen.webp');--leg-tone:brightness(.83)}
+.game[data-level="20"] :is(#chef,#practiceRival)[data-pose="guard"]{--waist-x:44.7%;--leg-span:79.9%;--leg-top:92.8%}
+.game[data-level="20"] :is(#chef,#practiceRival)[data-pose="jabwind"]{--waist-x:43.8%;--leg-span:83.8%;--leg-top:93.0%}
+.game[data-level="20"] :is(#chef,#practiceRival)[data-pose="wind"]{--waist-x:55.9%;--leg-span:87.1%;--leg-top:92.8%}
+.game[data-level="20"] :is(#chef,#practiceRival)[data-pose="strike"]{--waist-x:47.4%;--leg-span:95.2%;--leg-top:93.0%}
+.game[data-level="20"] :is(#chef,#practiceRival)[data-pose="stun"]{--waist-x:38.7%;--leg-span:108.0%;--leg-top:93.0%}
+.game[data-level="20"] :is(#chef,#practiceRival)[data-pose="watch"]{--waist-x:46.0%;--leg-span:93.6%;--leg-top:93.0%}
+
+.game[data-level="11"]:not([data-cinema="intro"]):not([data-cinema="ko"]):not([data-cinema="loss"]) #chef[data-pose="guard"][data-stance="alt"]{--waist-x:53.2%;--leg-span:72.9%;--leg-top:91.9%}
+.game[data-level="11"]:not([data-cinema="intro"]):not([data-cinema="ko"]):not([data-cinema="loss"]) #chef[data-pose="guard"][data-stance="alt"]::after{background-image:url('assets/rookie-extra-poses.webp');background-size:200% 200%;background-position:0% 0%}
+.game[data-level="11"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry{--waist-x:51.8%;--leg-span:73.7%;--leg-top:91.9%}
+.game[data-level="11"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry::after{background-image:url('assets/rookie-extra-poses.webp');background-size:200% 200%;background-position:100% 0%}
+.game[data-level="12"]:not([data-cinema="intro"]):not([data-cinema="ko"]):not([data-cinema="loss"]) #chef[data-pose="guard"][data-stance="alt"]{--waist-x:55.6%;--leg-span:84.1%;--leg-top:92.4%}
+.game[data-level="12"]:not([data-cinema="intro"]):not([data-cinema="ko"]):not([data-cinema="loss"]) #chef[data-pose="guard"][data-stance="alt"]::after{background-image:url('assets/rookie-extra-poses.webp');background-size:200% 200%;background-position:0% 100%}
+.game[data-level="12"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry{--waist-x:53.7%;--leg-span:84.3%;--leg-top:92.4%}
+.game[data-level="12"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry::after{background-image:url('assets/rookie-extra-poses.webp');background-size:200% 200%;background-position:100% 100%}
+
+.game[data-level="1"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry{--waist-x:50.9%;--leg-span:84.3%;--leg-top:89.6%}
+.game[data-level="1"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry::after{background-position:0 100%}
+.game[data-level="2"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry{--waist-x:48.6%;--leg-span:70.4%;--leg-top:91.2%}
+.game[data-level="2"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry::after{background-position:0 0}
+.game[data-level="3"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry{--waist-x:47.2%;--leg-span:81.8%;--leg-top:90.9%}
+.game[data-level="3"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry::after{background-position:0 0}
+.game[data-level="4"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry{--waist-x:45.2%;--leg-span:84.1%;--leg-top:93.0%}
+.game[data-level="4"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry::after{background-position:0 0}
+.game[data-level="5"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry{--waist-x:44.4%;--leg-span:75.7%;--leg-top:92.6%}
+.game[data-level="5"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry::after{background-position:0 0}
+.game[data-level="6"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry{--waist-x:45.3%;--leg-span:76.5%;--leg-top:92.2%}
+.game[data-level="6"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry::after{background-position:0 0}
+.game[data-level="7"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry{--waist-x:45.2%;--leg-span:72.9%;--leg-top:93.0%}
+.game[data-level="7"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry::after{background-position:0 0}
+.game[data-level="8"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry{--waist-x:47.7%;--leg-span:65.4%;--leg-top:92.2%}
+.game[data-level="8"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry::after{background-position:0 0}
+.game[data-level="9"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry{--waist-x:46.4%;--leg-span:108.0%;--leg-top:92.0%}
+.game[data-level="9"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry::after{background-position:0 0}
+.game[data-level="10"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry{--waist-x:45.9%;--leg-span:83.8%;--leg-top:92.6%}
+.game[data-level="10"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry::after{background-position:0 0}
+.game[data-level="13"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry{--waist-x:47.7%;--leg-span:83.2%;--leg-top:93.0%}
+.game[data-level="13"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry::after{background-position:0 0}
+.game[data-level="14"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry{--waist-x:47.8%;--leg-span:76.2%;--leg-top:92.8%}
+.game[data-level="14"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry::after{background-position:0 0}
+.game[data-level="15"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry{--waist-x:47.6%;--leg-span:78.5%;--leg-top:93.0%}
+.game[data-level="15"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry::after{background-position:0 0}
+.game[data-level="16"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry{--waist-x:45.0%;--leg-span:85.7%;--leg-top:93.0%}
+.game[data-level="16"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry::after{background-position:0 0}
+.game[data-level="17"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry{--waist-x:43.6%;--leg-span:76.5%;--leg-top:92.4%}
+.game[data-level="17"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry::after{background-position:0 0}
+.game[data-level="18"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry{--waist-x:41.9%;--leg-span:74.6%;--leg-top:92.8%}
+.game[data-level="18"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry::after{background-position:0 0}
+.game[data-level="19"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry{--waist-x:44.9%;--leg-span:77.6%;--leg-top:92.8%}
+.game[data-level="19"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry::after{background-position:0 0}
+.game[data-level="20"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry{--waist-x:44.7%;--leg-span:79.9%;--leg-top:92.8%}
+.game[data-level="20"]:is([data-phase="idle"],[data-phase="open"],[data-phase="feint"],[data-phase="recover"]) #chef.parry::after{background-position:0 0}
+/* On the tutorial rival, show the block artwork even if a novice taps during
+   the indefinite coached windup; a real timed tell is never obscured. */
+.game[data-level="11"][data-phase="wind"] #chef.parry{--waist-x:51.8%;--leg-span:73.7%;--leg-top:91.9%}
+.game[data-level="11"][data-phase="wind"] #chef.parry::after{background-image:url('assets/rookie-extra-poses.webp');background-size:200% 200%;background-position:100% 0}
