@@ -739,3 +739,43 @@ button{font-family:var(--ui)}
 .overlay.records:not(.fight-select):not(.loadout)>:first-child,.overlay.records:not(.fight-select):not(.loadout)>:last-child{margin-block:0}
 .overlay.result-screen:not(.fight-select):not(.loadout){gap:clamp(7px,1.8cqw,11px)}
 @media(max-height:680px){.overlay.result-screen:not(.fight-select):not(.loadout){gap:6px}}
+
+/* Overtime survival — warm warning yellow contrasts with the career ladder cyan. */
+.home-modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;flex:none}
+.home-modes .secondary{margin:0;padding:10px 5px;font-size:clamp(13px,3.65cqw,20px);line-height:1.12;min-height:44px}
+.overtime-home{border-color:#c7934973!important;color:#ffd58a}.overtime-home.unlocked{border-color:#ffba66!important;color:#ffe5b6;background:#39271c99}
+.run-status{font:700 clamp(11px,3.2cqw,17px)/1.2 var(--display);color:#ffd184;letter-spacing:.06em;max-width:35%;white-space:normal}
+.run-status[hidden]{display:none}.game[data-overtime=true] .hud .brand{display:none}
+.overlay.overtime-screen:not(.fight-select):not(.loadout){background:radial-gradient(ellipse at 50% 15%,#71492039 0%,transparent 49%),linear-gradient(170deg,#18222afc,#080c11f8 80%);gap:clamp(10px,2.7cqw,16px);padding:max(16px,env(safe-area-inset-top)) 6% max(16px,env(safe-area-inset-bottom));overflow-y:auto;text-align:center;align-items:center}
+.overlay.overtime-screen .roster-top{margin:0;flex:none}
+.ot-header{width:100%;padding:0 0 2px}
+.overlay.overtime-screen .eyebrow{color:#ffd184;letter-spacing:.16em}
+.overlay.overtime-screen .ot-header h2{font:italic 700 clamp(48px,15cqw,83px)/.89 var(--display);letter-spacing:-.045em;text-shadow:4px 5px 0 #020507;color:#fff0cf;margin:12px 0}
+.ot-header h2 span,.ot-end-title span{color:#ffd06b}
+.overlay.overtime-screen .ot-header p{font:400 clamp(14px,3.8cqw,20px)/1.3 var(--ui);color:#d3d9dc;margin:10px auto 0}
+.ot-scoreboard{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid #d8a85f80;border-radius:9px;background:#231c19c9;overflow:hidden}
+.ot-scoreboard>div{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px 3px;gap:5px}
+.ot-scoreboard>div+div{border-left:1px solid #d8a85f55}
+.ot-scoreboard span,.ot-facts span{font:700 clamp(11px,3.05cqw,16px)/1.2 var(--display);letter-spacing:.08em;color:#d0b48e}
+.ot-scoreboard b{font:700 clamp(26px,8cqw,45px)/1 var(--display);color:#ffdf9e;font-variant-numeric:tabular-nums}
+.ot-rules{width:100%;text-align:left;display:flex;flex-direction:column;gap:9px}
+.ot-rules>div{display:flex;gap:10px;align-items:center;padding:2px 0;font:400 clamp(13px,3.5cqw,18px)/1.25 var(--ui);color:#d3dde3}
+.ot-rules b{font:italic 700 18px/1 var(--display);color:#ffd078;min-width:23px}
+.ot-perk{width:100%;display:flex;flex-direction:column;gap:5px;text-align:left;font:700 clamp(12px,3.3cqw,17px)/1.15 var(--display);color:#afc2cd;letter-spacing:.075em}
+.ot-perk select{font:700 clamp(15px,4.5cqw,23px)/1.2 var(--display);color:#eff4f5;background:#15212b;border:1px solid #638091;border-radius:8px;min-height:44px;width:100%;padding:8px 12px;letter-spacing:.04em}
+.ot-pool{font:700 clamp(12px,3.6cqw,18px)/1.15 var(--display);color:#afc7cf;letter-spacing:.085em}
+.ot-primary{background:#ffd06b;color:#281906;box-shadow:0 4px #926126}
+.ot-locked,.ot-heal{display:flex;flex-direction:column;gap:7px;width:100%;padding:13px;border:1px solid #bc8e5369;background:#251f1cb3;border-radius:8px;text-align:center}
+.ot-locked strong,.ot-heal strong{font:700 clamp(18px,5.3cqw,29px)/1.1 var(--display);color:#ffd58b;letter-spacing:.04em}
+.ot-locked span,.ot-heal span{font:400 clamp(12px,3.4cqw,17px)/1.2 var(--ui);color:#c9d3da}
+.ot-progress{height:7px;background:#0b1118;border:1px solid #78674478;overflow:hidden;border-radius:7px}
+.ot-progress i{display:block;height:100%;background:linear-gradient(90deg,#c88c37,#ffd681)}
+.ot-progress.health i{background:linear-gradient(90deg,#14a6ac,#6df4d4)}.ot-heal strong{color:#8ff5d8}
+.overlay.overtime-screen .ot-end-title{font:italic 700 clamp(41px,12cqw,68px)/.91 var(--display);letter-spacing:-.025em;text-shadow:4px 4px #000;color:#fff2d4;margin:5px 0}
+.ot-next{display:flex;flex-direction:column;gap:4px}.ot-next span{font:700 clamp(12px,3.5cqw,17px)/1 var(--display);letter-spacing:.1em;color:#e1b875}.ot-next strong{font:700 clamp(22px,6.2cqw,35px)/1.1 var(--display);color:#eef2ef}
+.ot-facts{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.ot-facts>div{display:flex;flex-direction:column;gap:4px;align-items:center;padding:9px 3px;background:#111a24;border:1px solid #34424c;border-radius:7px}
+.ot-facts b{font:700 clamp(20px,5.9cqw,32px)/1 var(--display);color:#e8eef0}
+.ot-new-best{font:700 clamp(15px,4.4cqw,24px)/1.1 var(--display);letter-spacing:.09em;color:#ffda85}
+@media(max-height:680px){.overlay.overtime-screen:not(.fight-select):not(.loadout){gap:8px}.overlay.overtime-screen .ot-header h2{font-size:clamp(39px,12cqw,66px)}.ot-rules{gap:5px}}
+.ot-rules b{font:700 clamp(12px,3.3cqw,17px)/1.15 var(--display);letter-spacing:.05em;min-width:55px;flex:none}
