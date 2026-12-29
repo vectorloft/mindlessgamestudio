@@ -4,6 +4,7 @@
 //   1. Put it in its own folder here, like games/newgame/ with an index.html inside.
 //   2. Put its cover picture in assets/ (about 1400 x 1344, with a flat background colour).
 //   3. Copy the block below, change the words, and set `color` to the cover's background.
+//   4. Once it's on the App Store, add `store` with its link to show a Get it on iPhone button.
 window.GAMES = [
   {
     folder: 'crumbbums',
@@ -16,6 +17,7 @@ window.GAMES = [
     ink: '#14301B',   // text on the card
     button: '#EE2D55',
     buttonInk: '#FFFFFF',
+    store: 'https://apps.apple.com/app/id6850859938',
     tip: 'Best on a phone. To keep it there, open it in Safari, tap Share, then Add to Home Screen.'
   },
   {
@@ -55,6 +57,7 @@ window.GAMES = [
     ink: '#FFFFFF',
     button: '#FFC526',
     buttonInk: '#2A1B4A',
+    store: 'https://apps.apple.com/app/id6851185944',
     tip: 'Best on a phone. To keep it there, open it in Safari, tap Share, then Add to Home Screen.'
   }
 ];
