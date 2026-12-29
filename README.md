@@ -81,6 +81,8 @@ Edit the files in `source/blubblub/game/`. Speeds and timings are in `TUNE` in `
     cd source/blubblub
     node build.mjs   # updates games/bubbit/
 
+A tap pops a bubble when the finger lifts. A finger that moves more than `TUNE.wobble` drags the bubble instead.
+
 There's no practice and no score. If nobody taps, a fish gets a bubble by itself to show how. Grown-ups hold the three dots in the corner for sound and the way out.
 
 ## Change the how-to-play practice

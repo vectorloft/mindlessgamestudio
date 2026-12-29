@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Bubbit</title>
-<meta name="claude:search" content="Bubbit is a gentle cut-paper tapping toy for toddlers. Fish, an octopus, a seahorse and a pufferfish swim across a bright paper sea. Tap one to put it in a bubble, then tap the bubble to pop it. There is no score and no losing. A crab snips its own bubble, a jellyfish lights up the dark, a turtle gives rides, and a treasure chest holds a surprise. Now and then a whale blows bubbles around everybody and carries them to a farm, where cows, pigs and sheep float up in bubbles and drift down under umbrellas, and then to a jungle with lions, monkeys, a sleepy sloth and fireflies. A flying saucer waits in space, with an astronaut cat, a little bear who draws pictures in the stars, and a disco ball that gets everybody dancing. On a snow day, penguins and seals slide across the ice, marshmallows bounce, a yeti hands out woolly hats, and a steam train puffs bubbles from its chimney.">
+<meta name="claude:search" content="Bubbit is a gentle cut-paper tapping toy for toddlers. Fish, an octopus, a seahorse and a pufferfish swim across a bright paper sea. Tap one to put it in a bubble, then tap the bubble to pop it, or drag it about. There is no score and no losing. A crab snips its own bubble, a jellyfish lights up the dark, a turtle gives rides, and a treasure chest holds a surprise. Now and then a whale blows bubbles around everybody and carries them to a farm, where cows, pigs and sheep float up in bubbles and drift down under umbrellas, and then to a jungle with lions, monkeys, a sleepy sloth and fireflies. A flying saucer waits in space, with an astronaut cat, a little bear who draws pictures in the stars, and a disco ball that gets everybody dancing. On a snow day, penguins and seals slide across the ice, marshmallows bounce, a yeti hands out woolly hats, and a steam train puffs bubbles from its chimney.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <style>
 *{box-sizing:border-box}
@@ -87,6 +87,8 @@ const TUNE={
   umbrella:120,     // on land, how fast somebody drifts down under an umbrella
   float:64,         // the same on the moon, where nobody needs one
   parents:9,        // seconds the hint for grown-ups stays up
+  toss:380,         // the fastest a bubble can be thrown
+  wobble:22,        // how far a finger can slip and still count as a tap, not a drag
   hold:1.6          // seconds a grown-up holds the corner dots
 };
 const KINDS={ // r: how big it is. z: its bubble. note: where its sound sits
@@ -186,6 +188,7 @@ const SND={
   bloom(){[0,2,4,7,9,12,14,16].forEach((n,i)=>tone(hz(n),hz(n),.3,.12,'triangle',i*.1))},
   lay(){tone(700,300,.14,.2)},crack(){puff(2600,.05,.5);puff(1900,.06,.4,.08);SND.voice.chicky(.2)},
   lullaby(){[7,7,9,7,12,11].forEach((n,i)=>tone(hz(n),hz(n),.6,.13,'triangle',[0,.25,.5,1,1.5,2][i]))},
+  toss(){tone(280,620,.2,.13,'sine');puff(1400,.16,.16)},
   land(){tone(170,90,.1,.14);puff(700,.05,.12)},
   travel(){for(let i=0;i<14;i++)tone(hz(-7+i*2),hz(-5+i*2),.22,.13,'sine',i*.09);puff(1200,1.6,.16)},
   hi(){[0,4,7,12].forEach((n,i)=>tone(hz(n),hz(n),.3,.18,'triangle',i*.08))},
@@ -306,8 +309,8 @@ function meteors(){for(let i=0;i<16;i++)stars.push({x:rnd(W*.1,W*1.35),y:-rnd(20
 const TINT=['#FF8FC7','#6FE3E8','#FFD65C','#8BE097','#A98BF7'];
 function bubble(s,quiet){if(s.state==='bubble')return;if(KINDS[s.k].dry){s.soon=null;trick(s);return}
   if(s.k==='turtle')s.riders=Math.min(3,s.riders+1),s.hop=0;if(s.k==='jelly'){s.hue=hue++%JELLY.length;SND.glow()}if(s.k==='gold')shower();if(s.up){s.y+=s.up;s.up=0}s.slide=0;if(s.k==='snowman'){flurry();wear={k:'cap',t:0};SND.flurry()}if(s.k==='yeti'){wear={k:'hat',t:0};SND.hats()}if(s.k==='cocoa')marshmallows(s);if(s.k==='comet'){meteors();SND.shower()}if(s.k==='bear')sky={d:DOTS[skyTurn++%DOTS.length],t:0,n:0};s.snips=0;s.laid=0;s.fall=0;if(s.k==='bee'){bloom(12);SND.bloom()}if(s.k==='butterfly'){SND.bloom();for(let i=0;i<18;i++)flits.push({x:s.x+rnd(-30,30),y:s.y+rnd(-20,30),vx:rnd(-150,150),vy:rnd(-120,30),t:-i*.04,life:rnd(5,8),c:i%4})}if(s.k==='cham')s.hue=((s.hue||0)+1)%CHAM.length;if(s.k==='sloth'){lull=4.5;SND.yawn()}if(s.k==='jelly')s.lamp=1e9;s.turns=(s.turns||0)+1;s.state='bubble';s.since=0;s.top=0;s.happy=1e9;s.vx=rnd(-10,10);s.vy=0;made++;if(!quiet)SND.bloop(s.k);spray(s.x,s.y+KINDS[s.k].z*.6,3)}
-function burst(s,self){if(s.k==='jelly')s.lamp=0;const K=KINDS[s.k];s.state=K.prize||s.k==='blob'?'gone':'swim';if(s.k==='blob')for(let i=0;i<3;i++)creature('blobby',{x:s.x+(i-1)*46,y:s.y+(i%2?-26:14),born:0,since:0,happy:2.6,spin:1,dash:.6,dir:i===1?(s.x<W/2?1:-1):i?1:-1,turns:1}); // one big one is three little ones
-  s.since=0;s.happy=2.6;s.spin=1;s.leaving=s.turns>=TUNE.goes;s.goal=clamp(s.y+rnd(90,230),ceil()+90,floor()-40);s.dash=1;if(K.land){s.goal=grass();s.dash=0;s.fall=1}if(K.air||s.k==='bee')s.goal=Math.max(ceil()+60,farmTop(H)*rnd(.5,.9));if(s.k==='crab')s.goal=sand();if(s.k==='jelly')s.goal=clamp(s.y+rnd(40,120),ceil()+90,floor()-60);s.dir=s.x<W/2?(Math.random()<.7?1:-1):(Math.random()<.7?-1:1);
+function burst(s,self){s.held=null;if(s.k==='jelly')s.lamp=0;const K=KINDS[s.k];s.state=K.prize||s.k==='blob'?'gone':'swim';if(s.k==='blob')for(let i=0;i<3;i++)creature('blobby',{x:s.x+(i-1)*46,y:s.y+(i%2?-26:14),born:0,since:0,happy:2.6,spin:1,dash:.6,dir:i===1?(s.x<W/2?1:-1):i?1:-1,turns:1}); // one big one is three little ones
+  s.since=0;s.happy=2.6;s.spin=1;s.leaving=s.turns>=TUNE.goes;s.goal=clamp(s.y+rnd(90,230),ceil()+90,floor()-40);s.dash=1;if(K.land){s.goal=grass();s.dash=0;s.fall=1;if(s.goal-s.y<100)s.spin=0}if(K.air||s.k==='bee')s.goal=Math.max(ceil()+60,farmTop(H)*rnd(.5,.9));if(s.k==='crab')s.goal=sand();if(s.k==='jelly')s.goal=clamp(s.y+rnd(40,120),ceil()+90,floor()-60);s.dir=s.x<W/2?(Math.random()<.7?1:-1):(Math.random()<.7?-1:1);
   const R=s.r;for(let i=0;i<12;i++){const a=i*TAU/12+.2;bits.push({x:s.x+Math.cos(a)*R,y:s.y+Math.sin(a)*R,vx:Math.cos(a)*150,vy:Math.sin(a)*150,a,t:0})}
   if(K.prize)for(let i=0;i<5;i++)stars.push({x:s.x+rnd(-40,40),y:s.y+rnd(-30,20),v:rnd(50,90),t:rnd(0,6),r:rnd(.6,.9)});
   if(s.leaving)s.dir=s.x<W/2?-1:1;
@@ -335,24 +338,28 @@ function layPlants(){
 /* ---------- fingers ---------- */
 const fingers=new Map();
 const DOORS=['chest','barn','tree','pod','igloo'],isLamp=s=>s.lamp>0;
-function touch(x,y,drag){ // a tap does the first of these that fits. Nothing ever does nothing
+function grab(f,s,fresh){if(s.held)return;s.held=f;f.s=s;f.fresh=fresh;f.dx=s.x-f.cx;f.dy=s.y-f.cy;f.x0=f.cx;f.y0=f.cy;f.far=0;f.still=0;f.at=performance.now();if(!fresh)s.wob=.5} // it stays stuck to the finger
+function letGo(f,cancel){const s=f.s;f.s=null;if(!s||s.held!==f)return;s.held=null;if(s.state!=='bubble'||!swimmers.includes(s))return;
+  const quick=performance.now()-f.at<230;if(f.far<=TUNE.wobble||quick&&f.far<TUNE.wobble*2.2){if(!f.fresh&&!cancel)burst(s);return} // a tap, even a slippy one
+  const v=Math.hypot(s.vx,s.vy),k=v>TUNE.toss?TUNE.toss/v:1;s.vx*=k;s.vy*=k;if(v>120)SND.toss()}
+function touch(x,y,drag,f){ // f is a real finger, which can pick a bubble up. a tap does the first of these that fits. Nothing ever does nothing
   if(!drag){idle=0;rings.push({x,y,t:0})}
   let hit=null,near=1e9;for(const s of swimmers){if(s.blast>1.1)continue;const d=Math.hypot(s.x-x,s.y+(s.up||0)-y)-(s.state==='bubble'?s.r:KINDS[s.k].r);if(d<(drag?0:TUNE.reach)&&d<near){near=d;hit=s}}
   const st=stars.find(o=>Math.hypot(o.x-x,o.y-y)<34);if(st&&(!hit||near>-20)){st.got=1;SND.star();return'star'} // a swipe catches stars too
   const mw=mallows.find(o=>o.t>0&&!o.up&&Math.hypot(o.x-x,o.y-y)<36);if(mw&&(!hit||near>-20)){mw.vy=-rnd(420,560);mw.vx=rnd(-90,90);mw.up=.25;SND.bounce(rnd(0,4));return'mallow'}
   const eg=!drag&&eggs.find(o=>Math.hypot(o.x-x,o.y-y)<40);if(eg&&!hit){eg.hatch=0;eg.t=Math.max(eg.t,.4);return'egg'}
   if(hit){
-    if(hit.state==='swim'){if(KINDS[hit.k].dry){if(!drag)trick(hit)}else if(hit.leaving){if(!drag){hit.wob=1;hit.happy=2;SND.voice[hit.k](0);spray(x,y,2)}}else if(hit.since>.5)bubble(hit);else if(!drag)hit.wob=1}
-    else if(!drag){if(hit.since>.45)burst(hit);else hit.wob=1} // a flurry of taps wobbles a brand new bubble before it can pop it
+    if(hit.state==='swim'){if(KINDS[hit.k].dry){if(!drag)trick(hit)}else if(hit.leaving){if(!drag){hit.wob=1;hit.happy=2;SND.voice[hit.k](0);spray(x,y,2)}}else if(hit.since>.5){bubble(hit);if(f&&!drag&&hit.state==='bubble')grab(f,hit,true)}else if(!drag)hit.wob=1}
+    else if(!drag){if(f&&!hit.held)grab(f,hit,hit.since<=.45);else if(hit.since>.45)burst(hit);else hit.wob=1} // a flurry of taps wobbles a brand new bubble before it can pop it
     return'fish'}
   if(drag){spray(x,y,1);return'drag'}
   if(whale&&Math.hypot((whale.x-x)/170,(whale.y-y)/115)<1){whale.happy=2;whale.wob=1;({tractor:SND.honk,elephant:SND.trumpet,ufo:SND.voice.alien.bind(0,0),train:SND.whistle.bind(0,0)}[whale.kind]||SND.boing)();spray(...spout(whale),6);return'whale'}
   const p=plants.find(p=>Math.abs(p.x-x)<p.w/2&&y>p.y-p.h-8&&y<p.y+14);if(p&&DOORS.includes(p.k)){openChest(p);return'chest'}if(p){p.wob=1;SND.boing();spray(p.x,p.y-p.h,2);return'plant'}
   SND.drip();spray(x,y,4);return'water'}
 const inCorner=(x,y)=>x>W-64&&y<inset+64;let held=0,heldAt=0,holder=null;
-view.addEventListener('pointerdown',e=>{e.preventDefault();if(mode!=='play')return;const x=e.clientX/S,y=e.clientY/S;fingers.set(e.pointerId,{x,y});holder=fingers.size===1&&inCorner(x,y)?e.pointerId:null;held=0;heldAt=performance.now();touch(x,y)});
-view.addEventListener('pointermove',e=>{const f=fingers.get(e.pointerId);if(!f)return;const x=e.clientX/S,y=e.clientY/S;if(e.pointerId===holder&&!inCorner(x,y))holder=null;if(Math.hypot(x-f.x,y-f.y)>30){f.x=x;f.y=y;touch(x,y,true)}});
-for(const t of['pointerup','pointercancel'])addEventListener(t,e=>{fingers.delete(e.pointerId);if(e.pointerId===holder)holder=null});
+view.addEventListener('pointerdown',e=>{e.preventDefault();if(mode!=='play')return;const x=e.clientX/S,y=e.clientY/S;const f={id:e.pointerId,x,y,cx:x,cy:y};fingers.set(e.pointerId,f);holder=fingers.size===1&&inCorner(x,y)?e.pointerId:null;held=0;heldAt=performance.now();touch(x,y,false,f)});
+view.addEventListener('pointermove',e=>{const f=fingers.get(e.pointerId);if(!f)return;const x=e.clientX/S,y=e.clientY/S;if(e.pointerId===holder&&!inCorner(x,y))holder=null;f.cx=x;f.cy=y;if(f.s){f.far=Math.max(f.far,Math.hypot(x-f.x0,y-f.y0));f.still=0;f.x=x;f.y=y;return}if(Math.hypot(x-f.x,y-f.y)>30){f.x=x;f.y=y;touch(x,y,true)}});
+for(const t of['pointerup','pointercancel'])addEventListener(t,e=>{const f=fingers.get(e.pointerId);if(f)letGo(f,t==='pointercancel');fingers.delete(e.pointerId);if(e.pointerId===holder)holder=null});
 for(const t of['touchstart','touchmove','gesturestart','contextmenu','dblclick'])document.addEventListener(t,e=>{if(!e.target.closest||!e.target.closest('button,#panel'))e.preventDefault()},{passive:false});
 addEventListener('keydown',e=>{if(e.key==='Escape'){if($('help').classList.contains('on')){$('hback').click();return}mode==='panel'?resume():mode==='play'&&grownUps();return}if(mode!=='play'||e.key==='Tab'||e.metaKey||e.ctrlKey||e.target.closest('button'))return;e.preventDefault();if(e.repeat)return;
   const s=pick(swimmers.filter(s=>s.x>20&&s.x<W-20&&s.since>.5));s?touch(s.x,s.y):touch(rnd(40,W-40),rnd(120,H-150))}); // little hands on a keyboard
@@ -375,7 +382,7 @@ if(sky){sky.t+=dt;const n=Math.min(sky.d.length,sky.t/.24|0);if(n>sky.n){sky.n=n
   for(let i=eggs.length;i--;){const o=eggs[i];if(o.open){if((o.open+=dt)>1.1)eggs.splice(i,1);continue}if(o.y<o.goal){o.vy+=520*dt;o.y=Math.min(o.goal,o.y+o.vy*dt);if(o.y===o.goal)SND.land()}else if((o.t+=dt)>o.hatch){o.open=.001;SND.crack();creature('chicky',{x:o.x,y:o.y-8,goal:o.y,born:0,v:rnd(34,46),dir:o.x<W/2?1:-1})}}
   {const j=swimmers.find(isLamp);dark+=((j?1:0)-dark)*Math.min(1,dt*2.6)}
   if(mode!=='title'&&!whale&&!ride&&!swimmers.some(s=>KINDS[s.k].guest)&&(guestIn-=dt)<=0){sendGuest();guestIn=rnd(...TUNE.guest)}
-  for(let i=swimmers.length;i--;){const s=swimmers[i],K=KINDS[s.k];s.t+=dt;s.since+=dt;s.happy-=dt;s.wob=Math.max(0,s.wob-dt*2);s.spin=Math.max(0,s.spin-dt*1.5);if(s.swing)s.swing=Math.max(0,s.swing-dt*.5);if(s.loop)s.loop=Math.max(0,s.loop-dt/1.7);if(s.jump)s.jump=Math.max(0,s.jump-dt/1.3);if(s.slide)s.slide=Math.max(0,s.slide-dt);else if(s.k==='penguin'&&s.state==='swim'&&!s.fall&&Math.random()<dt*.1)s.slide=1.5;if(s.blast){s.blast+=dt;if(s.blast>1.2&&s.blast<1.9&&Math.random()<dt*26)spray(s.x+rnd(-30,30),s.y+rnd(90,150),1);if(s.blast>3.9){s.blast=0;s.wob=.7;s.since=0}}if((s.blink-=dt)<-.13)s.blink=rnd(2,6);if(s.born!=null&&s.born<1)s.born=Math.min(1,s.born+dt*3);
+  for(let i=swimmers.length;i--;){const s=swimmers[i],K=KINDS[s.k];s.t+=dt;s.since+=dt;s.happy-=dt;s.wob=Math.max(0,s.wob-dt*2);s.spin=Math.max(0,s.spin-dt*1.5);if(s.swing)s.swing=Math.max(0,s.swing-dt*.5);if(s.loop)s.loop=Math.max(0,s.loop-dt/1.7);if(GRIP[s.k])s.hang=clamp((s.hang??1)+(s.state==='swim'&&!s.spin?dt*2.6:-dt*5),0,1);if(s.jump)s.jump=Math.max(0,s.jump-dt/1.3);if(s.slide)s.slide=Math.max(0,s.slide-dt);else if(s.k==='penguin'&&s.state==='swim'&&!s.fall&&Math.random()<dt*.1)s.slide=1.5;if(s.blast){s.blast+=dt;if(s.blast>1.2&&s.blast<1.9&&Math.random()<dt*26)spray(s.x+rnd(-30,30),s.y+rnd(90,150),1);if(s.blast>3.9){s.blast=0;s.wob=.7;s.since=0}}if((s.blink-=dt)<-.13)s.blink=rnd(2,6);if(s.born!=null&&s.born<1)s.born=Math.min(1,s.born+dt*3);
     if(s.soon!=null&&(s.soon-=dt)<=0){s.soon=null;if(!s.leaving)bubble(s)}
     if(s.state==='swim'){s.r=0;s.dash=Math.max(0,(s.dash||0)-dt*.5);if(s.leaving)s.dash=Math.max(.55,s.dash);const oy=s.y;s.x+=s.dir*s.v*dt*(s.fall?.3:1+s.dash*2.6+(s.slide?3.2*Math.min(1,s.slide):0));s.y+=(s.goal+(s.k==='crab'?0:Math.sin(s.t*1.1+s.phase)*(K.land?0:s.k==='jelly'?30:s.k==='bee'?26:13))-s.y)*Math.min(1,dt*1.8);if(s.fall)s.y=Math.min(s.y,oy+(place==='space'?TUNE.float:TUNE.umbrella)*dt);if(K.land&&s.fall&&s.goal-s.y<9){s.fall=0;s.wob=.7;if(place==='snow'){s.slide=1.5;SND.slide()}else SND.land()}if(s.k==='gold'&&Math.random()<dt*2.5)stars.push({x:s.x-s.dir*50,y:s.y,v:24,t:rnd(0,6),r:.45});if(s.hop!=null)s.hop+=dt;
       if(s.dir>0?s.x>W+K.r+50:s.x<-K.r-50)swimmers.splice(i,1)}
@@ -385,10 +392,13 @@ if(sky){sky.t+=dt;const n=Math.min(sky.d.length,sky.t/.24|0);if(n>sky.n){sky.n=n
       if(s.k==='cham'&&(s.next=(s.next??1)-dt)<=0){s.next=1;s.hue=(s.hue+1)%CHAM.length;SND.blip(s.hue)}
       if(s.k==='jelly'&&s.since>TUNE.dark){burst(s,true);continue}
       const grow=s.k==='puffer'?1+.22*clamp((s.since-.4)/.5,0,1):1;s.r=K.z*back(s.since/.34)*grow*(1+Math.sin(s.wob*16)*s.wob*.06);
+      if(s.held){const f=s.held;if(fingers.get(f.id)!==f||(f.still+=dt)>8){s.held=null;f.s=null}else{const ox=s.x,oy=s.y,k=Math.min(1,dt*20);idle=0;s.top=0;s.x+=(clamp(f.cx+f.dx,s.r*.8,W-s.r*.8)-s.x)*k;s.y+=(clamp(f.cy+f.dy,ceil()+s.r*.8,H-s.r*.7)-s.y)*k;const m=Math.min(1,dt*14);s.vx+=((s.x-ox)/dt-s.vx)*m;s.vy+=((s.y-oy)/dt-s.vy)*m; // carried along
+        if(f.far>TUNE.wobble){for(const o of stars)if(!o.got&&Math.hypot(o.x-s.x,o.y-s.y)<s.r){o.got=1;SND.star()}for(const o of mallows)if(o.t>0&&!o.up&&Math.hypot(o.x-s.x,o.y-s.y)<s.r+16){o.vy=-rnd(300,440);o.vx=clamp(s.vx,-160,160);o.up=.4;SND.bounce(rnd(0,4))}if(Math.hypot(s.vx,s.vy)>140&&Math.random()<dt*9)spray(s.x,s.y,1)}continue}}
+      if(Math.abs(s.vx)>50)s.vx*=1-dt*1.3;if(s.y>H-s.r*.7&&s.vy>0){s.y=H-s.r*.7;s.vy*=-.5;s.wob=.6}
       const over=whale&&Math.hypot((whale.x-s.x)/(150+s.r),(whale.y-s.y)/(98+s.r))<1;s.vy+=((over?-150:-TUNE.rise)-s.vy)*dt*(over?4:1.6);s.vx+=Math.sin(s.t*.9+s.phase)*14*dt;s.vx*=1-dt*.35;const top=ceil()+s.r*.94;
       if(s.y<=top+6){s.y+=(top-s.y)*Math.min(1,dt*3);s.vy=0;s.top+=dt;if(s.top>TUNE.rest){burst(s,true);continue}}
       s.x+=s.vx*dt;s.y+=s.vy*dt;if(s.x<s.r){s.x+=(s.r-s.x)*Math.min(1,dt*5);s.vx=Math.abs(s.vx)+2}if(s.x>W-s.r){s.x+=(W-s.r-s.x)*Math.min(1,dt*5);s.vx=-Math.abs(s.vx)-2}}}
-  const B=swimmers.filter(s=>s.state==='bubble');for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++){const a=B[i],b=B[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,o=a.r+b.r-d;if(o>0){const k=Math.min(o,o*dt*5)/2/d;a.x-=dx*k;b.x+=dx*k;a.y-=dy*k;b.y+=dy*k;const h=dt*24/d;a.vx-=dx*h;b.vx+=dx*h}}
+  const B=swimmers.filter(s=>s.state==='bubble');for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++){const a=B[i],b=B[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,o=a.r+b.r-d;if(o>0){const k=Math.min(o,o*dt*5)/2/d,p=a.held?0:b.held?3:1,q=b.held?0:a.held?3:1;a.x-=dx*k*p;b.x+=dx*k*q;a.y-=dy*k*p;b.y+=dy*k*q;const n=a.held?b:b.held?a:null;if(n&&!n.held&&n.wob<=0&&Math.hypot((n===b?a:b).vx,(n===b?a:b).vy)>70){n.wob=.8;SND.bounce(rnd(0,3))}const h=dt*24/d*(n?5:1);a.vx-=dx*h;b.vx+=dx*h}}
   for(let i=drops.length;i--;){const d=drops[i];d.t+=dt;d.y-=d.v*dt;d.x+=Math.sin(d.t*4+d.p)*14*dt;if(d.y<-20)drops.splice(i,1)}
   for(let i=bits.length;i--;){const b=bits[i];b.t+=dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.vx*=1-dt*5;b.vy*=1-dt*5;if(b.t>.45)bits.splice(i,1)}
   for(let i=rings.length;i--;)if((rings[i].t+=dt)>.4)rings.splice(i,1);
@@ -403,7 +413,11 @@ if(sky){sky.t+=dt;const n=Math.min(sky.d.length,sky.t/.24|0);if(n>sky.n){sky.n=n
 
 const pic=(n,x=0,y=0,r=0,sx=1,sy=1)=>{const c=IM[n];cx.save();cx.translate(x,y);cx.rotate(r);cx.scale(sx,sy);cx.drawImage(c,-c.w/2,-c.h/2,c.w,c.h);cx.restore()};
 const walk=(s,t,f,k,xs,y,swing=.42,z=1)=>xs.forEach((x,i)=>{const go=s.state==='bubble'?.7:s.slide>.2?.08:s.fall?.9:1;pic(k+'Leg',x,y,Math.sin(t*6.5*f+(i%2?Math.PI:0)+(i>1?.6:0))*swing*go,z,z)});
-const vine=(x,y)=>{cx.strokeStyle='#2F8F55';cx.lineWidth=7;cx.lineCap='butt';cx.beginPath();cx.moveTo(x,y+18);cx.lineTo(x,-1100);cx.stroke();for(let i=1;i<9;i++)poly(cx,[[x,y-i*70],[x+(i%2?26:-26),y-i*70-16],[x+(i%2?20:-20),y-i*70+8]],'#43B56C')};
+const GRIP={monkey:[4,-80],sloth:[0,-78]}; // where their hands hold on
+function vine(s,x,y){ // hangs from the top of the screen and bends. It drops down to somebody who needs it, and slips away when a bubble takes them
+  const k=s.hang*s.hang*(3-2*s.hang),X=s.x-s.dir*26+Math.sin(time*.8+s.phase)*14,Y=-40+(y+58)*k,ex=X+(x-X)*k,mx=(X+ex)/2+Math.sin(time*1.3+s.phase)*16-s.dir*10,my=Y*.55,at=u=>[(1-u)*(1-u)*X+2*u*(1-u)*mx+u*u*ex,(1-u)*(1-u)*-40+2*u*(1-u)*my+u*u*Y];
+  cx.strokeStyle='#2F8F55';cx.lineWidth=7;cx.lineCap='round';cx.beginPath();cx.moveTo(X,-40);cx.quadraticCurveTo(mx,my,ex,Y);cx.stroke();
+  const n=Math.max(1,(Y+40)/64|0);for(let i=1;i<=n;i++){const[a,b]=at(1-(i*64)/(Y+72));if(b>-40&&b<Y)poly(cx,[[a,b],[a+(i%2?26:-26),b-16+Math.sin(time*2+i)*3],[a+(i%2?20:-20),b+8]],'#43B56C')}}
 const BODY={ // t: its own clock. f: how lively it is, 1 swimming and more when laughing
   clown(m,t,f){pic('clownTail',-46,0,0,.72+.28*Math.sin(t*6*f));pic('clown_'+m);pic('clownFin',-8,20,Math.sin(t*4*f)*.35)},
   blue(m,t,f){pic('blueTail',-44,0,0,.72+.28*Math.sin(t*7*f));pic('blue_'+m);pic('blueFin',-10,16,Math.sin(t*5*f)*.35)},
@@ -431,11 +445,11 @@ const BODY={ // t: its own clock. f: how lively it is, 1 swimming and more when 
   giraffe(m,t,f,s){walk(s,t,f*.9,'giraffe',[-56,-38,4,20],62);pic('giraffe_'+m)},
   hippo(m,t,f,s){walk(s,t,f*.9,'hippo',[-56,-32,14,38],52);pic('hippo_'+m)},
   frog(m,t,f,s){const q=s.state==='bubble'?Math.sin(t*4)*.2:0;for(const d of[-1,1])pic('frogLeg',d*32,34,q*d,d);pic('frog_'+m)},
-  monkey(m,t,f,s){const up=s.state==='swim';if(up){vine(4,-78);pic('monkeyArm',4,-14)}pic('monkeyTail',-28,40,Math.sin(t*3)*.2);pic('monkey_'+m);pic('monkeyArm',36,24,1+Math.sin(t*(up?3:6)*f)*.4);if(!up)pic('monkeyArm',-36,24,-.9-Math.sin(t*6*f+1)*.5)},
+  monkey(m,t,f,s){const up=(s.hang??1)>.5&&s.state==='swim';if(up)pic('monkeyArm',4,-14);pic('monkeyTail',-28,40,Math.sin(t*3)*.2);pic('monkey_'+m);pic('monkeyArm',36,24,1+Math.sin(t*(up?3:6)*f)*.4);if(!up)pic('monkeyArm',-36,24,-.9-Math.sin(t*6*f+1)*.5)},
   parrot(m,t,f){pic('parrotTail',-40,24,.35+Math.sin(t*4)*.1);pic('parrot_'+m);pic('parrotWing',-8,8,Math.sin(t*9*f)*.6+.1)},
   butterfly(m,t,f){const q=.7+.3*Math.sin(t*9*f);pic('flyWing0',0,2,0,q);pic('flyWing0',0,2,0,-q);pic('butterfly_'+m)},
   cham(m,t,f,s){walk(s,t,f*.7,'cham'+(s.hue||0),[-34,-16,12,28],38,.3);pic('cham'+(s.hue||0)+'_'+m)},
-  sloth(m,t,f,s){const up=s.state==='swim';if(up){vine(0,-74);for(const d of[-1,1])pic('slothArm',d*14,-22,d*-.18)}pic('sloth_'+m);if(!up)for(const d of[-1,1])pic('slothArm',d*38,22,d*(1.1+Math.sin(t*1.5)*.2))},
+  sloth(m,t,f,s){const up=(s.hang??1)>.5&&s.state==='swim';if(up){for(const d of[-1,1])pic('slothArm',d*14,-22,d*-.18)}pic('sloth_'+m);if(!up)for(const d of[-1,1])pic('slothArm',d*38,22,d*(1.1+Math.sin(t*1.5)*.2))},
   plane(m,t,f){pic('plane_'+m);pic('planeProp',110,4,0,1,Math.sin(t*30))},
   firefly(m,t){pic('beeWing',-6,-18,Math.sin(t*46)*.5);pic('beeWing',6,-18,Math.sin(t*46+1)*.5);pic('firefly_'+m)},
   panda(m,t){pic('panda',0,0,Math.sin(t*2)*.2)},tiger(m,t){pic('tiger',0,0,Math.sin(t*3)*.14)},snake(m,t){pic('snake',0,0,Math.sin(t*3.4)*.16)},
@@ -454,7 +468,7 @@ const BODY={ // t: its own clock. f: how lively it is, 1 swimming and more when 
   cheese(m,t){pic('cheese',0,0,Math.sin(t*3)*.14)},spacemouse(m,t){pic('spacemouse',0,0,Math.sin(t*2)*.16)},babyalien(m,t){pic('babyalien',0,0,Math.sin(t*4)*.12)},
   penguin(m,t,f,s){if(s.slide&&s.belly){for(const d of[0,1])pic('penguinFoot',-62-d*4,24+d*13,2.7+Math.sin(t*16+d*2.4)*.4);pic('penguinWing',-16,8,1.9+Math.sin(t*9)*.3);pic('penguinBelly_'+m);pic('penguinWing',2,26,1.35+Math.sin(t*9+1)*.3);return}const go=s.state==='swim'&&!s.slide&&!s.fall?1:.4;for(const d of[-1,1])pic('penguinFoot',d*18,60-Math.max(0,Math.sin(t*6.5*f+(d>0?Math.PI:0)))*8*go,0);for(const d of[-1,1])pic('penguinWing',d*42,-6,d*(-.5-Math.abs(Math.sin(t*4*f))*.5*Math.min(f,1.6)));pic('penguin_'+m)},
   polar(m,t,f,s){walk(s,t,f*.9,'polar',[-52,-28,14,36],50);pic('polar_'+m)},
-  seal(m,t,f,s){if(s.state==='bubble')cx.translate(-6,24);pic('sealTail',-64,34,Math.sin(t*3*f)*.25);pic('seal_'+m);pic('sealFin',4,34,Math.sin(t*4*f)*.35);if(!s.slide&&!s.fall&&!(wear&&place==='snow'))pic('ball',34+Math.sin(t*2.6)*4,-92-Math.abs(Math.sin(t*3.2*f))*(s.state==='bubble'?5:9),t*2.4)},
+  seal(m,t,f,s){if(s.state==='bubble')cx.translate(-6,24);pic('sealTail',-64,34,Math.sin(t*3*f)*.25);pic('seal_'+m);pic('sealFin',4,34,Math.sin(t*4*f)*.35);if(!s.slide&&!s.fall&&!s.spin&&!(wear&&place==='snow'))pic('ball',34+Math.sin(t*2.6)*4,-92-Math.abs(Math.sin(t*3.2*f))*(s.state==='bubble'?5:9),t*2.4)},
   deer(m,t,f,s){walk(s,t,f,'deer',[-52,-34,8,26],56);pic('deer_'+m)},
   fox(m,t,f,s){pic('foxTail',-46,18,Math.sin(t*3*f)*.25);walk(s,t,f*1.1,'fox',[-40,-22,12,28],52);pic('fox_'+m)},
   robin(m,t,f){pic('robin_'+m);pic('robinWing',-10,4,Math.sin(t*11*f)*.6+.1)},
@@ -469,6 +483,7 @@ const BODY={ // t: its own clock. f: how lively it is, 1 swimming and more when 
 function drawCreature(s){
   const inB=s.state==='bubble',m=s.happy>0||party>0?'happy':s.blink<0?'blink':'open';const K=KINDS[s.k],on=K.land&&!inB&&!s.fall;let r=on?Math.sin(s.t*6.5)*.025:s.state==='swim'?Math.sin(s.t*1.1+s.phase)*(s.fall?.16:.07):Math.sin(s.t*1.7+s.phase)*.14,sx=1,sy=1,oy=0;
   if(s.spin)r+=(1-Math.pow(1-s.spin,2))*-TAU*(s.spin<1?1:0);
+  if(inB&&(s.held||Math.abs(s.vx)>40))r+=clamp(s.vx*.0011,-.4,.4)*s.dir; // leans into it
   if(inB){if(s.k==='clown'){const q=(s.t%2.6)/.8;if(q<1)r+=TAU*(q*q*(3-2*q))}
     if(s.k==='pig'){const q=(s.t%3)/1;if(q<1)r+=TAU*(q*q*(3-2*q))}
     if(s.k==='sheep'){const q=1+.17*back(clamp((s.since-.35)/.5,0,1));sx=sy=q}
@@ -485,7 +500,8 @@ function drawCreature(s){
   if(party>0&&s.k!=='rocket'){const k=Math.min(1,party);r+=Math.sin(time*6.83)*.2*k;if(!on||s.k!=='hopper')oy-=Math.abs(Math.sin(time*6.83))*16*k}
   if(s.blast){const b=s.blast;if(b<1.2)r+=Math.sin(b*50)*.03*b;else if(b<2.4)oy-=Math.pow((b-1.2)/1.2,2)*(s.y+320);else oy+=Math.pow(1-(b-2.4)/1.5,3)*(H-s.y+320)}if(s.swing){r+=Math.sin(time*5)*.2*s.swing}
   if(s.wob){sx*=1+Math.sin(s.wob*18)*s.wob*.09;sy*=1-Math.sin(s.wob*18)*s.wob*.09}
-  const b=s.born==null?1:back(s.born);cx.save();cx.translate(s.x,s.y);const z=b*(K.s||1)*(K.land?clamp(.86+.16*(s.goal-farmTop(H)-134)/210,.84,1.02):1);s.up=on&&(s.k==='hopper'||s.k==='frog')?oy*z:0;cx.scale(s.dir*z,z);if(s.fall&&place!=='space'&&s.goal-s.y>26&&s.spin<.5){const u=back(1-s.spin*2);pic(place==='jungle'?'leafTop':place==='snow'?'woolly':'umbrella',0,-K.r-38,Math.sin(s.t*1.6)*.12,u,u)};if(on){cx.globalAlpha=.2;cx.fillStyle='#0B2B1E';cx.beginPath();cx.ellipse(0,K.r*1.12+(K.foot??4),K.r*.9,8,0,0,TAU);cx.fill();cx.globalAlpha=1}if(s.loop){const a=(1-s.loop)*TAU;cx.translate(Math.sin(a)*90,(Math.cos(a)-1)*90);cx.rotate(-a)}cx.save();cx.translate(0,oy);cx.rotate(r);cx.scale(sx,sy);if(on&&s.slide>.15){cx.strokeStyle='#FFFFFFCC';cx.lineWidth=4;cx.lineCap='round';for(const[y,l]of[[K.r*.7,70],[K.r*.95,110],[K.r*.45,46]]){cx.beginPath();cx.moveTo(-K.r-14,y);cx.lineTo(-K.r-14-l*Math.min(1,s.slide),y);cx.stroke()}}BODY[s.k](m,s.t,s.happy>0?1.8:1,s);if(wear&&HEAD[s.k]&&(s.k!=='yeti'||wear.k==='cap')&&(s.k!=='snowman'||wear.k==='hat')){const[hx,hy,z]=s.k==='penguin'&&s.slide&&s.belly&&on?[40,-50,1]:HEAD[s.k],q=back((wear.t-.3-(s.x/W)*.6)/.35)*clamp((12-wear.t)*3,0,1);if(q>0)pic(wear.k==='cap'?'cap':'hat'+(s.phase*9|0)%4,hx,hy,0,z*q,z*q)}cx.restore();cx.restore();
+  const b=s.born==null?1:back(s.born);const z=b*(K.s||1)*(K.land?clamp(.86+.16*(s.goal-farmTop(H)-134)/210,.84,1.02):1);if(s.hang>0){const[gx,gy]=GRIP[s.k];vine(s,s.x+s.dir*z*(gx*Math.cos(r)-gy*Math.sin(r)),s.y+z*(oy+gx*Math.sin(r)+gy*Math.cos(r)))}
+  cx.save();cx.translate(s.x,s.y);s.up=on&&(s.k==='hopper'||s.k==='frog')?oy*z:0;cx.scale(s.dir*z,z);if(s.fall&&place!=='space'&&s.goal-s.y>26&&s.spin<.5){const u=back(1-s.spin*2);pic(place==='jungle'?'leafTop':place==='snow'?'woolly':'umbrella',0,-K.r-38,Math.sin(s.t*1.6)*.12,u,u)};if(on){cx.globalAlpha=.2;cx.fillStyle='#0B2B1E';cx.beginPath();cx.ellipse(0,K.r*1.12+(K.foot??4),K.r*.9,8,0,0,TAU);cx.fill();cx.globalAlpha=1}if(s.loop){const a=(1-s.loop)*TAU;cx.translate(Math.sin(a)*90,(Math.cos(a)-1)*90);cx.rotate(-a)}if(on&&s.slide>.15){cx.strokeStyle='#FFFFFFCC';cx.lineWidth=4;cx.lineCap='round';for(const[y,l]of[[K.r*.7,70],[K.r*.95,110],[K.r*.45,46]]){cx.beginPath();cx.moveTo(-K.r-14,y);cx.lineTo(-K.r-14-l*Math.min(1,s.slide),y);cx.stroke()}}cx.save();cx.translate(0,oy);cx.rotate(r);cx.scale(sx,sy);BODY[s.k](m,s.t,s.happy>0?1.8:1,s);if(wear&&HEAD[s.k]&&(s.k!=='yeti'||wear.k==='cap')&&(s.k!=='snowman'||wear.k==='hat')){const[hx,hy,z]=s.k==='penguin'&&s.slide&&s.belly&&on?[40,-50,1]:HEAD[s.k],q=back((wear.t-.3-(s.x/W)*.6)/.35)*clamp((12-wear.t)*3,0,1);if(q>0)pic(wear.k==='cap'?'cap':'hat'+(s.phase*9|0)%4,hx,hy,0,z*q,z*q)}cx.restore();cx.restore();
   if(inB){const w=1+Math.sin(s.t*2.3)*.015,k=s.r/100;cx.save();cx.translate(s.x,s.y);cx.scale(k*w,k*(2-w));cx.drawImage(IM.bubble,-110,-110,220,220);cx.restore()}}
 function drawTractor(w){const m=w.happy>0?'happy':w.blink<0?'blink':'open';cx.save();cx.translate(w.x,w.y+Math.sin(w.t*21)*1.3);cx.scale(w.dir,1);const q=1+Math.sin((w.wob||0)*16)*(w.wob||0)*.05;cx.scale(q,2-q);pic('tractor_'+m);const a=(w.x*w.dir)/52;pic('wheelBig',-70,52,a);pic('wheelBig',92,66,a*1.5,.68,.68);cx.restore()}
 function drawElephant(w){const m=w.happy>0?'happy':w.blink<0?'blink':'open',go=w.blown&&w.blown<2.4?.25:1;cx.save();cx.translate(w.x,w.y-Math.abs(Math.sin(w.t*4))*3*go);cx.scale(w.dir,1);cx.rotate(w.blown&&w.blown<1.4?-.05*Math.sin(w.blown/1.4*Math.PI):0);const q=1+Math.sin((w.wob||0)*16)*(w.wob||0)*.05;cx.scale(q,2-q);pic('elephantTail',-122,0,Math.sin(w.t*3)*.3);[-92,-52,24,62].forEach((x,i)=>pic('elephantLeg',x,78,Math.sin(w.t*4+(i%2?Math.PI:0)+(i>1?.6:0))*.26*go));pic('elephant_'+m);cx.restore()}
@@ -549,7 +565,7 @@ const CARDS=[...Object.keys(WORLDS).map(k=>({k,name:WORLDS[k].name,go(){resume()
 const SCENE={
   sea(g,who,w,h){who('octo',w*.75,h*.36,.62);who('clown',w*.33,h*.55,.85,1)},
   farm(g,who,w,h){who('pig',w*.78,h*.76,.58,0,-1);who('cow',w*.36,h*.56,.85,1)},
-  jungle(g,who,w,h){who('monkey',w*.76,h*.46,.56);who('lion',w*.36,h*.6,.85,1)},
+  jungle(g,who,w,h){g.strokeStyle='#2F8F55';g.lineWidth=4;g.beginPath();g.moveTo(w*.76-8,-6);g.quadraticCurveTo(w*.76-6,h*.16,w*.76+2,h*.46-42);g.stroke();who('monkey',w*.76,h*.46,.56);who('lion',w*.36,h*.6,.85,1)},
   space(g,who,w,h){who('ringo',w*.76,h*.34,.5);who('astrocat',w*.36,h*.56,.85,1)},
   snow(g,who,w,h){who('fox',w*.78,h*.76,.56,0,-1);who('penguin',w*.35,h*.58,.92,1)},
   sound(g,who,w,h){g.fillStyle=['#FFC526','#A486F2','#5B6FA8'][loud];g.fillRect(0,0,w,h);const x=w*.46,y=h*.54,z=Math.min(w,h)*.36;blubBody(g,x,y,z);
