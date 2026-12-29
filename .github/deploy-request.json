@@ -1,0 +1,4 @@
+{
+  "request_id": "2026-12-29-site-app-store-dark-theme",
+  "only": "assets/download-on-the-app-store.svg,assets/site.css,assets/site.js,games/games.js,index.html,privacy/index.html,support/index.html,submit-idea.php"
+}
