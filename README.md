@@ -85,7 +85,7 @@ A tap pops a bubble when the finger lifts. A finger that moves more than `TUNE.w
 
 There's no practice and no score. If nobody taps, a fish gets a bubble by itself to show how. Grown-ups hold the three dots in the corner for sound and the way out.
 
-The app sells one purchase that opens every world but the Sea. Its ID and the free world are in `SHOP` in `index.html`. The website never locks anything. Until someone buys, the app also shows parents a small note by the dots after a few minutes of play, and a card when they open it again. Their timings are the `promo` settings in `TUNE`.
+The app sells one purchase that opens every world but the Sea. Its ID and the free world are in `SHOP` in `index.html`. The website never locks anything. Until someone buys, every 10 minutes of play the whale stops the app for a few seconds with a sign for parents, and a card shows when they open it again. Their timings are the `promo` settings in `TUNE`.
 
 ## Change the how-to-play practice
 
