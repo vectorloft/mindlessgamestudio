@@ -21,10 +21,13 @@ done
 # audio.js selects the native AVAudioPlayer bridge directly when available.
 # Native data URLs allow canvas gear rendering without file-origin canvas restrictions.
  /usr/bin/perl -pi -e 's/img\.src=\x27assets\/\x27\+src/if(window.ClockNative)window.ClockNative.sprite(src).then(u=>img.src=u).catch(reject);else img.src=\x27assets\/\x27+src/' "$OUT/gear.js"
- /usr/bin/perl -pi -e 's#<!-- NATIVE_SETTINGS -->#<div class="native-settings"><button type="button" class="audio-toggle" id="nativeHaptics" aria-pressed="true">HAPTICS <b>ON</b></button><button type="button" class="audio-toggle" id="nativePrivacy">PRIVACY POLICY</button></div>#' "$OUT/index.html"
+ /usr/bin/perl -pi -e 's#<!-- NATIVE_SETTINGS -->#<div class="native-settings"><button type="button" class="audio-toggle" id="nativeHaptics" aria-pressed="true">HAPTICS <b>ON</b></button><button type="button" class="audio-toggle" id="nativeHapticTest">TEST HAPTICS</button><span id="nativeHapticStatus" role="status"></span><button type="button" class="audio-toggle" id="nativePrivacy">PRIVACY POLICY</button></div>#' "$OUT/index.html"
 cat >> "$OUT/style.css" <<'CSS'
 .native-settings{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;flex:none}
 .native-settings .audio-toggle{min-height:44px}
+#nativeHapticStatus{grid-column:1/-1;font-size:13px;color:#c7d8e0;text-align:center}
+#nativeHapticStatus:empty{display:none}
+#nativePrivacy{grid-column:1/-1}
 CSS
 # Fail immediately if the web engine changes and a native integration no longer matches.
 grep -q 'ClockNative.onSuspend' "$OUT/game.js"

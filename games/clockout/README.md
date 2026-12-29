@@ -8,7 +8,8 @@ Run `python3 -m http.server 8000` from this directory, then open http://localhos
 - **Corporate Ladder:** ten floors, beginning with The Intern, The Office Manager, HR, The Product Manager, Sprint Lord, The Scrum Master, The Director, The VP, The CFO and The Boss (CEO). All ten floors are playable. Win to unlock the next playable floor.
 - **Side Hustles:** ten playable rivals: Chef Sear, Special Delivery, Dr. Drill, Pipe Wrench, Torque, Coach Pain, The Auditor, Double Shot, Night Shift and Last Call. All twenty fighters have original mechanics, reward perks and two unique taunts.
 - Win to unlock Employee Perks, equip one before a fight. Overtime unlocks after the first three career promotions. Perks can be used in career, Side Hustles, and Overtime. Daily Fight and Locker Room are also available.
-- Player artwork changes at 60% and 25% health, including all punch, dodge and duck poses. Healing reverses the art phase.
+- Choose one of four fighters from the home menu or Locker Room. All share the same gameplay stats and support gear colors. The selected fighter is saved.
+- Player and opponent appearance changes at 60% and 25% health. The original player has dedicated injury art; alternate players use damage shading. Rivals show bruising, sweat and fatigue during guard, with damage shading during motion. Healing reverses the condition.
 - Existing completion and equipment are preserved using localStorage on web and app-private saves on iOS.
 
 Development build; not registered in the studio homepage/game catalog.

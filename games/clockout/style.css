@@ -2029,3 +2029,73 @@ button{font-family:var(--ui)}
 .overlay.result-screen.victory .victory-title img{max-height:17dvh;object-fit:contain}
 .overlay.result-screen.victory .ability-unlocked+.primary{margin-top:0}
 @media(max-height:720px){.overlay.result-screen.victory{justify-content:flex-start;padding:max(12px,env(safe-area-inset-top)) 6% max(12px,env(safe-area-inset-bottom));gap:6px}.overlay.result-screen.victory .victory-title img{max-height:15dvh}}
+
+/* Rival condition has no effect on collision timing. Keep original pose art
+   during attacks; registered facial wear reads during the neutral guard. */
+.game[data-rival-health="worn"]:not(.menu-mode):not([data-cinema="ko"]):not([data-cinema="loss"]) #chef::after{filter:saturate(.83) contrast(1.04)}
+.game[data-rival-health="critical"]:not(.menu-mode):not([data-cinema="ko"]):not([data-cinema="loss"]) #chef::after{filter:saturate(.66) brightness(.88) contrast(1.12)}
+.game[data-rival-health="critical"]:not(.menu-mode):not([data-cinema="ko"]):not([data-cinema="loss"]) #chef[data-pose="guard"]:not(.parry):not(.recoil){animation-name:rival-exhausted;animation-duration:1.15s}
+@keyframes rival-exhausted{0%,100%{translate:0 1.2%;rotate:-.65deg;scale:.985 .98}50%{translate:.3% 2.6%;rotate:.35deg;scale:.985 .965}}
+.rival-injury{position:absolute;pointer-events:none;z-index:3;left:var(--injury-x,48%);top:var(--injury-y,22%);width:23%;height:18%;transform:translate(-50%,-50%);opacity:0;display:none}
+.game:is([data-rival-health="worn"],[data-rival-health="critical"]):not(.menu-mode):not([data-cinema="intro"]):not([data-cinema="ko"]):not([data-cinema="loss"]) #chef[data-pose="guard"]:not(.parry):not(.recoil):not([data-stance="alt"]):is([data-art-frame="base"],:not([data-art-frame])) .rival-injury{display:block;opacity:1}
+.rival-injury i{position:absolute;width:32%;height:38%;left:13%;top:40%;border-radius:50%;transform:rotate(-17deg);background:radial-gradient(ellipse at 45% 50%,#6d2949aa 4%,#a83d43a0 36%,#a44d4b50 62%,transparent 75%);mix-blend-mode:multiply}
+.rival-injury i:nth-of-type(2){left:59%;top:25%;display:none;background:radial-gradient(ellipse,#592d52d9 12%,#953d58a6 48%,transparent 75%)}
+.rival-injury b{position:absolute;left:23%;top:45%;width:16%;height:14%;border-block-start:1.7px solid #732e3acb;border-block-end:1px solid #c06858aa;transform:rotate(-32deg);border-radius:40%}
+.rival-injury em{position:absolute;left:77%;top:15%;width:6%;height:22%;transform:rotate(23deg);border-radius:85% 40% 75% 45%;background:linear-gradient(135deg,#e0f7ffce,#92d9e147);box-shadow:0 1px 1px #17243277}
+.game[data-rival-health="critical"] .rival-injury i:first-of-type{width:46%;height:48%;left:7%;background:radial-gradient(ellipse,#56223bd9 12%,#98334dbd 46%,#993b5b55 62%,transparent 76%)}
+.game[data-rival-health="critical"] .rival-injury i:nth-of-type(2){display:block}
+.game[data-rival-health="critical"] .rival-injury b{width:24%;border-block-start:2px solid #7a263bcb;border-block-end:1.5px solid #a83f43bc}
+.game[data-rival-health="critical"] .rival-injury em{box-shadow:5px 5px 0 -1px #b4dce8a0,0 1px 1px #17243277}
+@media(prefers-reduced-motion:reduce){.game[data-rival-health="critical"] #chef[data-pose="guard"]{animation:none!important}}
+.game[data-level="1"] #chef{--injury-x:49%;--injury-y:23%}
+.game[data-level="2"] #chef{--injury-x:48%;--injury-y:23%}
+.game[data-level="3"] #chef{--injury-x:48%;--injury-y:23%}
+.game[data-level="4"] #chef{--injury-x:44%;--injury-y:17%}
+.game[data-level="5"] #chef{--injury-x:48%;--injury-y:22%}
+.game[data-level="6"] #chef{--injury-x:46%;--injury-y:17%}
+.game[data-level="7"] #chef{--injury-x:45%;--injury-y:22%}
+.game[data-level="8"] #chef{--injury-x:46%;--injury-y:21%}
+.game[data-level="9"] #chef{--injury-x:47%;--injury-y:20%}
+.game[data-level="10"] #chef{--injury-x:44%;--injury-y:18%}
+.game[data-level="11"] #chef{--injury-x:45%;--injury-y:23%}
+.game[data-level="12"] #chef{--injury-x:48%;--injury-y:22%}
+.game[data-level="13"] #chef{--injury-x:48%;--injury-y:22%}
+.game[data-level="14"] #chef{--injury-x:47%;--injury-y:20%}
+.game[data-level="15"] #chef{--injury-x:47%;--injury-y:20%}
+.game[data-level="16"] #chef{--injury-x:44%;--injury-y:18%}
+.game[data-level="17"] #chef{--injury-x:44%;--injury-y:18%}
+.game[data-level="18"] #chef{--injury-x:45%;--injury-y:20%}
+.game[data-level="19"] #chef{--injury-x:42%;--injury-y:18%}
+.game[data-level="20"] #chef{--injury-x:45%;--injury-y:18%}
+
+/* Selectable player avatars. Each uses an independently illustrated pose
+   atlas, with the same collision and progression rules as the original. */
+.game[data-player-type="female-a"],.fighter-choice-art[data-fighter-preview="female-a"]{--fighter-base:url('assets/fighter-female-a.webp')}
+.game[data-player-type="female-b"],.fighter-choice-art[data-fighter-preview="female-b"]{--fighter-base:url('assets/fighter-female-b.webp')}
+.game[data-player-type="male-b"],.fighter-choice-art[data-fighter-preview="male-b"]{--fighter-base:url('assets/fighter-male-b.webp')}
+.fighter-choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:10px}
+.fighter-choice{position:relative;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 5px 10px;border:1px solid #405a68;border-radius:9px;background:#101c26;color:#edf4f7;overflow:hidden;touch-action:pan-y}
+.fighter-choice.selected{border:2px solid #63f1ec;background:#173c3e;padding:7px 4px 9px}
+.fighter-choice-art{display:block;width:min(100%,23dvh);aspect-ratio:1;background-image:var(--fighter-base,var(--fighters1));background-size:300% 300%;background-position:0 0;background-repeat:no-repeat}
+.fighter-choice-art[data-fighter-preview="classic"]{background-size:400% 200%}
+.fighter-choice strong{font:700 clamp(14px,4.3cqw,23px)/1.05 var(--display);letter-spacing:.015em}
+.fighter-choice small{font:400 clamp(10px,2.9cqw,14px)/1.2 var(--ui);color:#bfd0d6}
+.fighter-choice b{font:700 clamp(11px,3.1cqw,15px)/1 var(--display);letter-spacing:.09em;color:#a2f4e5;margin-top:4px}
+.game[data-player-type]:not([data-player-type="classic"]) .gear-preview-art{background-image:var(--fighter-gear,var(--fighter-base));background-size:300% 300%;background-position:0 0}
+.game[data-player-type]:not([data-player-type="classic"]) :is(#player,#practicePlayer){
+ --fighter-cell:0% 0%;background-image:var(--fighter-gear,var(--fighter-base))!important;background-size:300% 300%!important;background-position:var(--fighter-cell)!important;
+}
+.game[data-player-type]:not([data-player-type="classic"]) :is(#player,#practicePlayer):is([data-pose="left"],[data-pose="right"],[data-art-frame="side-mid"],[data-drag="left"],[data-drag="right"]){--fighter-cell:50% 0%}
+.game[data-player-type]:not([data-player-type="classic"]) :is(#player,#practicePlayer):is([data-pose="duck"],[data-art-frame="duck-mid"],[data-drag="duck"]){--fighter-cell:100% 0%}
+.game[data-player-type]:not([data-player-type="classic"]) :is(#player,#practicePlayer):is([data-pose="hit"],[data-art-frame="hurt"]){--fighter-cell:100% 100%}
+.game[data-player-type]:not([data-player-type="classic"]) :is(#player,#practicePlayer)[data-pose="punch"][data-art-frame="target-contact"][data-hand="left"]{--fighter-cell:0% 50%}
+.game[data-player-type]:not([data-player-type="classic"]) :is(#player,#practicePlayer)[data-pose="punch"][data-art-frame="target-contact"][data-hand="right"]{--fighter-cell:50% 50%}
+.game[data-player-type]:not([data-player-type="classic"]) :is(#player,#practicePlayer)[data-pose="punch"][data-art-frame="target-contact"][data-hand="left"][data-hit-zone="body"]{--fighter-cell:100% 50%}
+.game[data-player-type]:not([data-player-type="classic"]) :is(#player,#practicePlayer)[data-pose="punch"][data-art-frame="target-contact"][data-hand="right"][data-hit-zone="body"]{--fighter-cell:0% 100%}
+.game[data-player-type]:not([data-player-type="classic"]) :is(#player,#practicePlayer)[data-pose="punch"][data-art-frame="uppercut-contact"]{--fighter-cell:50% 100%}
+.game[data-player-type]:not([data-player-type="classic"]) :is(#player,#practicePlayer)[data-pose="punch"]:is([data-art-frame="target-contact"],[data-art-frame="uppercut-contact"]){--perk-glove-x:var(--fighter-contact-x,85%);--perk-glove-y:var(--fighter-contact-y,25%)}
+.game[data-player-type]:not([data-player-type="classic"])[data-health="worn"] #player{filter:saturate(.8) contrast(1.07)}
+.game[data-player-type]:not([data-player-type="classic"])[data-health="critical"] #player{filter:saturate(.65) brightness(.88) contrast(1.12)}
+@media(max-height:680px){.fighter-choice-art{width:min(100%,20dvh)}.fighter-choice-grid{gap:7px}}
+
+.home-menu-sheet .home-modes{max-height:65dvh;overflow-y:auto;touch-action:pan-y}

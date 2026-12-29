@@ -18,7 +18,7 @@ try{
  const saves=new Set(engine.match(/clock-out-[a-z0-9-]+-v[0-9]+/g));
  for(const key of saves)assert(native.includes('"'+key+'"'),'Native save not accepted: '+key);
  const gear=fs.readFileSync(path.join(out,'gear.js'),'utf8');
- const spriteList=gear.match(/const paths=\[([^\]]+)\]/)[1];
+ const spriteList=gear.match(/const paths=\[([^\]]+)\]/)[1]+','+gear.match(/const fighterPaths=\{([^}]+)\}/)[1];
  for(const match of spriteList.matchAll(/'([^']+\.webp)'/g)){const file=match[1];assert(native.includes('"'+file+'"'),'Native sprite not accepted: '+file);assert(fs.statSync(path.join(out,'assets',file)).size>0);}
  assert(!/(?:src|href)\s*=\s*["'](?:https?:)?\/\//i.test(html),'Remote HTML dependency');
  assert(!/url\(\s*["']?(?:https?:)?\/\//i.test(css),'Remote CSS dependency');

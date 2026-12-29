@@ -14,5 +14,6 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
  await gear.apply(game,'original');assert.equal(live.size,0);assert.equal(styles.size,0);
  fail=true;await gear.apply(game,'violet');assert.equal(live.size,0);await gear.apply(game,'violet');assert.equal(live.size,9);
  await gear.apply(game,'original');assert.equal(live.size,0);
+ await gear.apply(game,'gold','female-a');assert.equal(live.size,1);assert(styles.has('--fighter-gear'));await gear.apply(game,'gold','female-b');assert.equal(live.size,1);await gear.apply(game,'gold','classic');assert.equal(live.size,9);assert(!styles.has('--fighter-gear'));await gear.apply(game,'original','classic');assert.equal(live.size,0);
  console.log('PASS: sequential gear rendering, repeated selection, stale-job cancellation, failure retry and object URL cleanup');
 })().catch(e=>{console.error(e);process.exitCode=1});

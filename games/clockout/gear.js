@@ -1,6 +1,7 @@
 (()=>{
 'use strict';
 const paths=['chef-sear-sprites.webp','player-worn-sprites.webp','player-critical-sprites.webp','player-left-punches.webp','player-motion-fresh.webp','player-motion-worn.webp','player-motion-critical.webp','player-target-punches.webp','player-power-uppercut.webp'];
+const fighterPaths={'female-a':'fighter-female-a.webp','female-b':'fighter-female-b.webp','male-b':'fighter-male-b.webp'};
 const palette={gold:42,violet:266,red:351,silver:205,emerald:139};
 function render(src,gear){
  return new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>{try{
@@ -16,21 +17,22 @@ function render(src,gear){
  }catch(e){reject(e)}};img.onerror=reject;img.src='assets/'+src});
 }
 const props=['--gear-fresh','--gear-worn','--gear-critical','--gear-left-punch','--gear-motion-fresh','--gear-motion-worn','--gear-motion-critical','--gear-target-punch','--gear-power-uppercut'];
-let token=0,selected=null,owner=null,activeUrls=[],job=Promise.resolve();
+let token=0,selected=null,selectedFighter=null,owner=null,activeUrls=[],job=Promise.resolve();
 const release=urls=>urls.forEach(url=>URL.revokeObjectURL(url));
 // Only hold the selected color's textures. Render one sheet at a time to
 // avoid nine simultaneous full-size canvases, and discard superseded jobs.
-function apply(game,gear){
- if(owner===game&&selected===gear)return job;
- const seq=++token;selected=gear;owner=game;game.dataset.outfit=gear;
- for(const p of props)game.style.removeProperty(p);
+function apply(game,gear,fighter='classic'){
+ if(owner===game&&selected===gear&&selectedFighter===fighter)return job;
+ const seq=++token;selected=gear;selectedFighter=fighter;owner=game;game.dataset.outfit=gear;
+ for(const p of [...props,'--fighter-gear'])game.style.removeProperty(p);
  release(activeUrls);activeUrls=[];
  job=job.then(async()=>{
   if(seq!==token||!palette[gear])return;
   const urls=[];
   try{
-   for(const path of paths){urls.push(await render(path,gear));if(seq!==token){release(urls);return}}
-   activeUrls=urls;props.forEach((p,i)=>game.style.setProperty(p,'url("'+urls[i]+'")'));
+   const list=fighterPaths[fighter]?[fighterPaths[fighter]]:paths,keys=fighterPaths[fighter]?['--fighter-gear']:props;
+   for(const path of list){urls.push(await render(path,gear));if(seq!==token){release(urls);return}}
+   activeUrls=urls;keys.forEach((p,i)=>game.style.setProperty(p,'url("'+urls[i]+'")'));
   }catch{release(urls);if(seq===token){activeUrls=[];selected=null}}
  });
  return job;

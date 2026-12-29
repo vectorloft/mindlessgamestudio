@@ -1,6 +1,6 @@
 # Clock Out! — iPhone release candidate 1.0 (2)
 
-This is a native UIKit / WebKit host for the existing original 20-fighter game. It bundles the same offline HTML/CSS/JS gameplay and all illustrations, fonts and audio. Native AVAudioPlayer, UIKit haptics, app-private UserDefaults, scene-based lifecycle, icon, and privacy manifest are included. No npm, CocoaPods, external WebView server, or paid SDK dependencies. The same gameplay source is used for both builds.
+This is a native UIKit / WebKit host for the existing original 20-fighter game. It bundles the same offline HTML/CSS/JS gameplay and all illustrations, fonts and audio. Native AVAudioPlayer, Core Haptics with UIKit fallback, app-private UserDefaults, scene-based lifecycle, icon, and privacy manifest are included. No npm, CocoaPods, external WebView server, or paid SDK dependencies. The same gameplay source is used for both builds.
 
 ## Open on a Mac
 1. Use **Xcode 26 or newer**, with the iOS 26 SDK or newer (check Apple's current upload requirements).
@@ -28,8 +28,8 @@ xcodebuild -project ClockOut.xcodeproj -scheme ClockOut \
 ## Device acceptance checklist
 - [ ] Launch on iOS 17 and current iOS on physical iPhone, including compact and large screens; confirm safe areas, logo, menu spacing and tap target sizes.
 - [ ] With airplane mode enabled, fight all 20 opponents, test both difficulty endpoints, progress and perks, daily objective and survival unlock/retry.
-- [ ] Test tap, all four swipes, drag left/right/down and release-to-center, early cues, held taps/repeated punches, alignment, perfect wins, health phases, all six gear styles, pause and restart.
-- [ ] Confirm haptic toggle, SFX toggle, music toggle, audio in silent mode and after Bluetooth interruptions/screen lock.
+- [ ] Test tap, all four swipes, drag left/right/down and release-to-center, early cues, held taps/repeated punches, alignment, perfect wins, health phases, all six gear styles, all four player fighters, rival health stages, pause and restart.
+- [ ] Confirm Menu → Settings → Test Haptics produces two strong taps on physical hardware, then confirm haptic toggle, SFX toggle, music toggle, audio in silent mode and after Bluetooth interruptions/screen lock.
 - [ ] Background a fight, resume manually; verify no clock or health drains while backgrounded. Verify call/audio interruptions pause. Background during the KO tableau and check it still awaits Continue; do not resume automatically.
 - [ ] Force-quit and relaunch; verify progress, unlocked perks, records, gear, daily completions, and sound/haptic preferences. A fresh native installation does not import the browser prototype's previous saves.
 - [ ] Check typography, art, scroll, long menus, achievement text and no browser controls on iPhone.
@@ -53,7 +53,7 @@ From this directory run `node scripts/validate-release.cjs` (Node only needed fo
 3. During an incoming attack, background for 30 seconds, return and confirm **ON BREAK**. Resume manually; health, time, and attack window should be preserved. Repeat with an interruption and on the KO Continue screen.
 4. Equip several earned colors in Locker Room, rapidly switch colors, then fight. Confirm the selected shade appears across guard, both hands, body/head strikes, uppercut and damage states. Leave the app and return. Check for stutters or a WebKit reload.
 5. Win and inspect grade, new perks, awards, and gear. Replay a Daily Fight, confirm one completion per date and best-time retention; exercise Overtime five-win reward when available.
-6. Force-quit, relaunch, and confirm progression, tutorial learning, records, colors, and audio/haptic preferences persist. Test SFX/music/haptics independently.
+6. Force-quit, relaunch, and confirm progression, tutorial learning, records, colors, selected fighter, and audio/haptic preferences persist. Test SFX/music/haptics independently.
 7. Once the device checks pass, build an archive with your signing team and validate it in Organizer before uploading to internal TestFlight. Repeat a compact iPhone and larger iPhone smoke test in the actual TestFlight build.
 
 Automated preflight covers 20 rivals, release bundle integrity, native bridge key/path mappings, timed interruption behavior, and bounded gear generation. It is not a substitute for the physical device and signed archive checks above.

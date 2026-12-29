@@ -1,10 +1,13 @@
 import UIKit
 import WebKit
 import AVFoundation
+import CoreHaptics
 
 final class GameViewController: UIViewController, WKNavigationDelegate, WKScriptMessageHandlerWithReply {
     private var webView: WKWebView!
     private let audio = GameAudio()
+    private var hapticEngine: CHHapticEngine?
+    private var hapticRunning = false
     private let lightImpact = UIImpactFeedbackGenerator(style: .light)
     private let mediumImpact = UIImpactFeedbackGenerator(style: .medium)
     private let heavyImpact = UIImpactFeedbackGenerator(style: .heavy)
@@ -17,12 +20,13 @@ final class GameViewController: UIViewController, WKNavigationDelegate, WKScript
     private let keys: Set<String> = [
         "clock-out-cleared-v1", "clock-out-equipped-v1", "clock-out-records-v1",
         "clock-out-overtime-v1", "clock-out-rewards-v1", "clock-out-audio-v1",
-        "clock-out-haptics-v1", "clock-out-targeting-v2", "clock-out-hands-v1"
+        "clock-out-haptics-v1", "clock-out-targeting-v2", "clock-out-hands-v1", "clock-out-player-v1"
     ]
     private let spriteNames: Set<String> = [
         "chef-sear-sprites.webp", "player-worn-sprites.webp", "player-critical-sprites.webp",
         "player-left-punches.webp", "player-motion-fresh.webp", "player-motion-worn.webp",
-        "player-motion-critical.webp", "player-target-punches.webp", "player-power-uppercut.webp"
+        "player-motion-critical.webp", "player-target-punches.webp", "player-power-uppercut.webp",
+        "fighter-female-a.webp", "fighter-female-b.webp", "fighter-male-b.webp"
     ]
     private var retryButton: UIButton?
     private var bundleRoot: URL? { Bundle.main.resourceURL?.appendingPathComponent("Web", isDirectory: true) }
@@ -88,13 +92,15 @@ final class GameViewController: UIViewController, WKNavigationDelegate, WKScript
 
     func suspendGame() {
         audio.suspend()
+        hapticEngine?.stop(completionHandler: nil)
+        hapticRunning = false
         webView?.evaluateJavaScript("window.ClockNative?.suspend();", completionHandler: nil)
     }
 
     @objc private func audioInterrupted(_ notification: Notification) {
         guard let value = notification.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
               value == AVAudioSession.InterruptionType.began.rawValue else { return }
-        suspendGame()
+        DispatchQueue.main.async { [weak self] in self?.suspendGame() }
     }
 
     // Only the packaged file origin may navigate. The app never opens arbitrary web pages.
@@ -138,25 +144,89 @@ final class GameViewController: UIViewController, WKNavigationDelegate, WKScript
 
     private var isGameActive: Bool { view.window?.windowScene?.activationState == .foregroundActive }
 
-    private func haptic(_ kind: String) {
-        guard isGameActive else { return }
-        let saved = UserDefaults.standard.dictionary(forKey: saveKey)
-        guard (saved?["clock-out-haptics-v1"] as? String) != "off" else { return }
-        switch kind {
-        case "hit": lightImpact.impactOccurred(intensity: 0.75); lightImpact.prepare()
-        case "cross": mediumImpact.impactOccurred(intensity: 0.72); mediumImpact.prepare()
-        case "body": softImpact.impactOccurred(intensity: 0.85); softImpact.prepare()
-        case "block": rigidImpact.impactOccurred(intensity: 0.48); rigidImpact.prepare()
-        case "dodge": lightImpact.impactOccurred(intensity: 0.28); lightImpact.prepare()
-        case "perfect": notificationImpact.notificationOccurred(.success); notificationImpact.prepare()
-        case "heavy": heavyImpact.impactOccurred(intensity: 0.78); heavyImpact.prepare()
-        case "uppercut": heavyImpact.impactOccurred(intensity: 1.0); heavyImpact.prepare()
-        case "hurt": notificationImpact.notificationOccurred(.warning); notificationImpact.prepare()
-        case "special": mediumImpact.impactOccurred(intensity: 0.85); mediumImpact.prepare()
-        case "ready", "bell": selectionImpact.selectionChanged(); selectionImpact.prepare()
-        case "ko": notificationImpact.notificationOccurred(.success); notificationImpact.prepare()
-        default: break
+    // Use actual Taptic Engine transients for game contact rather than relying
+    // solely on the comparatively subtle UIKit selection/impact generators.
+    private func prepareHaptics() {
+        guard isGameActive, CHHapticEngine.capabilitiesForHardware().supportsHaptics else { return }
+        if hapticEngine == nil {
+            do {
+                let engine = try CHHapticEngine()
+                engine.playsHapticsOnly = true
+                engine.isAutoShutdownEnabled = true
+                engine.stoppedHandler = { [weak self] _ in
+                    DispatchQueue.main.async { self?.hapticRunning = false }
+                }
+                engine.resetHandler = { [weak self] in
+                    DispatchQueue.main.async { self?.hapticRunning = false }
+                }
+                hapticEngine = engine
+            } catch { return }
         }
+        guard !hapticRunning, let engine = hapticEngine else { return }
+        do { try engine.start(); hapticRunning = true } catch { hapticRunning = false }
+    }
+
+    private func playCoreHaptic(_ kind: String) -> Bool {
+        // Strong, short taps; KO/test have a distinct two-hit signature.
+        let patterns: [String: [(Float, Float, TimeInterval)]] = [
+            "hit": [(0.85, 0.63, 0)], "cross": [(0.92, 0.73, 0)],
+            "body": [(0.91, 0.35, 0)], "block": [(0.70, 0.92, 0)],
+            "dodge": [(0.48, 0.58, 0)], "perfect": [(0.72, 0.89, 0), (0.58, 0.72, 0.075)],
+            "heavy": [(1.0, 0.78, 0)], "uppercut": [(1.0, 0.92, 0), (0.76, 0.57, 0.055)],
+            "hurt": [(1.0, 0.42, 0)], "special": [(0.94, 0.8, 0), (0.62, 0.5, 0.08)],
+            "ready": [(0.57, 0.80, 0)], "bell": [(0.65, 0.70, 0)],
+            "ko": [(1.0, 0.78, 0), (0.88, 0.42, 0.10)],
+            "test": [(1.0, 0.85, 0), (1.0, 0.45, 0.105)]
+        ]
+        guard let pulses = patterns[kind] else { return false }
+        prepareHaptics()
+        guard hapticRunning, let engine = hapticEngine else { return false }
+        do {
+            let events = pulses.map { pulse in
+                CHHapticEvent(eventType: .hapticTransient, parameters: [
+                    CHHapticEventParameter(parameterID: .hapticIntensity, value: pulse.0),
+                    CHHapticEventParameter(parameterID: .hapticSharpness, value: pulse.1)
+                ], relativeTime: pulse.2)
+            }
+            let pattern = try CHHapticPattern(events: events, parameters: [])
+            let player = try engine.makePlayer(with: pattern)
+            try player.start(atTime: CHHapticTimeImmediate)
+            return true
+        } catch {
+            // Recover from a media-services/engine reset on the next touch.
+            hapticRunning = false
+            hapticEngine = nil
+            return false
+        }
+    }
+
+    @discardableResult
+    private func haptic(_ kind: String) -> Bool {
+        guard isGameActive else { return false }
+        let saved = UserDefaults.standard.dictionary(forKey: saveKey)
+        guard (saved?["clock-out-haptics-v1"] as? String) != "off" else { return false }
+        if playCoreHaptic(kind) { return true }
+
+        // UIKit fallback retains feedback on a device where Core Haptics
+        // cannot start, including a temporary engine or audio interruption.
+        switch kind {
+        case "hit", "cross", "body": mediumImpact.impactOccurred(intensity: 1); mediumImpact.prepare()
+        case "block": rigidImpact.impactOccurred(intensity: 0.85); rigidImpact.prepare()
+        case "dodge": lightImpact.impactOccurred(intensity: 0.65); lightImpact.prepare()
+        case "perfect": notificationImpact.notificationOccurred(.success); notificationImpact.prepare()
+        case "heavy", "uppercut", "hurt", "special": heavyImpact.impactOccurred(intensity: 1); heavyImpact.prepare()
+        case "ready", "bell": mediumImpact.impactOccurred(intensity: 0.70); mediumImpact.prepare()
+        case "ko", "test":
+            heavyImpact.impactOccurred(intensity: 1)
+            heavyImpact.prepare()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.10) { [weak self] in
+                guard let self = self, self.isGameActive,
+                    (UserDefaults.standard.dictionary(forKey: self.saveKey)?["clock-out-haptics-v1"] as? String) != "off" else { return }
+                self.heavyImpact.impactOccurred(intensity: 1)
+            }
+        default: return false
+        }
+        return true
     }
 
     private func showPrivacy() {
@@ -186,6 +256,7 @@ final class GameViewController: UIViewController, WKNavigationDelegate, WKScript
             replyHandler(true, nil)
         case "prepareAudio":
             audio.prepareEffects()
+            prepareHaptics()
             lightImpact.prepare(); mediumImpact.prepare(); heavyImpact.prepare()
             rigidImpact.prepare(); softImpact.prepare(); notificationImpact.prepare(); selectionImpact.prepare()
             replyHandler(true, nil)
@@ -196,8 +267,7 @@ final class GameViewController: UIViewController, WKNavigationDelegate, WKScript
             audio.setMusic(isGameActive && (body["playing"] as? Bool == true), reset: body["reset"] as? Bool == true)
             replyHandler(true, nil)
         case "haptic":
-            if let kind = body["kind"] as? String { haptic(kind) }
-            replyHandler(true, nil)
+            replyHandler(haptic(body["kind"] as? String ?? ""), nil)
         case "sprite":
             guard let name = body["name"] as? String, spriteNames.contains(name),
                   let url = bundleRoot?.appendingPathComponent("assets").appendingPathComponent(name),

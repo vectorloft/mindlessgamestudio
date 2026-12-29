@@ -13,6 +13,7 @@
     prepareAudio: () => quiet('prepareAudio'),
     music: (playing, reset = false) => quiet('music', {playing, reset}),
     haptic: kind => quiet('haptic', {kind}),
+    testHaptics: () => send('haptic', {kind:'test'}),
     sprite: name => send('sprite', {name}),
     suspend() { this.onSuspend?.(); },
     onSuspend: null
@@ -23,6 +24,8 @@
       const enabled = window.ClockStorage.getItem('clock-out-haptics-v1') !== 'off';
       button.innerHTML = 'HAPTICS <b>' + (enabled ? 'ON' : 'OFF') + '</b>';
       button.setAttribute('aria-pressed', String(enabled));
+      const test = document.getElementById('nativeHapticTest');
+      if(test)test.disabled=!enabled;
     }
   };
   document.addEventListener('DOMContentLoaded', () => {
@@ -34,11 +37,15 @@
     const button = event.target.closest('button');
     if (!button) return;
     if (button.id === 'nativePrivacy') quiet('privacy');
+    if (button.id === 'nativeHapticTest') {
+      const status=document.getElementById('nativeHapticStatus');
+      window.ClockNative.testHaptics().then(sent=>{if(status)status.textContent=sent?'Test sent — feel two taps.':'Haptics are off or unavailable.';}).catch(()=>{if(status)status.textContent='Haptic test unavailable.'});
+    }
     if (button.id === 'nativeHaptics') {
       const prev = window.ClockStorage.getItem('clock-out-haptics-v1');
       window.ClockStorage.setItem('clock-out-haptics-v1', prev === 'off' ? 'on' : 'off');
       syncHaptics();
-      if (prev === 'off') window.ClockNative.haptic('block');
+      if (prev === 'off') window.ClockNative.haptic('test');
     }
   });
 })();
