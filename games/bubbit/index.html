@@ -48,7 +48,7 @@ button:focus-visible{outline:4px solid #2A1B4A;outline-offset:3px;border-radius:
 #help h2{margin:0}
 #help ol{margin:4px 0 8px;padding-left:1.3em;font-size:18px;line-height:1.45;font-weight:600}
 #help li+li{margin-top:8px}
-#hint{position:fixed;z-index:1;pointer-events:none;display:none;top:calc(env(safe-area-inset-top,0px) + 50px);right:calc(env(safe-area-inset-right,0px) + 8px);flex-direction:column;align-items:flex-end;filter:drop-shadow(2px 5px 4px rgba(11,31,46,.35));animation:nudge 1.3s ease-in-out infinite}
+#hint{position:fixed;z-index:1;pointer-events:none;display:none;right:8px;flex-direction:column;align-items:flex-end;filter:drop-shadow(2px 5px 4px rgba(11,31,46,.35));animation:nudge 1.3s ease-in-out infinite}
 @keyframes nudge{50%{transform:translateY(7px)}}
 #grown{position:fixed;opacity:0;pointer-events:none;top:0;right:0}
 #grown:focus-visible{opacity:1;background:#fff;padding:8px 12px}
@@ -434,8 +434,9 @@ function draw(){
 const show=m=>{mode=m;$('help').classList.remove('on');if(m!=='play')hideHint();$('title').classList.toggle('on',m==='title');$('panel').classList.toggle('on',m==='panel');$('grown').tabIndex=m==='play'?0:-1;holder=null;held=0;fingers.clear()};
 function paint(){const wide=innerWidth>innerHeight,short=wide&&innerHeight<=520,k=clamp(Math.min(innerWidth*.98/360,innerHeight*(short?.86:wide?.62:.47)/380),.5,2.1),big=clamp(Math.min(innerWidth,innerHeight)/390,1,1.7);$('logo').replaceChildren(makeLogo(k));$('play').replaceChildren(strip('PLAY',.55*big,WHITE,RED));
   $('back').replaceChildren(strip('KEEP PLAYING',.4*Math.min(big,1.35)*(short?.72:1),WHITE,RED));$('hhead').replaceChildren(word('KEEP KIDS IN',.4,'#1F4FA8'));$('hback').replaceChildren(strip('GOT IT',.36,WHITE,RED));
-  {const a=word('GROWN-UPS',.26*big,'#1F4FA8'),b=word('HOLD THE DOTS',.26*big,'#1F4FA8'),q=Math.min(3,devicePixelRatio||1),w=Math.max(a.lw,b.lw)+14,h=58*big+20,c=document.createElement('canvas'),g=c.getContext('2d');c.width=w*q;c.height=(h+20)*q;c.style.width=w+'px';c.style.height=h+20+'px';g.scale(q,q);
-    poly(g,[[3,18],[w-36,17],[w-21,0],[w-8,16],[w-2,17],[w-5,h+15],[5,h+18]],'#FFF6D6');g.drawImage(a,(w-a.lw)/2,16,a.lw,a.lh);g.drawImage(b,(w-b.lw)/2,16+30*big,b.lw,b.lh);$('hint').replaceChildren(c)} // points up at the dots
+  {const z=.19*Math.min(big,1.25),a=word('GROWN-UPS',z,'#1F4FA8'),b=word('HOLD THE DOTS',z,'#1F4FA8'),q=Math.min(3,devicePixelRatio||1),w=Math.max(a.lw,b.lw)-2,line=80*z+7,h=line*2+27,c=document.createElement('canvas'),g=c.getContext('2d'),el=$('hint'),tip=w+8-28*S; // the dots are 28 units in from the corner, and the tag 8 pixels
+    c.width=w*q;c.height=(h+4)*q;c.style.width=w+'px';c.style.height=h+4+'px';g.scale(q,q);poly(g,[[2,13],[tip-9,12],[tip,0],[tip+9,12],[w-1,12],[w-3,h],[4,h+3]],'#FFF6D6');g.drawImage(a,(w-a.lw)/2,10,a.lw,a.lh);g.drawImage(b,(w-b.lw)/2,10+line,b.lw,b.lh);
+    el.style.top=(inset+28)*S+9+'px';el.replaceChildren(c)} // points up at the middle dot
   if(mode==='panel')menu()}
 /* the menu: six picture cards. The pictures are drawn with the game's own pieces */
 const CARDS=[...Object.keys(WORLDS).map(k=>({k,name:WORLDS[k].name,go(){resume();if(k!==place)travel(k)}})),
