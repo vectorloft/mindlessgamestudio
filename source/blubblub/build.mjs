@@ -18,7 +18,7 @@ swap('user-scalable=no">', `user-scalable=no,viewport-fit=cover">
 swap('</body>', `<script>if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 </body>`);
 const hash = s => createHash('sha1').update(s).digest('hex'), files = ['./', 'index.html'];
-for (const f of ['letters.js', 'art.js', 'farm.js', 'jungle.js', 'logo.js']) { // so an update never mixes new code with old art
+for (const f of ['letters.js', 'art.js', 'farm.js', 'jungle.js', 'space.js', 'logo.js']) { // so an update never mixes new code with old art
   const src = read('game/' + f), name = `${f}?v=${hash(src).slice(0, 8)}`;
   swap(`src="${f}"`, `src="${name}"`); files.push(name); copy('game/' + f, `${site}/${f}`);
 }
