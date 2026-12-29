@@ -1851,3 +1851,44 @@ button{font-family:var(--ui)}
 .game[data-cinema="ko"][data-accent="lime"]{--ko-star-light:#f8ffb7;--ko-star-mid:#d7f66c;--ko-star-dark:#83ae34}
 .game[data-cinema="ko"][data-accent="rose"]{--ko-star-light:#ffe9f2;--ko-star-mid:#f99bbd;--ko-star-dark:#c65387}
 .game[data-cinema="ko"][data-accent="violet"]{--ko-star-light:#f9edff;--ko-star-mid:#c9a0ff;--ko-star-dark:#9363ca}
+
+
+/* Practice: set the cut-off plane near the foreground ring floor. Explicit
+   percentage fallbacks keep the rig grounded on WebKit with or without cqh. */
+#overlay.practice-screen .practice-art{
+  isolation:isolate;touch-action:none;
+}
+#overlay.practice-screen .practice-art #practiceRival{
+  top:auto;bottom:12%;left:0;right:0;margin:0 auto;
+  width:86%;max-width:74cqh;
+  transform-origin:50% 95%;filter:none;
+}
+#overlay.practice-screen .practice-art::before{
+  content:"";position:absolute;z-index:0;pointer-events:none;
+  left:50%;bottom:7%;width:80%;height:15%;
+  transform:translateX(-50%);
+  background:radial-gradient(ellipse at center,rgba(5,6,10,.92) 0%,rgba(8,9,13,.74) 34%,rgba(8,9,13,.32) 60%,transparent 76%);
+}
+#overlay.practice-screen #practiceRival::after{
+  -webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 68%,rgba(0,0,0,.85) 78%,rgba(0,0,0,.34) 89%,transparent 97%);
+  mask-image:linear-gradient(to bottom,#000 0%,#000 68%,rgba(0,0,0,.85) 78%,rgba(0,0,0,.34) 89%,transparent 97%);
+}
+/* Explicit touch targets only during the counter drill. The whole arena
+   remains tappable; these provide an unmistakable fallback and next-hand cue. */
+#overlay.practice-screen .practice-counter-controls{
+  position:absolute;z-index:6;bottom:0;left:0;right:0;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:12px 10px;background:linear-gradient(transparent,#090d15ec);
+}
+#overlay.practice-screen .practice-counter-controls button{
+  flex:1;min-width:0;min-height:44px;max-width:42%;
+  color:#e0e9eb;background:#172630dc;border:1px solid #617985;
+  border-radius:7px;font:700 clamp(14px,4cqw,20px)/1 var(--display);
+  letter-spacing:.08em;touch-action:manipulation;
+}
+#overlay.practice-screen .practice-counter-controls button[data-next="true"]{
+  background:#55e7e8;color:#071819;border-color:#a2ffff;
+}
+#overlay.practice-screen .practice-counter-count{
+  color:#fff;font:700 clamp(12px,3.5cqw,18px)/1 var(--display);white-space:nowrap;
+}
