@@ -1899,9 +1899,9 @@ button{font-family:var(--ui)}
    exaggerated uppercut is reserved for a damage-dealing Rage activation. */
 .game{--target-punch-art:var(--gear-target-punch,url('assets/player-target-punches.webp'));--uppercut-art:var(--gear-power-uppercut,url('assets/player-power-uppercut.webp'))}
 .game :is(#player,#practicePlayer)[data-pose="punch"]{--target-pose-cell:0% 0%;--contact-glove-x:91%;--contact-glove-y:30%}
-.game :is(#player,#practicePlayer)[data-pose="punch"][data-hand="right"]{--target-pose-cell:100% 0%;--contact-glove-x:86%;--contact-glove-y:19%}
+.game :is(#player,#practicePlayer)[data-pose="punch"][data-hand="right"]{--target-pose-cell:100% 0%;--contact-glove-x:89%;--contact-glove-y:19%}
 .game :is(#player,#practicePlayer)[data-pose="punch"][data-hand="left"][data-hit-zone="body"]{--target-pose-cell:0% 100%;--contact-glove-x:85%;--contact-glove-y:63%}
-.game :is(#player,#practicePlayer)[data-pose="punch"][data-hand="right"][data-hit-zone="body"]{--target-pose-cell:100% 100%;--contact-glove-x:84%;--contact-glove-y:59%}
+.game :is(#player,#practicePlayer)[data-pose="punch"][data-hand="right"][data-hit-zone="body"]{--target-pose-cell:100% 100%;--contact-glove-x:87%;--contact-glove-y:59%}
 .game[data-health] :is(#player,#practicePlayer)[data-pose="punch"][data-art-frame="target-contact"][data-hand]{
  background-image:var(--target-punch-art);background-size:200% 200%;background-position:var(--target-pose-cell);
  --perk-glove-x:var(--contact-glove-x);--perk-glove-y:var(--contact-glove-y);
@@ -1961,3 +1961,58 @@ button{font-family:var(--ui)}
 .game[data-rival-style="measured"][data-phase="wind"][data-tell="prepare"]:not(.menu-mode):not([data-cinema="intro"]):not([data-cinema="ko"]):not([data-cinema="loss"]) #chef{translate:0 -.3%;scale:.998 1.004}
 .game[data-rival-style="commanding"][data-phase="wind"][data-tell="prepare"]:not(.menu-mode):not([data-cinema="intro"]):not([data-cinema="ko"]):not([data-cinema="loss"]) #chef{translate:0 .15%;scale:1.007 1.002}
 @media(prefers-reduced-motion:reduce){.game[data-rival-style] #chef[data-pose="guard"]{animation:none!important}}
+
+/* Effects use the actual glove center in scene coordinates; a separate
+   translate keeps the center fixed even while the comic art scales. */
+.game #burst.pop[data-fx]{left:var(--impact-x,55%);top:var(--impact-y,48%);translate:-50% -50%;transform-origin:center}
+.game #burst.pop[data-contact-delay="true"][data-cycle]{
+ --impact-peak:1.07;--impact-settle:.96;
+ animation:contact-burst-a .29s cubic-bezier(.17,.72,.33,1) var(--impact-delay,0ms) both;
+}
+.game #burst.pop[data-contact-delay="true"][data-cycle="b"]{animation-name:contact-burst-b}
+.game[data-finisher="true"] #burst.pop[data-contact-delay="true"],
+.game #burst.pop[data-power-contact="true"][data-cycle]{--impact-peak:1.25;--impact-settle:1.08}
+@keyframes contact-burst-a{
+ 0%{opacity:0;transform:scale(.65) rotate(-3deg)}
+ 9%{opacity:1;transform:scale(var(--impact-peak)) rotate(1deg)}
+ 28%,63%{opacity:1;transform:scale(var(--impact-settle))}
+ 100%{opacity:0;transform:translateY(-4%) scale(1.04) rotate(-2deg)}
+}
+@keyframes contact-burst-b{
+ 0%{opacity:0;transform:scale(.65) rotate(-3deg)}
+ 9%{opacity:1;transform:scale(var(--impact-peak)) rotate(1deg)}
+ 28%,63%{opacity:1;transform:scale(var(--impact-settle))}
+ 100%{opacity:0;transform:translateY(-4%) scale(1.04) rotate(-2deg)}
+}
+
+/* The insignia marks the near (right) sleeve in every illustrated cell.
+   Coordinates were measured in each actual square image, not the viewport.
+   Contact frames use clean artwork even at low health; injured intermediate
+   and guard frames have their own anchors below the shoulder tears. */
+.game[data-health] :is(#player,#practicePlayer)[data-pose="guard"],
+.game[data-health] :is(#player,#practicePlayer)[data-art-frame="punch-guard"]{--insignia-x:55%;--insignia-y:56%;--insignia-angle:-18deg;--insignia-size:8.5%;--perk-glove-x:75%;--perk-glove-y:50%}
+.game[data-health="worn"] :is(#player,#practicePlayer):is([data-pose="guard"],[data-art-frame="punch-guard"]){--insignia-y:59%}
+.game[data-health="critical"] :is(#player,#practicePlayer):is([data-pose="guard"],[data-art-frame="punch-guard"]){--insignia-x:55%;--insignia-y:63%;--insignia-size:7.5%}
+.game[data-health] :is(#player,#practicePlayer)[data-pose="punch"][data-art-frame="target-contact"][data-hand="left"]{--insignia-x:49%;--insignia-y:51%;--insignia-angle:-20deg;--insignia-size:8.5%}
+.game[data-health] :is(#player,#practicePlayer)[data-pose="punch"][data-art-frame="target-contact"][data-hand="right"]{--insignia-x:53%;--insignia-y:42%;--insignia-angle:-28deg;--insignia-size:8.5%}
+.game[data-health] :is(#player,#practicePlayer)[data-pose="punch"][data-art-frame="target-contact"][data-hand="left"][data-hit-zone="body"]{--insignia-x:41%;--insignia-y:50%;--insignia-angle:-16deg}
+.game[data-health] :is(#player,#practicePlayer)[data-pose="punch"][data-art-frame="target-contact"][data-hand="right"][data-hit-zone="body"]{--insignia-x:44%;--insignia-y:58%;--insignia-angle:-12deg}
+.game[data-health] :is(#player,#practicePlayer)[data-pose="punch"][data-art-frame="uppercut-contact"][data-hand]{--insignia-x:51%;--insignia-y:70%;--insignia-angle:-26deg;--insignia-size:8.5%}
+.game[data-health] #player[data-art-frame="right-mid"]{--insignia-x:42%;--insignia-y:48%;--perk-glove-x:77%;--perk-glove-y:37%}
+.game[data-health] #player[data-art-frame="left-mid"]{--insignia-x:42%;--insignia-y:56%;--perk-glove-x:83%;--perk-glove-y:38%}
+.game[data-health] #player[data-art-frame="side-mid"]{--insignia-x:64%;--insignia-y:57%;--perk-glove-x:84%;--perk-glove-y:51%}
+.game[data-health] #player[data-art-frame="duck-mid"]{--insignia-x:58%;--insignia-y:62%;--perk-glove-x:77%;--perk-glove-y:62%}
+.game[data-health] #player[data-art-frame="brace"]{--insignia-x:55%;--insignia-y:61%;--perk-glove-x:75%;--perk-glove-y:46%}
+.game[data-health] #player[data-art-frame="hurt"]{--insignia-x:40%;--insignia-y:60%;--perk-glove-x:61%;--perk-glove-y:59%}
+.game[data-health="critical"] #player[data-art-frame="right-mid"]{--insignia-x:43%;--insignia-y:56%;--insignia-size:7.5%}
+.game[data-health="critical"] #player[data-art-frame="left-mid"]{--insignia-x:43%;--insignia-y:62%;--insignia-size:7.5%}
+.game[data-health="critical"] #player[data-art-frame="side-mid"]{--insignia-x:62%;--insignia-y:64%;--insignia-size:7.5%}
+.game[data-health="critical"] #player[data-art-frame="duck-mid"]{--insignia-x:53%;--insignia-y:68%;--insignia-size:7.5%}
+.game[data-health="critical"] #player[data-art-frame="brace"]{--insignia-x:54%;--insignia-y:67%;--insignia-size:7.5%}
+.game[data-health="critical"] #player[data-art-frame="hurt"]{--insignia-x:45%;--insignia-y:65%;--insignia-size:7.5%}
+/* Live drag displays the base side/duck art even when the logical pose
+   returns to guard or the motion clock says side-mid/duck-mid. */
+.game[data-health] :is(#player,#practicePlayer):is([data-drag="left"],[data-drag="right"]):is([data-pose="guard"],[data-pose="left"],[data-pose="right"],[data-pose="duck"]){--insignia-x:65%;--insignia-y:67%;--insignia-angle:-25deg;--insignia-size:8.5%;--perk-glove-x:84%;--perk-glove-y:63%}
+.game[data-health] :is(#player,#practicePlayer)[data-drag="duck"]:is([data-pose="guard"],[data-pose="left"],[data-pose="right"],[data-pose="duck"]){--insignia-x:65%;--insignia-y:65%;--insignia-angle:-28deg;--insignia-size:8.5%;--perk-glove-x:79%;--perk-glove-y:67%}
+.game[data-health="critical"] :is(#player,#practicePlayer):is([data-drag="left"],[data-drag="right"],[data-drag="duck"]):is([data-pose="guard"],[data-pose="left"],[data-pose="right"],[data-pose="duck"]){--insignia-y:72%;--insignia-size:7.5%}
+@media(prefers-reduced-motion:reduce){.game #burst.pop[data-contact-delay="true"][data-cycle]{animation:reducedFx .3s linear both!important}}

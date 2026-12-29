@@ -301,3 +301,31 @@ const chefSequence=[];
 for(let i=0;i<4;i++){chefCadence.cue();chefSequence.push(chefCadence.probe().attack);chefCadence.react();chefCadence.until(()=>chefCadence.probe().phase==='idle')}
 assert.deepEqual(chefSequence,['jab','hook','hook','jab']);
 console.log('PASS: all 20 personality profiles, distinct same-tier rhythms and recovery windows, deterministic replay and heavy-hook sequence');
+
+// Burst coordinates register to the solved fist in untransformed scene
+// coordinates, not the requested target when the punch reach is clamped.
+function assertBurstContact(a,delay){
+ const aim=a.probe().punchAim,fx=a.el('burst');
+ assert(aim&&aim.impact.every(Number.isFinite));
+ assert.equal(fx.dataset.contactDelay,'true');
+ // Mock arena is 300×300; the fighter's fallback layout is 103% wide,
+// -13% left and 9% bottom. The actual contact is expressed in fighter space.
+ const w=309,px=-39,py=273-w;
+ assert(Math.abs(aim.impact[0]-(px+aim.contact[0]*w)/3)<.001);
+ assert(Math.abs(aim.impact[1]-(py+aim.contact[1]*w)/3)<.001);
+ assert(Math.abs(parseFloat(fx.style['--impact-x'])-aim.impact[0])<.006);
+ assert(Math.abs(parseFloat(fx.style['--impact-y'])-aim.impact[1])<.006);
+ assert.equal(parseFloat(fx.style['--impact-delay']),delay);
+}
+const fxFight=run(all,false,true);fxFight.start(13);fxFight.react();
+for(let i=0;i<2;i++){
+ const target=fxFight.probe().hitZone;
+ fxFight.key(target==='body'?'j':'f',i===0);
+ assertBurstContact(fxFight,34);fxFight.step(295);
+}
+const fxPower=run(all,false,true);fxPower.start(10,8);
+for(let i=0;i<12&&fxPower.probe().rage<100;i++){fxPower.react();fxPower.hits();fxPower.step(300)}
+fxPower.until(()=>fxPower.probe().phase!=='taunt');fxPower.key('w');
+assertBurstContact(fxPower,55);
+assert.equal(fxPower.el('burst').dataset.powerContact,'true');
+console.log('PASS: comic hit bursts follow actual fist contact, including power uppercut and individually timed onset');
