@@ -76,7 +76,7 @@ The game used to be called Sock Bandits. `games/sockbandits/` only sends old lin
 
 ## Change Bubbit
 
-Edit the files in `source/blubblub/game/`. Speeds and timings are in `TUNE` in `index.html`, and the drawings are in `art.js` (the sea), `farm.js` (the farm), `jungle.js` (the jungle) and `space.js` (space). The start screen logo is in `logo.js`, and `icons/icon-source.js` draws the app icon from the same pieces. `WORLDS` in `index.html` lists each place: who lives there, who visits, the colors and who carries everybody to the next place.
+Edit the files in `source/blubblub/game/`. Speeds and timings are in `TUNE` in `index.html`, and the drawings are in `art.js` (the sea), `farm.js` (the farm), `jungle.js` (the jungle), `space.js` (space) and `snow.js` (the snow day). The start screen logo is in `logo.js`, and `icons/icon-source.js` draws the app icon from the same pieces. `WORLDS` in `index.html` lists each place: who lives there, who visits, the colors and who carries everybody to the next place.
 
     cd source/blubblub
     node build.mjs   # updates games/bubbit/
