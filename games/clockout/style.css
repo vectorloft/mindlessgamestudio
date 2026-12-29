@@ -1936,3 +1936,28 @@ button{font-family:var(--ui)}
 }
 @keyframes drag-release{from{transform:var(--drag-return-transform,none)}to{transform:none}}
 @media(prefers-reduced-motion:reduce){.game:not(.menu-mode) #player[data-drag-return="true"][data-pose="guard"]{animation:none!important}}
+
+/* Individual rivalry tells: guard footwork and the preparation silhouette
+   differ, while the directional commit cues, hit zones and art registration
+   stay identical. Only animate the rival during active combat. */
+.game[data-rival-style]:not(.menu-mode):not([data-cinema="intro"]):not([data-cinema="ko"]):not([data-cinema="loss"]) #chef[data-pose="guard"]:not(.parry):not(.recoil){
+ animation-duration:var(--rival-guard-tempo,1.7s);
+}
+.game[data-rival-style="nervous"]:not(.menu-mode):not([data-cinema="intro"]):not([data-cinema="ko"]):not([data-cinema="loss"]) #chef[data-pose="guard"]:not(.parry):not(.recoil){animation-name:rival-nervous}
+.game[data-rival-style="restless"]:not(.menu-mode):not([data-cinema="intro"]):not([data-cinema="ko"]):not([data-cinema="loss"]) #chef[data-pose="guard"]:not(.parry):not(.recoil){animation-name:rival-restless}
+.game[data-rival-style="rhythmic"]:not(.menu-mode):not([data-cinema="intro"]):not([data-cinema="ko"]):not([data-cinema="loss"]) #chef[data-pose="guard"]:not(.parry):not(.recoil){animation-name:rival-rhythmic}
+.game[data-rival-style="heavy"]:not(.menu-mode):not([data-cinema="intro"]):not([data-cinema="ko"]):not([data-cinema="loss"]) #chef[data-pose="guard"]:not(.parry):not(.recoil){animation-name:rival-heavy}
+.game:is([data-rival-style="measured"],[data-rival-style="calculating"],[data-rival-style="commanding"]):not(.menu-mode):not([data-cinema="intro"]):not([data-cinema="ko"]):not([data-cinema="loss"]) #chef[data-pose="guard"]:not(.parry):not(.recoil){animation-name:rival-measured}
+@keyframes rival-nervous{0%,100%{translate:-.8% 0;rotate:-.8deg;scale:1}25%{translate:.7% -.7%;rotate:.6deg;scale:1.004 1.012}50%{translate:-.5% -.2%;rotate:-.5deg;scale:1}75%{translate:.55% -.55%;rotate:.4deg;scale:1.004 1.009}}
+@keyframes rival-restless{0%,100%{translate:-1.3% -.4%;rotate:-.7deg;scale:1}50%{translate:1.3% -.9%;rotate:.7deg;scale:1.005 1.01}}
+@keyframes rival-rhythmic{0%,100%{translate:0 0;scale:1}25%,75%{translate:0 -.9%;scale:1 1.013}50%{translate:0 -.15%;scale:1}}
+@keyframes rival-heavy{0%,100%{translate:0 .4%;scale:1.005 .995}50%{translate:0 -.6%;scale:1.005 1.012}}
+@keyframes rival-measured{0%,100%{translate:-.25% 0;rotate:-.15deg;scale:1}50%{translate:.25% -.3%;rotate:.15deg;scale:1.002 1.005}}
+.game[data-rival-style="nervous"][data-phase="wind"][data-tell="prepare"]:not(.menu-mode):not([data-cinema="intro"]):not([data-cinema="ko"]):not([data-cinema="loss"]) #chef{translate:-.5% -.8%;rotate:-1deg;scale:.99 1.01}
+.game[data-rival-style="restless"][data-phase="wind"][data-tell="prepare"]:not(.menu-mode):not([data-cinema="intro"]):not([data-cinema="ko"]):not([data-cinema="loss"]) #chef{translate:1% -.5%;rotate:.8deg;scale:.995 1.008}
+.game[data-rival-style="rhythmic"][data-phase="wind"][data-tell="prepare"]:not(.menu-mode):not([data-cinema="intro"]):not([data-cinema="ko"]):not([data-cinema="loss"]) #chef{translate:0 -.9%;scale:.99 1.014}
+.game[data-rival-style="heavy"][data-phase="wind"][data-tell="prepare"]:not(.menu-mode):not([data-cinema="intro"]):not([data-cinema="ko"]):not([data-cinema="loss"]) #chef{translate:0 .75%;scale:1.012 .99}
+.game[data-rival-style="calculating"][data-phase="wind"][data-tell="prepare"]:not(.menu-mode):not([data-cinema="intro"]):not([data-cinema="ko"]):not([data-cinema="loss"]) #chef{translate:0 -.15%;rotate:-.65deg;scale:.99 1.005}
+.game[data-rival-style="measured"][data-phase="wind"][data-tell="prepare"]:not(.menu-mode):not([data-cinema="intro"]):not([data-cinema="ko"]):not([data-cinema="loss"]) #chef{translate:0 -.3%;scale:.998 1.004}
+.game[data-rival-style="commanding"][data-phase="wind"][data-tell="prepare"]:not(.menu-mode):not([data-cinema="intro"]):not([data-cinema="ko"]):not([data-cinema="loss"]) #chef{translate:0 .15%;scale:1.007 1.002}
+@media(prefers-reduced-motion:reduce){.game[data-rival-style] #chef[data-pose="guard"]{animation:none!important}}

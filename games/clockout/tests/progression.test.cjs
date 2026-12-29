@@ -274,3 +274,30 @@ assert(dragPractice.el('overlay').innerHTML.includes('COUNTER'));
 for(const x of [80,280,80]){practiceTouch('touchstart',x,250);practiceTouch('touchend',x,250);dragPractice.step(350)}
 assert(dragPractice.el('overlay').innerHTML.includes('TRAINING COMPLETE'));
 console.log('PASS: iPhone practice drags and release-to-center complete all three dodges and all counter lessons');
+
+// Same-tier opponents have different authored attack rhythms and openings,
+// independent of the existing tier/damage curve. Every rival exposes a
+// specific guard tempo and visual silhouette style.
+const rivalStyles=new Set(),rivalTempos=new Set();
+for(const id of all){
+ const a=run(all,false,true);a.start(id);
+ const style=a.el('game').dataset.rivalStyle,tempo=a.el('game').style['--rival-guard-tempo'];
+ assert(style&&parseFloat(tempo)>0,'missing personality '+id);
+ rivalStyles.add(style);rivalTempos.add(tempo);
+}
+assert.equal(rivalStyles.size,7);assert(rivalTempos.size>=17);
+function firstCadence(id){
+ const a=run(all,false,true);a.start(id);a.cue();
+ const telegraph=a.probe().phaseEnd-a.now();
+ a.react();const opening=a.probe().phaseEnd-a.now();
+ return {telegraph,opening};
+}
+const managerCadence=firstCadence(12),deliveryCadence=firstCadence(2);
+assert(managerCadence.telegraph>deliveryCadence.telegraph);
+assert(managerCadence.opening>deliveryCadence.opening);
+assert.deepEqual(firstCadence(12),managerCadence,'replay cadence is deterministic');
+const chefCadence=run(all,false,true);chefCadence.start(1);
+const chefSequence=[];
+for(let i=0;i<4;i++){chefCadence.cue();chefSequence.push(chefCadence.probe().attack);chefCadence.react();chefCadence.until(()=>chefCadence.probe().phase==='idle')}
+assert.deepEqual(chefSequence,['jab','hook','hook','jab']);
+console.log('PASS: all 20 personality profiles, distinct same-tier rhythms and recovery windows, deterministic replay and heavy-hook sequence');
