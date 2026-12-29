@@ -381,7 +381,7 @@ else if(level===9&&round%2===0){attack=round%4===0?'hook':'jab';phase='feint';ph
 else if(level===13&&round>1&&round%3!==0){attack=round%2===0?'jab':'hook';phase='pivot';phaseEnd=t+330;pose(chef,attack==='hook'?'wind':'jabwind');guide('');show('CHANGE OF PLANS...','cue',850);$('hint').textContent=desktop?'A / D · S · SPACE':'TAP · DRAG'}
 else if(level===3){attack=round%2===0?'hook':'jab';phase='delay';phaseEnd=t+([300,650,450][(round-1)%3]);pose(chef,'watch');guide('');show('WAIT...','cue',phaseEnd-t);$('hint').textContent=desktop?'A / D · S · SPACE':'TAP · DRAG'}else beginAttack(t,chainLeft?'jab':round%2===0?'hook':'jab',config().wind,!!chainLeft)}
 else if(phase==='blackout'){beginAttack(t,attack,config().wind)}else if(phase==='boss-transition'){if(bossStage===3&&!signatureUsed)startSignature(t);else startBossChain(t)}else if(phase==='vp-transition'){chainTotal=chainLeft=2;beginAttack(t,round%2===0?'left':'right',1150)}else if(phase==='standup'){beginAttack(t,scrumAttack(),config().wind)}else if(phase==='feint'){beginAttack(t,attack,config().wind)}else if(phase==='pivot'){beginAttack(t,attack==='hook'?'jab':'hook',config().wind)}else if(phase==='delay'){beginAttack(t,attack,config().wind)}else if(phase==='perk-flurry'){if(flurryHits<flurryMax){flurryHits++;enemy=clamp(enemy-flurryDamage);playerPunch(flurryHits===flurryMax?'left':flurryHits%2?'left':'right','head',player,flurryHits===flurryMax?'power':'regular');poseEnd=t+185;pose(chef,'stun');impact(flurryHits===flurryMax?'special':flurryHits===1?'bam':'pow');phaseEnd=t+180;if(!enemy){finish(true);return}}else{phase='idle';phaseEnd=t+timing().idle;pose(chef,'guard');guide('');combo=0}}
-else if(phase==='wind'&&drag?.dir&&!drag.used&&drag.serial===attackSerial&&matches(drag.dir)){evadeCooldown=now+220;evade(drag.dir,false)}else if(phase==='wind'&&defenseEnd>=t&&matches(defense)){evade(defense)}else if(phase==='wind'&&shield){shield=false;endSignature();perfectCounter=false;chainLeft=0;phase='open';phaseEnd=opening();combo=0;hitZone=chooseZone();pose(chef,'stun');impact('block');guide('punch');show('MEETING CANCELLED!','good',700)}
+else if(phase==='wind'&&drag?.dir&&drag.armed&&!drag.used&&drag.serial===attackSerial&&matches(drag.dir)){evadeCooldown=now+220;evade(drag.dir,false)}else if(phase==='wind'&&defenseEnd>=t&&matches(defense)){evade(defense)}else if(phase==='wind'&&shield){shield=false;endSignature();perfectCounter=false;chainLeft=0;phase='open';phaseEnd=opening();combo=0;hitZone=chooseZone();pose(chef,'stun');impact('block');guide('punch');show('MEETING CANCELLED!','good',700)}
 else if(phase==='wind'){resetPointer();pose(chef,'strike');guide('');const beforeHit=hp;hp=clamp(hp-Math.ceil((timing().hit+(attack==='hook'?4:0)+(signatureActive?2:0))*(now<armorUntil?.5:1)*(overtimeRun?overtime.damage(overtimeRun):1)));performanceStats.damage+=beforeHit-hp;endSignature();perfectCounter=false;chainLeft=0;if(level===17){rage=clamp(rage-25)}if(level===20){left=Math.max(0,left-5000)}if(!hp&&bailout){bailout=false;hp=20;show('GOLDEN PARACHUTE!','good',900);phase='recover';phaseEnd=t+1000;pose(player,'guard');hud();return}pose(player,'hit');poseEnd=t+350;impact('hurt');show(level===17?(hasPerks()?'BUDGET CUT! −25 RAGE':'BUDGET CUT!'):level===20?'LAST CALL! −5 SEC':'OUCH!','bad',650);phase='recover';phaseEnd=t+380;if(!hp){finish(false);return}}
 else if(phase==='chain-evaded'){chainLeft--;if(signatureActive)nextSignature(t);else if(level===7)beginAttack(t,attack==='left'?'right':'left',1120);else if(level===18)beginAttack(t,attack==='hook'?'jab':'hook',1050);else if(level===20)beginAttack(t,chainLeft===1?'hook':attack==='left'?'right':'left',1000);else if(level===10)beginAttack(t,bossAttack(),Math.max(820,(bossStage===3?1050:1200)-80*(chainTotal-chainLeft)));else if(level===17)beginAttack(t,'hook',1050);else if(level===16)beginAttack(t,'hook',1050);else if(level===14)beginAttack(t,scrumAttack(),Math.max(950,config().wind-200*(chainTotal-chainLeft)));else beginAttack(t,'hook',level===12?2100:level===13?1350:1650)}else if(phase==='evaded'){endSignature();chainLeft=0;phase='open';phaseEnd=opening();pose(chef,'stun');guide('punch');if(!perfectUntil)show('COUNTER!', 'cue',teaching()?Infinity:timing().open);targetCoach()}else{if(phase==='open'){extraHits=false;if(level===6&&combo===0){enemy=clamp(enemy+10);show('SECOND WIND · +10 HP','bad',800)}}phase='idle';phaseEnd=t+Math.max(150,timing().idle*(tier()>=2&&enemy<=40?.72:1));pose(chef,'guard');guide('');combo=0;maybeTaunt(t)}}
 updateMotionArt(t);if(lastHudPhase!==phase||t-lastFrameHud>=34||t<lastFrameHud){lastHudPhase=phase;lastFrameHud=t;hud()}}
@@ -416,7 +416,7 @@ function tapZone(x,y){const a=$('targetMarker').getBoundingClientRect?.();if(g.d
 function tapHand(x){const r=(state==='practice'&&$('practiceRival')?$('practiceRival').parentElement:state==='play'&&g.dataset.target!=='any'?$('targetAnchor'):g).getBoundingClientRect();return x<r.left+r.width/2?'left':'right'}
 let dragReturnTimer=0;
 const dodgeDirection=a=>a==='left'||a==='right'||a==='duck';
-function newDrag(el,width){return {el,width:width||390,dir:'',first:null,serial:-1,used:false,special:false,practiceDir:''}}
+function newDrag(el,width){return {el,width:width||390,dir:'',first:null,serial:-1,armed:false,used:false,special:false,practiceDir:''}}
 function dragVisual(d,dir,dx,dy){
  if(!d?.el)return;
  const x=dir==='left'||dir==='right'?Math.max(-24,Math.min(24,dx/d.width*100)):0;
@@ -431,7 +431,7 @@ function clearDrag(d,settle=false){
   if(dodgeDirection(player.dataset.pose)){pose(player,'guard');poseEnd=0}
   if(player.dataset.pose==='guard'){player.style.setProperty('--drag-return-transform',d.transform||'none');setData(player,'dragReturn','true');clearTimeout(dragReturnTimer);dragReturnTimer=setTimeout(()=>setData(player,'dragReturn','false'),160)}
  }
- setData(d.el,'drag','');d.dir='';d.serial=-1;
+ setData(d.el,'drag','');d.dir='';d.serial=-1;d.armed=false;
 }
 function resetPointer(settle=false){clearDrag(drag,settle);drag=null;pointer=null;gestureConsumed=false}
 function practiceDrag(d,dx,dy){
@@ -489,7 +489,7 @@ g.addEventListener('pointermove',e=>{
  if(state!=='play'||drag.special)return;
  const a=gestureAction(dx,dy);
  if(dodgeDirection(a)){
-  if(drag.dir!==a){drag.dir=a;drag.serial=phase==='wind'?attackSerial:-1;drag.used=false;drag.first??=performance.now();gestureConsumed=true;action(a)}
+  if(drag.dir!==a){drag.dir=a;drag.serial=phase==='wind'?attackSerial:-1;/* A held pull gets only a small grace window beyond a normal swipe. */drag.armed=phase==='wind'&&(teaching()||phaseEnd-performance.now()<=timing().evade+100);drag.used=false;drag.first??=performance.now();gestureConsumed=true;action(a)}
   if(drag)dragVisual(drag,a,dx,dy);
  }else if(a==='special'&&!gestureConsumed){gestureConsumed=true;drag.special=true;action(a)}
  else if(Math.max(Math.abs(dx),Math.abs(dy))<12&&drag.dir)clearDrag(drag,true);

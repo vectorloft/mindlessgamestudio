@@ -225,16 +225,36 @@ console.log('PASS: drag tracks left/right/down, stays held, releases or cancels 
 
 const hold=run(all,false,true);hold.start(12);hold.cue();
 const heldStrike=hold.probe(),holdHP=heldStrike.hp;
-assert(heldStrike.phaseEnd-hold.now()>heldStrike.timing.evade);
+assert(heldStrike.phaseEnd-hold.now()>heldStrike.timing.evade+100);
 const [hx,hy]=heldStrike.attack==='hook'?[160,390]:heldStrike.attack==='right'?[245,300]:[75,300];
 hold.pointerEvent('pointerdown',160,300);hold.pointerEvent('pointermove',hx,hy);
 assert.equal(hold.probe().phase,'wind');
 hold.step(heldStrike.phaseEnd-hold.now()+16);
-assert.equal(hold.probe().hp,holdHP);
-assert(!hold.probe().perfectCounter,'early held dodge must not grant perfect timing');
-hold.until(()=>hold.probe().hp<holdHP,10000);
-assert.equal(hold.el('player').dataset.drag,'','next strike clears held input on hit');
-console.log('PASS: early held dodge protects one telegraphed strike, not the next, and gives no perfect timing bonus');
+assert(hold.probe().hp<holdHP,'holding too early must not avoid the attack');
+assert.equal(hold.el('player').dataset.drag,'','hit clears held input');
+console.log('PASS: holding from the start of an attack no longer guarantees an evade');
+
+const grace=run(all,false,true);grace.start(12);grace.cue();
+const graceStrike=grace.probe(),graceHP=graceStrike.hp;
+const [gx,gy]=graceStrike.attack==='hook'?[160,390]:graceStrike.attack==='right'?[245,300]:[75,300];
+grace.step(graceStrike.phaseEnd-grace.now()-graceStrike.timing.evade-50);
+grace.pointerEvent('pointerdown',160,300);grace.pointerEvent('pointermove',gx,gy);
+assert.equal(grace.probe().phase,'wind');
+grace.step(graceStrike.phaseEnd-grace.now()+16);
+assert.equal(grace.probe().hp,graceHP);
+assert(!grace.probe().perfectCounter,'grace must not earn a perfect timing bonus');
+grace.until(()=>grace.probe().hp<graceHP,10000);
+console.log('PASS: deliberate held dodge gets 100ms grace, no perfect bonus or automatic next evade');
+
+const rearm=run(all,false,true);rearm.start(12);rearm.cue();
+const rearmStrike=rearm.probe(),rearmHP=rearmStrike.hp;
+const [rx,ry]=rearmStrike.attack==='hook'?[160,390]:rearmStrike.attack==='right'?[245,300]:[75,300];
+rearm.pointerEvent('pointerdown',160,300);rearm.pointerEvent('pointermove',rx,ry);
+rearm.step(rearmStrike.phaseEnd-rearm.now()-rearmStrike.timing.evade-50);
+rearm.pointerEvent('pointermove',160,300);rearm.pointerEvent('pointermove',rx,ry);
+rearm.step(rearmStrike.phaseEnd-rearm.now()+16);
+assert.equal(rearm.probe().hp,rearmHP,'re-centering and pulling again can time a dodge');
+console.log('PASS: re-centering and re-pulling within the grace window re-arms a held dodge');
 
 const dragPractice=run([],false,true);
 dragPractice.el('pressStart').onclick();dragPractice.el('howHome').onclick();dragPractice.el('trainingStart').onclick();
