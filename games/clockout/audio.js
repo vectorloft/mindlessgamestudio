@@ -4,8 +4,8 @@
 const KEY='clock-out-audio-v1',path='assets/audio/',names=['hit','cross','body','heavy','uppercut','block','dodge','perfect','hurt','ready','bell','special','ko'];
 let settings={sfx:true,music:true},ctx=null,bus=null,track=null,active=false,loaded=false,serial=0;
 const buffers={},pending={}, fallback={};
-const volumes={hit:.72,cross:.78,body:.80,heavy:.85,uppercut:.93,block:.67,dodge:.52,perfect:.65,hurt:.80,ready:.55,bell:.69,special:.70,ko:.83};
-const vibrations={hit:9,cross:13,body:17,heavy:25,uppercut:40,block:7,dodge:6,perfect:[8,35,12],hurt:35,ready:6,bell:8,special:22,ko:[30,45,22]};
+const volumes={hit:.80,cross:.84,body:.76,heavy:.92,uppercut:.98,block:.72,dodge:.52,perfect:.65,hurt:.80,ready:.55,bell:.69,special:.70,ko:.83};
+const vibrations={hit:9,cross:13,body:17,heavy:25,finisher:[22,22,12],'perfect-counter':[16,28,18],uppercut:[40,35,22],block:7,dodge:6,perfect:[8,35,12],hurt:35,ready:6,bell:8,special:22,ko:[30,45,22]};
 let nativePrepared=false;
 try{const saved=JSON.parse(localStorage.getItem(KEY)||'{}');for(const k of ['sfx','music'])if(typeof saved[k]==='boolean')settings[k]=saved[k]}catch{}
 function unlock(){

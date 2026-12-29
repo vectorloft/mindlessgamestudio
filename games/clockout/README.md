@@ -21,3 +21,17 @@ Run `node tests/progression.test.cjs` to simulate wins, promotions, new defensiv
 
 ## iPhone release candidate
 Open [ios/ClockOut.xcodeproj](ios/ClockOut.xcodeproj) in Xcode. See [iOS setup, preflight, and device acceptance checklist](ios/README.md) and [App Store metadata draft](ios/AppStore/STORE-LISTING.md). Publish and verify `privacy.html` before submitting. The native archive is not yet signed or device-tested.
+
+## Signature power uppercut
+All four fighters have a 20-pose spinning uppercut with a shared 780ms interpolated motion curve, individually registered glove centers, synchronized impact at 272ms, and a complete recovery before a knockout cinematic. Choose Fighter → Preview Uppercut to test it. Reduced Motion uses the contact pose.
+
+## Combat impact polish
+Regular attacks, blocks, combo finishers, perfect counters and power uppercuts share a single frame-synchronized visual, audio and haptic contact clock. Damage and counter windows still use the original combat state machine. Body impacts compress the torso while head hits recoil upward. Heavier punches get a brief visual recoil hold, stronger damped camera kick and contact ring; reduced motion omits camera/recoil animation. A queued impact survives a pause but is discarded on restart or exit. The uppercut drill previews its real contact effect.
+
+## Difficulty and opponent balance
+The first three fights in each circuit retain the introductory timing/damage curve. Mid-career fighters introduce shorter recovery windows, sharper commitment cues for fast directional attacks, distinct visible counter-target sequences, and progressively tighter held-dodge grace (100/80/60ms). Fast opponents use a proportional perfect-dodge window; several demand alternating counter hands in their late phase. Chain specialists retain earned counter opportunities. All four player choices retain identical combat stats. Tutorial and target/hand teaching remain untimed.
+
+For a deeper deterministic timing audit, run `CLOCKOUT_BALANCE_TRIALS=16 node tests/balance.test.cjs`. These are synthetic input policies, not human playtest telemetry. The latest 16-trial comparison found unchanged early average remaining health; mid-career learning-policy average remaining health fell from 64% to 47%, while skilled-policy runs won all 320 baseline fights. With the starter perk, the simulated casual policy won 14/16 CEO fights and 13/16 Last Call fights. Real-device testing remains necessary.
+
+## Employee perk and progression balance
+Choose one of 21 abilities; power, technique, defense and recovery roles are labeled in the loadout. The equipped ability is visible on fight select. Active sustained effects recharge Rage at half rate; the starter uppercut remains 12 damage. Power attacks that interrupt a strike no longer erase remaining strikes of a multi-attack sequence; the animation plays through before the next strike. Second Helping rewards a finished combo rather than a single punch, Executive Pressure rewards precise evasion, Power Trip protects against two actual strikes, and Double Shot trades raw damage for partial meter retention. Scope Creep adds counter time as well as hits. New ability rewards explain the effect immediately. Clear all 20 rivals to unlock Office Legend blue gear for any fighter; older saves are compatible and automatically qualify. No paid or stat-boosting gear.

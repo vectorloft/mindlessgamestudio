@@ -2100,34 +2100,151 @@ button{font-family:var(--ui)}
 
 .home-menu-sheet .home-modes{max-height:65dvh;overflow-y:auto;touch-action:pan-y}
 
-/* Power uppercut: separately authored load, rising contact, high extension.
-   Keep all three keyframes on the same fighter/gear rig; no mirrored hands. */
+/* Twenty hand-centered spin poses; same motion and timing for all fighters. */
 .game{--uppercut-sequence:url('assets/uppercut-classic.webp')}
 .game[data-player-type="female-a"]{--uppercut-sequence:url('assets/uppercut-female-a.webp')}
 .game[data-player-type="female-b"]{--uppercut-sequence:url('assets/uppercut-female-b.webp')}
 .game[data-player-type="male-b"]{--uppercut-sequence:url('assets/uppercut-male-b.webp')}
-.game[data-player-type][data-health] :is(#player,#practicePlayer)[data-pose="punch"][data-punch-kind="power"]:is([data-art-frame="uppercut-load"],[data-art-frame="uppercut-contact"],[data-art-frame="uppercut-rise"]){
+.game[data-player-type][data-health] :is(#player,#practicePlayer)[data-pose="punch"][data-punch-kind="power"]:is([data-art-frame="uppercut-load"],[data-art-frame="uppercut-contact"],[data-art-frame="uppercut-rise"],[data-art-frame="uppercut-recover"]){
  background-image:var(--gear-uppercut-sequence,var(--uppercut-sequence))!important;
- background-size:300% 100%!important;background-position:var(--uppercut-cell,0%) 0%!important;
+ background-size:400% 500%!important;background-position:var(--spin-cell-x,0%) var(--spin-cell-y,0%)!important;
  transform-origin:50% 95%;animation:none;transition:none;
-}
-.game[data-player-type][data-health] :is(#player,#practicePlayer)[data-pose="punch"][data-punch-kind="power"][data-art-frame="uppercut-load"]{
- --uppercut-cell:0%;--perk-glove-x:58%;--perk-glove-y:90%;--insignia-x:41%;--insignia-y:57%;--insignia-angle:35deg;--insignia-size:8.5%;
-}
-.game[data-player-type][data-health] :is(#player,#practicePlayer)[data-pose="punch"][data-punch-kind="power"][data-art-frame="uppercut-contact"]{
- --uppercut-cell:50%;--perk-glove-x:var(--fighter-contact-x,71%);--perk-glove-y:var(--fighter-contact-y,16%);--insignia-x:63%;--insignia-y:46%;--insignia-angle:-38deg;--insignia-size:8%;
-}
-.game[data-player-type][data-health] :is(#player,#practicePlayer)[data-pose="punch"][data-punch-kind="power"][data-art-frame="uppercut-rise"]{
- --uppercut-cell:100%;--perk-glove-x:73%;--perk-glove-y:7%;--insignia-x:57%;--insignia-y:45%;--insignia-angle:-55deg;--insignia-size:7.8%;
+ --perk-glove-x:var(--spin-glove-x,50%);--perk-glove-y:var(--spin-glove-y,15%);
+ --insignia-x:var(--spin-badge-x,45%);--insignia-y:var(--spin-badge-y,45%);--insignia-angle:var(--spin-badge-angle,-35deg);--insignia-size:8%;
 }
 .game[data-health="worn"] #player[data-punch-kind="power"][data-pose="punch"]{filter:saturate(.83)}
 .game[data-health="critical"] #player[data-punch-kind="power"][data-pose="punch"]{filter:saturate(.67) brightness(.91)}
 #overlay.practice-screen #practicePlayer[data-pose="punch"][data-punch-kind="power"]{
  transform:var(--punch-transform,none)!important;transform-origin:50% 95%;translate:none;rotate:none;scale:1;animation:none!important;transition:none!important;
 }
-.game #burst.pop[data-power-contact="true"][data-contact-delay="true"]{animation-delay:var(--impact-delay,108ms)}
+.game #burst.pop[data-power-contact="true"][data-contact-delay="true"]{animation-delay:var(--impact-delay,272ms)}
 @media(prefers-reduced-motion:reduce){.game #burst.pop[data-power-contact="true"][data-contact-delay="true"]{animation-delay:0ms}}
 /* Keep the burst compact enough to see the full arm extension. */
 .game #burst.pop[data-power-contact="true"][data-contact-delay="true"]{
  width:49%;animation-duration:.24s;--impact-peak:1.15;--impact-settle:.93;
 }
+
+/* The spin trail stays with the waist rather than the camera. */
+@media(prefers-reduced-motion:no-preference){
+.game[data-health][data-player-type] :is(#player,#practicePlayer)[data-pose="punch"][data-punch-kind="power"]:is([data-art-frame="uppercut-load"],[data-art-frame="uppercut-contact"],[data-art-frame="uppercut-rise"],[data-art-frame="uppercut-recover"])::before{
+ content:"";position:absolute;pointer-events:none;left:50%;top:77%;width:93%;height:27%;
+ transform:translate(-50%,-50%) rotate(-7deg);background:none;
+ border:3px solid transparent;border-bottom-color:#62f8ed;border-left-color:#62f8ed99;
+ border-radius:50%;box-shadow:0 6px 13px -8px #55efdc, inset 0 -4px 3px -3px #e2fff9;
+ opacity:var(--spin-trail-opacity,0);animation:none;transition:opacity .08s linear;
+}
+}
+/* Blend the waist cutout into the air during the rising spin. */
+.game[data-health][data-player-type] :is(#player,#practicePlayer)[data-pose="punch"][data-punch-kind="power"]:is([data-art-frame="uppercut-contact"],[data-art-frame="uppercut-rise"]){
+ -webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 84%,transparent 100%);
+ mask-image:linear-gradient(to bottom,#000 0%,#000 84%,transparent 100%);
+}
+
+/* Contact polish: rAF starts these animations on the actual contact frame.
+   The delay remains available for diagnostics, not as a second CSS delay. */
+.game #burst.pop[data-impact-profile][data-cycle][data-contact-delay]{
+ --impact-peak:var(--contact-peak,1.08);--impact-settle:.98;
+ animation:contact-pop-a .28s cubic-bezier(.14,.75,.3,1) 0ms both;
+}
+.game #burst.pop[data-impact-profile][data-cycle="b"][data-contact-delay]{animation-name:contact-pop-b}
+.game #burst.pop[data-impact-profile="block"]{--impact-settle:.86}
+.game #burst.pop:is([data-impact-profile="finisher"],[data-impact-profile="perfect"],[data-impact-profile="power"]){filter:drop-shadow(0 0 9px #ffe19a99) drop-shadow(0 3px 3px #0008)}
+@keyframes contact-pop-a{
+ 0%{opacity:.96;transform:scale(.78) rotate(-2deg)}
+ 8%,16%{opacity:1;transform:scale(var(--impact-peak)) rotate(1deg)}
+ 36%,58%{opacity:1;transform:scale(var(--impact-settle))}
+ 100%{opacity:0;transform:translateY(-3%) scale(1.025)}
+}
+@keyframes contact-pop-b{
+ 0%{opacity:.96;transform:scale(.78) rotate(-2deg)}
+ 8%,16%{opacity:1;transform:scale(var(--impact-peak)) rotate(1deg)}
+ 36%,58%{opacity:1;transform:scale(var(--impact-settle))}
+ 100%{opacity:0;transform:translateY(-3%) scale(1.025)}
+}
+/* A quick ring of warm light clarifies the point of the heaviest blows.
+   The existing hand-drawn whack stays the main impact graphic. */
+.game #burst.pop:is([data-impact-profile="finisher"],[data-impact-profile="perfect"],[data-impact-profile="power"])::before{
+ content:"";position:absolute;inset:10%;pointer-events:none;border-radius:50%;
+ border:2px solid #ffe9abc9;box-shadow:0 0 8px #ffe89b77;
+ opacity:0;animation:contact-ring .22s ease-out both;
+}
+.game #burst.pop[data-impact-profile="power"]::before{border-color:#8bffef;box-shadow:0 0 9px #50fded88}
+@keyframes contact-ring{0%{opacity:.85;transform:scale(.56)}45%{opacity:.62}100%{opacity:0;transform:scale(1.32)}}
+.game .scene.shake[data-impact-profile][data-cycle]{
+ animation:contact-camera-a var(--contact-motion-ms,190ms) cubic-bezier(.15,.72,.35,1) both;
+}
+.game .scene.shake[data-impact-profile][data-cycle="b"]{animation-name:contact-camera-b}
+@keyframes contact-camera-a{
+ 0%,12%{transform:translate(var(--contact-kick-x,0%),var(--contact-kick-y,0%)) rotate(var(--contact-kick-r,0deg))}
+ 32%{transform:translate(calc(-.52 * var(--contact-kick-x,0%)),calc(-.38 * var(--contact-kick-y,0%))) rotate(calc(-.38 * var(--contact-kick-r,0deg)))}
+ 52%{transform:translate(calc(.22 * var(--contact-kick-x,0%)),calc(.16 * var(--contact-kick-y,0%)))}
+ 76%{transform:translate(calc(-.08 * var(--contact-kick-x,0%)),0)}
+ 100%{transform:none}
+}
+@keyframes contact-camera-b{
+ 0%,12%{transform:translate(var(--contact-kick-x,0%),var(--contact-kick-y,0%)) rotate(var(--contact-kick-r,0deg))}
+ 32%{transform:translate(calc(-.52 * var(--contact-kick-x,0%)),calc(-.38 * var(--contact-kick-y,0%))) rotate(calc(-.38 * var(--contact-kick-r,0deg)))}
+ 52%{transform:translate(calc(.22 * var(--contact-kick-x,0%)),calc(.16 * var(--contact-kick-y,0%)))}
+ 76%{transform:translate(calc(-.08 * var(--contact-kick-x,0%)),0)}
+ 100%{transform:none}
+}
+/* Visual hit-stop: the recoil sticks briefly at contact, then springs back.
+   No combat clock or input timing is paused. Body hits fold in; high hits lift. */
+.game:not(.menu-mode):not([data-cinema="ko"]):not([data-cinema="loss"]) #chef.recoil[data-pose="stun"][data-impact-profile][data-cycle]{
+ animation:contact-recoil-a var(--contact-motion-ms,205ms) ease-out both;
+}
+.game:not(.menu-mode):not([data-cinema="ko"]):not([data-cinema="loss"]) #chef.recoil[data-pose="stun"][data-impact-profile][data-cycle="b"]{animation-name:contact-recoil-b}
+@keyframes contact-recoil-a{
+ 0%{transform:translateY(-2%) rotate(1.5deg)}
+ 10%,23%{transform:translate(var(--contact-recoil-x,0%),calc(-2% + var(--contact-recoil-y,0%))) rotate(calc(1.5deg + var(--contact-recoil-r,0deg))) scale(1,var(--contact-recoil-s,1))}
+ 53%{transform:translate(calc(.48 * var(--contact-recoil-x,0%)),calc(-2% + .45 * var(--contact-recoil-y,0%))) rotate(calc(1.5deg + .42 * var(--contact-recoil-r,0deg)))}
+ 100%{transform:translateY(-2%) rotate(1.5deg)}
+}
+@keyframes contact-recoil-b{
+ 0%{transform:translateY(-2%) rotate(1.5deg)}
+ 10%,23%{transform:translate(var(--contact-recoil-x,0%),calc(-2% + var(--contact-recoil-y,0%))) rotate(calc(1.5deg + var(--contact-recoil-r,0deg))) scale(1,var(--contact-recoil-s,1))}
+ 53%{transform:translate(calc(.48 * var(--contact-recoil-x,0%)),calc(-2% + .45 * var(--contact-recoil-y,0%))) rotate(calc(1.5deg + .42 * var(--contact-recoil-r,0deg)))}
+ 100%{transform:translateY(-2%) rotate(1.5deg)}
+}
+@media(prefers-reduced-motion:reduce){
+ .game .scene.shake[data-impact-profile],.game #chef.recoil[data-impact-profile]{animation:none!important}
+ .game #burst.pop[data-impact-profile][data-cycle]{animation:reducedFx .24s linear both!important}
+ .game #burst.pop[data-impact-profile]::before{display:none}
+}
+
+/* The same contact moment is visible in the repeatable uppercut drill. */
+#overlay.practice-screen .practice-art #practiceImpact{
+ left:var(--practice-impact-x,55%);top:var(--practice-impact-y,40%);width:49%;translate:-50% -50%;transform-origin:center;
+ --impact-peak:1.2;--impact-settle:.94;pointer-events:none;z-index:7;
+}
+#overlay.practice-screen .practice-art #practiceImpact.pop{animation:contact-pop-a .28s cubic-bezier(.14,.75,.3,1) both}
+#overlay.practice-screen #practiceRival.practice-contact{animation:practice-power-recoil .32s ease-out both}
+@keyframes practice-power-recoil{
+ 0%{transform:none}
+ 10%,23%{transform:translate(2%,-7%) rotate(7deg) scaleY(1.035)}
+ 53%{transform:translate(.8%,-2.7%) rotate(3deg)}
+ 100%{transform:none}
+}
+@media(prefers-reduced-motion:reduce){
+ #overlay.practice-screen #practiceRival.practice-contact{animation:none!important}
+ #overlay.practice-screen .practice-art #practiceImpact.pop{animation:reducedFx .24s linear both!important}
+}
+
+/* Quick specialists commit visibly, without adding warning text or widening
+   the input window. The directional lunge is a readable animation cue. */
+@media(prefers-reduced-motion:no-preference){
+ .game:is([data-level="5"],[data-level="8"])[data-phase="wind"][data-tell="commit"] #chef{
+  transition:translate .07s ease-out,rotate .07s ease-out,scale .07s ease-out;
+ }
+ .game:is([data-level="5"],[data-level="8"])[data-phase="wind"][data-tell="commit"][data-attack="left"] #chef{translate:4.5% .9%;rotate:4.7deg;scale:1.05}
+ .game:is([data-level="5"],[data-level="8"])[data-phase="wind"][data-tell="commit"][data-attack="right"] #chef{translate:-4.5% .9%;rotate:-4.7deg;scale:1.05}
+}
+
+/* Ability roles and equipped loadout are visible without leaving fight select. */
+.perk-copy .perk-group{font:700 clamp(10px,2.7cqw,14px)/1.1 var(--display);text-transform:uppercase;letter-spacing:.08em;color:var(--perk-color,#b8d1d4)}
+.load-header p strong{color:#69f4f0;font-weight:700}
+.roster-equipped{flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;text-align:left;width:100%;padding:clamp(8px,2cqw,12px);border:1px solid #426168;border-radius:8px;background:#14282f;color:#eef7f8}
+.roster-equipped span{grid-column:1;font:700 clamp(10px,2.7cqw,14px)/1.2 var(--display);text-transform:uppercase;letter-spacing:.06em;color:#8cc9cb}
+.roster-equipped strong{font:700 clamp(15px,4cqw,21px)/1.15 var(--display);grid-column:1;overflow-wrap:anywhere}
+.roster-equipped b{grid-column:2;grid-row:1/3;align-self:center;font:700 clamp(11px,3cqw,15px)/1.2 var(--display);color:#6ff2ee}
+.ability-unlocked small{font:400 clamp(11px,2.9cqw,15px)/1.3 system-ui,sans-serif;letter-spacing:normal;color:#c6dedf;max-width:42ch}

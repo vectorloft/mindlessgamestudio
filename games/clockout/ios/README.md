@@ -28,7 +28,7 @@ xcodebuild -project ClockOut.xcodeproj -scheme ClockOut \
 ## Device acceptance checklist
 - [ ] Launch on iOS 17 and current iOS on physical iPhone, including compact and large screens; confirm safe areas, logo, menu spacing and tap target sizes.
 - [ ] With airplane mode enabled, fight all 20 opponents, test both difficulty endpoints, progress and perks, daily objective and survival unlock/retry.
-- [ ] Test tap, all four swipes, drag left/right/down and release-to-center, early cues, held taps/repeated punches, alignment, perfect wins, health phases, all six gear styles, all four player fighters, rival health stages, pause and restart.
+- [ ] Test tap, all four swipes, drag left/right/down and release-to-center, early cues, held taps/repeated punches, alignment, perfect wins, health phases, all seven gear styles, all four player fighters, rival health stages, pause and restart.
 - [ ] Confirm Menu → Settings → Test Haptics produces two strong taps on physical hardware, then confirm haptic toggle, SFX toggle, music toggle, audio in silent mode and after Bluetooth interruptions/screen lock.
 - [ ] Background a fight, resume manually; verify no clock or health drains while backgrounded. Verify call/audio interruptions pause. Background during the KO tableau and check it still awaits Continue; do not resume automatically.
 - [ ] Force-quit and relaunch; verify progress, unlocked perks, records, gear, daily completions, and sound/haptic preferences. A fresh native installation does not import the browser prototype's previous saves.

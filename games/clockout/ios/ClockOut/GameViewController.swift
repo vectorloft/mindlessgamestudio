@@ -173,7 +173,9 @@ final class GameViewController: UIViewController, WKNavigationDelegate, WKScript
             "hit": [(0.85, 0.63, 0)], "cross": [(0.92, 0.73, 0)],
             "body": [(0.91, 0.35, 0)], "block": [(0.70, 0.92, 0)],
             "dodge": [(0.48, 0.58, 0)], "perfect": [(0.72, 0.89, 0), (0.58, 0.72, 0.075)],
-            "heavy": [(1.0, 0.78, 0)], "uppercut": [(1.0, 0.92, 0), (0.76, 0.57, 0.055)],
+            "heavy": [(1.0, 0.78, 0)], "finisher": [(1.0, 0.89, 0), (0.54, 0.55, 0.04)],
+            "perfect-counter": [(1.0, 1.0, 0), (0.74, 0.65, 0.045)],
+            "uppercut": [(1.0, 0.94, 0), (0.88, 0.48, 0.055)],
             "hurt": [(1.0, 0.42, 0)], "special": [(0.94, 0.8, 0), (0.62, 0.5, 0.08)],
             "ready": [(0.57, 0.80, 0)], "bell": [(0.65, 0.70, 0)],
             "ko": [(1.0, 0.78, 0), (0.88, 0.42, 0.10)],
@@ -215,7 +217,7 @@ final class GameViewController: UIViewController, WKNavigationDelegate, WKScript
         case "block": rigidImpact.impactOccurred(intensity: 0.85); rigidImpact.prepare()
         case "dodge": lightImpact.impactOccurred(intensity: 0.65); lightImpact.prepare()
         case "perfect": notificationImpact.notificationOccurred(.success); notificationImpact.prepare()
-        case "heavy", "uppercut", "hurt", "special": heavyImpact.impactOccurred(intensity: 1); heavyImpact.prepare()
+        case "heavy", "finisher", "perfect-counter", "uppercut", "hurt", "special": heavyImpact.impactOccurred(intensity: 1); heavyImpact.prepare()
         case "ready", "bell": mediumImpact.impactOccurred(intensity: 0.70); mediumImpact.prepare()
         case "ko", "test":
             heavyImpact.impactOccurred(intensity: 1)
@@ -288,8 +290,8 @@ private final class GameAudio {
     private var music: AVAudioPlayer?
     private var effects: [String: [AVAudioPlayer]] = [:]
     private let volumes: [String: Float] = [
-        "hit": 0.72, "cross": 0.78, "body": 0.80, "heavy": 0.85,
-        "uppercut": 0.93, "block": 0.67, "dodge": 0.52, "perfect": 0.65,
+        "hit": 0.80, "cross": 0.84, "body": 0.76, "heavy": 0.92,
+        "uppercut": 0.98, "block": 0.72, "dodge": 0.52, "perfect": 0.65,
         "hurt": 0.80, "ready": 0.55, "bell": 0.69, "special": 0.70, "ko": 0.83
     ]
     private var sessionActive = false

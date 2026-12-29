@@ -3,7 +3,7 @@
 const paths=['chef-sear-sprites.webp','player-worn-sprites.webp','player-critical-sprites.webp','player-left-punches.webp','player-motion-fresh.webp','player-motion-worn.webp','player-motion-critical.webp','player-target-punches.webp','uppercut-classic.webp'];
 const fighterPaths={'female-a':'fighter-female-a.webp','female-b':'fighter-female-b.webp','male-b':'fighter-male-b.webp'};
 const fighterUppercutPaths={'female-a':'uppercut-female-a.webp','female-b':'uppercut-female-b.webp','male-b':'uppercut-male-b.webp'};
-const palette={gold:42,violet:266,red:351,silver:205,emerald:139};
+const palette={gold:42,violet:266,red:351,silver:205,emerald:139,midnight:225};
 function render(src,gear){
  return new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>{try{
   const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0);const frame=ctx.getImageData(0,0,c.width,c.height),d=frame.data;

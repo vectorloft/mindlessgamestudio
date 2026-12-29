@@ -15,6 +15,7 @@ const OUTFITS=[
  {id:'violet',name:'NIGHT OWL',color:'#b38aff',desc:'Complete 3 daily challenges',goal:3,progress:x=>x.daily},
  {id:'red',name:'RED LINE',color:'#f65c6e',desc:'Perfect 5 different career rivals',goal:5,progress:x=>x.distinct},
  {id:'silver',name:'EXECUTIVE EDITION',color:'#e4e9ef',desc:'Defeat the CEO',goal:1,progress:x=>x.ceo?1:0},
+ {id:'midnight',name:'OFFICE LEGEND',color:'#6d8eff',desc:'Defeat all 20 career and Side Hustle rivals',goal:20,progress:x=>x.clears},
  {id:'emerald',name:'OVERTIME GREEN',color:'#75ed8e',desc:'Win 5 consecutive Overtime bouts',goal:5,progress:x=>x.overtime}
 ];
 let state={days:{},dailyBests:{},outfit:'original'};
@@ -26,7 +27,7 @@ const mod=(n,b)=>((n%b)+b)%b;
 function daily(d=new Date()){const date=key(d),n=dayNumber(date),index=mod(n+Math.floor(n/RIVALS.length),GOALS.length),goal=GOALS[index],rival=RIVALS[mod(n,RIVALS.length)];return {date,rival,name:goal.name,desc:goal.desc,goal:index,done:!!state.days[date],bestMs:state.dailyBests[date]||null}}
 function finish(challenge,m){const met=!!GOALS[challenge.goal]?.test(m),fresh=met&&!state.days[challenge.date],elapsed=Number.isFinite(m.elapsed)&&m.elapsed>0?Math.floor(m.elapsed):null,prior=state.dailyBests[challenge.date],improved=met&&elapsed!==null&&(!prior||elapsed<prior);if(fresh)state.days[challenge.date]=true;if(improved)state.dailyBests[challenge.date]=elapsed;if(fresh||improved)persist();return {met,fresh,improved,bestMs:state.dailyBests[challenge.date]||null}}
 function stats(d=new Date()){const today=dayNumber(key(d)),dates=Object.keys(state.days),set=new Set(dates.map(dayNumber));let cursor=set.has(today)?today:today-1,streak=0;while(set.has(cursor--))streak++;let bestStreak=0,run=0,last=-Infinity;for(const day of [...set].sort((a,b)=>a-b)){run=day===last+1?run+1:1;bestStreak=Math.max(bestStreak,run);last=day}return {total:dates.length,streak,bestStreak}}
-function wardrobe(cleared,records){const t=records.totals(),x={perfects:t.perfects,distinct:Array.from({length:20},(_,i)=>records.get(i+1)).filter(r=>r.perfects>0).length,daily:stats().total,ceo:cleared.has(10),overtime:window.ClockOvertime?.best?.().streak||0};return OUTFITS.map(o=>({...o,count:o.progress(x),unlocked:o.progress(x)>=o.goal,selected:o.id===state.outfit}))}
+function wardrobe(cleared,records){const t=records.totals(),x={perfects:t.perfects,distinct:Array.from({length:20},(_,i)=>records.get(i+1)).filter(r=>r.perfects>0).length,daily:stats().total,ceo:cleared.has(10),clears:RIVALS.filter(id=>cleared.has(id)).length,overtime:window.ClockOvertime?.best?.().streak||0};return OUTFITS.map(o=>({...o,count:o.progress(x),unlocked:o.progress(x)>=o.goal,selected:o.id===state.outfit}))}
 function equip(id,cleared,records){if(!wardrobe(cleared,records).some(o=>o.id===id&&o.unlocked))return false;state.outfit=id;persist();return true}
 function selected(cleared,records){return wardrobe(cleared,records).find(o=>o.selected&&o.unlocked)?.id||'original'}
 window.ClockRewards={daily,finish,stats,wardrobe,equip,selected,OUTFITS};

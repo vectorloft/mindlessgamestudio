@@ -23,3 +23,6 @@ const nativeSource=fs.readFileSync(path.join(__dirname,'../ClockOut/GameViewCont
 for(const key of ['clock-out-targeting-v2','clock-out-hands-v1','clock-out-player-v1']){assert(nativeSource.includes('"'+key+'"'));window.ClockStorage.setItem(key,'done');assert.equal(calls.at(-1).key,key);}
 assert(nativeSource.includes('import CoreHaptics'));assert(nativeSource.includes('CHHapticEvent(eventType: .hapticTransient'));assert(nativeSource.includes('UIImpactFeedbackGenerator'));
 console.log('PASS: native tutorial/avatar persistence and Core Haptics fallback/test routing');
+
+for(const kind of ['finisher','perfect-counter','uppercut']){assert(nativeSource.includes('"'+kind+'": ['));window.ClockNative.haptic(kind);assert.equal(calls.at(-1).kind,kind);}
+console.log('PASS: distinct finisher, precision and uppercut Core Haptics routing');

@@ -10,11 +10,11 @@ first.step(500);assert.equal(first.storage['clock-out-equipped-v1'],'11');assert
 const early=run(all);early.start(10);early.cue();const p=early.probe();early.key(p.attack==='hook'?'s':p.attack==='right'?'d':'a');assert.equal(early.probe().phase,'wind');early.step(p.phaseEnd+100);assert(early.probe().hp<100);assert(early.el('coach').hidden);console.log('PASS: early dodge does not cancel attack; later warnings hidden');
 const precision=run(all);precision.start(12);precision.cue();let strike=precision.probe();precision.step(Math.max(0,strike.phaseEnd-precision.now()-90));precision.key(strike.attack==='hook'?'s':strike.attack==='right'?'d':'a');assert(precision.probe().perfectCounter);assert.equal(precision.el('game').dataset.perfect,'true');precision.step(160);assert.equal(precision.probe().phase,'open');let beforeCombo=precision.probe().enemy;precision.hits();assert.equal(beforeCombo-precision.probe().enemy,3*precision.probe().timing.damage+2);assert.equal(precision.el('game').dataset.finisher,'true');console.log('PASS: last-moment dodge, capped perfect finisher bonus and visual response');
 for(const id of all){const a=run(all);a.start(id);let observed=false;for(let i=0;i<20&&a.probe().enemy>0;i++){a.react();observed ||= a.probe().signatureUsed;a.hits();a.step(300)}assert(observed,'missing desperation attack '+id);assert.equal(a.probe().enemy,0);assert.equal(a.probe().hp,100);}console.log('PASS: all 20 last-stand profiles trigger and are dodgeable');
-const target=run(all);target.start(13);target.react();const initial=target.probe().enemy;target.key(target.probe().hitZone==='head'?'j':'f');assert.equal(target.probe().enemy,initial);assert(target.el('chef').classList.contains('parry'));assert(target.el('taunt').hidden,'blocked reaction must not interrupt a counter');target.step(290);target.key(target.probe().hitZone==='head'?'f':'j');assert(target.probe().enemy<initial);console.log('PASS: wrong hit area gets blocked without interrupting the next counter');
+const target=run(all);target.start(13);target.react();const initial=target.probe().enemy;target.key(target.probe().hitZone==='head'?'j':'f');assert.equal(target.probe().enemy,initial);assert(!target.el('chef').classList.contains('parry'));target.step(40);assert(target.el('chef').classList.contains('parry'));assert(target.el('taunt').hidden,'blocked reaction must not interrupt a counter');target.step(250);target.key(target.probe().hitZone==='head'?'f':'j');assert(target.probe().enemy<initial);console.log('PASS: wrong hit area gets blocked without interrupting the next counter');
 const dialogue=run(all,false,true);dialogue.start(12);for(let i=0;i<8&&dialogue.probe().phase!=='taunt';i++){dialogue.react();dialogue.hits();dialogue.step(350)}dialogue.until(()=>dialogue.probe().phase==='taunt',5000);let frozen=dialogue.probe();assert.equal(dialogue.el('taunt').hidden,false);assert(dialogue.el('tauntLine').textContent.includes('DENIED'));assert(frozen.tauntDuration>=2800);assert(frozen.tauntEnd-dialogue.now()>=1800);assert.equal(dialogue.el('targetMarker').hidden,true);assert.equal(dialogue.el('special').disabled,true);dialogue.gesture();dialogue.gesture(-80,0);dialogue.key('w');dialogue.step(1000);assert.equal(dialogue.probe().phase,'taunt');assert.equal(dialogue.probe().hp,frozen.hp);assert.equal(dialogue.probe().enemy,frozen.enemy);assert.equal(dialogue.probe().rage,frozen.rage);assert.equal(dialogue.probe().left,frozen.left);assert.equal(dialogue.probe().elapsed,frozen.elapsed);dialogue.el('pause').onclick();dialogue.step(5000);assert.equal(dialogue.probe().state,'pause');dialogue.el('resume').onclick();dialogue.step(500);assert.equal(dialogue.probe().phase,'taunt');dialogue.until(()=>dialogue.probe().phase==='idle');assert(dialogue.el('taunt').hidden);assert(Math.abs(dialogue.probe().left-frozen.left)<25);dialogue.win();assert(dialogue.probe().tauntCount<=2);console.log('PASS: readable milestone taunt, frozen fight clock and inputs, pause/resume, automatic return to combat');
 const mobile=run(all,false,true);mobile.start(13);mobile.react();let h=mobile.probe().enemy;const expected=mobile.probe().hitZone;mobile.pointerEvent('pointerdown',200,expected==='body'?310:150);mobile.pointerEvent('pointerup',200,expected==='body'?310:150);assert(mobile.probe().enemy<h);console.log('PASS: iPhone hit area tap resolves intended target');
 const lesson=run([11,12,9],false,true);lesson.start(13);lesson.react();assert.equal(lesson.probe().hitZone,'head');assert.equal(lesson.probe().phaseEnd,Infinity);assert(!lesson.el('targetMarker').hidden);assert(lesson.el('coach').textContent.includes('glowing head'));lesson.step(7000);assert.equal(lesson.probe().phase,'open');lesson.pointerEvent('pointerdown',190,170);lesson.pointerEvent('pointerup',190,170);assert.equal(lesson.probe().hitZone,'body');assert(lesson.el('coach').textContent.includes('glowing body'));lesson.step(300);lesson.pointerEvent('pointerdown',200,310);lesson.pointerEvent('pointerup',200,310);assert.equal(lesson.storage['clock-out-targeting-v2'],'done');assert(Number.isFinite(lesson.probe().phaseEnd));assert(lesson.el('coach').hidden);console.log('PASS: visible touch target, untimed head and body lesson, learned state persisted');
-const power=run(all);power.start(10,8);for(let i=0;i<12&&power.probe().rage<100;i++){power.react();power.hits();power.step(300)}assert.equal(power.probe().rage,100);power.until(()=>power.probe().phase!=='taunt');let before=power.probe().enemy;power.key('w');assert.equal(power.probe().enemy,before-14);assert.equal(power.probe().rage,0);assert.equal(power.el('player').dataset.punchKind,'power');power.step(110);assert.equal(power.el('player').dataset.artFrame,'uppercut-contact');console.log('PASS: high-tier perk capped at 14 damage with a distinct uppercut animation');
+const power=run(all);power.start(10,8);for(let i=0;i<12&&power.probe().rage<100;i++){power.react();power.hits();power.step(300)}assert.equal(power.probe().rage,100);power.until(()=>power.probe().phase!=='taunt');let before=power.probe().enemy;power.key('w');assert.equal(power.probe().enemy,before-14);assert.equal(power.probe().rage,0);assert.equal(power.el('player').dataset.punchKind,'power');power.step(272);assert.equal(power.el('player').dataset.artFrame,'uppercut-contact');console.log('PASS: high-tier perk capped at 14 damage with a distinct uppercut animation');
 const health=run(all);health.start(10);health.until(()=>health.probe().hp<=60,20000);assert.equal(health.el('game').dataset.health,'worn');health.until(()=>health.probe().hp<=25,30000);assert.equal(health.el('game').dataset.health,'critical');console.log('PASS: injury phases follow life bar');
 // Native practice uses touchend; model a finger landing, drifting, and lifting.
 function lessonTouch(a,x,y,dx=0,dy=0){const t={identifier:1,clientX:x,clientY:y},e={touches:[t],changedTouches:[t],target:{closest:s=>s==='.practice-art'},cancelable:true,preventDefault(){}};a.el('game').touchstart(e);a.el('game').touchmove(e);a.el('game').touchend({...e,touches:[],changedTouches:[{...t,clientX:x+dx,clientY:y+dy}]});}
@@ -28,7 +28,7 @@ for(const saved of [[],[11]]){
  assert.equal(practice.el('practiceCounterRight').dataset.next,'true');
  practice.el('practiceCounterRight').onclick();assert.equal(practice.el('practiceCounterCount').textContent,'2 / 3');
  lessonTouch(practice,100,300,55,10);practice.step(450);
- if(saved.length){lessonTouch(practice,190,300,0,-80);practice.step(450)}
+ if(saved.length){lessonTouch(practice,190,300,0,-80);practice.step(900)}
  assert(practice.el('overlay').innerHTML.includes('READY TO FIGHT?'));
 }
 console.log('PASS: iPhone six/seven lesson tutorial, touch drift, explicit side controls and completion');
@@ -62,7 +62,7 @@ fluid.key(wrong);const firstCycle=fluid.el('burst').dataset.cycle;
 fluid.step(290);fluid.key(wrong);
 assert.equal(fluid.probe().enemy,beforeBlocks);
 assert.notEqual(fluid.el('burst').dataset.cycle,firstCycle);
-assert(fluid.el('chef').classList.contains('parry'));
+assert(!fluid.el('chef').classList.contains('parry'));fluid.step(40);assert(fluid.el('chef').classList.contains('parry'));
 console.log('PASS: throttled geometry and repeated block impact animation without changing damage');
 // Native/HTML KO presentation: do not clear the rival or automatically advance.
 const victoryHold=run(all,true,true);
@@ -92,7 +92,7 @@ if(hands.probe().phase!=='open')hands.react();
 if(hands.probe().learnHands){const before=hands.probe().enemy;const side=hands.probe().requiredHand;
 assert.notEqual(side,'any');
 hands.key(hands.probe().hitZone==='body'?'j':'f',side!=='left');assert.equal(hands.probe().enemy,before);
-assert(hands.el('chef').classList.contains('parry'));hands.step(280);
+assert(!hands.el('chef').classList.contains('parry'));hands.step(40);assert(hands.el('chef').classList.contains('parry'));hands.step(240);
 const x=side==='left'?175:235,y=hands.probe().hitZone==='body'?310:150;
 hands.pointerEvent('pointerdown',x,y);hands.pointerEvent('pointerup',x,y);
 assert(hands.probe().enemy<before);assert.equal(hands.el('player').dataset.hand,side);
@@ -123,14 +123,14 @@ console.log('PASS: no emblem before unlock, selected perk imagery persists, read
 const motion=run([],false,true);motion.start(11);motion.cue();
 assert.equal(motion.el('chef').dataset.artFrame,'jab-mid');
 motion.step(120);assert.equal(motion.el('chef').dataset.artFrame,'base');
-motion.key('f');assert.equal(motion.el('player').dataset.artFrame,'right-mid');assert.equal(motion.el('chef').dataset.artFrame,'brace-mid');
-motion.step(60);assert.equal(motion.el('player').dataset.artFrame,'target-contact');assert.equal(motion.el('chef').dataset.artFrame,'base');assert(motion.el('chef').classList.contains('parry'));
+motion.key('f');assert.equal(motion.el('player').dataset.artFrame,'right-mid');assert.equal(motion.el('chef').dataset.artFrame,'base');
+motion.step(60);assert.equal(motion.el('player').dataset.artFrame,'target-contact');assert.equal(motion.el('chef').dataset.artFrame,'brace-mid');assert(motion.el('chef').classList.contains('parry'));
 motion.step(85);assert.equal(motion.el('player').dataset.artFrame,'right-mid');
 motion.step(205);assert.equal(motion.el('player').dataset.artFrame,'base');
 motion.gesture(-80,0);assert.equal(motion.el('player').dataset.artFrame,'side-mid');assert.equal(motion.el('chef').dataset.artFrame,'strike-mid');
 motion.step(165);assert.equal(motion.probe().phase,'open');motion.key('f',true);
-assert.equal(motion.el('player').dataset.artFrame,'left-mid');assert.equal(motion.el('chef').dataset.artFrame,'recoil-mid');
-motion.step(60);assert.equal(motion.el('player').dataset.artFrame,'target-contact');
+assert.equal(motion.el('player').dataset.artFrame,'left-mid');assert.equal(motion.el('chef').dataset.artFrame,'base');
+motion.step(60);assert.equal(motion.el('player').dataset.artFrame,'target-contact');assert.equal(motion.el('chef').dataset.artFrame,'recoil-mid');
 console.log('PASS: illustrated anticipation, contact, recovery, block and both hand sequences without altered combat state');
 
 // Visual-only punch clock: the same damage/cooldown is enforced while the
@@ -313,6 +313,6 @@ for(let i=0;i<2;i++){
 const fxPower=run(all,false,true);fxPower.start(10,8);
 for(let i=0;i<12&&fxPower.probe().rage<100;i++){fxPower.react();fxPower.hits();fxPower.step(300)}
 fxPower.until(()=>fxPower.probe().phase!=='taunt');fxPower.key('w');
-assertBurstContact(fxPower,108);
+assertBurstContact(fxPower,272);
 assert.equal(fxPower.el('burst').dataset.powerContact,'true');
 console.log('PASS: comic hit bursts follow actual fist contact, including power uppercut and individually timed onset');

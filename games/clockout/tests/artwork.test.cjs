@@ -27,7 +27,7 @@ for(let level=1;level<=20;level++){
 assert(css.includes('#chef[data-hand="left"]'));
 const js=fs.readFileSync(path.join(base,'game.js'),'utf8');
 assert(js.includes("chef.dataset.hand=dir?attack:(punchHand++%2?'left':'right')"));
-assert(js.includes("phaseEnd-now-95"),'block pose should clear before attack');
+assert(js.includes("phaseEnd-t-95"),'block pose should clear before attack');
 console.log('PASS: all 20 dedicated defensive poses, both attack hands and short visual-only block windows');
 assert(!css.includes('--block-stretch'),'block art must not use horizontal stretching');
 assert(css.includes('width:var(--block-cell-width,100%)'));

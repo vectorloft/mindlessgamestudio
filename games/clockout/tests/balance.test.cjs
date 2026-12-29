@@ -42,6 +42,16 @@ for(const track of [corporate,side]){
  const first=results[track[0]].casual,last=results[track.at(-1)].casual;
  assert(first.hp-last.hp>=20,'final rival must be measurably harder than opener');
 }
+// Check the middle stretch as a cohort, not an artificial monotonic rule
+// for every opponent. Chain specialists and solo-strike fighters can differ.
+const averageHP=(ids,skill)=>ids.reduce((sum,id)=>sum+results[id][skill].hp,0)/ids.length;
+for(const track of [corporate,side]){
+ const early=track.slice(0,3),middle=track.slice(3,7);
+ assert(averageHP(early,'learning')-averageHP(middle,'learning')>=20,'mid-career should challenge new players');
+ assert(averageHP(early,'casual')-averageHP(middle,'casual')>=8,'mid-career should build pressure');
+ assert(averageHP(middle,'skilled')-averageHP(middle,'casual')>=8,'readable counter windows reward skill');
+ assert(results[track.at(-1)].casual.wins>=Math.ceil(trials*.5),'final should remain beatable without perks');
+}
 assert(results[14].learning.wins>=Math.ceil(trials*.5),'Scrum Master should not gate most learning players');
 assert(results[18].casual.wins>=Math.ceil(trials*.65),'Double Shot should not gate casual players');
 assert(results[15].casual.hp-results[14].casual.hp<=25,'Director must not be a major difficulty drop');
