@@ -43,8 +43,8 @@ button:focus-visible{outline:4px solid #2A1B4A;outline-offset:3px;border-radius:
 #shop{display:none;position:fixed;inset:0;align-items:center;justify-content:center;background:rgba(20,30,70,.55);padding:calc(env(safe-area-inset-top,0px) + 12px) 16px calc(env(safe-area-inset-bottom,0px) + 12px);box-sizing:border-box}
 #shop>div{background:#fff;box-shadow:0 6px 0 #A9C9D8,4px 14px 14px rgba(11,31,46,.45);width:min(var(--wide,460px),100%);max-height:100%;overflow:auto;box-sizing:border-box;padding:20px 20px 16px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
 #shop>div>*{flex:none}
-@media(max-height:520px){#shop>div{padding:10px 20px;gap:6px}}
-#shop h2,#shop p{margin:0}
+@media(max-height:520px){#shop>div{padding:8px 20px;gap:5px}}
+#shop h2,#shop p{margin:0;text-wrap:balance}
 #shop p{font-size:18px;line-height:1.4}
 #shop p.note{color:#B0163B}
 #shop .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
@@ -614,15 +614,15 @@ const shopSize=()=>{const short=innerHeight<=520,wide=short?640:Math.min(innerWi
 function shop(){
   const{box,short,room,k}=shopSize(),q=Math.min(2,devicePixelRatio||1);$('shop').classList.add('on');if(SHOP.on)loadPrice();
   const four=Object.keys(WORLDS).filter(k=>k!==SHOP.free),w=short?(room-30)/4:(room-10)/2,pics=el('div',{className:'row'},...four.map(k=>picture(document.createElement('canvas'),k,w,w*(short?.4:.6),q)));pics.setAttribute('aria-hidden','true');
-  if(owned){box.replaceChildren(head('ALL YOURS!',.6*k),pics,el('p',{textContent:'Every world is open. The whale will start carrying your kids there, or pick one from the menu.'}),btn('sclose','Back to the menu','GOT IT',.42,WHITE,RED,closeShop));$('sclose').focus({preventScroll:true});return}
+  if(owned){box.replaceChildren(head('FREEDOM!',.6*k),pics,el('p',{textContent:'All five worlds are open. The whale will show them around, or pick one from the menu. Go drink your coffee while it\'s hot.'}),btn('sclose','Back to the menu','GOT IT',.42,WHITE,RED,closeShop));$('sclose').focus({preventScroll:true});return}
   const cut=[...SHOP.price].every(c=>c===' '||LETTERS[c]),t='UNLOCK'+(SHOP.price&&cut?' '+SHOP.price:''),z=.44*k*Math.min(1,12/t.length),
     b=btn('buy','Unlock all the worlds'+(SHOP.price?' for '+SHOP.price:''),t,z,WHITE,RED,()=>gate(buy)),re=btn('restore','Restore an earlier purchase','RESTORE',.2*Math.min(k,1.2),INK,'#E9E3F5',()=>gate(restore)),no=btn('sclose','Not now','NOT NOW',.2*Math.min(k,1.2),INK,'#E9E3F5',closeShop);b.disabled=re.disabled=no.disabled=SHOP.busy;
-  box.replaceChildren(head('4 MORE WORLDS',.42*k),pics,el('p',{textContent:'Farm, Jungle, Space and Snow Day.'+(SHOP.price&&!cut?' '+SHOP.price+'.':'')+' Pay once and keep them. No ads and no subscription. The Sea is always free.'}),
+  box.replaceChildren(head('PARENTAL FREEDOM',.35*k),pics,el('p',{textContent:'A small price to pay for a hot dinner. Four more worlds keep them entertained while you get a break.'}),el('p',{textContent:'Pay '+(SHOP.price&&!cut?SHOP.price+' ':'')+'once. No ads, no subscription.'}),
     ...(SHOP.note?[el('p',{className:'note',textContent:SHOP.note})]:[]),b,el('div',{className:'row'},no,re));if(!SHOP.busy)b.focus({preventScroll:true})}
 function gate(then){ // a sum little kids can't do, before anything that reaches the App Store
   SHOP.note='';const a=6+(Math.random()*4|0),b=6+(Math.random()*4|0),right=a*b,set=new Set([right]);while(set.size<6){const n=right+(Math.random()*29|0)-14;if(n>9)set.add(n)}
   const{box,short,k}=shopSize();
-  box.replaceChildren(head('GROWN-UPS ONLY',.38*k),...(short?[]:[el('p',{textContent:'Please answer this first.'})]),head(a+' x '+b+'?',(short?.55:.7)*k),el('div',{className:short?'row':'sum'},...[...set].sort((p,q)=>p-q).map(n=>btn('n'+n,String(n),String(n),.46*(short?.62:k),INK,'#FFE27A',()=>{shop();if(n===right)then()}))),btn('sback','Back','BACK',.2*Math.min(k,1.2),INK,'#E9E3F5',shop));$('sback').focus({preventScroll:true})}
+  box.replaceChildren(head('GROWN-UPS ONLY',.38*k),...(short?[]:[el('p',{textContent:'Quick, before they want it back.'})]),head(a+' x '+b+'?',(short?.55:.7)*k),el('div',{className:short?'row':'sum'},...[...set].sort((p,q)=>p-q).map(n=>btn('n'+n,String(n),String(n),.46*(short?.62:k),INK,'#FFE27A',()=>{shop();if(n===right)then()}))),btn('sback','Back','BACK',.2*Math.min(k,1.2),INK,'#E9E3F5',shop));$('sback').focus({preventScroll:true})}
 function menu(){
   const st=getComputedStyle($('panel')),px=k=>parseFloat(st[k])||0,W0=innerWidth-px('paddingLeft')-px('paddingRight'),H0=innerHeight-px('paddingTop')-px('paddingBottom'),wide=innerWidth>innerHeight,cols=wide?Math.ceil(CARDS.length/2):2,rows=Math.ceil(CARDS.length/cols),gap=clamp(Math.min(W0,H0)*.035,10,26),foot=$('back').firstChild.offsetHeight+gap;
   let h=(H0-foot-gap*(rows-1)-8)/rows,w=Math.min((W0-gap*(cols-1)-8)/cols,h*1.3),w1=w,n=CARDS.length;h=Math.max(96,Math.min(h,w*1.12));const lab=clamp(h*.24,30,66),edge=clamp(w*.035,5,11),ph=h-edge-lab,q=Math.min(2,devicePixelRatio||1),box=$('cards'),old=[...box.children].indexOf(document.activeElement);
