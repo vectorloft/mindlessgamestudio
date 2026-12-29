@@ -1627,7 +1627,7 @@ button{font-family:var(--ui)}
 .game{--motion-sheet:var(--gear-motion-fresh,url('assets/player-motion-fresh.webp'))}
 .game[data-health="worn"]{--motion-sheet:var(--gear-motion-worn,url('assets/player-motion-worn.webp'))}
 .game[data-health="critical"]{--motion-sheet:var(--gear-motion-critical,url('assets/player-motion-critical.webp'))}
-.game:not(.menu-mode):not([data-cinema="intro"]):not([data-cinema="ko"]):not([data-cinema="loss"]) #player[data-art-frame]:not([data-art-frame="base"]):not([data-art-frame="punch-guard"]){
+.game:not(.menu-mode):not([data-cinema="intro"]):not([data-cinema="ko"]):not([data-cinema="loss"]) #player[data-art-frame]:not([data-art-frame="base"]):not([data-art-frame="punch-guard"]):not([data-art-frame="target-contact"]):not([data-art-frame="uppercut-contact"]){
  background-image:var(--motion-sheet);
  background-size:300% 200%;
  background-position:var(--motion-cell,0% 0%);
@@ -1892,3 +1892,30 @@ button{font-family:var(--ui)}
 #overlay.practice-screen .practice-counter-count{
   color:#fff;font:700 clamp(12px,3.5cqw,18px)/1 var(--display);white-space:nowrap;
 }
+
+
+/* Targeted punch drawing cells. Normal head punches remain compact jabs and
+   crosses; the two body drawings visibly lower the striking arm. The
+   exaggerated uppercut is reserved for a damage-dealing Rage activation. */
+.game{--target-punch-art:var(--gear-target-punch,url('assets/player-target-punches.webp'));--uppercut-art:var(--gear-power-uppercut,url('assets/player-power-uppercut.webp'))}
+.game :is(#player,#practicePlayer)[data-pose="punch"]{--target-pose-cell:0% 0%;--contact-glove-x:91%;--contact-glove-y:30%}
+.game :is(#player,#practicePlayer)[data-pose="punch"][data-hand="right"]{--target-pose-cell:100% 0%;--contact-glove-x:86%;--contact-glove-y:19%}
+.game :is(#player,#practicePlayer)[data-pose="punch"][data-hand="left"][data-hit-zone="body"]{--target-pose-cell:0% 100%;--contact-glove-x:85%;--contact-glove-y:63%}
+.game :is(#player,#practicePlayer)[data-pose="punch"][data-hand="right"][data-hit-zone="body"]{--target-pose-cell:100% 100%;--contact-glove-x:84%;--contact-glove-y:59%}
+.game[data-health] :is(#player,#practicePlayer)[data-pose="punch"][data-art-frame="target-contact"][data-hand]{
+ background-image:var(--target-punch-art);background-size:200% 200%;background-position:var(--target-pose-cell);
+ --perk-glove-x:var(--contact-glove-x);--perk-glove-y:var(--contact-glove-y);
+ --insignia-x:50%;--insignia-y:44%;--insignia-angle:-12deg;
+}
+.game[data-health] :is(#player,#practicePlayer)[data-pose="punch"][data-art-frame="uppercut-contact"][data-hand]{
+ background-image:var(--uppercut-art);background-size:100% 100%;background-position:center;
+ --perk-glove-x:41%;--perk-glove-y:7.5%;--insignia-x:60%;--insignia-y:66%;--insignia-angle:-14deg;
+}
+.game #player[data-art-frame="target-contact"],.game #player[data-art-frame="uppercut-contact"]{transform-origin:50% 95%}
+.game[data-health="worn"] #player:is([data-art-frame="target-contact"],[data-art-frame="uppercut-contact"]){filter:saturate(.83)}
+.game[data-health="critical"] #player:is([data-art-frame="target-contact"],[data-art-frame="uppercut-contact"]){filter:saturate(.67) brightness(.91)}
+.game #practicePlayer[data-pose="punch"]:is([data-art-frame="target-contact"],[data-art-frame="uppercut-contact"]){
+ transform:var(--punch-transform,none);transform-origin:50% 95%;translate:none;rotate:none;scale:1;animation:none;transition:none;
+}
+#burst.pop[data-power-contact="true"]{animation-delay:52ms;animation-fill-mode:both;filter:drop-shadow(0 0 11px #ffda7eaa) drop-shadow(0 4px 3px #0008)}
+@media(prefers-reduced-motion:reduce){#burst.pop[data-power-contact="true"]{animation-delay:0ms}}

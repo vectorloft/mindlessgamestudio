@@ -1,4 +1,4 @@
-const fs=require('fs'),vm=require('vm'),assert=require('assert'); const gamePath=require('path').join(__dirname,'../game.js'); const source=fs.readFileSync(gamePath,'utf8').replace(/requestAnimationFrame\(frame\)\}\)\(\);\s*$/, 'window.__probe=()=>({level,phase,phaseEnd,attack,round,hp,enemy,rage,left,elapsed:performanceStats.elapsed,tauntCount,tauntEnd,tauntDuration,combo,chainLeft,chainTotal,hitZone,requiredHand:requiredHand(),handLesson,learnHands,equipped,perfectCounter,signatureUsed,signatureActive:signatureActive?.[0],timing:timing(),teaching:teaching(),state,cinema:!!cinema});requestAnimationFrame(frame)})();');
+const fs=require('fs'),vm=require('vm'),assert=require('assert'); const gamePath=require('path').join(__dirname,'../game.js'); const source=fs.readFileSync(gamePath,'utf8').replace(/requestAnimationFrame\(frame\)\}\)\(\);\s*$/, 'window.__probe=()=>({level,phase,phaseEnd,attack,round,hp,enemy,rage,left,elapsed:performanceStats.elapsed,tauntCount,tauntEnd,tauntDuration,combo,chainLeft,chainTotal,hitZone,requiredHand:requiredHand(),handLesson,learnHands,equipped,perfectCounter,signatureUsed,signatureActive:signatureActive?.[0],timing:timing(),teaching:teaching(),state,cinema:!!cinema,punchAim});window.__solvePunch=(hand,zone,x,y,power=false)=>solvePunchAim(PUNCH_ART[power?"power":hand+"-"+zone],x,y,power);requestAnimationFrame(frame)})();');
 function run(initial=[],cinematics=false,touch=false,fixedDate=null){let t=0,cb,timers=[],geometryReads=0;const storage={'clock-out-cleared-v1':JSON.stringify(initial)},els={},handlers={},buttons=['left','duck','punch','right'].map(action=>({dataset:{action},classList:{toggle(){}},addEventListener(){}}));
 function el(id){return els[id]??=({id,style:{setProperty(k,v){this[k]=v}},dataset:{pose:'guard'},parentElement:{getBoundingClientRect:()=>({left:20,top:100,width:350,height:500})},innerHTML:'<button id="start">CHOOSE A FIGHT</button>',hidden:false,classList:{add(k){this[k]=true},remove(k){this[k]=false},contains(k){return !!this[k]},toggle(k,v){this[k]=!!v}},addEventListener(k,v){this[k]=v},setPointerCapture(){},getBoundingClientRect(){geometryReads++;if(id==='targetMarker')return {left:170,top:els.game?.dataset.target==='body'?270:135,width:70,height:70};if(id==='targetAnchor')return {left:170,top:els.game?.dataset.target==='body'?270:135,width:70,height:70};if(id==='game')return {left:0,top:0,width:390,height:844};return {left:45,top:100,width:300,height:300}}})}
 const doc={getElementById:el,querySelectorAll:()=>buttons,addEventListener:(k,v)=>handlers[k]=v};const TestDate=class extends Date{constructor(...a){super(...(a.length?a:fixedDate?[fixedDate]:[]))}};const context=vm.createContext({Date:TestDate,document:doc,localStorage:{getItem:k=>storage[k],setItem:(k,v)=>storage[k]=v},window:{addEventListener(){}},matchMedia:()=>({matches:!touch}),performance:{now:()=>t},requestAnimationFrame:x=>cb=x,setTimeout:(fn,d)=>{const id={fn,end:t+d};timers.push(id);return id},clearTimeout:id=>{timers=timers.filter(a=>a!==id)},navigator:{},console});vm.runInContext(fs.readFileSync(require('path').join(__dirname,'../cinema.js'),'utf8'),context);vm.runInContext(fs.readFileSync(require('path').join(__dirname,'../records.js'),'utf8'),context);vm.runInContext(fs.readFileSync(require('path').join(__dirname,'../overtime.js'),'utf8'),context);vm.runInContext(fs.readFileSync(require('path').join(__dirname,'../rewards.js'),'utf8'),context);vm.runInContext(source,context);
@@ -13,7 +13,7 @@ function start(id,perk){el('start').onclick();if(id<=7||id>=18)el('sideTab').onc
 function win(){for(let i=0;i<20&&probe().enemy>0&&probe().state==='play';i++){react();hits();step(300)}step(cinematics?1800:500);assert.equal(probe().enemy,0,JSON.stringify(probe()))}
 function pointerEvent(type,x,y,id=1,opts={}){el('game')[type]({pointerId:id,pointerType:'touch',isPrimary:id===1,button:0,clientX:x,clientY:y,target:{closest:()=>null},...opts})}
 function gesture(dx=0,dy=0,move=true){pointerEvent('pointerdown',160,300);if(move)pointerEvent('pointermove',160+dx,300+dy);pointerEvent('pointerup',160+dx,300+dy)}
-return{el,step,key,until,cue,react,hits,start,win,storage,pointerEvent,gesture,probe,now:()=>t,geometryReads:()=>geometryReads,rewards:context.window.ClockRewards}}
+return{el,step,key,until,cue,react,hits,start,win,storage,pointerEvent,gesture,probe,now:()=>t,geometryReads:()=>geometryReads,rewards:context.window.ClockRewards,solvePunch:context.window.__solvePunch}}
 
 const corporate=[11,12,9,13,8,14,15,16,17,10],side=[1,2,3,4,5,6,7,18,19,20],all=[...corporate,...side];
 for(const track of [corporate,side]){
@@ -29,7 +29,7 @@ const target=run(all);target.start(13);target.react();const initial=target.probe
 const dialogue=run(all,false,true);dialogue.start(12);for(let i=0;i<8&&dialogue.probe().phase!=='taunt';i++){dialogue.react();dialogue.hits();dialogue.step(350)}dialogue.until(()=>dialogue.probe().phase==='taunt',5000);let frozen=dialogue.probe();assert.equal(dialogue.el('taunt').hidden,false);assert(dialogue.el('tauntLine').textContent.includes('DENIED'));assert(frozen.tauntDuration>=2800);assert(frozen.tauntEnd-dialogue.now()>=1800);assert.equal(dialogue.el('targetMarker').hidden,true);assert.equal(dialogue.el('special').disabled,true);dialogue.gesture();dialogue.gesture(-80,0);dialogue.key('w');dialogue.step(1000);assert.equal(dialogue.probe().phase,'taunt');assert.equal(dialogue.probe().hp,frozen.hp);assert.equal(dialogue.probe().enemy,frozen.enemy);assert.equal(dialogue.probe().rage,frozen.rage);assert.equal(dialogue.probe().left,frozen.left);assert.equal(dialogue.probe().elapsed,frozen.elapsed);dialogue.el('pause').onclick();dialogue.step(5000);assert.equal(dialogue.probe().state,'pause');dialogue.el('resume').onclick();dialogue.step(500);assert.equal(dialogue.probe().phase,'taunt');dialogue.until(()=>dialogue.probe().phase==='idle');assert(dialogue.el('taunt').hidden);assert(Math.abs(dialogue.probe().left-frozen.left)<25);dialogue.win();assert(dialogue.probe().tauntCount<=2);console.log('PASS: readable milestone taunt, frozen fight clock and inputs, pause/resume, automatic return to combat');
 const mobile=run(all,false,true);mobile.start(13);mobile.react();let h=mobile.probe().enemy;const expected=mobile.probe().hitZone;mobile.pointerEvent('pointerdown',200,expected==='body'?310:150);mobile.pointerEvent('pointerup',200,expected==='body'?310:150);assert(mobile.probe().enemy<h);console.log('PASS: iPhone hit area tap resolves intended target');
 const lesson=run([11,12,9],false,true);lesson.start(13);lesson.react();assert.equal(lesson.probe().hitZone,'head');assert.equal(lesson.probe().phaseEnd,Infinity);assert(!lesson.el('targetMarker').hidden);assert(lesson.el('coach').textContent.includes('glowing head'));lesson.step(7000);assert.equal(lesson.probe().phase,'open');lesson.pointerEvent('pointerdown',190,170);lesson.pointerEvent('pointerup',190,170);assert.equal(lesson.probe().hitZone,'body');assert(lesson.el('coach').textContent.includes('glowing body'));lesson.step(300);lesson.pointerEvent('pointerdown',200,310);lesson.pointerEvent('pointerup',200,310);assert.equal(lesson.storage['clock-out-targeting-v2'],'done');assert(Number.isFinite(lesson.probe().phaseEnd));assert(lesson.el('coach').hidden);console.log('PASS: visible touch target, untimed head and body lesson, learned state persisted');
-const power=run(all);power.start(10,8);for(let i=0;i<12&&power.probe().rage<100;i++){power.react();power.hits();power.step(300)}assert.equal(power.probe().rage,100);power.until(()=>power.probe().phase!=='taunt');let before=power.probe().enemy;power.key('w');assert.equal(power.probe().enemy,before-14);assert.equal(power.probe().rage,0);console.log('PASS: high-tier perk capped at 14 damage');
+const power=run(all);power.start(10,8);for(let i=0;i<12&&power.probe().rage<100;i++){power.react();power.hits();power.step(300)}assert.equal(power.probe().rage,100);power.until(()=>power.probe().phase!=='taunt');let before=power.probe().enemy;power.key('w');assert.equal(power.probe().enemy,before-14);assert.equal(power.probe().rage,0);assert.equal(power.el('player').dataset.punchKind,'power');power.step(75);assert.equal(power.el('player').dataset.artFrame,'uppercut-contact');console.log('PASS: high-tier perk capped at 14 damage with a distinct uppercut animation');
 const health=run(all);health.start(10);health.until(()=>health.probe().hp<=60,20000);assert.equal(health.el('game').dataset.health,'worn');health.until(()=>health.probe().hp<=25,30000);assert.equal(health.el('game').dataset.health,'critical');console.log('PASS: injury phases follow life bar');
 // Native practice uses touchend; model a finger landing, drifting, and lifting.
 function lessonTouch(a,x,y,dx=0,dy=0){const t={identifier:1,clientX:x,clientY:y},e={touches:[t],changedTouches:[t],target:{closest:s=>s==='.practice-art'},cancelable:true,preventDefault(){}};a.el('game').touchstart(e);a.el('game').touchmove(e);a.el('game').touchend({...e,touches:[],changedTouches:[{...t,clientX:x+dx,clientY:y+dy}]});}
@@ -137,13 +137,13 @@ const motion=run([],false,true);motion.start(11);motion.cue();
 assert.equal(motion.el('chef').dataset.artFrame,'jab-mid');
 motion.step(120);assert.equal(motion.el('chef').dataset.artFrame,'base');
 motion.key('f');assert.equal(motion.el('player').dataset.artFrame,'right-mid');assert.equal(motion.el('chef').dataset.artFrame,'brace-mid');
-motion.step(60);assert.equal(motion.el('player').dataset.artFrame,'base');assert.equal(motion.el('chef').dataset.artFrame,'base');assert(motion.el('chef').classList.contains('parry'));
+motion.step(60);assert.equal(motion.el('player').dataset.artFrame,'target-contact');assert.equal(motion.el('chef').dataset.artFrame,'base');assert(motion.el('chef').classList.contains('parry'));
 motion.step(85);assert.equal(motion.el('player').dataset.artFrame,'right-mid');
 motion.step(205);assert.equal(motion.el('player').dataset.artFrame,'base');
 motion.gesture(-80,0);assert.equal(motion.el('player').dataset.artFrame,'side-mid');assert.equal(motion.el('chef').dataset.artFrame,'strike-mid');
 motion.step(165);assert.equal(motion.probe().phase,'open');motion.key('f',true);
 assert.equal(motion.el('player').dataset.artFrame,'left-mid');assert.equal(motion.el('chef').dataset.artFrame,'recoil-mid');
-motion.step(60);assert.equal(motion.el('player').dataset.artFrame,'base');
+motion.step(60);assert.equal(motion.el('player').dataset.artFrame,'target-contact');
 console.log('PASS: illustrated anticipation, contact, recovery, block and both hand sequences without altered combat state');
 
 // Visual-only punch clock: the same damage/cooldown is enforced while the
@@ -154,19 +154,30 @@ punchClock.key('f');
 assert.equal(punchClock.probe().enemy,beforePunch-punchClock.probe().timing.damage);
 assert.equal(punchClock.el('player').dataset.punchVisual,'active');
 punchClock.step(42);
-assert.equal(punchClock.el('player').dataset.artFrame,'base');
-assert.equal(punchClock.el('player').style['--punch-transform'],'translate(-6.00%,0.00%) rotate(-18.00deg)');
+assert.equal(punchClock.el('player').dataset.artFrame,'target-contact');
+assert(punchClock.el('player').style['--punch-transform'].includes('scale('));assert(Math.abs(punchClock.probe().punchAim.waist[0]-.39)<=.066);
 punchClock.step(103);assert.equal(punchClock.el('player').dataset.artFrame,'right-mid');
 punchClock.step(18);assert.equal(punchClock.el('player').dataset.artFrame,'punch-guard');
-assert.equal(punchClock.el('player').style['--punch-transform'],'translate(0.00%,0.00%) rotate(0.00deg)');
+assert.equal(punchClock.el('player').style['--punch-transform'],'translate(0.00%,0.00%) rotate(0.00deg) scale(1.000)');
 punchClock.key('f',true);assert.equal(punchClock.probe().enemy,beforePunch-punchClock.probe().timing.damage,'no earlier second punch');
 punchClock.step(113);
 punchClock.key('f',true);
 assert.equal(punchClock.el('player').dataset.artFrame,'left-mid');
-punchClock.step(42);assert.equal(punchClock.el('player').style['--punch-transform'],'translate(-8.50%,1.00%) rotate(-18.00deg)');
+punchClock.step(42);assert.equal(punchClock.el('player').dataset.artFrame,'target-contact');assert(Math.abs(punchClock.probe().punchAim.waist[0]-.39)<=.066);
 punchClock.step(121);assert.equal(punchClock.el('player').dataset.artFrame,'punch-guard');
 punchClock.step(25);assert.equal(punchClock.el('player').dataset.punchVisual,'idle');
-console.log('PASS: both punch hands arrive at original contact coordinates and physically recover before input cooldown, no combat changes');
+console.log('PASS: separate contact artwork recovers before the existing cooldown, with the waist planted');
+// Representative phone-sized rig: target coordinates expressed relative
+// to the untransformed foreground sprite. Test each hand and zone.
+for(const [hand,zone,x,y] of [['left','head',.56,-.22],['right','head',.78,-.22],['left','body',.57,.10],['right','body',.85,.10]]){
+ const aim=punchClock.solvePunch(hand,zone,x,y);
+ assert(Math.hypot(aim.contact[0]-x,aim.contact[1]-y)<.075,JSON.stringify({hand,zone,aim}));
+ assert(Math.abs(aim.waist[0]-.39)<=.066);
+ assert(aim.motion.every(Number.isFinite));
+}
+const specialAim=punchClock.solvePunch('left','head',.66,-.24,true);
+assert(Math.hypot(specialAim.contact[0]-.66,specialAim.contact[1]+.24)<.075);
+console.log('PASS: both gloves register to head/body targets on a tall phone rig; power uppercut has an independent anchor');
 for(const id of all){
  const rival=run(all,true,true);rival.start(id);rival.el('cinemaSkip').onclick();rival.win();
  assert.equal(rival.el('game').dataset.cinema,'ko','held KO '+id);
