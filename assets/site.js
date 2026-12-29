@@ -13,7 +13,16 @@
       const play = make('a', 'play button', 'Play now'); play.href = url; play.setAttribute('aria-label', 'Play ' + g.title);
       const arrow = make('span', '', '↗'); arrow.setAttribute('aria-hidden','true'); play.append(arrow);
       const row = make('div', 'actions'); row.append(play);
-      if (g.store) { const get = make('a', 'button store', 'Get it on iPhone'); get.href = g.store; get.setAttribute('aria-label', 'Get ' + g.title + ' on the App Store'); row.append(get); }
+      if (g.store) {
+        const get = make('a', 'store-badge');
+        get.href = g.store;
+        get.setAttribute('aria-label', 'Download ' + g.title + ' on the App Store');
+        const badge = make('img');
+        badge.src = 'assets/download-on-the-app-store.svg';
+        badge.alt = 'Download on the App Store';
+        badge.width = 141; badge.height = 47;
+        get.append(badge); row.append(get);
+      }
       info.append(make('h3', '', g.title), make('p', 'line', g.line), make('p', 'about', g.about), row);
       card.append(cover, info);
       return card;
@@ -110,10 +119,20 @@
     window.addEventListener('scroll', updateNav, {passive:true});
   }
 
+  // The light switch controls the site's appearance; save only the local preference.
+  const root = document.documentElement;
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
+  const applyTheme = dark => {
+    if (dark) root.dataset.theme = 'dark';
+    else delete root.dataset.theme;
+    if (themeMeta) themeMeta.content = dark ? '#181818' : '#F5F1E7';
+  };
+  applyTheme(root.dataset.theme === 'dark');
+
   const panel = document.getElementById('brain-panel'), sw = document.getElementById('switch'), count = document.getElementById('count'), state = document.getElementById('switch-state');
   if (!panel || !sw || !count || !state) return;
   const said = {
-    1: 'See? Nothing.', 2: 'Still nothing.', 3: 'Three flips. Same result.', 5: 'You can stop any time.', 8: 'Eight flips. Very mindless of you.',
+    3: 'Three flips. Very productive.', 5: 'You can stop any time.', 8: 'Eight flips. Very mindless of you.',
     12: 'Honestly, this is what we were going for.', 20: 'Twenty. There are actual games down there.', 35: 'We are a little worried now.', 50: 'Fifty flips. You win. There is no prize.', 100: 'One hundred. Would you like a job?'
   };
   let flips = 0, audio = null, messageTimer;
@@ -128,13 +147,22 @@
       o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t + .1);
     } catch (e) { /* no sound, no problem */ }
   };
+  const syncSwitch = dark => {
+    panel.classList.toggle('on', dark);
+    sw.setAttribute('aria-checked', String(!dark));
+    state.textContent = dark ? 'Off — dark theme' : 'On — light theme';
+  };
+  syncSwitch(root.dataset.theme === 'dark');
+  count.textContent = root.dataset.theme === 'dark' ? 'Lights out.' : 'Lights on.';
   sw.addEventListener('click', () => {
-    const on = panel.classList.toggle('on');
+    const dark = root.dataset.theme !== 'dark';
+    applyTheme(dark);
+    syncSwitch(dark);
+    try { localStorage.setItem('mindless-theme', dark ? 'dark' : 'light'); } catch (e) { /* Still works if storage is unavailable. */ }
     panel.classList.remove('pop');
-    if (!on) { void panel.offsetWidth; panel.classList.add('pop'); }
-    sw.setAttribute('aria-checked', String(on)); state.textContent = on ? 'On' : 'Off';
-    flips++; click(on);
-    count.textContent = said[flips] || (flips + ' flips.');
+    if (!dark) { void panel.offsetWidth; panel.classList.add('pop'); }
+    flips++; click(!dark);
+    count.textContent = said[flips] || (dark ? 'Lights out.' : 'Lights on.');
     if (floating) {
       floating.classList.add('message-visible');
       clearTimeout(messageTimer);
