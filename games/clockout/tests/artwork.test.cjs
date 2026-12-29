@@ -133,37 +133,55 @@ assert(html.includes('href="assets/intern-knockout.webp"'));
 assert.equal(themes[11][0],44);assert.equal(themes[11][1],20);
 console.log('PASS: dedicated transparent Intern knockout art, independent of ordinary stun, registered halo and preloaded asset');
 
-// A single branded intro: the already-mounted title is revealed by translating
-// the loader away; no second title attract sequence or pulsing start prompt.
+// A single branded intro: the genuine title is revealed through a growing
+// aperture matching the illustrated punch blast, never a second title scene.
 assert(html.includes('id="arcadeTitle" inert'));
 assert(!html.includes('class="title-reveal"'));
 assert(!css.includes('@keyframes pov-logo')&&!css.includes('@keyframes intro-logo')&&!css.includes('@keyframes press-start'));
-assert(html.includes('#load.done{transform:translate3d(0,105%,0)}'));
+assert(html.includes('#load.mask-ready.done{opacity:1;clip-path:var(--whack-end)}'));
 assert(html.includes('prefers-reduced-motion:reduce'));
+const whackPoints=html.match(/<polygon id="ld-comic-pop"[^>]+points="([^"]+)"/)[1];
+assert.equal((html.match(/class="ld-ko-star"/g)||[]).length,3);
+assert(html.includes('[data-beat="8"] #ld-ko-orbit{opacity:1}'));
+assert(html.includes('animation:ld-star-orbit 1.35s linear infinite'));
 const loaderScript=html.match(/<script>\s*\(\(\)=>\{\s*const el=document.getElementById\('load'\)[\s\S]*?<\/script>/)[0].replace(/^<script>|<\/script>$/g,'');
-function testLoader({loaded=true,reduced=false}={}){
- let now=0,seq=0,timers=new Map(),events={},docEvents={},removed=false,readyEvents=0,classes=new Set(['loading']),slide=false;
- const face={setAttribute(){}};const title={inert:true};
- const svg={dataset:{},querySelectorAll:()=>[],querySelector:()=>face,getBoundingClientRect:()=>({width:300})};
- const el={querySelector:()=>svg,offsetHeight:844,isConnected:true,classList:{add:k=>{if(k==='done')slide=true}},addEventListener:(k,v)=>events[k]=v,remove(){removed=true;this.isConnected=false}};
+function testLoader({loaded=true,reduced=false,mask=true,width=390,height=844}={}){
+ let now=0,seq=0,timers=new Map(),events={},docEvents={},removed=false,readyEvents=0,classes=new Set(['loading']),reveal=false,maskReady=false,styles={};
+ const face={setAttribute(){},getAttribute:()=>whackPoints};const title={inert:true};
+ const svg={dataset:{},querySelectorAll:()=>[],querySelector:()=>face,getBoundingClientRect:()=>({left:(width-300)/2,top:(height-300)/2,width:300,height:300})};
+ const el={querySelector:()=>svg,getBoundingClientRect:()=>({left:0,top:0,width,height}),offsetHeight:height,offsetWidth:width,isConnected:true,style:{setProperty:(k,v)=>styles[k]=v},classList:{add:k=>{if(k==='done')reveal=true;if(k==='mask-ready')maskReady=true}},addEventListener:(k,v)=>events[k]=v,remove(){removed=true;this.isConnected=false}};
  const document={readyState:loaded?'complete':'loading',documentElement:{classList:{remove:k=>classes.delete(k)}},getElementById:id=>id==='load'?el:title,addEventListener:(k,fn)=>docEvents[k]=fn,removeEventListener(){},dispatchEvent:()=>readyEvents++};
- const ctx={document,window:{addEventListener:(k,fn)=>events[k]=fn,removeEventListener(){}},matchMedia:()=>({matches:reduced}),innerHeight:844,Event:function(){},requestAnimationFrame:fn=>fn(),setTimeout:(fn,d)=>{const id=++seq;timers.set(id,{fn,end:now+d});return id},clearTimeout:id=>timers.delete(id)};
+ const ctx={document,window:{CSS:{supports:()=>mask},addEventListener:(k,fn)=>events[k]=fn,removeEventListener(){}},matchMedia:()=>({matches:reduced}),innerHeight:height,Event:function(){},requestAnimationFrame:fn=>fn(),setTimeout:(fn,d)=>{const id=++seq;timers.set(id,{fn,end:now+d});return id},clearTimeout:id=>timers.delete(id)};
  vm.runInNewContext(loaderScript,ctx);
  const advance=ms=>{const end=now+ms;while(true){const next=[...timers.entries()].sort((a,b)=>a[1].end-b[1].end)[0];if(!next||next[1].end>end)break;timers.delete(next[0]);now=next[1].end;next[1].fn()}now=end};
- return {advance,svg,title,events,docEvents,status:()=>({removed,readyEvents,slide,loading:classes.has('loading')})};
+ return {advance,svg,el,title,events,docEvents,styles,status:()=>({removed,readyEvents,reveal,maskReady,loading:classes.has('loading')})};
 }
 const boot=testLoader();
 boot.advance(700);assert.equal(boot.svg.dataset.punch,'left');
 boot.advance(480);assert.equal(boot.svg.dataset.punch,'right');
 boot.advance(480);assert.equal(boot.svg.dataset.punch,'finish');
 boot.advance(560);assert.equal(boot.svg.dataset.punch,'dazed');assert.equal(boot.svg.dataset.beat,8);
-boot.advance(540);assert(boot.status().slide);assert(boot.title.inert);
-boot.events.transitionend({target:null,propertyName:'transform'});assert(!boot.status().removed);
-boot.advance(780);assert(boot.status().removed);assert(!boot.title.inert);assert.equal(boot.status().readyEvents,1);
-const slowBoot=testLoader({loaded:false});slowBoot.advance(5000);assert(!slowBoot.status().slide);slowBoot.events.load();assert(slowBoot.status().slide);slowBoot.advance(800);assert(slowBoot.status().removed);
-const skipBoot=testLoader();skipBoot.events.pointerup();assert(skipBoot.status().slide);skipBoot.advance(800);assert(skipBoot.status().removed);
-const accessibleBoot=testLoader({reduced:true});accessibleBoot.advance(450);assert(accessibleBoot.status().removed);assert(!accessibleBoot.status().slide);assert(!accessibleBoot.title.inert);
-console.log('PASS: three-punch studio loader, load readiness, downward reveal, skip, reduced motion and static arcade title');
+boot.advance(1049);assert(!boot.status().reveal,'KO stars should get a full pause');
+boot.advance(1);assert(boot.status().reveal);assert(boot.status().maskReady);assert(boot.title.inert);
+assert(boot.styles['--whack-start'].startsWith('polygon(evenodd,'));
+assert(boot.styles['--whack-end'].startsWith('polygon(evenodd,'));
+boot.events.transitionend({target:null,propertyName:'clip-path'});assert(!boot.status().removed);
+boot.events.transitionend({target:boot.el,propertyName:'clip-path'});assert(boot.status().removed);
+boot.advance(800);assert(!boot.title.inert);assert.equal(boot.status().readyEvents,1);
+const slowBoot=testLoader({loaded:false});slowBoot.advance(5000);assert(!slowBoot.status().reveal);slowBoot.events.load();assert(slowBoot.status().reveal);slowBoot.advance(800);assert(slowBoot.status().removed);
+const skipBoot=testLoader();skipBoot.events.pointerup();assert(skipBoot.status().reveal);skipBoot.advance(800);assert(skipBoot.status().removed);
+const fadeBoot=testLoader({mask:false});fadeBoot.events.pointerup();assert(fadeBoot.status().reveal);assert(!fadeBoot.status().maskReady);fadeBoot.events.transitionend({target:fadeBoot.el,propertyName:'opacity'});assert(fadeBoot.status().removed);
+const accessibleBoot=testLoader({reduced:true});accessibleBoot.advance(450);assert(accessibleBoot.status().removed);assert(!accessibleBoot.status().reveal);assert(!accessibleBoot.title.inert);
+// Every point of the viewport must be covered by the final aperture at
+// narrow iPhone, tall iPhone and wide desktop sizes.
+function inside(points,x,y){let hit=false;for(let i=0,j=points.length-1;i<points.length;j=i++){const [a,b]=points[i],[c,d]=points[j];if((b>y)!==(d>y)&&x<(c-a)*(y-b)/(d-b)+a)hit=!hit}return hit}
+for(const [width,height] of [[320,568],[390,844],[430,932],[1440,900]]){
+ const test=testLoader({width,height});test.events.pointerup();
+ const points=[...test.styles['--whack-end'].matchAll(/(-?[\d.]+)px (-?[\d.]+)px/g)].map(m=>[+m[1],+m[2]]);
+ assert.equal(points.length,whackPoints.split(' ').length+1);
+ for(const [x,y] of [[0,0],[width,0],[0,height],[width,height],[width/2,height/2]])assert(inside(points,x,y),'Incomplete mask at '+width+'×'+height);
+}
+console.log('PASS: three-punch studio loader, orbiting KO stars, short hold, matching jagged aperture, readiness, skip, fade fallback, reduced motion and static arcade title');
 
 assert(css.includes('#player[data-pose="punch"][data-punch-visual="active"]'));
 assert(css.includes('transform:var(--punch-transform,none)'));
