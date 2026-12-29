@@ -115,3 +115,4 @@
  .brain-fart.farting::after{animation:none!important;opacity:1;transform:translate(45%,15%)}
  .brain-fart.farting>img,.brain-fart.farting>svg{animation:none!important}
 }
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:auto}.store{min-height:47px;padding:9px 16px;font-size:15px;border-radius:9px;background:var(--ink);color:var(--cream);box-shadow:none}

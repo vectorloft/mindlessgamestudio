@@ -12,7 +12,9 @@
       const info = make('div', 'info');
       const play = make('a', 'play button', 'Play now'); play.href = url; play.setAttribute('aria-label', 'Play ' + g.title);
       const arrow = make('span', '', '↗'); arrow.setAttribute('aria-hidden','true'); play.append(arrow);
-      info.append(make('h3', '', g.title), make('p', 'line', g.line), make('p', 'about', g.about), play);
+      const row = make('div', 'actions'); row.append(play);
+      if (g.store) { const get = make('a', 'button store', 'Get it on iPhone'); get.href = g.store; get.setAttribute('aria-label', 'Get ' + g.title + ' on the App Store'); row.append(get); }
+      info.append(make('h3', '', g.title), make('p', 'line', g.line), make('p', 'about', g.about), row);
       card.append(cover, info);
       return card;
     });
@@ -84,6 +86,10 @@
       try {
         const response = await fetch(ideaForm.action, {method:'POST', body:new URLSearchParams(new FormData(ideaForm)), headers:{Accept:'application/json'}});
         const result = await response.json();
+        if (response.status === 422 && result.ok === false) {
+          showStatus('This form is for game ideas, not promotional or sales messages. Please revise your idea and try again.', 'error');
+          return;
+        }
         if (!response.ok || result.ok !== true) throw new Error(result.message || 'Could not send your idea. Please try again.');
         ideaForm.reset();
         showStatus('Idea received! Thanks for doing the thinking.', 'success');
