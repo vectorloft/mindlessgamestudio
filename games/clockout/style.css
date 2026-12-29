@@ -1859,13 +1859,13 @@ button{font-family:var(--ui)}
   isolation:isolate;touch-action:none;
 }
 #overlay.practice-screen .practice-art #practiceRival{
-  top:auto;bottom:12%;left:0;right:0;margin:0 auto;
+  top:auto;bottom:25%;left:0;right:0;margin:0 auto;
   width:86%;max-width:74cqh;
   transform-origin:50% 95%;filter:none;
 }
 #overlay.practice-screen .practice-art::before{
   content:"";position:absolute;z-index:0;pointer-events:none;
-  left:50%;bottom:7%;width:80%;height:15%;
+  left:50%;bottom:20%;width:80%;height:15%;
   transform:translateX(-50%);
   background:radial-gradient(ellipse at center,rgba(5,6,10,.92) 0%,rgba(8,9,13,.74) 34%,rgba(8,9,13,.32) 60%,transparent 76%);
 }
