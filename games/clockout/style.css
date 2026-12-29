@@ -2099,3 +2099,35 @@ button{font-family:var(--ui)}
 @media(max-height:680px){.fighter-choice-art{width:min(100%,20dvh)}.fighter-choice-grid{gap:7px}}
 
 .home-menu-sheet .home-modes{max-height:65dvh;overflow-y:auto;touch-action:pan-y}
+
+/* Power uppercut: separately authored load, rising contact, high extension.
+   Keep all three keyframes on the same fighter/gear rig; no mirrored hands. */
+.game{--uppercut-sequence:url('assets/uppercut-classic.webp')}
+.game[data-player-type="female-a"]{--uppercut-sequence:url('assets/uppercut-female-a.webp')}
+.game[data-player-type="female-b"]{--uppercut-sequence:url('assets/uppercut-female-b.webp')}
+.game[data-player-type="male-b"]{--uppercut-sequence:url('assets/uppercut-male-b.webp')}
+.game[data-player-type][data-health] :is(#player,#practicePlayer)[data-pose="punch"][data-punch-kind="power"]:is([data-art-frame="uppercut-load"],[data-art-frame="uppercut-contact"],[data-art-frame="uppercut-rise"]){
+ background-image:var(--gear-uppercut-sequence,var(--uppercut-sequence))!important;
+ background-size:300% 100%!important;background-position:var(--uppercut-cell,0%) 0%!important;
+ transform-origin:50% 95%;animation:none;transition:none;
+}
+.game[data-player-type][data-health] :is(#player,#practicePlayer)[data-pose="punch"][data-punch-kind="power"][data-art-frame="uppercut-load"]{
+ --uppercut-cell:0%;--perk-glove-x:58%;--perk-glove-y:90%;--insignia-x:41%;--insignia-y:57%;--insignia-angle:35deg;--insignia-size:8.5%;
+}
+.game[data-player-type][data-health] :is(#player,#practicePlayer)[data-pose="punch"][data-punch-kind="power"][data-art-frame="uppercut-contact"]{
+ --uppercut-cell:50%;--perk-glove-x:var(--fighter-contact-x,71%);--perk-glove-y:var(--fighter-contact-y,16%);--insignia-x:63%;--insignia-y:46%;--insignia-angle:-38deg;--insignia-size:8%;
+}
+.game[data-player-type][data-health] :is(#player,#practicePlayer)[data-pose="punch"][data-punch-kind="power"][data-art-frame="uppercut-rise"]{
+ --uppercut-cell:100%;--perk-glove-x:73%;--perk-glove-y:7%;--insignia-x:57%;--insignia-y:45%;--insignia-angle:-55deg;--insignia-size:7.8%;
+}
+.game[data-health="worn"] #player[data-punch-kind="power"][data-pose="punch"]{filter:saturate(.83)}
+.game[data-health="critical"] #player[data-punch-kind="power"][data-pose="punch"]{filter:saturate(.67) brightness(.91)}
+#overlay.practice-screen #practicePlayer[data-pose="punch"][data-punch-kind="power"]{
+ transform:var(--punch-transform,none)!important;transform-origin:50% 95%;translate:none;rotate:none;scale:1;animation:none!important;transition:none!important;
+}
+.game #burst.pop[data-power-contact="true"][data-contact-delay="true"]{animation-delay:var(--impact-delay,108ms)}
+@media(prefers-reduced-motion:reduce){.game #burst.pop[data-power-contact="true"][data-contact-delay="true"]{animation-delay:0ms}}
+/* Keep the burst compact enough to see the full arm extension. */
+.game #burst.pop[data-power-contact="true"][data-contact-delay="true"]{
+ width:49%;animation-duration:.24s;--impact-peak:1.15;--impact-settle:.93;
+}

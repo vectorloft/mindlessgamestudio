@@ -26,7 +26,8 @@ final class GameViewController: UIViewController, WKNavigationDelegate, WKScript
         "chef-sear-sprites.webp", "player-worn-sprites.webp", "player-critical-sprites.webp",
         "player-left-punches.webp", "player-motion-fresh.webp", "player-motion-worn.webp",
         "player-motion-critical.webp", "player-target-punches.webp", "player-power-uppercut.webp",
-        "fighter-female-a.webp", "fighter-female-b.webp", "fighter-male-b.webp"
+        "fighter-female-a.webp", "fighter-female-b.webp", "fighter-male-b.webp",
+        "uppercut-classic.webp", "uppercut-female-a.webp", "uppercut-female-b.webp", "uppercut-male-b.webp"
     ]
     private var retryButton: UIButton?
     private var bundleRoot: URL? { Bundle.main.resourceURL?.appendingPathComponent("Web", isDirectory: true) }
