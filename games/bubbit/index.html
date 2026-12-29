@@ -55,11 +55,13 @@ button:focus-visible{outline:4px solid #2A1B4A;outline-offset:3px;border-radius:
 #shop>div>*{flex:none}
 @media(max-height:520px){#shop>div{padding:8px 20px;gap:5px}}
 #shop h2,#shop p{margin:0;text-wrap:balance}
-#shop p{font:600 calc(19px*var(--k,1))/1.3 Bubbly,system-ui,sans-serif}
-#shop .perks{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 22px;margin:-4px 0 2px}
-#shop .perks p{font-size:calc(23px*var(--k,1));color:#1F4FA8}
+#shop p{font:600 calc(19px*var(--k,1))/1.18 Bubbly,system-ui,sans-serif}
+#shop .perks{display:flex;flex-wrap:wrap;justify-content:center;gap:0 22px;margin:-8px 0 0}
+#shop .perks p{font-size:calc(23px*var(--k,1));line-height:1.1;color:#1F4FA8}
+#shop p+p.fine{margin-top:-5px}
 #shop p.fine{font-size:calc(16px*var(--k,1));color:#5B4F78}
 #shop p.note{color:#B0163B}
+@media(max-height:520px){#shop .perks{margin-top:-2px}}
 #shop .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 #shop .sum{display:grid;grid-template-columns:repeat(3,auto);gap:10px 14px}
 #shop button:disabled{opacity:.5}
@@ -631,7 +633,7 @@ function shop(){
   if(owned){box.replaceChildren(head('FREEDOM!',.6*k),pics,el('p',{textContent:'Go on, enjoy your few minutes of zen.'}),el('p',{className:'fine',textContent:'All five worlds are open. The whale will show them around, or pick one from the menu.'}),btn('sclose','Back to the menu','GOT IT',.42,WHITE,RED,closeShop));$('sclose').focus({preventScroll:true});return}
   const cut=[...SHOP.price].every(c=>c===' '||LETTERS[c]),t='UNLOCK'+(SHOP.price&&cut?' '+SHOP.price:''),z=.44*k*Math.min(1,12/t.length),
     b=btn('buy','Unlock all the worlds'+(SHOP.price?' for '+SHOP.price:''),t,z,WHITE,RED,()=>gate(buy)),re=btn('restore','Restore an earlier purchase','RESTORE',.2*Math.min(k,1.2),INK,'#E9E3F5',()=>gate(restore)),no=btn('sclose','Not now','NOT NOW',.2*Math.min(k,1.2),INK,'#E9E3F5',closeShop);b.disabled=re.disabled=no.disabled=SHOP.busy;
-  box.replaceChildren(head('PARENTAL FREEDOM',.35*k),pics,el('p',{textContent:'A small price to pay for'}),el('div',{className:'perks'},...PERKS.map(t=>el('p',{textContent:t}))),el('p',{className:'fine',textContent:'Four more worlds to keep them busy. Pay '+(SHOP.price&&!cut?SHOP.price+' ':'')+'once. No ads, no subscription.'}),
+  box.replaceChildren(head('PARENTAL FREEDOM',.35*k),pics,el('p',{textContent:'A small price to pay for'}),el('div',{className:'perks'},...PERKS.map(t=>el('p',{textContent:t}))),el('p',{textContent:'Plus 4 new worlds, 50+ characters'}),el('p',{className:'fine',textContent:'Pay '+(SHOP.price&&!cut?SHOP.price+' ':'')+'once. No ads, no subscription.'}),
     ...(SHOP.note?[el('p',{className:'note',textContent:SHOP.note})]:[]),b,el('div',{className:'row'},no,re));if(!SHOP.busy)b.focus({preventScroll:true})}
 function gate(then){ // a sum little kids can't do, before anything that reaches the App Store
   SHOP.note='';const a=6+(Math.random()*4|0),b=6+(Math.random()*4|0),right=a*b,set=new Set([right]);while(set.size<6){const n=right+(Math.random()*29|0)-14;if(n>9)set.add(n)}
