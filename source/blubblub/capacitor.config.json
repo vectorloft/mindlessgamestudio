@@ -1,6 +1,6 @@
 {
   "appId": "com.mindlessgamestudio.blubblub",
-  "appName": "Blub Blub",
+  "appName": "Bubbit",
   "webDir": "www",
   "backgroundColor": "#2FA9D9",
   "ios": { "contentInset": "never", "scrollEnabled": false, "allowsLinkPreview": false }

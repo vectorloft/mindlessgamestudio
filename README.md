@@ -11,12 +11,12 @@ The studio website and its games. It's plain HTML, CSS and JavaScript, so it run
 | `games/tapwrap/` | Tap Wrap, ready to play |
 | `games/hugthegrumps/` | Hug the Grumps, ready to play |
 | `games/frenchiebandits/` | Frenchie Bandits, ready to play |
-| `games/blubblub/` | Blub Blub, the toddler game. A first version, not listed on the home page yet |
+| `games/bubbit/` | Bubbit, the toddler game. A first version, not listed on the home page yet |
 | `source/crumbbums/` | Crumb Bums source code and iPhone project |
 | `source/tapwrap/` | Tap Wrap source code and iPhone project |
 | `source/hugthegrumps/` | Hug the Grumps source code and iPhone project |
 | `source/frenchiebandits/` | Frenchie Bandits source code and iPhone project |
-| `source/blubblub/` | Blub Blub source code, plus its iPhone and iPad project |
+| `source/blubblub/` | Bubbit source code, plus its iPhone and iPad project |
 
 ## Put it online
 
@@ -74,18 +74,18 @@ The iPhone app sells every stage after the first in one purchase, `com.mindlessg
 
 The game used to be called Sock Bandits. `games/sockbandits/` only sends old links to the new address.
 
-## Change Blub Blub
+## Change Bubbit
 
 Edit the files in `source/blubblub/game/`. Speeds and timings are in `TUNE` in `index.html`, and the drawings are in `art.js` (the sea), `farm.js` (the farm) and `jungle.js` (the jungle). The start screen logo is in `logo.js`, and `icons/icon-source.js` draws the app icon from the same pieces. `WORLDS` in `index.html` lists each place: who lives there, who visits, the colors and who carries everybody to the next place.
 
     cd source/blubblub
-    node build.mjs   # updates games/blubblub/
+    node build.mjs   # updates games/bubbit/
 
 There's no practice and no score. If nobody taps, a fish gets a bubble by itself to show how. Grown-ups hold the three dots in the corner for sound and the way out.
 
 ## Change the how-to-play practice
 
-Every game but Blub Blub opens with a short practice the first time someone plays, and the `?` on the title screen replays it. The steps are in `lessons` in each game's `index.html`: what to say, what to put on the screen, and how to tell it's done.
+Every game but Bubbit opens with a short practice the first time someone plays, and the `?` on the title screen replays it. The steps are in `lessons` in each game's `index.html`: what to say, what to put on the screen, and how to tell it's done.
 
 ## Open Frenchie Bandits on an iPhone with Xcode
 
@@ -114,14 +114,14 @@ This works the same way too, in `source/hugthegrumps/`:
     npm run sync
     npm run open
 
-## Open Blub Blub on an iPhone or iPad with Xcode
+## Open Bubbit on an iPhone or iPad with Xcode
 
     cd source/blubblub
     npm install
     npm run sync
     npm run open
 
-It has no purchases yet. It turns every way, keeps the screen on while it's open, and makes a swipe from the edge of the screen work only the second time, so small hands don't leave by accident (`GameViewController` in `SceneDelegate.swift`). Run `node icon-source.js` in `icons/` to redraw the icon and the launch picture, then copy `icon-1024.png` over the one in `Assets.xcassets/AppIcon.appiconset`.
+It has no purchases yet. It turns every way, keeps the screen on while it's open, and makes a swipe from the edge of the screen work only the second time, so small hands don't leave by accident (`GameViewController` in `SceneDelegate.swift`). Run `node icon-source.js` in `icons/` to redraw the icon and the launch picture, save the icons without an alpha channel (Apple refuses one), then copy `icon-1024.png` over the one in `Assets.xcassets/AppIcon.appiconset`.
 
 ## Open Crumb Bums on an iPhone with Xcode
 

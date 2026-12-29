@@ -1,8 +1,8 @@
 {
-  "name": "blub-blub",
+  "name": "bubbit",
   "version": "0.1.0",
   "private": true,
-  "description": "Blub Blub packaged for iPhone and iPad with Capacitor",
+  "description": "Bubbit packaged for iPhone and iPad with Capacitor",
   "scripts": {
     "sync": "node build.mjs && cap sync ios",
     "open": "cap open ios",
