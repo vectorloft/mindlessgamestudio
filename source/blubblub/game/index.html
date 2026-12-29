@@ -113,10 +113,10 @@ const TUNE={
   umbrella:120,     // on land, how fast somebody drifts down under an umbrella
   float:64,         // the same on the moon, where nobody needs one
   parents:9,        // seconds the hint for grown-ups stays up
-  promo:600,        // in the app, until someone buys: every so many seconds of play, the whale stops the game to have a word with parents
-  promoStop:10,     // seconds the whale stays. Then play goes on by itself
+  promo:600,        // in the app, until someone buys: a small note for parents comes up by the dots after this many seconds of play. Play never stops, because Apple's Kids category doesn't allow pitches that get in the way
+  promoNext:300,    // and again every time this much more has gone by
   promoCard:300,    // the promo card can come once there's been this much play in total
-  promoUp:14,       // seconds the note by the dots stays up afterwards
+  promoUp:14,       // seconds the note stays up
   promoNos:3,       // the promo card stops coming after this many "not now"s
   promoAway:1800,   // coming back to the game after this many seconds counts as a grown-up opening it
   toss:380,         // the fastest a bubble can be thrown
@@ -227,6 +227,7 @@ const SND={
   toss(){tone(280,620,.2,.13,'sine');puff(1400,.16,.16)},
   land(){tone(170,90,.1,.14);puff(700,.05,.12)},
   travel(){for(let i=0;i<14;i++)tone(hz(-7+i*2),hz(-5+i*2),.22,.13,'sine',i*.09);puff(1200,1.6,.16)},
+  yoohoo(){for(const[a,b,l,at]of[[600,800,.2,0],[800,790,.12,.18],[640,650,.42,.36]]){tone(a,b,l,.17,'triangle',at);tone(a*2,b*2,l,.03,'sine',at)}puff(900,.1,.1,.34)},
   hi(){[0,4,7,12].forEach((n,i)=>tone(hz(n),hz(n),.3,.18,'triangle',i*.08))},
   slide(){puff(1500,.5,.2);tone(700,300,.5,.07,'sine')},
   bounce(k=0){tone(230+k*60,430+k*60,.11,.12,'sine')},
@@ -378,7 +379,7 @@ function grab(f,s,fresh){if(s.held)return;s.held=f;f.s=s;f.fresh=fresh;f.dx=s.x-
 function letGo(f,cancel){const s=f.s;f.s=null;if(!s||s.held!==f)return;s.held=null;if(s.state!=='bubble'||!swimmers.includes(s))return;
   const quick=performance.now()-f.at<230;if(f.far<=TUNE.wobble||quick&&f.far<TUNE.wobble*2.2){if(!f.fresh&&!cancel)burst(s);return} // a tap, even a slippy one
   const v=Math.hypot(s.vx,s.vy),k=v>TUNE.toss?TUNE.toss/v:1;s.vx*=k;s.vy*=k;if(v>120)SND.toss()}
-function touch(x,y,drag,f){away=0;if(stop){if(!drag&&stop.wob<=0){stop.wob=1;stop.happy=1.5;SND.boing()}return'stop'} // f is a real finger, which can pick a bubble up. a tap does the first of these that fits. Nothing ever does nothing
+function touch(x,y,drag,f){away=0; // f is a real finger, which can pick a bubble up. a tap does the first of these that fits. Nothing ever does nothing
   if(!drag){idle=0;rings.push({x,y,t:0})}
   let hit=null,near=1e9;for(const s of swimmers){if(s.blast>1.1)continue;const d=Math.hypot(s.x-x,s.y+(s.up||0)-y)-(s.state==='bubble'?s.r:KINDS[s.k].r);if(d<(drag?0:TUNE.reach)&&d<near){near=d;hit=s}}
   const st=stars.find(o=>Math.hypot(o.x-x,o.y-y)<34);if(st&&(!hit||near>-20)){st.got=1;SND.star();return'star'} // a swipe catches stars too
@@ -403,7 +404,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'){if($('shop').classList.conta
 /* ---------- each frame ---------- */
 function step(dt){
   if(lull>0){lull-=dt;dt*=lull>.6?.35:1-.65*lull/.6} // the sloth's yawn slows everybody down
-  if(SHOP.on&&!owned)promoClock(dt);if(stop){stopStep(dt);dt*=.08}
+  if(SHOP.on&&!owned)promoClock(dt);
   time+=dt;if(ride){ride.t+=dt;if(!ride.done&&ride.t>1.15){ride.done=true;arrive(ride.to)}if(ride.t>2.5)ride=null}
   if(fade<1)fade=Math.min(1,fade+dt/1.8);
   for(const p of plants){p.wob=Math.max(0,p.wob-dt*1.1);if(p.open&&(p.open+=dt)>5.5)p.open=0}
@@ -584,14 +585,14 @@ function draw(){
   for(const r of rings)if(r.t>-.45){const k=r.big?clamp((r.t+.45)/.8,0,1):r.t/.4;cx.globalAlpha=(1-k)*.8;cx.strokeStyle=WHITE;cx.lineWidth=5;cx.beginPath();cx.arc(r.x,r.y,r.big?92-k*50:18+k*34,0,TAU);cx.stroke();cx.globalAlpha=1}
   if(ride){const r=ride,h=H+260,lead=H+130-h*clamp(r.t/1.05,0,1),tail=r.t<1.25?H+400:H+130-h*clamp((r.t-1.25)/1.15,0,1);cx.fillStyle='#D8F4FD';cx.fillRect(0,lead,W,Math.max(0,tail-lead));
     for(const[a,b,z]of r.foam)for(const e of[lead,tail])if(e<H+200){cx.beginPath();cx.arc(a*W,e+b*42,z,0,TAU);cx.fillStyle='#D8F4FD';cx.fill();cx.lineWidth=4;cx.strokeStyle=WHITE;cx.stroke()}}
-  if(mode==='play'){const x=W-28,y=inset+28;if(stop)drawStop();cx.globalAlpha=stop?1:.6;cx.fillStyle=stop?INK:WHITE;for(const d of[-9,0,9]){cx.beginPath();cx.arc(x+d,y,2.8,0,TAU);cx.fill()}if(held>.15){cx.globalAlpha=1;cx.strokeStyle=WHITE;cx.lineWidth=5;cx.beginPath();cx.arc(x,y,20,-Math.PI/2,-Math.PI/2+TAU*Math.min(1,held/TUNE.hold));cx.stroke()}cx.globalAlpha=1}}
+  if(mode==='play'){const x=W-28,y=inset+28;cx.globalAlpha=.6;cx.fillStyle=WHITE;for(const d of[-9,0,9]){cx.beginPath();cx.arc(x+d,y,2.8,0,TAU);cx.fill()}if(held>.15){cx.globalAlpha=1;cx.strokeStyle=WHITE;cx.lineWidth=5;cx.beginPath();cx.arc(x,y,20,-Math.PI/2,-Math.PI/2+TAU*Math.min(1,held/TUNE.hold));cx.stroke()}cx.globalAlpha=1}}
 
 /* ---------- title and the grown-ups' card ---------- */
 let from=null,passed=false,noting=false,goal=null; // goal: the page after the sum. from: where a promo card goes back to. passed: a grown-up has done the sum. noting: the promo note is by the dots
-const show=m=>{mode=m;from=null;passed=false;stop=null;$('help').classList.remove('on');$('shop').classList.remove('on');if(m!=='play')hideHint();$('title').classList.toggle('on',m==='title');$('panel').classList.toggle('on',m==='panel');$('grown').tabIndex=m==='play'?0:-1;holder=null;held=0;fingers.clear()};
+const show=m=>{mode=m;from=null;passed=false;$('help').classList.remove('on');$('shop').classList.remove('on');if(m!=='play')hideHint();$('title').classList.toggle('on',m==='title');$('panel').classList.toggle('on',m==='panel');$('grown').tabIndex=m==='play'?0:-1;holder=null;held=0;fingers.clear()};
 function paint(){const wide=innerWidth>innerHeight,short=wide&&innerHeight<=520,k=clamp(Math.min(innerWidth*.98/360,innerHeight*(short?.86:wide?.62:.47)/380),.5,2.1),big=clamp(Math.min(innerWidth,innerHeight)/390,1,1.7);$('logo').replaceChildren(makeLogo(k));$('play').replaceChildren(strip('PLAY',.55*big,WHITE,RED));
   $('back').replaceChildren(strip('KEEP PLAYING',.4*Math.min(big,1.35)*(short?.72:1),WHITE,RED));$('hhead').replaceChildren(word('KEEP KIDS IN',.4,'#1F4FA8'));$('hback').replaceChildren(strip('GOT IT',.36,WHITE,RED));
-  {const z=.19*Math.min(big,1.25),say=(noting?['PSST, PARENTS','4 MORE WORLDS','HOLD THE DOTS']:['GROWN-UPS','HOLD THE DOTS']).map(t=>word(t,z,noting?INK:'#1F4FA8',1)),q=Math.min(3,devicePixelRatio||1),w=Math.max(...say.map(a=>a.lw))+10,line=80*z+5,h=line*say.length+35,c=document.createElement('canvas'),g=c.getContext('2d'),el=$('hint'),tip=w+8-28*S; // the dots are 28 units in from the corner, and the tag 8 pixels
+  {const z=.19*Math.min(big,1.25),say=(noting?[...NOTES[nth],'HOLD THE DOTS']:['GROWN-UPS','HOLD THE DOTS']).map(t=>word(t,z,noting?INK:'#1F4FA8',1)),q=Math.min(3,devicePixelRatio||1),w=Math.max(...say.map(a=>a.lw))+10,line=80*z+5,h=line*say.length+35,c=document.createElement('canvas'),g=c.getContext('2d'),el=$('hint'),tip=w+8-28*S; // the dots are 28 units in from the corner, and the tag 8 pixels
     c.width=w*q;c.height=(h+4)*q;c.style.width=w+'px';c.style.height=h+4+'px';g.scale(q,q);poly(g,[[2,13],[tip-9,12],[tip,0],[tip+9,12],[w-1,12],[w-3,h],[4,h+3]],noting?WHITE:'#FFF6D6');say.forEach((a,i)=>g.drawImage(a,(w-a.lw)/2,15+line*i,a.lw,a.lh));
     el.style.top=(inset+28)*S+9+'px';el.replaceChildren(c)} // points up at the middle dot
   if(mode==='panel')menu()}
@@ -632,7 +633,7 @@ function badge(c,pw,ph,q){const g=c.getContext('2d'),pq=paperQ,z=clamp(ph/200,.4
 /* ---------- the purchase, for grown-ups ---------- */
 const shopKit=()=>window.capacitorNativePurchases.NativePurchases,DOWN="Can't reach the App Store right now.";
 const refresh=()=>{if(mode!=='panel')return;menu();if($('shop').classList.contains('on')&&($('buy')||owned&&goal===shop&&!$('smore')))shop()}; // leaves the sum alone while someone is answering it
-function setOwned(yes){if(yes===owned)return;owned=yes;store.set('owned',yes);SHOP.note='';if(yes){hideHint();stop=null;if($('smore')&&from)closeShop();SND.hi()}else if(shut(place)){resume();travel(SHOP.free)}refresh()}
+function setOwned(yes){if(yes===owned)return;owned=yes;store.set('owned',yes);SHOP.note='';if(yes){hideHint();if($('smore')&&from)closeShop();SND.hi()}else if(shut(place)){resume();travel(SHOP.free)}refresh()}
 async function checkOwned(){ // only a refund takes the worlds away. An empty answer might just mean Apple can't be reached
   const{purchases}=await shopKit().getPurchases({productType:'inapp'}),mine=purchases.filter(p=>p.productIdentifier===SHOP.id);if(mine.length)setOwned(mine.some(p=>!p.revocationDate));return owned}
 async function loadPrice(){if(SHOP.price)return;try{const{product}=await shopKit().getProduct({productIdentifier:SHOP.id,productType:'inapp'});SHOP.price=product.priceString.replace(/\s/g,' ');refresh()}catch(e){}}
@@ -657,28 +658,12 @@ function shop(){
     ...(SHOP.note?[el('p',{className:'note',textContent:SHOP.note})]:[]),b,el('div',{className:'row'},no,re));if(!SHOP.busy)b.focus({preventScroll:true})}
 /* the promo, in the app until someone buys. While a child is playing it's only the whale saying so. That can't be tapped, and has nothing for sale on it.
    The card waits for a moment when a grown-up is likely to be holding the phone: opening the game, or coming back to it much later */
-let stop=null,played=store.get('played')||0,told=Math.min(store.get('told')||TUNE.promo,played+TUNE.promo),away=0,saved=played,left=0,gone;
+let played=store.get('played')||0,told=store.get('told')?Math.min(store.get('told'),played+TUNE.promoNext):TUNE.promo,away=0,saved=played,left=0,gone;
 function promoClock(dt){if((away+=dt)>60||mode!=='play')return;played+=dt; // time nobody is tapping doesn't count
   if(played-saved>10){saved=played;store.set('played',Math.round(played))}
-  if(played>told&&!ride&&!whale&&!stop){told=played+TUNE.promo;store.set('told',Math.round(told));halt()}}
-/* the whale stops the game. Everybody nearly freezes while it pops up from the bottom left with something to say, big enough for a grown-up to spot from across the table. There's nothing to tap, and it leaves by itself */
-function halt(){hideHint();for(const f of fingers.values())letGo(f,true);stop={t:0,happy:1.5,wob:0,blink:4};SND.hi()}
-const SAY=[336,164]; // the size of the speech bubble, before its tail
-function speech(o){ // a paper speech bubble. o.x, o.y: where the tail points, next to the whale's face
-  const[w,h]=SAY,u=o.u=Math.min(W/372,(H-46)/416,1.45);o.x=222*u;o.y=H-196*u;const left=Math.min(150*u,W-w*u-12*u);o.tx=clamp(o.x/u-left/u,50,w-50);
-  const q=S*DPR*u,c=document.createElement('canvas'),g=c.getContext('2d'),R=46,P=[],corner=(x,y,a)=>{for(let i=0;i<5;i++)P.push([x+Math.cos(a+i*Math.PI/8)*R+(i%2?1.5:-1),y+Math.sin(a+i*Math.PI/8)*R])};c.w=w+24;c.h=h+76;c.width=c.w*q;c.height=c.h*q;g.scale(q,q);g.translate(12,10);
-  corner(R,R,Math.PI);corner(w-R,R,-Math.PI/2);corner(w-R,h-R,0);P.push([Math.min(w-R,o.tx+34),h],[o.tx,h+44],[Math.max(R,o.tx-12),h]);corner(R,h-R,Math.PI/2);
-  g.save();g.shadowColor='rgba(11,31,46,.42)';g.shadowBlur=9*q;g.shadowOffsetY=5*q;g.translate(0,5);poly(g,P,'#A9C9D8');g.restore();poly(g,P,WHITE);
-  const lines=[['PSST, PARENTS',256,'#1F4FA8'],['4 MORE WORLDS',256,RED],['HOLD THE DOTS',168,INK]].map(([t,wide,col])=>{const a=word(t,.5,col,.6),k=wide/(a.lw-24);return{a,k,tall:40*k}}),gap=8; // letters are 80 tall at full size, with 12 clear all round
-  let y=(h-lines.reduce((n,l)=>n+l.tall+gap,-gap))/2-1;for(const{a,k,tall}of lines){g.drawImage(a,(w-a.lw*k)/2,y-12*k,a.lw*k,a.lh*k);y+=tall+gap}
-  o.sign=c;o.fits=W+'x'+H}
-function stopStep(dt){const o=stop;o.t+=dt;o.happy-=dt;o.wob=Math.max(0,o.wob-dt*1.2);if((o.blink-=dt)<-.15)o.blink=rnd(2,4);if(o.t>TUNE.promoStop){stop=null;idle=0;tag(true,TUNE.promoUp)}}
-function drawStop(){const o=stop,left=TUNE.promoStop-o.t,a=clamp(Math.min(o.t/.6,left/.6),0,1);if(o.fits!==W+'x'+H)speech(o);
-  const u=o.u,up=back(clamp(o.t/1,0,1))*(1-Math.pow(1-clamp(left/.8,0,1),2)),pop=back(clamp((o.t-.7)/.45,0,1))*clamp((left-.7)/.2,0,1);
-  cx.globalAlpha=a*.5;cx.fillStyle='#0E2A5C';cx.fillRect(0,0,W,H);cx.globalAlpha=1;
-  cx.save();cx.translate((118-260*(1-up))*u,H+(-92+300*(1-up))*u);cx.rotate(-.2);cx.scale(u,u);drawWhale({kind:'whale',x:0,y:0,t:o.t,dir:1,happy:o.happy,blink:o.blink,wob:o.wob,blown:0});cx.restore();
-  if(pop>0){cx.save();cx.translate(o.x,o.y);cx.rotate(Math.sin(o.t*1.9)*.018);cx.scale(u*pop,u*pop);cx.drawImage(o.sign,-o.tx-12,-SAY[1]-54,o.sign.w,o.sign.h);cx.restore()}
-  const b=1+Math.sin(o.t*5)*.12;cx.globalAlpha=a;cx.beginPath();cx.arc(W-28,inset+28,21*b,0,TAU);cx.fillStyle=WHITE;cx.fill();cx.globalAlpha=1}
+  if(played>told&&!ride&&!whale){told=played+TUNE.promoNext;store.set('told',Math.round(told));nth=((store.get('note')??-1)+1)%NOTES.length;store.set('note',nth);SND.yoohoo();tag(true,TUNE.promoUp)}}
+// they take turns. Each one ends with HOLD THE DOTS. Keep a line under 20 letters
+const NOTES=[['YOO-HOO, PARENTS!','4 MORE WORLDS'],['HOT COFFEE? WOW!','KEEP IT GOING'],['ORDER DESSERT!','WE\'VE GOT THIS'],['HEAR THAT? NOTHING.','KEEP IT THAT WAY'],['THE WHALE IS TIRED','SEND IN THE COW'],['FINISH YOUR FRIES','4 MORE WORLDS']];let nth=0;
 function promoDue(){return SHOP.on&&!owned&&played>=TUNE.promoCard&&(store.get('nos')||0)<TUNE.promoNos&&Date.now()-(store.get('asked')||0)>72e6} // at most once a day
 function offer(){if(mode==='panel'||!promoDue())return false;const m=mode;store.set('asked',Date.now());show('panel');from=m;menu();promo();return true}
 function patience(){clearTimeout(gone);if(from)gone=setTimeout(()=>{if(from&&!passed&&$('shop').classList.contains('on'))closeShop()},20e3)} // if a child has the phone after all, the card goes away by itself
@@ -703,7 +688,7 @@ function menu(){
     picture(c,o.k,pw,ph,q);if(world&&shut(o.k)){b.setAttribute('aria-label',name.toLowerCase()+', locked');badge(c,pw,ph,q)}c.style.marginTop=edge+'px';
     let z=Math.min(lab/125,size*1.3),t=word(name,z,INK,1.5);if(t.lw>w-6){z*=(w-30)/(t.lw-24);t=word(name,z,INK,1.5)}t.style.cssText+=`;position:absolute;left:${(w-t.lw)/2}px;top:${h-(lab+edge)/2-12-42*z+edge*.2}px`;b.append(c,t);b.addEventListener('click',o.go);return b}));
   if(old>=0)box.children[old].focus({preventScroll:true})}
-function grownUps(){const sell=noting||stop;show('panel');menu();if(sell)shop();else $('back').focus({preventScroll:true})} // holding the dots while the whale is talking or the note is up goes straight to it
+function grownUps(){const sell=noting;show('panel');menu();if(sell)shop();else $('back').focus({preventScroll:true})} // holding the dots while the note is up goes straight to it
 let hinted=false,hintOff;const hideHint=()=>{noting=false;$('hint').classList.remove('on')},tag=(note,secs)=>{noting=note;paint();$('hint').classList.add('on');clearTimeout(hintOff);hintOff=setTimeout(hideHint,secs*1e3)};function hint(){if(hinted)return;hinted=true;tag(false,TUNE.parents)} // tells grown-ups where the menu is, once each time the game opens
 function resume(){show('play');idle=0;awake()}
 let lock=null;async function awake(){try{if(navigator.wakeLock&&mode==='play'&&!document.hidden&&(!lock||lock.released))lock=await navigator.wakeLock.request('screen')}catch(e){}} // so the screen doesn't sleep on a watcher
@@ -730,7 +715,7 @@ function loop(t){ease(t-last);const dt=Math.min(.05,(t-last)/1000||0);last=t;if(
 resize();for(let i=0;i<3;i++){const s=creature();s.x=W*(.25+i*.27)}show('title');
 addEventListener('resize',resize);for(const ms of[250,900,2500])setTimeout(resize,ms);addEventListener('pageshow',resize);requestAnimationFrame(loop);
 setTimeout(()=>{if(mode==='title')offer()},900); // a moment for Apple to say the worlds are already bought
-window.bubzoo={SHOP,offer,TUNE,step,draw,touch,creature,bubble,burst,sendWhale,sendGuest,openChest,travel,arrive,clear(){mallows.length=eggs.length=blooms.length=rain.length=flits.length=0;swimmers.length=0;stars.length=0;drops.length=0},peek:()=>({stop,owned,played,told,noting,from,passed,mallows,wear,aurora,sky,party,flits,lull,place,ride,eggs,blooms,rain,bow,vault,stars,dark,guestIn,mode,W,H,S,inset,swimmers,whale,drops,bits,plants,rings,sea,made,held,loud,fingers:fingers.size,AC:AC&&AC.state,voices})}; // for testing from the console
+window.bubzoo={SHOP,offer,TUNE,step,draw,touch,creature,bubble,burst,sendWhale,sendGuest,openChest,travel,arrive,clear(){mallows.length=eggs.length=blooms.length=rain.length=flits.length=0;swimmers.length=0;stars.length=0;drops.length=0},peek:()=>({owned,played,told,noting,from,passed,mallows,wear,aurora,sky,party,flits,lull,place,ride,eggs,blooms,rain,bow,vault,stars,dark,guestIn,mode,W,H,S,inset,swimmers,whale,drops,bits,plants,rings,sea,made,held,loud,fingers:fingers.size,AC:AC&&AC.state,voices})}; // for testing from the console
 }
 </script>
 </body>
