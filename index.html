@@ -15,7 +15,8 @@
 <link rel="canonical" href="https://mindlessgamestudio.com/">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/montserrat-bold.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="assets/site.css?v=6">
+<script>try{if(localStorage.getItem('mindless-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
+<link rel="stylesheet" href="assets/site.css?v=7">
 </head>
 <body class="home">
 <a class="skip-link" href="#games">Skip to games</a>
@@ -50,21 +51,21 @@
   <a class="scroll-cue" href="#games">Scroll to play <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v15m-6-6 6 6 6-6"/></svg></a>
 </section>
 <div class="floating-switch" id="floating-switch">
-  <p class="switch-message" id="count" aria-live="polite">This switch does nothing.</p>
-  <button class="brain-switch" id="switch" type="button" role="switch" aria-checked="false" aria-label="Brain on or off" aria-describedby="count">
+  <p class="switch-message" id="count" aria-live="polite">Lights on.</p>
+  <button class="brain-switch" id="switch" type="button" role="switch" aria-checked="true" aria-label="Lights" aria-describedby="count">
     <span class="switch-screw" aria-hidden="true"></span>
-    <span class="switch-label" aria-hidden="true">Brain</span>
+    <span class="switch-label" aria-hidden="true">Lights</span>
     <span class="switch-slot" aria-hidden="true"><span class="switch-rocker"><span class="rocker-on">On</span><span class="rocker-off">Off</span></span></span>
     <span class="switch-screw" aria-hidden="true"></span>
-    <span class="visually-hidden" id="switch-state">Off</span>
+    <span class="visually-hidden" id="switch-state">On — light theme</span>
   </button>
 </div>
 <section id="games" class="games-section wrap" tabindex="-1" aria-labelledby="games-title">
-  <div class="section-head"><h2 id="games-title">Pick your nonsense<span class="period">.</span></h2><p>Free to play in your browser.<br>No downloads. No accounts.</p></div>
+  <div class="section-head"><h2 id="games-title">Pick your nonsense<span class="period">.</span></h2><p>Free to play in your browser.<br>No account needed.</p></div>
   <div id="list" class="game-grid">
     <noscript><p><a href="games/crumbbums/">Play Crumb Bums</a></p><p><a href="games/tapwrap/">Play Tap Wrap</a></p><p><a href="games/hugthegrumps/">Play Hug the Grumps</a></p><p><a href="games/frenchiebandits/">Play Frenchie Bandits</a></p></noscript>
   </div>
-  <p class="phone-note">Playing on iPhone? Open a game in Safari, then tap Share → Add to Home Screen to keep it handy.</p>
+  <p class="phone-note">Playing on iPhone? Download the available apps from the App Store, or open a browser game in Safari and tap Share → Add to Home Screen.</p>
 </section>
 <section class="studio-section ideas-section" id="studio" aria-labelledby="ideas-title">
   <div class="wrap studio-inner ideas-inner">
@@ -96,7 +97,7 @@
   <p>Thanks for not thinking about it too much.</p>
   <nav aria-label="Footer navigation"><a href="support/">Help</a><a href="privacy/">Privacy</a></nav>
 </div></footer>
-<script src="games/games.js?v=2"></script>
-<script src="assets/site.js?v=7"></script>
+<script src="games/games.js?v=3"></script>
+<script src="assets/site.js?v=8"></script>
 </body>
 </html>
