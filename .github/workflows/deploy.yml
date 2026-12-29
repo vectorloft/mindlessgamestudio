@@ -1,8 +1,12 @@
-# Sends the website to Bluehost when someone presses "Run workflow" on the Actions tab.
+# Sends the website to Bluehost on manual dispatch or an explicit deploy-request commit.
 # Needs three repository secrets: FTP_SERVER, FTP_USERNAME and FTP_PASSWORD.
 name: Deploy the website
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - .github/deploy-request.json
   workflow_dispatch:
     inputs:
       mode:
@@ -27,7 +31,7 @@ concurrency:
 
 jobs:
   deploy:
-    name: ${{ inputs.mode }}
+    name: ${{ github.event_name == 'push' && 'Deploy to the live site (on demand)' || inputs.mode }}
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -35,11 +39,27 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Read on-demand deployment request
+        if: github.event_name == 'push'
+        id: request
+        run: |
+          python3 - <<'PY'
+          import json, os
+          with open(".github/deploy-request.json", encoding="utf-8") as file:
+              request = json.load(file)
+          only = request.get("only", "")
+          if not isinstance(only, str) or "\n" in only or "\r" in only:
+              raise SystemExit("Invalid deployment path list")
+          if not isinstance(request.get("request_id"), str) or not request["request_id"].strip():
+              raise SystemExit("Missing deployment request ID")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write("only=" + only + "\n")
+          PY
       - name: Compare with the server and upload what changed
         run: python3 .github/deploy/deploy.py
         env:
-          LIVE: ${{ inputs.mode == 'Deploy to the live site' }}
-          ONLY: ${{ inputs.only }}
+          LIVE: ${{ github.event_name == 'push' || inputs.mode == 'Deploy to the live site' }}
+          ONLY: ${{ github.event_name == 'push' && steps.request.outputs.only || inputs.only }}
           FTP_SERVER: ${{ secrets.FTP_SERVER }}
           FTP_CERTIFICATE_NAME: bluehost.com # the server must prove it belongs to Bluehost
           FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
