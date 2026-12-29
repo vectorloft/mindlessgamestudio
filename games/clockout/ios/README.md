@@ -1,12 +1,12 @@
-# Clock Out! — iPhone release candidate 1.0 (1)
+# Clock Out! — iPhone release candidate 1.0 (2)
 
-This is a native UIKit / WebKit host for the existing original 20-fighter game. It bundles the same offline HTML/CSS/JS gameplay and all illustrations, fonts and audio. Native AVAudioPlayer, UIKit haptics, app-private UserDefaults, scene-based lifecycle, icon, and privacy manifest are included. No npm, CocoaPods, external WebView server, or paid SDK dependencies. The web playtest is unchanged.
+This is a native UIKit / WebKit host for the existing original 20-fighter game. It bundles the same offline HTML/CSS/JS gameplay and all illustrations, fonts and audio. Native AVAudioPlayer, UIKit haptics, app-private UserDefaults, scene-based lifecycle, icon, and privacy manifest are included. No npm, CocoaPods, external WebView server, or paid SDK dependencies. The same gameplay source is used for both builds.
 
 ## Open on a Mac
 1. Use **Xcode 26 or newer**, with the iOS 26 SDK or newer (check Apple's current upload requirements).
 2. Open `games/clockout/ios/ClockOut.xcodeproj` from the repo or complete source zip. Keep the parent game files and assets in place; the build phase bundles them automatically.
-3. Click the ClockOut target → Signing & Capabilities → choose your Apple Developer team, leave automatic signing enabled, and confirm/register the proposed bundle ID `com.mindlessgamestudio.clockout`. Change it if needed. Version 1.0 build 1.
-4. Select a physical iPhone or simulator and Run. Native launch/gesture/audio/save validation has **not** been performed in a macOS/Xcode environment. No signed IPA or archive exists yet.
+3. Click the ClockOut target → Signing & Capabilities → choose your Apple Developer team, leave automatic signing enabled, and confirm/register the proposed bundle ID `com.mindlessgamestudio.clockout`. Change it if needed. Version 1.0 build 2.
+4. Select a physical iPhone or simulator and Run. Automated engine and bridge tests pass; this environment cannot perform native compilation, physical-device profiling or signing. No signed IPA or archive exists yet.
 
 ## Unsigned compile smoke test (Mac)
 From this ios directory:
@@ -28,9 +28,9 @@ xcodebuild -project ClockOut.xcodeproj -scheme ClockOut \
 ## Device acceptance checklist
 - [ ] Launch on iOS 17 and current iOS on physical iPhone, including compact and large screens; confirm safe areas, logo, menu spacing and tap target sizes.
 - [ ] With airplane mode enabled, fight all 20 opponents, test both difficulty endpoints, progress and perks, daily objective and survival unlock/retry.
-- [ ] Test tap, all four swipes, early cues, held taps/repeated punches, alignment, perfect wins, health phases, all five gear styles, pause and restart.
+- [ ] Test tap, all four swipes, drag left/right/down and release-to-center, early cues, held taps/repeated punches, alignment, perfect wins, health phases, all six gear styles, pause and restart.
 - [ ] Confirm haptic toggle, SFX toggle, music toggle, audio in silent mode and after Bluetooth interruptions/screen lock.
-- [ ] Background a fight, resume manually; verify no clock or health drains while backgrounded. Verify call/audio interruptions pause.
+- [ ] Background a fight, resume manually; verify no clock or health drains while backgrounded. Verify call/audio interruptions pause. Background during the KO tableau and check it still awaits Continue; do not resume automatically.
 - [ ] Force-quit and relaunch; verify progress, unlocked perks, records, gear, daily completions, and sound/haptic preferences. A fresh native installation does not import the browser prototype's previous saves.
 - [ ] Check typography, art, scroll, long menus, achievement text and no browser controls on iPhone.
 - [ ] Test upgrade from a previously signed test build, confirm native saves survive; validate no remote requests and verify privacy manifest in the archive.
@@ -45,3 +45,15 @@ From this directory run `node scripts/validate-release.cjs` (Node only needed fo
 - Source-of-truth is the parent web game. The build script stages game assets; it fails if essential bridge hooks disappear. The native bridge uses a separate local save snapshot, whitelists storage keys and sprite requests, disallows navigation away from the packaged entry point, and never transmits across the network.
 - Native builds use touch controls and the existing 9:16 scene geometry to preserve punch alignment. iPhone display/safe-area polish must be verified in Xcode.
 - The app supports iPhone on iOS 17+ only, portrait orientation. iPad-specific layouts, Game Center, cloud sync and online leaderboards are not part of this version.
+
+
+## Build 2 release-candidate smoke test (on your iPhone)
+1. Pull `clock-out-dev`, open the existing Xcode project, select the iPhone and Run. Test the update over the previous build first; do not delete the app if you want to preserve saves.
+2. Enable airplane mode. Cold launch, enter Practice, complete the final counter and power-up lessons (if unlocked). Start a fight and try tapping, swiping, and dragging to dodge.
+3. During an incoming attack, background for 30 seconds, return and confirm **ON BREAK**. Resume manually; health, time, and attack window should be preserved. Repeat with an interruption and on the KO Continue screen.
+4. Equip several earned colors in Locker Room, rapidly switch colors, then fight. Confirm the selected shade appears across guard, both hands, body/head strikes, uppercut and damage states. Leave the app and return. Check for stutters or a WebKit reload.
+5. Win and inspect grade, new perks, awards, and gear. Replay a Daily Fight, confirm one completion per date and best-time retention; exercise Overtime five-win reward when available.
+6. Force-quit, relaunch, and confirm progression, tutorial learning, records, colors, and audio/haptic preferences persist. Test SFX/music/haptics independently.
+7. Once the device checks pass, build an archive with your signing team and validate it in Organizer before uploading to internal TestFlight. Repeat a compact iPhone and larger iPhone smoke test in the actual TestFlight build.
+
+Automated preflight covers 20 rivals, release bundle integrity, native bridge key/path mappings, timed interruption behavior, and bounded gear generation. It is not a substitute for the physical device and signed archive checks above.

@@ -17,8 +17,7 @@ for name in game.js audio.js records.js overtime.js rewards.js; do
 done
 # Force gestures even with an attached mouse or keyboard; preserve combat and art geometry.
  /usr/bin/perl -pi -e 's/const desktop=typeof matchMedia/const desktop=!window.ClockNative\&\&typeof matchMedia/' "$OUT/game.js"
-# Backgrounding invokes pause only while a fight or cinematic is active.
- /usr/bin/perl -pi -e 's/requestAnimationFrame\(frame\)\}\)\(\);/if(window.ClockNative)window.ClockNative.onSuspend=()=>{if(state==="play")pause();else sound.pause()};requestAnimationFrame(frame)})();/' "$OUT/game.js"
+# The shared game handles both visibility and native interruptions directly.
 # audio.js selects the native AVAudioPlayer bridge directly when available.
 # Native data URLs allow canvas gear rendering without file-origin canvas restrictions.
  /usr/bin/perl -pi -e 's/img\.src=\x27assets\/\x27\+src/if(window.ClockNative)window.ClockNative.sprite(src).then(u=>img.src=u).catch(reject);else img.src=\x27assets\/\x27+src/' "$OUT/gear.js"

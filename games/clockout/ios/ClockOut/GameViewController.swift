@@ -136,7 +136,10 @@ final class GameViewController: UIViewController, WKNavigationDelegate, WKScript
     }
     @objc private func retry() { loadGame() }
 
+    private var isGameActive: Bool { view.window?.windowScene?.activationState == .foregroundActive }
+
     private func haptic(_ kind: String) {
+        guard isGameActive else { return }
         let saved = UserDefaults.standard.dictionary(forKey: saveKey)
         guard (saved?["clock-out-haptics-v1"] as? String) != "off" else { return }
         switch kind {
@@ -187,10 +190,10 @@ final class GameViewController: UIViewController, WKNavigationDelegate, WKScript
             rigidImpact.prepare(); softImpact.prepare(); notificationImpact.prepare(); selectionImpact.prepare()
             replyHandler(true, nil)
         case "sound":
-            if let name = body["name"] as? String { audio.play(name) }
+            if isGameActive, let name = body["name"] as? String { audio.play(name) }
             replyHandler(true, nil)
         case "music":
-            audio.setMusic(body["playing"] as? Bool == true, reset: body["reset"] as? Bool == true)
+            audio.setMusic(isGameActive && (body["playing"] as? Bool == true), reset: body["reset"] as? Bool == true)
             replyHandler(true, nil)
         case "haptic":
             if let kind = body["kind"] as? String { haptic(kind) }
