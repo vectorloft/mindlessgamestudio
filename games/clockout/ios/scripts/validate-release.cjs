@@ -7,7 +7,7 @@ try{
  execFileSync(process.execPath,['--check',path.join(ios,'ClockOut/NativeBridge.js')],{stdio:'inherit'});
  const css=fs.readFileSync(path.join(out,'style.css'),'utf8'),html=fs.readFileSync(path.join(out,'index.html'),'utf8');
  const refs=new Set([...css.matchAll(/url\(['"]?(assets\/[^)'"]+)['"]?\)/g),...html.matchAll(/(?:src|href)="(assets\/[^"]+)"/g)].map(m=>m[1]));
- for(const name of ['hit.wav','heavy.wav','block.wav','dodge.wav','bell.wav','special.wav','shift.mp3'])refs.add('assets/audio/'+name);
+ for(const name of ['hit.wav','cross.wav','body.wav','heavy.wav','uppercut.wav','block.wav','dodge.wav','perfect.wav','hurt.wav','ready.wav','bell.wav','special.wav','ko.wav','shift.mp3'])refs.add('assets/audio/'+name);
  for(const ref of refs)assert(fs.statSync(path.join(out,ref)).size>0,'Missing '+ref);
  assert(html.includes('nativePrivacy')&&html.includes('nativeHaptics'));assert(fs.readFileSync(path.join(out,'game.js'),'utf8').includes('ClockNative.onSuspend'));
  // Copy the existing simulation suites alongside the staged, native-hooked engine.

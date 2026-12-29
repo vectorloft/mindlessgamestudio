@@ -5,6 +5,14 @@ import AVFoundation
 final class GameViewController: UIViewController, WKNavigationDelegate, WKScriptMessageHandlerWithReply {
     private var webView: WKWebView!
     private let audio = GameAudio()
+    private let lightImpact = UIImpactFeedbackGenerator(style: .light)
+    private let mediumImpact = UIImpactFeedbackGenerator(style: .medium)
+    private let heavyImpact = UIImpactFeedbackGenerator(style: .heavy)
+    private let rigidImpact = UIImpactFeedbackGenerator(style: .rigid)
+    private let softImpact = UIImpactFeedbackGenerator(style: .soft)
+    private let notificationImpact = UINotificationFeedbackGenerator()
+    private let selectionImpact = UISelectionFeedbackGenerator()
+
     private let saveKey = "ClockOut.localGameSaves.v1"
     private let keys: Set<String> = [
         "clock-out-cleared-v1", "clock-out-equipped-v1", "clock-out-records-v1",
@@ -132,10 +140,19 @@ final class GameViewController: UIViewController, WKNavigationDelegate, WKScript
         let saved = UserDefaults.standard.dictionary(forKey: saveKey)
         guard (saved?["clock-out-haptics-v1"] as? String) != "off" else { return }
         switch kind {
-        case "hurt": UINotificationFeedbackGenerator().notificationOccurred(.warning)
-        case "special": UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
-        case "block": UIImpactFeedbackGenerator(style: .light).impactOccurred()
-        default: UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        case "hit": lightImpact.impactOccurred(intensity: 0.75); lightImpact.prepare()
+        case "cross": mediumImpact.impactOccurred(intensity: 0.72); mediumImpact.prepare()
+        case "body": softImpact.impactOccurred(intensity: 0.85); softImpact.prepare()
+        case "block": rigidImpact.impactOccurred(intensity: 0.48); rigidImpact.prepare()
+        case "dodge": lightImpact.impactOccurred(intensity: 0.28); lightImpact.prepare()
+        case "perfect": notificationImpact.notificationOccurred(.success); notificationImpact.prepare()
+        case "heavy": heavyImpact.impactOccurred(intensity: 0.78); heavyImpact.prepare()
+        case "uppercut": heavyImpact.impactOccurred(intensity: 1.0); heavyImpact.prepare()
+        case "hurt": notificationImpact.notificationOccurred(.warning); notificationImpact.prepare()
+        case "special": mediumImpact.impactOccurred(intensity: 0.85); mediumImpact.prepare()
+        case "ready", "bell": selectionImpact.selectionChanged(); selectionImpact.prepare()
+        case "ko": notificationImpact.notificationOccurred(.success); notificationImpact.prepare()
+        default: break
         }
     }
 
@@ -164,6 +181,11 @@ final class GameViewController: UIViewController, WKNavigationDelegate, WKScript
             saves[key] = value
             UserDefaults.standard.set(saves, forKey: saveKey)
             replyHandler(true, nil)
+        case "prepareAudio":
+            audio.prepareEffects()
+            lightImpact.prepare(); mediumImpact.prepare(); heavyImpact.prepare()
+            rigidImpact.prepare(); softImpact.prepare(); notificationImpact.prepare(); selectionImpact.prepare()
+            replyHandler(true, nil)
         case "sound":
             if let name = body["name"] as? String { audio.play(name) }
             replyHandler(true, nil)
@@ -191,7 +213,12 @@ final class GameViewController: UIViewController, WKNavigationDelegate, WKScript
 private final class GameAudio {
     private var music: AVAudioPlayer?
     private var effects: [String: [AVAudioPlayer]] = [:]
-    private let allowed: Set<String> = ["hit", "heavy", "block", "dodge", "bell", "special"]
+    private let volumes: [String: Float] = [
+        "hit": 0.72, "cross": 0.78, "body": 0.80, "heavy": 0.85,
+        "uppercut": 0.93, "block": 0.67, "dodge": 0.52, "perfect": 0.65,
+        "hurt": 0.80, "ready": 0.55, "bell": 0.69, "special": 0.70, "ko": 0.83
+    ]
+    private var sessionActive = false
 
     init() {
         try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, options: [.mixWithOthers])
@@ -205,17 +232,33 @@ private final class GameAudio {
         return player
     }
 
+    // Prepare two voices per short sound on the initial menu interaction,
+    // not while the player is landing their first punch.
+    func prepareEffects() {
+        for name in volumes.keys where effects[name] == nil {
+            effects[name] = (0..<2).compactMap { _ in player(name, ext: "wav") }
+        }
+    }
+
+    private func activate() {
+        guard !sessionActive else { return }
+        do {
+            try AVAudioSession.sharedInstance().setActive(true)
+            sessionActive = true
+        } catch {}
+    }
+
     func play(_ name: String) {
-        guard allowed.contains(name) else { return }
-        try? AVAudioSession.sharedInstance().setActive(true)
+        guard let volume = volumes[name] else { return }
+        activate()
         var pool = effects[name] ?? []
         if pool.isEmpty {
-            pool = (0..<3).compactMap { _ in player(name, ext: "wav") }
+            pool = (0..<2).compactMap { _ in player(name, ext: "wav") }
             effects[name] = pool
         }
         guard let p = pool.first(where: { !$0.isPlaying }) ?? pool.first else { return }
         p.currentTime = 0
-        p.volume = 0.8
+        p.volume = volume
         p.play()
     }
 
@@ -227,7 +270,7 @@ private final class GameAudio {
         }
         if reset { music?.currentTime = 0 }
         if playing {
-            try? AVAudioSession.sharedInstance().setActive(true)
+            activate()
             music?.play()
         } else { music?.pause() }
     }
@@ -235,5 +278,6 @@ private final class GameAudio {
     func suspend() {
         music?.pause()
         effects.values.flatMap { $0 }.forEach { $0.stop(); $0.currentTime = 0 }
+        sessionActive = false
     }
 }

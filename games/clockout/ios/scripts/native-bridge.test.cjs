@@ -11,6 +11,7 @@ assert.equal(calls.at(-1).action,'save');assert.equal(calls.at(-1).value,'[11,12
 handlers.DOMContentLoaded();assert.equal(buttons.nativeHaptics['aria-pressed'],'true');
 handlers.click({target:{closest:()=>buttons.nativeHaptics}});assert.equal(window.ClockStorage.getItem('clock-out-haptics-v1'),'off');assert.equal(buttons.nativeHaptics['aria-pressed'],'false');
 handlers.click({target:{closest:()=>buttons.nativePrivacy}});assert.equal(calls.at(-1).action,'privacy');
+window.ClockNative.prepareAudio();assert.equal(calls.at(-1).action,'prepareAudio');
 window.ClockNative.play('hit');assert.equal(calls.at(-1).action,'sound');
 window.ClockNative.music(true);assert.equal(calls.at(-1).playing,true);
 window.ClockNative.haptic('special');assert.equal(calls.at(-1).kind,'special');

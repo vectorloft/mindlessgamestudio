@@ -10,6 +10,7 @@
   };
   window.ClockNative = {
     play: name => quiet('sound', {name}),
+    prepareAudio: () => quiet('prepareAudio'),
     music: (playing, reset = false) => quiet('music', {playing, reset}),
     haptic: kind => quiet('haptic', {kind}),
     sprite: name => send('sprite', {name}),

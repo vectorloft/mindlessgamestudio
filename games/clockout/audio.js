@@ -1,29 +1,41 @@
 /* Clock Out! — independent audio engine. Playback starts only after interaction. */
 (()=>{
 'use strict';
-const KEY='clock-out-audio-v1',path='assets/audio/',names=['hit','heavy','block','dodge','bell','special'];
+const KEY='clock-out-audio-v1',path='assets/audio/',names=['hit','cross','body','heavy','uppercut','block','dodge','perfect','hurt','ready','bell','special','ko'];
 let settings={sfx:true,music:true},ctx=null,bus=null,track=null,active=false,loaded=false,serial=0;
 const buffers={},pending={}, fallback={};
+const volumes={hit:.72,cross:.78,body:.80,heavy:.85,uppercut:.93,block:.67,dodge:.52,perfect:.65,hurt:.80,ready:.55,bell:.69,special:.70,ko:.83};
+const vibrations={hit:9,cross:13,body:17,heavy:25,uppercut:40,block:7,dodge:6,perfect:[8,35,12],hurt:35,ready:6,bell:8,special:22,ko:[30,45,22]};
+let nativePrepared=false;
 try{const saved=JSON.parse(localStorage.getItem(KEY)||'{}');for(const k of ['sfx','music'])if(typeof saved[k]==='boolean')settings[k]=saved[k]}catch{}
 function unlock(){
+  if(window.ClockNative){if(!nativePrepared){nativePrepared=true;window.ClockNative.prepareAudio?.()}return}
   if(!ctx){const Context=window.AudioContext||window.webkitAudioContext;if(Context)try{ctx=new Context();bus=ctx.createGain();bus.gain.value=.8;bus.connect(ctx.destination)}catch{ctx=null}}
   if(ctx?.state==='suspended')ctx.resume().catch(()=>{});
   if(!loaded&&ctx){loaded=true;for(const n of names)fetch(path+n+'.wav').then(r=>{if(!r.ok)throw Error('audio');return r.arrayBuffer()}).then(b=>ctx.decodeAudioData(b)).then(b=>{buffers[n]=b;const req=pending[n];delete pending[n];if(req&&req.serial===serial&&Date.now()-req.time<900)play(n)}).catch(()=>{});}
   if(!track&&typeof Audio==='function'){track=new Audio(path+'shift.mp3');track.loop=true;track.preload='auto';track.volume=.29;}
 }
 function play(name){
-  if(!settings.sfx||!names.includes(name))return;
-  if(ctx){if(!buffers[name]){pending[name]={serial,time:Date.now()};return}if(ctx.state!=='running')return;try{const source=ctx.createBufferSource();source.buffer=buffers[name];source.connect(bus);source.start()}catch{}}
-  else if(typeof Audio==='function'){try{const el=fallback[name]||(fallback[name]=new Audio(path+name+'.wav'));el.currentTime=0;el.volume=.8;el.play().catch(()=>{})}catch{}}
+  if(!settings.sfx||!names.includes(name)||document.hidden)return;
+  if(window.ClockNative){window.ClockNative.play(name);return}
+  if(ctx){if(!buffers[name]){pending[name]={serial,time:Date.now()};return}if(ctx.state!=='running')return;try{const source=ctx.createBufferSource();source.buffer=buffers[name];const gain=ctx.createGain();gain.gain.value=volumes[name]??.8;source.connect(gain);gain.connect(bus);source.start()}catch{}}
+  else if(typeof Audio==='function'){try{const el=fallback[name]||(fallback[name]=new Audio(path+name+'.wav'));el.currentTime=0;el.volume=volumes[name]??.8;el.play().catch(()=>{})}catch{}}
 }
-function updateMusic(){if(!track)return;if(active&&settings.music&&!document.hidden){track.play().catch(()=>{})}else track.pause()}
+// Sound and tactile feedback share the visual contact clock. The serial
+// invalidates delayed effects when leaving, pausing or restarting a fight.
+function cue(name,kind=name,delay=0){
+ const token=serial;
+ const fire=()=>{if(token!==serial||document.hidden)return;play(name);if(window.ClockNative)window.ClockNative.haptic(kind);else try{navigator.vibrate?.(vibrations[kind]??10)}catch{}};
+ if(delay>0)setTimeout(fire,delay);else fire();
+}
+function updateMusic(){if(window.ClockNative){window.ClockNative.music(active&&settings.music&&!document.hidden);return}if(!track)return;if(active&&settings.music&&!document.hidden){track.play().catch(()=>{})}else track.pause()}
 function fight(){serial++;unlock();active=true;updateMusic();play('bell')}
 function pause(){active=false;serial++;updateMusic()}
-function resume(){unlock();active=true;updateMusic()}
-function menu(){pause();if(track)try{track.currentTime=0}catch{}}
-function finish(win){pause();play('bell');if(win){const token=serial;setTimeout(()=>{if(token===serial)play('special')},340)}}
+function resume(){serial++;unlock();active=true;updateMusic()}
+function menu(){pause();if(window.ClockNative)window.ClockNative.music(false,true);if(track)try{track.currentTime=0}catch{}}
+function finish(win,timeout=false){active=false;updateMusic();if(timeout){cue('bell');return}/* keep the final contact cue alive until its strike frame */cue('ko',win?'ko':'hurt',115);const token=serial;setTimeout(()=>{if(token===serial)play('bell')},365)}
 function toggle(k){if(!(k in settings))return;unlock();settings[k]=!settings[k];try{localStorage.setItem(KEY,JSON.stringify(settings))}catch{}if(k==='music')updateMusic();if(k==='sfx'&&settings[k])play('block')}
 const controls='<div class="audio-settings" aria-label="Audio settings"><button type="button" class="audio-toggle" id="sfxToggle" aria-pressed="true">SFX <b>ON</b></button><button type="button" class="audio-toggle" id="musicToggle" aria-pressed="true">MUSIC <b>ON</b></button></div>';
 function bind(){for(const k of ['sfx','music']){const el=document.getElementById(k+'Toggle');if(!el)continue;const paint=()=>{el.setAttribute('aria-pressed',String(settings[k]));el.innerHTML=k.toUpperCase()+' <b>'+(settings[k]?'ON':'OFF')+'</b>'};paint();el.onclick=()=>{toggle(k);paint()}}}
-window.ClockAudio={unlock,play,fight,pause,resume,menu,finish,controls,bind};
+window.ClockAudio={unlock,play,cue,fight,pause,resume,menu,finish,controls,bind};
 })();
