@@ -11,12 +11,12 @@ The studio website and its games. It's plain HTML, CSS and JavaScript, so it run
 | `games/tapwrap/` | Tap Wrap, ready to play |
 | `games/hugthegrumps/` | Hug the Grumps, ready to play |
 | `games/frenchiebandits/` | Frenchie Bandits, ready to play |
-| `games/bubbit/` | Bubbit, the toddler game. A first version, not listed on the home page yet |
+| `games/bubzoo/` | Bubzoo, the toddler game. A first version, not listed on the home page yet |
 | `source/crumbbums/` | Crumb Bums source code and iPhone project |
 | `source/tapwrap/` | Tap Wrap source code and iPhone project |
 | `source/hugthegrumps/` | Hug the Grumps source code and iPhone project |
 | `source/frenchiebandits/` | Frenchie Bandits source code and iPhone project |
-| `source/blubblub/` | Bubbit source code, plus its iPhone and iPad project |
+| `source/blubblub/` | Bubzoo source code, plus its iPhone and iPad project |
 
 ## Put it online
 
@@ -74,12 +74,12 @@ The iPhone app sells every stage after the first in one purchase, `com.mindlessg
 
 The game used to be called Sock Bandits. `games/sockbandits/` only sends old links to the new address.
 
-## Change Bubbit
+## Change Bubzoo
 
 Edit the files in `source/blubblub/game/`. Speeds and timings are in `TUNE` in `index.html`, and the drawings are in `art.js` (the sea), `farm.js` (the farm), `jungle.js` (the jungle), `space.js` (space) and `snow.js` (the snow day). The start screen logo is in `logo.js`, and `icons/icon-source.js` draws the app icon from the same pieces. `WORLDS` in `index.html` lists each place: who lives there, who visits, the colors and who carries everybody to the next place.
 
     cd source/blubblub
-    node build.mjs   # updates games/bubbit/
+    node build.mjs   # updates games/bubzoo/
 
 A tap pops a bubble when the finger lifts. A finger that moves more than `TUNE.wobble` drags the bubble instead.
 
@@ -87,11 +87,11 @@ There's no practice and no score. If nobody taps, a fish gets a bubble by itself
 
 The app sells one purchase that opens every world but the Sea. Its ID and the free world are in `SHOP` in `index.html`. The website never locks anything. Until someone buys, every 10 minutes of play the whale stops the app for a few seconds to have a word with parents, and a card shows when they open it again. Their timings are the `promo` settings in `TUNE`.
 
-The grown-ups menu has a More Games card, behind the same adult question because Apple wants links out of a kids' app kept there. Its games are the `GAMES` list in `index.html`. A game without a `link` says SOON and can't be tapped. Tap Wrap and Hug the Grumps need theirs once they're on the App Store, ideally before Bubbit is sent to Apple. A new game's icon also goes in `build.mjs`.
+The grown-ups menu has a More Games card, behind the same adult question because Apple wants links out of a kids' app kept there. Its games are the `GAMES` list in `index.html`. A game without a `link` says SOON and can't be tapped. Tap Wrap and Hug the Grumps need theirs once they're on the App Store, ideally before Bubzoo is sent to Apple. A new game's icon also goes in `build.mjs`.
 
 ## Change the how-to-play practice
 
-Every game but Bubbit opens with a short practice the first time someone plays, and the `?` on the title screen replays it. The steps are in `lessons` in each game's `index.html`: what to say, what to put on the screen, and how to tell it's done.
+Every game but Bubzoo opens with a short practice the first time someone plays, and the `?` on the title screen replays it. The steps are in `lessons` in each game's `index.html`: what to say, what to put on the screen, and how to tell it's done.
 
 ## Open Frenchie Bandits on an iPhone with Xcode
 
@@ -120,7 +120,7 @@ This works the same way too, in `source/hugthegrumps/`:
     npm run sync
     npm run open
 
-## Open Bubbit on an iPhone or iPad with Xcode
+## Open Bubzoo on an iPhone or iPad with Xcode
 
     cd source/blubblub
     npm install

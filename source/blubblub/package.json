@@ -1,8 +1,8 @@
 {
-  "name": "bubbit",
+  "name": "bubzoo",
   "version": "0.1.0",
   "private": true,
-  "description": "Bubbit packaged for iPhone and iPad with Capacitor",
+  "description": "Bubzoo packaged for iPhone and iPad with Capacitor",
   "scripts": {
     "sync": "node build.mjs && cap sync ios",
     "open": "cap open ios",

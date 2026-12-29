@@ -1,9 +1,9 @@
-/* The logo: a whale blowing a big paper bubble with BUB over BIT popping out of it. The white line around the letters runs into the bubble's edge.
+/* The logo: a whale blowing a big paper bubble with BUB over ZOO popping out of it. The white line around the letters runs into the bubble's edge.
    The logo sits in a box 360 wide and 380 tall. The app icon is drawName on its own, in icons/icon-source.js. Blub, the smiling bubble in the menu, is blubBody and blubFace. */
-// each letter: its width, its core (the soft edge adds 14 all round, 100 tall in all), and the holes in it. The bars on the I make BIT as wide as BUB
+// each letter: its width, its core (the soft edge adds 14 all round, 100 tall in all), and the holes in it.
 const FAT={B:[78,[[0,0],[33,0],[46,10],[46,24],[41,34],[50,45],[50,60],[38,72],[0,72]],[[25,17,8,6.5],[26,54,9,7.5]]],U:[86,[[0,0],[5,0],[5,56],[12,62],[46,62],[53,56],[53,0],[58,0],[58,54],[45,72],[13,72],[0,54]],[]],
-  I:[80,[[0,0],[52,0],[52,4],[32,4],[32,68],[52,68],[52,72],[0,72],[0,68],[20,68],[20,4],[0,4]],[]],T:[84,[[0,0],[56,0],[56,6],[33,6],[33,72],[23,72],[23,6],[0,6]],[]]};
-const NAME=[['BUB','#1F4FA8',-52,[-.04,.03,.04],[2,-2,2]],['BIT','#4BA3EE',52,[.03,-.03,-.03],[-1,2,-1]]]; // each row: letters, colour, height, tilts, hops
+  Z:[80,[[0,0],[52,0],[52,9],[21,65],[52,65],[52,72],[0,72],[0,63],[31,7],[0,7]],[]],O:[86,[[14,0],[44,0],[58,15],[58,57],[44,72],[14,72],[0,57],[0,15]],[[29,37,9,14]]]};
+const NAME=[['BUB','#1F4FA8',-52,[-.04,.03,.04],[2,-2,2]],['ZOO','#4BA3EE',52,[.03,-.03,-.03],[-1,2,-1]]]; // each row: letters, colour, height, tilts, hops
 function blubBody(g,x,y,r){at(g,x,y,r/100,0,()=>{lit(g,round(0,0,100,100,40),'#A6E6FB',5);g.save();path(g,[round(0,0,100,100,40)]);g.clip();poly(g,round(-12,-13,104,102,40),'#C9F3FF');g.restore();g.strokeStyle=WHITE;g.lineWidth=4.5;path(g,[round(0,0,98,98,40)]);g.stroke();poly(g,round(-58,-60,18,10,16,0),WHITE);poly(g,round(-79,-34,6),WHITE)})}
 function blubFace(g,x,y,s,mood){at(g,x,y,s,0,()=>{face(g,0,0,35,19,mood,0);poly(g,[[-21,25],[21,25],[15,42],[0,50],[-15,42]],INK);poly(g,round(0,40,10,6),'#F2607E')})}
 function drawName(g,x,y,k){ // the bubble and the name, drawn as one sticker about 300 wide
@@ -15,7 +15,7 @@ function drawName(g,x,y,k){ // the bubble and the name, drawn as one sticker abo
     g.save();path(g,[round(0,0,R-rim,R-rim,64)]);g.clip();poly(g,round(0,0,R,R,64),'#A6E6FB');poly(g,round(-R*.12,-R*.13,R*1.04,R*1.02,64),'#C9F3FF');g.restore();for(const l of L){ink(l,WHITE,edge);ink(l,WHITE,edge,D)}
     for(const l of L){const dark=shadeCol(l.col,.74);ink(l,dark,28*s,D);ink(l,shadeCol(l.col,.86),28*s+2.5);ink(l,dark,28*s,D);ink(l,l.col,28*s);
       for(const[a,b,rx,ry]of l.holes){const h=round(a,b,rx,ry,16);poly(g,h,dark);g.save();path(g,[h]);g.clip();poly(g,round(a,b+4.5*s,rx,ry,16),'#E4F8FF');g.restore()}
-      g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=6.2*s;if(l.c==='B'||l.c==='U')line(l,[-5,20],[-5,8]);line(l,[-3.5,-3],[-3,-3.5])}})}
+      g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=6.2*s;if(l.c==='B'||l.c==='U')line(l,[-5,20],[-5,8]);if(l.c==='O')line(l,[-4,24],[4,6]);else line(l,[-3.5,-3],[-3,-3.5])}})}
 function drawLogoBubble(g){drawName(g,180,154,1);g.lineWidth=2.5;g.strokeStyle='#F4FDFF';for(const[x,y,r]of[[324,288,9],[340,262,5]]){g.beginPath();g.arc(x,y,r,0,TAU);g.stroke()}}
 function drawLogoWhale(g,art){g.translate(168,338);g.rotate(-.1);g.scale(.46,.46);for(const[n,x,y,r]of[['whaleTail',-140,2,.1],['whale_happy',0,0,0],['whaleFin',-42,56,.1]]){const c=art[n];g.save();g.translate(x,y);g.rotate(r);g.drawImage(c,-c.w/2,-c.h/2,c.w,c.h);g.restore()}}
 function makeLogo(k){ // two sheets, so the bubble can bob while the whale sways

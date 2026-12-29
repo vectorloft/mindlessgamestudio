@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Bubbit</title>
-<meta name="claude:search" content="Bubbit is a gentle cut-paper tapping toy for toddlers. Fish, an octopus, a seahorse and a pufferfish swim across a bright paper sea. Tap one to put it in a bubble, then tap the bubble to pop it, or drag it about. There is no score and no losing. A crab snips its own bubble, a jellyfish lights up the dark, a turtle gives rides, and a treasure chest holds a surprise. Now and then a whale blows bubbles around everybody and carries them to a farm, where cows, pigs and sheep float up in bubbles and drift down under umbrellas, and then to a jungle with lions, monkeys, a sleepy sloth and fireflies. A flying saucer waits in space, with an astronaut cat, a little bear who draws pictures in the stars, and a disco ball that gets everybody dancing. On a snow day, penguins and seals slide across the ice, marshmallows bounce, a yeti hands out woolly hats, and a steam train puffs bubbles from its chimney.">
+<title>Bubzoo</title>
+<meta name="claude:search" content="Bubzoo is a gentle cut-paper tapping toy for toddlers. Fish, an octopus, a seahorse and a pufferfish swim across a bright paper sea. Tap one to put it in a bubble, then tap the bubble to pop it, or drag it about. There is no score and no losing. A crab snips its own bubble, a jellyfish lights up the dark, a turtle gives rides, and a treasure chest holds a surprise. Now and then a whale blows bubbles around everybody and carries them to a farm, where cows, pigs and sheep float up in bubbles and drift down under umbrellas, and then to a jungle with lions, monkeys, a sleepy sloth and fireflies. A flying saucer waits in space, with an astronaut cat, a little bear who draws pictures in the stars, and a disco ball that gets everybody dancing. On a snow day, penguins and seals slide across the ice, marshmallows bounce, a yeti hands out woolly hats, and a steam train puffs bubbles from its chimney.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -11,7 +11,7 @@
 <meta name="theme-color" content="#2390C4">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Bubbit">
+<meta name="apple-mobile-web-app-title" content="Bubzoo">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
 *{box-sizing:border-box}
@@ -84,7 +84,7 @@ button:focus-visible{outline:4px solid #2A1B4A;outline-offset:3px;border-radius:
 <div id="sa"></div><div id="fh"></div>
 <canvas id="view" aria-label="A paper sea. Tap a fish to put it in a bubble. Tap the bubble to pop it."></canvas>
 <button id="grown">For grown-ups</button>
-<div id="title"><h1 class="sr">Bubbit</h1><div id="logo"></div><button id="play" aria-label="Play"></button></div>
+<div id="title"><h1 class="sr">Bubzoo</h1><div id="logo"></div><button id="play" aria-label="Play"></button></div>
 <div id="hint" aria-hidden="true"></div>
 <div id="panel" role="dialog" aria-label="Menu for grown-ups"><h2 id="ghead" class="sr">Menu for grown-ups</h2>
   <div id="cards"></div>
@@ -101,7 +101,7 @@ button:focus-visible{outline:4px solid #2A1B4A;outline-offset:3px;border-radius:
 <script src="jungle.js?v=90d649c8"></script>
 <script src="space.js?v=5192100a"></script>
 <script src="snow.js?v=921d5ae4"></script>
-<script src="logo.js?v=3b8ff5b2"></script>
+<script src="logo.js?v=8d864a15"></script>
 <script>
 {
 /* ---------- settings to play with ---------- */
@@ -167,7 +167,7 @@ const $=i=>document.getElementById(i),view=$('view');let cx=view.getContext('2d'
 
 const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),pick=a=>a[Math.random()*a.length|0];
 const back=t=>{t=clamp(t,0,1);const c=1.9;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2)};
-const store={get(k){try{return JSON.parse(localStorage.getItem('bubbit.'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('bubbit.'+k,JSON.stringify(v))}catch(e){}}};
+const store={get(k){try{return JSON.parse(localStorage.getItem('bubzoo.'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('bubzoo.'+k,JSON.stringify(v))}catch(e){}}};
 let owned=!!store.get('owned');const shut=k=>SHOP.on&&!owned&&k!==SHOP.free;
 let W=390,H=844,S=1,DPR=1,inset=0,IM={},time=0,mode='title';
 
@@ -738,7 +738,7 @@ function loop(t){ease(t-last);const dt=Math.min(.05,(t-last)/1000||0);last=t;if(
 resize();for(let i=0;i<3;i++){const s=creature();s.x=W*(.25+i*.27)}show('title');
 addEventListener('resize',resize);for(const ms of[250,900,2500])setTimeout(resize,ms);addEventListener('pageshow',resize);requestAnimationFrame(loop);
 setTimeout(()=>{if(mode==='title')offer()},900); // a moment for Apple to say the worlds are already bought
-window.bubbit={SHOP,offer,TUNE,step,draw,touch,creature,bubble,burst,sendWhale,sendGuest,openChest,travel,arrive,clear(){mallows.length=eggs.length=blooms.length=rain.length=flits.length=0;swimmers.length=0;stars.length=0;drops.length=0},peek:()=>({stop,owned,played,told,noting,from,passed,mallows,wear,aurora,sky,party,flits,lull,place,ride,eggs,blooms,rain,bow,vault,stars,dark,guestIn,mode,W,H,S,inset,swimmers,whale,drops,bits,plants,rings,sea,made,held,loud,fingers:fingers.size,AC:AC&&AC.state,voices})}; // for testing from the console
+window.bubzoo={SHOP,offer,TUNE,step,draw,touch,creature,bubble,burst,sendWhale,sendGuest,openChest,travel,arrive,clear(){mallows.length=eggs.length=blooms.length=rain.length=flits.length=0;swimmers.length=0;stars.length=0;drops.length=0},peek:()=>({stop,owned,played,told,noting,from,passed,mallows,wear,aurora,sky,party,flits,lull,place,ride,eggs,blooms,rain,bow,vault,stars,dark,guestIn,mode,W,H,S,inset,swimmers,whale,drops,bits,plants,rings,sea,made,held,loud,fingers:fingers.size,AC:AC&&AC.state,voices})}; // for testing from the console
 }
 </script>
 <script>if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});</script>

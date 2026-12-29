@@ -1,6 +1,6 @@
 {
   "appId": "com.mindlessgamestudio.blubblub",
-  "appName": "Bubbit",
+  "appName": "Bubzoo",
   "webDir": "www",
   "backgroundColor": "#2FA9D9",
   "ios": { "contentInset": "never", "scrollEnabled": false, "allowsLinkPreview": false }
