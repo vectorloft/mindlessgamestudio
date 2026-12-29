@@ -1,7 +1,7 @@
 (()=>{
 'use strict';
 const paths=['chef-sear-sprites.webp','player-worn-sprites.webp','player-critical-sprites.webp','player-left-punches.webp','player-motion-fresh.webp','player-motion-worn.webp','player-motion-critical.webp','player-target-punches.webp','player-power-uppercut.webp'];
-const palette={gold:42,violet:266,red:351,silver:205};
+const palette={gold:42,violet:266,red:351,silver:205,emerald:139};
 const cache=new Map();
 function render(src,gear){
  const k=src+':'+gear;if(cache.has(k))return cache.get(k);

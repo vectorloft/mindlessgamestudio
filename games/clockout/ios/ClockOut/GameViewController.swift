@@ -17,7 +17,7 @@ final class GameViewController: UIViewController, WKNavigationDelegate, WKScript
     private let keys: Set<String> = [
         "clock-out-cleared-v1", "clock-out-equipped-v1", "clock-out-records-v1",
         "clock-out-overtime-v1", "clock-out-rewards-v1", "clock-out-audio-v1",
-        "clock-out-haptics-v1"
+        "clock-out-haptics-v1", "clock-out-targeting-v2", "clock-out-hands-v1"
     ]
     private let spriteNames: Set<String> = [
         "chef-sear-sprites.webp", "player-worn-sprites.webp", "player-critical-sprites.webp",

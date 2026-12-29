@@ -2016,3 +2016,16 @@ button{font-family:var(--ui)}
 .game[data-health] :is(#player,#practicePlayer)[data-drag="duck"]:is([data-pose="guard"],[data-pose="left"],[data-pose="right"],[data-pose="duck"]){--insignia-x:65%;--insignia-y:65%;--insignia-angle:-28deg;--insignia-size:8.5%;--perk-glove-x:79%;--perk-glove-y:67%}
 .game[data-health="critical"] :is(#player,#practicePlayer):is([data-drag="left"],[data-drag="right"],[data-drag="duck"]):is([data-pose="guard"],[data-pose="left"],[data-pose="right"],[data-pose="duck"]){--insignia-y:72%;--insignia-size:7.5%}
 @media(prefers-reduced-motion:reduce){.game #burst.pop[data-contact-delay="true"][data-cycle]{animation:reducedFx .3s linear both!important}}
+
+/* Compact, scrollable career rewards and daily personal bests. */
+.daily-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+.daily-stats>div{padding:8px 3px;min-width:0}
+.daily-stats span{font-size:clamp(10px,2.7cqw,14px);text-align:center}
+.overlay.result-screen{overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain}
+.overlay.result-screen>*{flex-shrink:0}
+.overlay.result-screen .result-gear{display:block;padding:9px 8px;border:1px solid #a8874d;border-radius:8px;background:#2c271d;color:#ffe09a}
+.overlay.result-screen .result-award{font-size:clamp(12px,3.2cqw,17px)}
+.overlay.result-screen.victory .victory-title{margin:0 auto 3px}
+.overlay.result-screen.victory .victory-title img{max-height:17dvh;object-fit:contain}
+.overlay.result-screen.victory .ability-unlocked+.primary{margin-top:0}
+@media(max-height:720px){.overlay.result-screen.victory{justify-content:flex-start;padding:max(12px,env(safe-area-inset-top)) 6% max(12px,env(safe-area-inset-bottom));gap:6px}.overlay.result-screen.victory .victory-title img{max-height:15dvh}}
