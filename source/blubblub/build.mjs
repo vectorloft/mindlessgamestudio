@@ -22,7 +22,7 @@ for (const f of ['letters.js', 'art.js', 'farm.js', 'jungle.js', 'space.js', 'sn
   const src = read('game/' + f), name = `${f}?v=${hash(src).slice(0, 8)}`;
   swap(`src="${f}"`, `src="${name}"`); files.push(name); copy('game/' + f, `${site}/${f}`);
 }
-for (const f of ['more-frenchiebandits.webp', 'more-crumbbums.webp']) { files.push(f); copy('game/' + f, `${site}/${f}`); } // the icons of our other games
+for (const f of ['more-crumbbums.webp', 'more-frenchiebandits.webp', 'more-tapwrap.webp', 'more-hugthegrumps.webp']) { files.push(f); copy('game/' + f, `${site}/${f}`); } // the icons of our other games
 files.push('manifest.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png');
 write(site + '/index.html', html);
 for (const f of ['apple-touch-icon', 'icon-192', 'icon-512', 'icon-maskable-512']) copy(`icons/${f}.png`, `${site}/icons/${f}.png`);

@@ -87,7 +87,7 @@ There's no practice and no score. If nobody taps, a fish gets a bubble by itself
 
 The app sells one purchase that opens every world but the Sea. Its ID and the free world are in `SHOP` in `index.html`. The website never locks anything. Until someone buys, every 10 minutes of play the whale stops the app for a few seconds to have a word with parents, and a card shows when they open it again. Their timings are the `promo` settings in `TUNE`.
 
-The grown-ups menu has a More Games card, behind the same adult question because Apple wants links out of a kids' app kept there. Its games are the `GAMES` list in `index.html`. Add a game only once it's on the App Store, and add its icon to `build.mjs`.
+The grown-ups menu has a More Games card, behind the same adult question because Apple wants links out of a kids' app kept there. Its games are the `GAMES` list in `index.html`. A game without a `link` says SOON and can't be tapped. Tap Wrap and Hug the Grumps need theirs once they're on the App Store, ideally before Bubbit is sent to Apple. A new game's icon also goes in `build.mjs`.
 
 ## Change the how-to-play practice
 

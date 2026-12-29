@@ -66,13 +66,13 @@ button:focus-visible{outline:4px solid #2A1B4A;outline-offset:3px;border-radius:
 #shop .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 #shop .sum{display:grid;grid-template-columns:repeat(3,auto);gap:10px 14px}
 #shop button:disabled{opacity:.5}
-#shop .games{display:flex;flex-direction:column;gap:14px;width:100%;margin:4px 0}
-#shop .game{display:flex;align-items:center;gap:calc(14px*var(--k,1));padding:calc(12px*var(--k,1));text-decoration:none;box-shadow:0 5px 0 rgba(0,0,0,.28),2px 9px 9px rgba(11,31,46,.35);transform:rotate(-.6deg);flex:1}
-#shop .game+.game{transform:rotate(.6deg)}
-#shop .game img{width:calc(96px*var(--k,1));height:calc(96px*var(--k,1));border-radius:22%;border:4px solid #fff;box-sizing:border-box;flex:none}
-#shop .game div{display:flex;flex-direction:column;align-items:flex-start}
+#shop .games{display:grid;gap:12px;width:100%;margin:4px 0}
+#shop .game{display:flex;align-items:center;gap:calc(14px*var(--k,1));padding:calc(10px*var(--k,1)) calc(12px*var(--k,1));text-decoration:none;box-shadow:0 5px 0 rgba(0,0,0,.28),2px 9px 9px rgba(11,31,46,.35);transform:rotate(-.6deg);min-width:0}
+#shop .game:nth-child(even){transform:rotate(.6deg)}
+#shop .game img{width:calc(72px*var(--k,1));height:calc(72px*var(--k,1));border-radius:22%;border:4px solid #fff;box-sizing:border-box;flex:none}
+#shop .game div{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start}
 #shop .game canvas{display:block}
-@media(max-height:520px){#shop .games{flex-direction:row}}
+@media(max-height:520px){#shop .games{grid-template-columns:1fr 1fr}}
 #hint{position:fixed;z-index:1;pointer-events:none;display:none;right:8px;flex-direction:column;align-items:flex-end;filter:drop-shadow(2px 5px 4px rgba(11,31,46,.35));animation:nudge 1.3s ease-in-out infinite}
 @keyframes nudge{50%{transform:translateY(7px)}}
 #grown{position:fixed;opacity:0;pointer-events:none;top:0;right:0}
@@ -609,10 +609,12 @@ const CARDS=[...Object.keys(WORLDS).map(k=>({k,name:WORLDS[k].name,go(){if(shut(
   {k:'lock',name:'KEEP KIDS IN',go(){$('help').classList.add('on');$('hback').focus({preventScroll:true})}},
   {k:'start',name:'START SCREEN',go(){show('title');if(lock)lock.release().catch(()=>{})}},
   {k:'more',name:'MORE GAMES',go(){more()}}];
-/* our other games. Only list one once it's on the App Store: Apple wants links to work. The picture is the app's icon, 300 pixels wide */
+/* our other games, the paper series. One with no link says SOON and can't be tapped; give it its App Store link once it's live and it says GET. The picture is the app's icon, 300 pixels wide */
 const GAMES=[
+  {name:['CRUMB','BUMS'],paper:'#3F9A50',pic:'more-crumbbums.webp',link:'https://apps.apple.com/app/id6850859938'},
   {name:['FRENCHIE','BANDITS'],paper:'#14719C',pic:'more-frenchiebandits.webp',link:'https://apps.apple.com/app/id6851185944'},
-  {name:['CRUMB','BUMS'],paper:'#3F9A50',pic:'more-crumbbums.webp',link:'https://apps.apple.com/app/id6850859938'}];
+  {name:['TAP','WRAP'],paper:'#CF314C',pic:'more-tapwrap.webp',link:''},
+  {name:['HUG THE','GRUMPS'],paper:'#5D3FC4',pic:'more-hugthegrumps.webp',link:''}];
 for(const o of GAMES){o.img=new Image();o.img.onload=()=>{if(mode==='panel')menu()};o.img.src=o.pic}
 const SCENE={
   sea(g,who,w,h){who('octo',w*.75,h*.36,.62);who('clown',w*.33,h*.55,.85,1)},
@@ -626,7 +628,7 @@ const SCENE={
     if(loud===2)[[.76,.3,.3],[.86,.16,.2]].forEach(([a,b,k])=>at(g,w*a,h*b,k*2,-.1,()=>lit(g,[[-14,-16],[14,-16],[14,-9],[-3,9],[14,9],[14,16],[-14,16],[-14,9],[3,-9],[-14,-9]],WHITE,2)));else for(const[a,b,k]of loud?[[.84,.28,.75]]:[[.84,.24,1.1],[.13,.26,.9],[.88,.7,.8]])note(w*a,h*b,k)},
   promo(g,who,w,h){drawSea(seaCard,SEAS[0],w,h,paperQ);g.drawImage(seaCard,0,0,w,h);const u=Math.min(w/320,1.1);g.save();g.translate(w/2-168*u*1.75,h*.71-338*u*1.75);g.scale(u*1.75,u*1.75);drawLogoWhale(g,IM);g.restore();
     [['cow',-.36,.3],['lion',-.13,.22],['astrocat',.12,.24],['penguin',.35,.36]].forEach(([k,x,y])=>who(k,w/2+x*w,h*y,.42*u*1.15,1))},
-  more(g,who,w,h){g.fillStyle='#8F6BF0';g.fillRect(0,0,w,h);const z=Math.min(h*.66,w*.42);GAMES.slice(0,2).forEach((o,i)=>at(g,w/2+(i?.56:-.56)*z,h*.5+(i?4:-4),z/100,i?.09:-.09,()=>{const card=[];for(const[x,y,a]of[[32,-32,-1.57],[32,32,0],[-32,32,1.57],[-32,-32,3.14]])for(let j=0;j<4;j++)card.push([x+Math.cos(a+j*.52)*20,y+Math.sin(a+j*.52)*20]);lit(g,card,WHITE,4);if(o.img.complete&&o.img.naturalWidth){g.save();path(g,[card.map(([x,y])=>[x*.9,y*.9])]);g.clip();g.drawImage(o.img,-48,-48,96,96);g.restore()}}))},
+  more(g,who,w,h){g.fillStyle='#8F6BF0';g.fillRect(0,0,w,h);const z=Math.min(h*.62,w*.21);GAMES.forEach((o,i)=>at(g,w/2+(i-(GAMES.length-1)/2)*1.1*z,h*.5+(i%2?3:-3),z/100,i%2?.07:-.07,()=>{const card=[];for(const[x,y,a]of[[32,-32,-1.57],[32,32,0],[-32,32,1.57],[-32,-32,3.14]])for(let j=0;j<4;j++)card.push([x+Math.cos(a+j*.52)*20,y+Math.sin(a+j*.52)*20]);lit(g,card,WHITE,4);if(o.img.complete&&o.img.naturalWidth){g.save();path(g,[card.map(([x,y])=>[x*.9,y*.9])]);g.clip();g.drawImage(o.img,-48,-48,96,96);g.restore()}}))},
   lock(g,who,w,h){g.fillStyle='#35B07A';g.fillRect(0,0,w,h);const u=h/200;at(g,w/2,h*.52,u,-.04,()=>{lit(g,[[-104,-66],[104,-66],[104,72],[-104,72]],'#3B3450',6);poly(g,[[-92,-55],[92,-55],[92,61],[-92,61]],'#4CC1EA');blubBody(g,-34,4,42);blubFace(g,-33,0,.42,'open');g.strokeStyle=shadeCol('#FFFFFF',.86);g.lineWidth=13;g.beginPath();g.arc(56,-2,22,Math.PI,0);g.lineTo(78,20);g.moveTo(34,-2);g.lineTo(34,20);g.stroke();lit(g,[[20,12],[92,12],[92,66],[20,66]],YEL,5);poly(g,round(56,35,8),INK);poly(g,[[52,36],[60,36],[62,54],[50,54]],INK)})},
   start(g,who,w,h){drawSea(seaCard,SEAS[0],w,h*1.6,paperQ);g.drawImage(seaCard,0,0,w,h*1.6);const u=h/400;g.save();g.translate(w/2-180*u,h*.02);g.scale(u,u);drawLogoBubble(g);drawLogoWhale(g,IM);g.restore()}},seaCard=document.createElement('canvas');
 function picture(c,k,pw,ph,q){ // a little scene, 200 units tall
@@ -695,7 +697,7 @@ function promo(){
     btn('smore','Show me the other worlds','SHOW ME',.44*k,WHITE,RED,shop),btn('sclose','Not now','NOT NOW',.2*Math.min(k,1.2),INK,'#E9E3F5',()=>{store.set('nos',(store.get('nos')||0)+1);closeShop()}));box.tabIndex=-1;box.focus({preventScroll:true});patience()}
 function more(){goal=more;if(!passed)return gate();
   const{box,short,k}=shopSize();$('shop').classList.add('on');
-  box.replaceChildren(head('MORE GAMES',.5*k),el('p',{textContent:'For bigger kids and tired grown-ups.'}),el('div',{className:'games'},...GAMES.map(o=>{const a=el('a',{className:'game',href:o.link,target:'_blank',rel:'noopener'},el('img',{src:o.pic,alt:''}),el('div',{},...o.name.map((t,i)=>{const c=word(t,.3*k,WHITE,1);c.style.margin=(i?-14:-10)*Math.min(1,k)+'px 0 '+(i?-4:-10)+'px -12px';return c}),strip('GET',.2*k,INK,YEL)));a.style.background=o.paper;a.setAttribute('aria-label',o.name.join(' ').toLowerCase()+', on the App Store');return a})),
+  box.replaceChildren(head('MORE GAMES',.5*k),el('p',{textContent:'For bigger kids and tired grown-ups.'}),el('div',{className:'games'},...GAMES.map(o=>{const a=el(o.link?'a':'div',{className:'game'},el('img',{src:o.pic,alt:''}),el('div',{},...o.name.map((t,i)=>{const c=word(t,.27*k,WHITE,1);c.style.margin=(i?-13:-9)*Math.min(1,k)+'px 0 -9px -10px';return c})),strip(o.link?'GET':'SOON',.19*k,INK,o.link?YEL:'#E9E3F5'));if(o.link)Object.assign(a,{href:o.link,target:'_blank',rel:'noopener'});else a.setAttribute('role','img');a.style.background=o.paper;a.setAttribute('aria-label',o.name.join(' ').toLowerCase()+(o.link?', on the App Store':', coming soon'));return a})),
     btn('mclose','Back to the menu','BACK',.2*Math.min(k,1.2),INK,'#E9E3F5',closeShop));$('mclose').focus({preventScroll:true})}
 function gate(){ // a sum little kids can't do, before anything is for sale or leaves the game. Apple asks for this in apps for kids. A wrong answer gets a new sum
   $('shop').classList.add('on');  SHOP.note='';const a=6+(Math.random()*4|0),b=6+(Math.random()*4|0),right=a*b,set=new Set([right]);while(set.size<6){const n=right+(Math.random()*29|0)-14;if(n>9)set.add(n)}
