@@ -188,3 +188,69 @@ for(const id of all){
  rival.el('retry').onclick();assert.notEqual(rival.el('game').dataset.cinema,'ko');assert(rival.el('koOrbit').hidden);
 }
 console.log('PASS: every opponent holds their own knockout scene and themed effects until continue; replay clears them');
+
+// A continuous gesture follows the finger even after the original dodge
+// animation expires, and the release must not turn into a punch.
+const dragFight=run([],false,true);dragFight.start(11);dragFight.cue();
+const dragEnemy=dragFight.probe().enemy;
+dragFight.pointerEvent('pointerdown',160,300);
+dragFight.pointerEvent('pointermove',125,300);
+assert.equal(dragFight.el('player').dataset.drag,'left');
+const shortPull=dragFight.el('player').style['--drag-transform'];
+dragFight.pointerEvent('pointermove',70,300);
+assert.notEqual(dragFight.el('player').style['--drag-transform'],shortPull);
+dragFight.step(600);
+assert.equal(dragFight.probe().phase,'open');
+assert.equal(dragFight.el('player').dataset.drag,'left');
+dragFight.pointerEvent('pointerup',70,300);
+assert.equal(dragFight.el('player').dataset.drag,'');
+assert.equal(dragFight.el('player').dataset.pose,'guard');
+assert.equal(dragFight.probe().enemy,dragEnemy);
+// All directions track, and re-centering can never create a tap.
+for(const [dir,x,y] of [['right',245,300],['duck',160,390]]){
+ dragFight.pointerEvent('pointerdown',160,300);
+ dragFight.pointerEvent('pointermove',x,y);
+ assert.equal(dragFight.el('player').dataset.drag,dir);
+ dragFight.pointerEvent('pointermove',160,300);
+ assert.equal(dragFight.el('player').dataset.drag,'');
+ dragFight.pointerEvent('pointerup',160,300);
+ assert.equal(dragFight.probe().enemy,dragEnemy);
+}
+dragFight.pointerEvent('pointerdown',160,300);
+dragFight.pointerEvent('pointermove',75,300);
+dragFight.pointerEvent('pointercancel',75,300);
+assert.equal(dragFight.el('player').dataset.drag,'');
+assert.equal(dragFight.probe().enemy,dragEnemy);
+console.log('PASS: drag tracks left/right/down, stays held, releases or cancels without an accidental punch');
+
+const hold=run(all,false,true);hold.start(12);hold.cue();
+const heldStrike=hold.probe(),holdHP=heldStrike.hp;
+assert(heldStrike.phaseEnd-hold.now()>heldStrike.timing.evade);
+const [hx,hy]=heldStrike.attack==='hook'?[160,390]:heldStrike.attack==='right'?[245,300]:[75,300];
+hold.pointerEvent('pointerdown',160,300);hold.pointerEvent('pointermove',hx,hy);
+assert.equal(hold.probe().phase,'wind');
+hold.step(heldStrike.phaseEnd-hold.now()+16);
+assert.equal(hold.probe().hp,holdHP);
+assert(!hold.probe().perfectCounter,'early held dodge must not grant perfect timing');
+hold.until(()=>hold.probe().hp<holdHP,10000);
+assert.equal(hold.el('player').dataset.drag,'','next strike clears held input on hit');
+console.log('PASS: early held dodge protects one telegraphed strike, not the next, and gives no perfect timing bonus');
+
+const dragPractice=run([],false,true);
+dragPractice.el('pressStart').onclick();dragPractice.el('howHome').onclick();dragPractice.el('trainingStart').onclick();
+const artTarget={closest:s=>s==='.practice-art'?{}:null};
+function practiceTouch(type,x,y){const finger={identifier:1,clientX:x,clientY:y};dragPractice.el('game')[type]({target:artTarget,changedTouches:[finger],touches:type==='touchend'?[]:[finger],cancelable:true,preventDefault(){}})}
+for(const [dir,x,y] of [['left',75,300],['right',245,300],['duck',160,390]]){
+ practiceTouch('touchstart',160,300);practiceTouch('touchmove',x,y);
+ assert.equal(dragPractice.el('practicePlayer').dataset.drag,dir);
+ practiceTouch('touchmove',160,300);practiceTouch('touchend',160,300);
+ assert.equal(dragPractice.el('practicePlayer').dataset.drag,'');
+ dragPractice.step(350);
+}
+dragPractice.el('game').touchstart({target:artTarget,changedTouches:[{identifier:1,clientX:80,clientY:250}],touches:[{}],cancelable:true,preventDefault(){}});
+practiceTouch('touchend',80,250);dragPractice.step(350);
+practiceTouch('touchstart',280,250);practiceTouch('touchend',280,250);dragPractice.step(350);
+assert(dragPractice.el('overlay').innerHTML.includes('COUNTER'));
+for(const x of [80,280,80]){practiceTouch('touchstart',x,250);practiceTouch('touchend',x,250);dragPractice.step(350)}
+assert(dragPractice.el('overlay').innerHTML.includes('TRAINING COMPLETE'));
+console.log('PASS: iPhone practice drags and release-to-center complete all three dodges and all counter lessons');

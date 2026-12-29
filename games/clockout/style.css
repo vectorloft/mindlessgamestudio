@@ -1919,3 +1919,20 @@ button{font-family:var(--ui)}
 }
 #burst.pop[data-power-contact="true"]{animation-delay:52ms;animation-fill-mode:both;filter:drop-shadow(0 0 11px #ffda7eaa) drop-shadow(0 4px 3px #0008)}
 @media(prefers-reduced-motion:reduce){#burst.pop[data-power-contact="true"]{animation-delay:0ms}}
+
+/* Live dodge: follow the pointer independently of the short combat pose clock.
+   Only guard and dodge poses are overridden; punches and hit reactions win. */
+.game :is(#player,#practicePlayer):is([data-drag="left"],[data-drag="right"],[data-drag="duck"]):is([data-pose="guard"],[data-pose="left"],[data-pose="right"],[data-pose="duck"]){
+ background-image:var(--punch-guard-art)!important;background-size:400% 200%!important;
+ background-position:66.6667% 0!important;
+ transform:var(--drag-transform,none)!important;translate:none!important;rotate:none!important;scale:1!important;
+ animation:none!important;transition:none!important;
+}
+.game :is(#player,#practicePlayer)[data-drag="duck"]:is([data-pose="guard"],[data-pose="left"],[data-pose="right"],[data-pose="duck"]){
+ background-position:100% 0!important;
+}
+.game:not(.menu-mode) #player[data-drag-return="true"][data-pose="guard"]{
+ animation:drag-release .15s cubic-bezier(.2,.75,.3,1) both!important;transition:none!important;
+}
+@keyframes drag-release{from{transform:var(--drag-return-transform,none)}to{transform:none}}
+@media(prefers-reduced-motion:reduce){.game:not(.menu-mode) #player[data-drag-return="true"][data-pose="guard"]{animation:none!important}}
