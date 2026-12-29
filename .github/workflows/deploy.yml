@@ -13,7 +13,7 @@ on:
           - Practice run (changes nothing)
           - Deploy to the live site
       only:
-        description: One folder only, such as games/crumbbums (leave empty for the whole site)
+        description: Only these folders or files, separated by commas, such as games/crumbbums (leave empty for the whole site)
         type: string
         default: ''
 
