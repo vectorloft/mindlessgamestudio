@@ -1,6 +1,6 @@
 // Turns game/ into the version that installs on a phone and works offline.
 // It goes to games/bubbit/, for the website. Run "node build.mjs" after changing anything in game/.
-import {readFileSync as read, writeFileSync as write, mkdirSync, copyFileSync as copy, rmSync, cpSync} from 'node:fs';
+import {readFileSync as read, writeFileSync as write, mkdirSync, copyFileSync as copy, rmSync, cpSync, existsSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 const site = '../../games/bubbit';
 rmSync(site, {recursive: true, force: true}); mkdirSync(site + '/icons', {recursive: true});
@@ -42,8 +42,14 @@ addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!
 `);
 console.log('games/bubbit/ is ready, version', version);
 
-// The app: the same files, without the parts only a website needs
-rmSync('www', {recursive: true, force: true}); cpSync(site, 'www', {recursive: true}); rmSync('www/sw.js'); rmSync('www/manifest.webmanifest');
-swap('<link rel="manifest" href="manifest.webmanifest">\n', '');
-write('www/index.html', html);
-console.log('www/ is ready for the iPhone and iPad app');
+// The app: the same files, plus Apple's side of the purchase, without the parts only a website needs
+rmSync('www', {recursive: true, force: true});
+if (existsSync('node_modules/@capgo/native-purchases')) {
+  cpSync(site, 'www', {recursive: true}); rmSync('www/sw.js'); rmSync('www/manifest.webmanifest');
+  copy('node_modules/@capacitor/core/dist/capacitor.js', 'www/capacitor.js');
+  copy('node_modules/@capgo/native-purchases/dist/plugin.js', 'www/purchases.js');
+  swap('<script src="letters.js', '<script src="capacitor.js"></script>\n<script src="purchases.js"></script>\n<script src="letters.js');
+  swap('<link rel="manifest" href="manifest.webmanifest">\n', '');
+  write('www/index.html', html);
+  console.log('www/ is ready for the iPhone and iPad app');
+} else console.log('Skipped the app. Run "npm install" first to build it');

@@ -85,6 +85,8 @@ A tap pops a bubble when the finger lifts. A finger that moves more than `TUNE.w
 
 There's no practice and no score. If nobody taps, a fish gets a bubble by itself to show how. Grown-ups hold the three dots in the corner for sound and the way out.
 
+The app sells one purchase that opens every world but the Sea. Its ID and the free world are in `SHOP` in `index.html`. The website never locks anything.
+
 ## Change the how-to-play practice
 
 Every game but Bubbit opens with a short practice the first time someone plays, and the `?` on the title screen replays it. The steps are in `lessons` in each game's `index.html`: what to say, what to put on the screen, and how to tell it's done.
@@ -123,7 +125,7 @@ This works the same way too, in `source/hugthegrumps/`:
     npm run sync
     npm run open
 
-It has no purchases yet. It turns every way, keeps the screen on while it's open, and makes a swipe from the edge of the screen work only the second time, so small hands don't leave by accident (`GameViewController` in `SceneDelegate.swift`). Run `node icon-source.js` in `icons/` to redraw the icon and the launch picture, save the icons without an alpha channel (Apple refuses one), then copy `icon-1024.png` over the one in `Assets.xcassets/AppIcon.appiconset`.
+Runs from Xcode use a pretend store (`ios/App/App/Purchases.storekit`), as in Frenchie Bandits. The app turns every way, keeps the screen on while it's open, and makes a swipe from the edge of the screen work only the second time, so small hands don't leave by accident (`GameViewController` in `SceneDelegate.swift`). Run `node icon-source.js` in `icons/` to redraw the icon and the launch picture, save the icons without an alpha channel (Apple refuses one), then copy `icon-1024.png` over the one in `Assets.xcassets/AppIcon.appiconset`.
 
 ## Open Crumb Bums on an iPhone with Xcode
 

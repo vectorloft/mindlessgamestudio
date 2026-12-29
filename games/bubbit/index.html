@@ -48,6 +48,16 @@ button:focus-visible{outline:4px solid #2A1B4A;outline-offset:3px;border-radius:
 #help h2{margin:0}
 #help ol{margin:4px 0 8px;padding-left:1.3em;font-size:18px;line-height:1.45;font-weight:600}
 #help li+li{margin-top:8px}
+#shop{display:none;position:fixed;inset:0;align-items:center;justify-content:center;background:rgba(20,30,70,.55);padding:calc(env(safe-area-inset-top,0px) + 12px) 16px calc(env(safe-area-inset-bottom,0px) + 12px);box-sizing:border-box}
+#shop>div{background:#fff;box-shadow:0 6px 0 #A9C9D8,4px 14px 14px rgba(11,31,46,.45);width:min(var(--wide,460px),100%);max-height:100%;overflow:auto;box-sizing:border-box;padding:20px 20px 16px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+#shop>div>*{flex:none}
+@media(max-height:520px){#shop>div{padding:10px 20px;gap:6px}}
+#shop h2,#shop p{margin:0}
+#shop p{font-size:18px;line-height:1.4}
+#shop p.note{color:#B0163B}
+#shop .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#shop .sum{display:grid;grid-template-columns:repeat(3,auto);gap:10px 14px}
+#shop button:disabled{opacity:.5}
 #hint{position:fixed;z-index:1;pointer-events:none;display:none;right:8px;flex-direction:column;align-items:flex-end;filter:drop-shadow(2px 5px 4px rgba(11,31,46,.35));animation:nudge 1.3s ease-in-out infinite}
 @keyframes nudge{50%{transform:translateY(7px)}}
 #grown{position:fixed;opacity:0;pointer-events:none;top:0;right:0}
@@ -68,6 +78,7 @@ button:focus-visible{outline:4px solid #2A1B4A;outline-offset:3px;border-radius:
     <h2 id="hhead" aria-label="Keep kids in"></h2>
     <ol><li>In your iPhone or iPad's Settings, open Accessibility, then Guided Access, and turn it on.</li><li>Come back here and triple-click the side button. On an iPad it's the top button or the Home button.</li><li>Tap Start. To finish, triple-click again and tap End.</li></ol>
     <button id="hback" aria-label="Got it"></button></div></div>
+  <div id="shop" role="dialog" aria-label="More worlds"><div aria-live="polite"></div></div>
 </div>
 <script src="letters.js?v=e2b28de8"></script>
 <script src="art.js?v=a1082f51"></script>
@@ -126,6 +137,9 @@ const WORLDS={ // often: always about. guests: one at a time, now and then. rare
   jungle:{often:['lion','giraffe','hippo','frog','monkey','parrot'],guests:['butterfly','cham','sloth'],rares:['plane','firefly'],prizes:['panda','tiger','snake'],name:'JUNGLE',land:1,looks:JUNGLES,paint:drawJungle,carrier:'elephant',next:'space'},
   space:{often:['alien','astrocat','starry','ringo','robot','hopper'],guests:['comet','bear','blob'],rares:['rocket','disco'],prizes:['cheese','spacemouse','babyalien'],name:'SPACE',land:1,looks:SPACES,paint:drawSpace,carrier:'ufo',next:'snow'},
   snow:{often:['penguin','polar','seal','deer','fox','robin'],guests:['snowman','cocoa','yeti'],rares:['sled','snowowl'],prizes:['ginger','mitten','sealpup'],name:'SNOW DAY',land:1,looks:SNOWS,paint:drawSnow,carrier:'train',next:'sea'}};
+/* The iPhone and iPad app gives away the sea and sells the other worlds in one purchase. The website never locks them.
+   Only the grown-ups' menu says so. In the game the whale just stays in the sea, so a child never taps anything that's locked. */
+const SHOP={id:'com.mindlessgamestudio.blubblub.allworlds',free:'sea',price:'',note:'',busy:false,on:!!(window.Capacitor&&Capacitor.isNativePlatform())};
 let place='sea';const here=()=>WORLDS[place];
 
 const $=i=>document.getElementById(i),view=$('view');let cx=view.getContext('2d',{alpha:false}); // the menu borrows this to draw its cards
@@ -133,6 +147,7 @@ const $=i=>document.getElementById(i),view=$('view');let cx=view.getContext('2d'
 const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),pick=a=>a[Math.random()*a.length|0];
 const back=t=>{t=clamp(t,0,1);const c=1.9;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2)};
 const store={get(k){try{return JSON.parse(localStorage.getItem('bubbit.'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('bubbit.'+k,JSON.stringify(v))}catch(e){}}};
+let owned=!!store.get('owned');const shut=k=>SHOP.on&&!owned&&k!==SHOP.free;
 let W=390,H=844,S=1,DPR=1,inset=0,IM={},time=0,mode='title';
 
 /* ---------- lettering ---------- */
@@ -328,7 +343,7 @@ const whaleY=()=>here().carrier==='ufo'?Math.max(ceil()+120,farmTop(H)*.42):here
 function sendWhale(){const dir=Math.random()<.5?-1:1;whale={dir,x:dir>0?-240:W+240,kind:here().carrier,y:whaleY(),t:0,blown:0,happy:0,blink:3};sinceWhale=0;made=0;({tractor:SND.putt,elephant:SND.trumpet,ufo:SND.hum,train:SND.train}[whale.kind]||SND.whale)()}
 function blow(){whale.blown=.001;whale.happy=5;(whale.kind==='ufo'?SND.beam:SND.spout)();if(swimmers.length-extras()<crowd()+2)for(let i=0;i<2;i++)creature(undefined,{x:i?W-70:70,y:H*.3,born:0});
   swimmers.filter(s=>s.state==='swim'&&s.x>-20&&s.x<W+20).forEach((s,i)=>s.soon=.25+i*.16);
-  visits++;if(visits%2===0)whale.carry=2.4;else recolor()} // every second time, it takes everybody somewhere new
+  visits++;if(visits%2===0&&!shut(here().next))whale.carry=2.4;else recolor()} // every second time, it takes everybody somewhere new
 function paintPlace(){here().paint(seaNow,here().looks[sea%here().looks.length],W,H,Math.min(2,S*DPR))}
 function recolor(){sea=(sea+1)%here().looks.length;seaOld=seaNow;seaNow=document.createElement('canvas');paintPlace();fade=0}
 function travel(to=here().next){if(!ride){ride={to,t:0,done:false,foam:Array.from({length:46},()=>[Math.random(),rnd(-1,1),rnd(18,64)])};idle=0;SND.travel()}} // a wave of bubbles goes up the screen, and behind it is the next place
@@ -369,7 +384,7 @@ view.addEventListener('pointerdown',e=>{e.preventDefault();if(mode!=='play')retu
 view.addEventListener('pointermove',e=>{const f=fingers.get(e.pointerId);if(!f)return;const x=e.clientX/S,y=e.clientY/S;if(e.pointerId===holder&&!inCorner(x,y))holder=null;f.cx=x;f.cy=y;if(f.s){f.far=Math.max(f.far,Math.hypot(x-f.x0,y-f.y0));f.still=0;f.x=x;f.y=y;return}if(Math.hypot(x-f.x,y-f.y)>30){f.x=x;f.y=y;touch(x,y,true)}});
 for(const t of['pointerup','pointercancel'])addEventListener(t,e=>{const f=fingers.get(e.pointerId);if(f)letGo(f,t==='pointercancel');fingers.delete(e.pointerId);if(e.pointerId===holder)holder=null});
 for(const t of['touchstart','touchmove','gesturestart','contextmenu','dblclick'])document.addEventListener(t,e=>{if(!e.target.closest||!e.target.closest('button,#panel'))e.preventDefault()},{passive:false});
-addEventListener('keydown',e=>{if(e.key==='Escape'){if($('help').classList.contains('on')){$('hback').click();return}mode==='panel'?resume():mode==='play'&&grownUps();return}if(mode!=='play'||e.key==='Tab'||e.metaKey||e.ctrlKey||e.target.closest('button'))return;e.preventDefault();if(e.repeat)return;
+addEventListener('keydown',e=>{if(e.key==='Escape'){if($('shop').classList.contains('on')){closeShop();return}if($('help').classList.contains('on')){$('hback').click();return}mode==='panel'?resume():mode==='play'&&grownUps();return}if(mode!=='play'||e.key==='Tab'||e.metaKey||e.ctrlKey||e.target.closest('button'))return;e.preventDefault();if(e.repeat)return;
   const s=pick(swimmers.filter(s=>s.x>20&&s.x<W-20&&s.since>.5));s?touch(s.x,s.y):touch(rnd(40,W-40),rnd(120,H-150))}); // little hands on a keyboard
 
 /* ---------- each frame ---------- */
@@ -558,7 +573,7 @@ function draw(){
   if(mode==='play'){const x=W-28,y=inset+28;cx.globalAlpha=.6;cx.fillStyle=WHITE;for(const d of[-9,0,9]){cx.beginPath();cx.arc(x+d,y,2.8,0,TAU);cx.fill()}if(held>.15){cx.globalAlpha=1;cx.strokeStyle=WHITE;cx.lineWidth=5;cx.beginPath();cx.arc(x,y,20,-Math.PI/2,-Math.PI/2+TAU*Math.min(1,held/TUNE.hold));cx.stroke()}cx.globalAlpha=1}}
 
 /* ---------- title and the grown-ups' card ---------- */
-const show=m=>{mode=m;$('help').classList.remove('on');if(m!=='play')hideHint();$('title').classList.toggle('on',m==='title');$('panel').classList.toggle('on',m==='panel');$('grown').tabIndex=m==='play'?0:-1;holder=null;held=0;fingers.clear()};
+const show=m=>{mode=m;$('help').classList.remove('on');$('shop').classList.remove('on');if(m!=='play')hideHint();$('title').classList.toggle('on',m==='title');$('panel').classList.toggle('on',m==='panel');$('grown').tabIndex=m==='play'?0:-1;holder=null;held=0;fingers.clear()};
 function paint(){const wide=innerWidth>innerHeight,short=wide&&innerHeight<=520,k=clamp(Math.min(innerWidth*.98/360,innerHeight*(short?.86:wide?.62:.47)/380),.5,2.1),big=clamp(Math.min(innerWidth,innerHeight)/390,1,1.7);$('logo').replaceChildren(makeLogo(k));$('play').replaceChildren(strip('PLAY',.55*big,WHITE,RED));
   $('back').replaceChildren(strip('KEEP PLAYING',.4*Math.min(big,1.35)*(short?.72:1),WHITE,RED));$('hhead').replaceChildren(word('KEEP KIDS IN',.4,'#1F4FA8'));$('hback').replaceChildren(strip('GOT IT',.36,WHITE,RED));
   {const z=.19*Math.min(big,1.25),a=word('GROWN-UPS',z,'#1F4FA8'),b=word('HOLD THE DOTS',z,'#1F4FA8'),q=Math.min(3,devicePixelRatio||1),w=Math.max(a.lw,b.lw)-2,line=80*z+7,h=line*2+27,c=document.createElement('canvas'),g=c.getContext('2d'),el=$('hint'),tip=w+8-28*S; // the dots are 28 units in from the corner, and the tag 8 pixels
@@ -566,7 +581,7 @@ function paint(){const wide=innerWidth>innerHeight,short=wide&&innerHeight<=520,
     el.style.top=(inset+28)*S+9+'px';el.replaceChildren(c)} // points up at the middle dot
   if(mode==='panel')menu()}
 /* the menu: picture cards, one for each place and three for settings. An odd one out at the end gets a double-width card. The pictures are drawn with the game's own pieces */
-const CARDS=[...Object.keys(WORLDS).map(k=>({k,name:WORLDS[k].name,go(){resume();if(k!==place)travel(k)}})),
+const CARDS=[...Object.keys(WORLDS).map(k=>({k,name:WORLDS[k].name,go(){if(shut(k))return shop();resume();if(k!==place)travel(k)}})),
   {k:'sound',go(){loud=(loud+1)%3;store.set('loud',loud);session();if(GAIN)GAIN.gain.value=LOUD[loud];if(loud===2&&hush)hush.pause();menu();SND.hi()}},
   {k:'lock',name:'KEEP KIDS IN',go(){$('help').classList.add('on');$('hback').focus({preventScroll:true})}},
   {k:'start',name:'START SCREEN',go(){show('title');if(lock)lock.release().catch(()=>{})}}];
@@ -582,15 +597,46 @@ const SCENE={
     if(loud===2)[[.76,.3,.3],[.86,.16,.2]].forEach(([a,b,k])=>at(g,w*a,h*b,k*2,-.1,()=>lit(g,[[-14,-16],[14,-16],[14,-9],[-3,9],[14,9],[14,16],[-14,16],[-14,9],[3,-9],[-14,-9]],WHITE,2)));else for(const[a,b,k]of loud?[[.84,.28,.75]]:[[.84,.24,1.1],[.13,.26,.9],[.88,.7,.8]])note(w*a,h*b,k)},
   lock(g,who,w,h){g.fillStyle='#35B07A';g.fillRect(0,0,w,h);const u=h/200;at(g,w/2,h*.52,u,-.04,()=>{lit(g,[[-104,-66],[104,-66],[104,72],[-104,72]],'#3B3450',6);poly(g,[[-92,-55],[92,-55],[92,61],[-92,61]],'#4CC1EA');blubBody(g,-34,4,42);blubFace(g,-33,0,.42,'open');g.strokeStyle=shadeCol('#FFFFFF',.86);g.lineWidth=13;g.beginPath();g.arc(56,-2,22,Math.PI,0);g.lineTo(78,20);g.moveTo(34,-2);g.lineTo(34,20);g.stroke();lit(g,[[20,12],[92,12],[92,66],[20,66]],YEL,5);poly(g,round(56,35,8),INK);poly(g,[[52,36],[60,36],[62,54],[50,54]],INK)})},
   start(g,who,w,h){drawSea(seaCard,SEAS[0],w,h*1.6,paperQ);g.drawImage(seaCard,0,0,w,h*1.6);const u=h/400;g.save();g.translate(w/2-180*u,h*.02);g.scale(u,u);drawLogoBubble(g);drawLogoWhale(g,IM);g.restore()}},seaCard=document.createElement('canvas');
+function picture(c,k,pw,ph,q){ // a little scene, 200 units tall
+  const keep=cx,pq=paperQ,world=WORLDS[k],u=ph/200,sw=pw/u;if(world)world.paint(c,world.looks[0],sw,200,u*q);else{c.width=pw*q;c.height=ph*q}
+  c.style.cssText=`width:${pw}px;height:${ph}px;flex:none`;const g=c.getContext('2d');g.setTransform(u*q,0,0,u*q,0,0);paperQ=u*q;
+  const who=(k,x,y,z,bub,flip=1)=>{g.save();g.translate(x,y);g.scale(z*flip,z);cx=g;BODY[k](bub?'happy':'open',.3,1,{state:bub?'bubble':'swim',hue:0,t:.3});cx=keep;g.restore();if(bub){const R=KINDS[k].z*z;g.drawImage(IM.bubble,x-R*1.1,y-R*1.1,R*2.2,R*2.2)}};
+  SCENE[k](g,who,sw,200);cx=keep;paperQ=pq;return c}
+function badge(c,pw,ph,q){const g=c.getContext('2d'),pq=paperQ,z=clamp(ph/200,.42,.9);g.setTransform(q,0,0,q,0,0);paperQ=q;at(g,pw-30*z-4,30*z+6,z,.08,()=>{lit(g,round(0,0,28),WHITE,3);g.strokeStyle='#8FA3C8';g.lineWidth=5;g.beginPath();g.arc(0,-5,8.5,Math.PI,0);g.lineTo(8.5,2);g.moveTo(-8.5,-5);g.lineTo(-8.5,2);g.stroke();lit(g,[[-14,-1],[14,-1],[14,17],[-14,17]],YEL,2);poly(g,round(0,7,3.4),INK)});paperQ=pq}
+/* ---------- the purchase, for grown-ups ---------- */
+const shopKit=()=>window.capacitorNativePurchases.NativePurchases,DOWN="Can't reach the App Store right now.";
+const refresh=()=>{if(mode!=='panel')return;menu();if($('shop').classList.contains('on')&&(owned||!$('sback')))shop()}; // leaves the sum alone while someone is answering it
+function setOwned(yes){if(yes===owned)return;owned=yes;store.set('owned',yes);SHOP.note='';if(yes)SND.hi();else if(shut(place)){resume();travel(SHOP.free)}refresh()}
+async function checkOwned(){ // only a refund takes the worlds away. An empty answer might just mean Apple can't be reached
+  const{purchases}=await shopKit().getPurchases({productType:'inapp'}),mine=purchases.filter(p=>p.productIdentifier===SHOP.id);if(mine.length)setOwned(mine.some(p=>!p.revocationDate));return owned}
+async function loadPrice(){if(SHOP.price)return;try{const{product}=await shopKit().getProduct({productIdentifier:SHOP.id,productType:'inapp'});SHOP.price=product.priceString.replace(/\s/g,' ');refresh()}catch(e){}}
+async function trade(fn){if(SHOP.busy)return;SHOP.busy=true;SHOP.note='One moment...';shop();let note='';try{note=await fn()||''}catch(e){const m=String(e&&e.message);note=/cancel/i.test(m)?'':/pending/i.test(m)?'Waiting for the family organizer to say OK.':DOWN}SHOP.busy=false;SHOP.note=note;refresh()}
+const buy=()=>trade(async()=>{const r=await shopKit().purchaseProduct({productIdentifier:SHOP.id,productType:'inapp',quantity:1});if(r.productIdentifier===SHOP.id&&!r.revocationDate)setOwned(true)});
+const restore=()=>trade(async()=>{await shopKit().restorePurchases();return await checkOwned()?'':'There is nothing to restore on this Apple Account.'});
+if(SHOP.on)try{shopKit().addListener('transactionUpdated',()=>checkOwned().catch(()=>{}));checkOwned().catch(()=>{});loadPrice()}catch(e){} // the listener hears about an OK that comes later
+const closeShop=()=>{SHOP.note='';$('shop').classList.remove('on');$('back').focus({preventScroll:true})};
+const el=(t,o={},...c)=>{const d=Object.assign(document.createElement(t),o);d.append(...c);return d};
+const btn=(id,say,t,z,ink,paper,go)=>{const b=el('button',{id,onclick:go},strip(t,z,ink,paper));b.setAttribute('aria-label',say);return b};
+const head=(t,z)=>{const h=el('h2',{},word(t,z,'#1F4FA8'));h.setAttribute('aria-label',t.toLowerCase());return h};
+const shopSize=()=>{const short=innerHeight<=520,wide=short?640:Math.min(innerWidth,innerHeight)>=700?580:460;$('shop').style.setProperty('--wide',wide+'px');const room=Math.min(wide,innerWidth-32)-40;return{box:$('shop').firstElementChild,short,room,k:short?.72:clamp(room/330,.8,1.45)}};
+function shop(){
+  const{box,short,room,k}=shopSize(),q=Math.min(2,devicePixelRatio||1);$('shop').classList.add('on');if(SHOP.on)loadPrice();
+  const four=Object.keys(WORLDS).filter(k=>k!==SHOP.free),w=short?(room-30)/4:(room-10)/2,pics=el('div',{className:'row'},...four.map(k=>picture(document.createElement('canvas'),k,w,w*(short?.4:.6),q)));pics.setAttribute('aria-hidden','true');
+  if(owned){box.replaceChildren(head('ALL YOURS!',.6*k),pics,el('p',{textContent:'Every world is open. The whale will start carrying your kids there, or pick one from the menu.'}),btn('sclose','Back to the menu','GOT IT',.42,WHITE,RED,closeShop));$('sclose').focus({preventScroll:true});return}
+  const cut=[...SHOP.price].every(c=>c===' '||LETTERS[c]),t='UNLOCK'+(SHOP.price&&cut?' '+SHOP.price:''),z=.44*k*Math.min(1,12/t.length),
+    b=btn('buy','Unlock all the worlds'+(SHOP.price?' for '+SHOP.price:''),t,z,WHITE,RED,()=>gate(buy)),re=btn('restore','Restore an earlier purchase','RESTORE',.2*Math.min(k,1.2),INK,'#E9E3F5',()=>gate(restore)),no=btn('sclose','Not now','NOT NOW',.2*Math.min(k,1.2),INK,'#E9E3F5',closeShop);b.disabled=re.disabled=no.disabled=SHOP.busy;
+  box.replaceChildren(head('4 MORE WORLDS',.42*k),pics,el('p',{textContent:'Farm, Jungle, Space and Snow Day.'+(SHOP.price&&!cut?' '+SHOP.price+'.':'')+' Pay once and keep them. No ads and no subscription. The Sea is always free.'}),
+    ...(SHOP.note?[el('p',{className:'note',textContent:SHOP.note})]:[]),b,el('div',{className:'row'},no,re));if(!SHOP.busy)b.focus({preventScroll:true})}
+function gate(then){ // a sum little kids can't do, before anything that reaches the App Store
+  SHOP.note='';const a=6+(Math.random()*4|0),b=6+(Math.random()*4|0),right=a*b,set=new Set([right]);while(set.size<6){const n=right+(Math.random()*29|0)-14;if(n>9)set.add(n)}
+  const{box,short,k}=shopSize();
+  box.replaceChildren(head('GROWN-UPS ONLY',.38*k),...(short?[]:[el('p',{textContent:'Please answer this first.'})]),head(a+' x '+b+'?',(short?.55:.7)*k),el('div',{className:short?'row':'sum'},...[...set].sort((p,q)=>p-q).map(n=>btn('n'+n,String(n),String(n),.46*(short?.62:k),INK,'#FFE27A',()=>{shop();if(n===right)then()}))),btn('sback','Back','BACK',.2*Math.min(k,1.2),INK,'#E9E3F5',shop));$('sback').focus({preventScroll:true})}
 function menu(){
   const st=getComputedStyle($('panel')),px=k=>parseFloat(st[k])||0,W0=innerWidth-px('paddingLeft')-px('paddingRight'),H0=innerHeight-px('paddingTop')-px('paddingBottom'),wide=innerWidth>innerHeight,cols=wide?Math.ceil(CARDS.length/2):2,rows=Math.ceil(CARDS.length/cols),gap=clamp(Math.min(W0,H0)*.035,10,26),foot=$('back').firstChild.offsetHeight+gap;
   let h=(H0-foot-gap*(rows-1)-8)/rows,w=Math.min((W0-gap*(cols-1)-8)/cols,h*1.3),w1=w,n=CARDS.length;h=Math.max(96,Math.min(h,w*1.12));const lab=clamp(h*.24,30,66),edge=clamp(w*.035,5,11),ph=h-edge-lab,q=Math.min(2,devicePixelRatio||1),box=$('cards'),old=[...box.children].indexOf(document.activeElement);
   box.style.cssText=`grid-template-columns:repeat(${cols},${w}px);gap:${gap}px;margin-bottom:${gap}px`;const keep=cx,pq=paperQ,size=(w-30)/(word('START SCREEN',1,INK).lw-24);
   box.replaceChildren(...CARDS.map((o,i)=>{const b=document.createElement('button'),name=o.name||LABEL[loud],two=n%cols&&i===n-1,w=two?w1*2+gap:w1,pw=w-edge*2,c=document.createElement('canvas'),world=WORLDS[o.k],u=ph/200,sw=pw/u;b.id=o.k;b.setAttribute('aria-label',name.toLowerCase());if(o.k===place)b.setAttribute('aria-current','true');b.style.cssText=`width:${w}px;height:${h}px;${two?'grid-column:span 2;':''}--tilt:${[-.9,.7,-.5,.8,-.7,.6,-.4,.5][i%8]*(two?.5:1)}deg`;
-    if(world)world.paint(c,world.looks[0],sw,200,u*q);else{c.width=pw*q;c.height=ph*q}
-    c.style.cssText=`width:${pw}px;height:${ph}px;margin-top:${edge}px;flex:none`;const g=c.getContext('2d');g.setTransform(u*q,0,0,u*q,0,0);paperQ=u*q;
-    const who=(k,x,y,z,bub,flip=1)=>{g.save();g.translate(x,y);g.scale(z*flip,z);cx=g;BODY[k](bub?'happy':'open',.3,1,{state:bub?'bubble':'swim',hue:0,t:.3});cx=keep;g.restore();if(bub){const R=KINDS[k].z*z;g.drawImage(IM.bubble,x-R*1.1,y-R*1.1,R*2.2,R*2.2)}};
-    SCENE[o.k](g,who,sw,200);cx=keep;paperQ=pq;
+    picture(c,o.k,pw,ph,q);if(world&&shut(o.k)){b.setAttribute('aria-label',name.toLowerCase()+', locked');badge(c,pw,ph,q)}c.style.marginTop=edge+'px';
     let z=Math.min(lab/125,size*1.3),t=word(name,z,INK,1.5);if(t.lw>w-6){z*=(w-30)/(t.lw-24);t=word(name,z,INK,1.5)}t.style.cssText+=`;position:absolute;left:${(w-t.lw)/2}px;top:${h-(lab+edge)/2-12-42*z+edge*.2}px`;b.append(c,t);b.addEventListener('click',o.go);return b}));
   if(old>=0)box.children[old].focus({preventScroll:true})}
 function grownUps(){show('panel');hideHint();menu();$('back').focus({preventScroll:true})}
@@ -613,13 +659,13 @@ function resize(force){if(!innerWidth||!innerHeight)return;const vw=innerWidth,v
   const q=Math.min(3,S*DPR);if(IM.q!==q)IM=makeArt(q);seaOld=null;fade=1;paintPlace();
   for(const s of swimmers){s.x*=W/ow;s.y*=H/oh;s.goal=clamp(s.goal*H/oh,ceil()+60,floor()-40)}if(whale)whale.y=whaleY();
   layPlants();
-  paint()}
+  paint();if($('shop').classList.contains('on')&&!$('sback'))shop()}
 let last=0;
 function ease(ms){if(document.hidden||ms>250)return;slow=clamp(slow+(ms>25?1:-.5),0,60);if(slow>=45&&sharp>1.3){slow=0;sharp=Math.max(1.25,Math.min(sharp,devicePixelRatio||1)*.75);resize()}} // softer pictures if a device can't keep up
 function loop(t){ease(t-last);const dt=Math.min(.05,(t-last)/1000||0);last=t;if(mode!=='panel')step(dt);draw();if(!window.STOP)requestAnimationFrame(loop)}
 resize();for(let i=0;i<3;i++){const s=creature();s.x=W*(.25+i*.27)}show('title');
 addEventListener('resize',resize);for(const ms of[250,900,2500])setTimeout(resize,ms);addEventListener('pageshow',resize);requestAnimationFrame(loop);
-window.bubbit={TUNE,step,draw,touch,creature,bubble,burst,sendWhale,sendGuest,openChest,travel,arrive,clear(){mallows.length=eggs.length=blooms.length=rain.length=flits.length=0;swimmers.length=0;stars.length=0;drops.length=0},peek:()=>({mallows,wear,aurora,sky,party,flits,lull,place,ride,eggs,blooms,rain,bow,vault,stars,dark,guestIn,mode,W,H,S,inset,swimmers,whale,drops,bits,plants,rings,sea,made,held,loud,fingers:fingers.size,AC:AC&&AC.state,voices})}; // for testing from the console
+window.bubbit={SHOP,TUNE,step,draw,touch,creature,bubble,burst,sendWhale,sendGuest,openChest,travel,arrive,clear(){mallows.length=eggs.length=blooms.length=rain.length=flits.length=0;swimmers.length=0;stars.length=0;drops.length=0},peek:()=>({owned,mallows,wear,aurora,sky,party,flits,lull,place,ride,eggs,blooms,rain,bow,vault,stars,dark,guestIn,mode,W,H,S,inset,swimmers,whale,drops,bits,plants,rings,sea,made,held,loud,fingers:fingers.size,AC:AC&&AC.state,voices})}; // for testing from the console
 }
 </script>
 <script>if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
