@@ -169,6 +169,7 @@ boot.events.transitionend({target:null,propertyName:'clip-path'});assert(!boot.s
 boot.events.transitionend({target:boot.el,propertyName:'clip-path'});assert(boot.status().removed);
 boot.advance(800);assert(!boot.title.inert);assert.equal(boot.status().readyEvents,1);
 const slowBoot=testLoader({loaded:false});slowBoot.advance(5000);assert(!slowBoot.status().reveal);slowBoot.events.load();assert(slowBoot.status().reveal);slowBoot.advance(800);assert(slowBoot.status().removed);
+const slowImages=testLoader({loaded:false});slowImages.advance(5000);slowImages.docEvents.DOMContentLoaded();assert(slowImages.status().reveal,'core scripts ready even if image loading is delayed');slowImages.advance(800);assert(slowImages.status().removed);
 const skipBoot=testLoader();skipBoot.events.pointerup();assert(skipBoot.status().reveal);skipBoot.advance(800);assert(skipBoot.status().removed);
 const fadeBoot=testLoader({mask:false});fadeBoot.events.pointerup();assert(fadeBoot.status().reveal);assert(!fadeBoot.status().maskReady);fadeBoot.events.transitionend({target:fadeBoot.el,propertyName:'opacity'});assert(fadeBoot.status().removed);
 const accessibleBoot=testLoader({reduced:true});accessibleBoot.advance(450);assert(accessibleBoot.status().removed);assert(!accessibleBoot.status().reveal);assert(!accessibleBoot.title.inert);

@@ -136,13 +136,13 @@
   // Ensure the initial tiny aperture is committed before the transition.
   void el.offsetWidth;
  }
- function cleanup(){if(!el.isConnected)return;clearTimeout(removalTimer);window.removeEventListener('resize',place);document.removeEventListener('keydown',skipKey,true);el.remove();document.documentElement.classList.remove('loading');if(title())title().inert=false;document.dispatchEvent(new Event('clock-out-ready'))}
+ function cleanup(){if(!el.isConnected)return;clearTimeout(removalTimer);window.removeEventListener('resize',place);document.removeEventListener('DOMContentLoaded',markReady);document.removeEventListener('keydown',skipKey,true);el.remove();document.documentElement.classList.remove('loading');if(title())title().inert=false;document.dispatchEvent(new Event('clock-out-ready'))}
  function reveal(){
   revealRequested=true;if(!ready||finished)return;finished=true;clearTimeout(phaseTimer);clearTimeout(contactTimer);
   svg.dataset.punch='dazed';pose(8,100);
   document.documentElement.classList.remove('loading');
   if(reduced){cleanup();return}
-  prepareWhackMask();
+  try{prepareWhackMask()}catch{} // optional visual effect must never block the title
   requestAnimationFrame(()=>{el.classList.add('done');removalTimer=setTimeout(cleanup,800)});
  }
  function punch(side,face,progress,duration,next){
@@ -153,7 +153,9 @@
  function finishCombo(){svg.dataset.punch='dazed';pose(8,100);phaseTimer=setTimeout(reveal,1050)}
  function skipKey(e){if([' ','Enter','Escape'].includes(e.key)&&!finished){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)reveal()}}
  place();window.addEventListener('resize',place);document.addEventListener('keydown',skipKey,true);
- window.addEventListener('load',()=>{ready=true;if(revealRequested)reveal()},{once:true});
+ function markReady(){ready=true;if(revealRequested)reveal()}
+ document.addEventListener('DOMContentLoaded',markReady,{once:true});
+ window.addEventListener('load',markReady,{once:true});
  el.addEventListener('transitionend',e=>{if(e.target===el&&['clip-path','-webkit-clip-path','opacity'].includes(e.propertyName)&&finished)cleanup()});
  el.addEventListener('pointerup',()=>{if(!finished)reveal()});
  pose(0,12);

@@ -23,3 +23,12 @@ ko.visibility(true);ko.suspend();ko.step(30000);ko.visibility(false);
 assert.equal(ko.el('game').dataset.cinema,'ko','system interruptions must preserve the KO tableau');
 ko.el('cinemaSkip').onclick();assert(ko.el('overlay').innerHTML.includes('NEW ABILITY UNLOCKED'));
 console.log('PASS: idempotent iOS suspension, hidden resume protection, stalled frames, paused timing and preserved victory tableau');
+
+// Native scene may be inactive even though WebKit still reports visible.
+const overlay=run([11,12,9],false,true,null,true,true);overlay.start(13);overlay.cue();
+const initial=overlay.probe(),untilStrike=initial.phaseEnd-overlay.now();
+overlay.nativeActive(false);assert.equal(overlay.probe().state,'pause');overlay.step(5000);
+overlay.el('resume').onclick();assert.equal(overlay.probe().state,'pause','inactive scene cannot resume behind the system overlay');
+overlay.nativeActive(true);overlay.step(5000);assert.equal(overlay.probe().state,'pause','foregrounding must not resume automatically');
+overlay.el('resume').onclick();assert.equal(overlay.probe().state,'play');assert(Math.abs(overlay.probe().phaseEnd-overlay.now()-untilStrike)<.01);assert.equal(overlay.probe().hp,initial.hp);
+console.log('PASS: native scene activity gates resume independently of document visibility');

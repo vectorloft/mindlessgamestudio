@@ -1,11 +1,11 @@
-# Clock Out! — iPhone release candidate 1.0 (2)
+# Clock Out! — iPhone release candidate 1.0 (3)
 
 This is a native UIKit / WebKit host for the existing original 20-fighter game. It bundles the same offline HTML/CSS/JS gameplay and all illustrations, fonts and audio. Native AVAudioPlayer, Core Haptics with UIKit fallback, app-private UserDefaults, scene-based lifecycle, icon, and privacy manifest are included. No npm, CocoaPods, external WebView server, or paid SDK dependencies. The same gameplay source is used for both builds.
 
 ## Open on a Mac
 1. Use **Xcode 26 or newer**, with the iOS 26 SDK or newer (check Apple's current upload requirements).
 2. Open `games/clockout/ios/ClockOut.xcodeproj` from the repo or complete source zip. Keep the parent game files and assets in place; the build phase bundles them automatically.
-3. Click the ClockOut target → Signing & Capabilities → choose your Apple Developer team, leave automatic signing enabled, and confirm/register the proposed bundle ID `com.mindlessgamestudio.clockout`. Change it if needed. Version 1.0 build 2.
+3. Click the ClockOut target → Signing & Capabilities → choose your Apple Developer team, leave automatic signing enabled, and confirm/register the proposed bundle ID `com.mindlessgamestudio.clockout`. Change it if needed. Version 1.0 build 3.
 4. Select a physical iPhone or simulator and Run. Automated engine and bridge tests pass; this environment cannot perform native compilation, physical-device profiling or signing. No signed IPA or archive exists yet.
 
 ## Unsigned compile smoke test (Mac)
@@ -18,6 +18,7 @@ xcodebuild -project ClockOut.xcodeproj -scheme ClockOut \
 ```
 
 ## TestFlight / App Store
+Follow the [build 3 TestFlight handoff](AppStore/TESTFLIGHT.md) for upload, internal testers, feedback notes and launch gates.
 - Create the matching App Store Connect record (see AppStore/STORE-LISTING.md).
 - Complete the physical-device checklist below. Capture actual app screenshots on simulator/device.
 - Publish the included parent privacy.html at the studio site and verify both support/privacy URLs publicly.
@@ -47,7 +48,7 @@ From this directory run `node scripts/validate-release.cjs` (Node only needed fo
 - The app supports iPhone on iOS 17+ only, portrait orientation. iPad-specific layouts, Game Center, cloud sync and online leaderboards are not part of this version.
 
 
-## Build 2 release-candidate smoke test (on your iPhone)
+## Build 3 release-candidate smoke test (on your iPhone)
 1. Pull `clock-out-dev`, open the existing Xcode project, select the iPhone and Run. Test the update over the previous build first; do not delete the app if you want to preserve saves.
 2. Enable airplane mode. Cold launch, enter Practice, complete the final counter and power-up lessons (if unlocked). Start a fight and try tapping, swiping, and dragging to dodge.
 3. During an incoming attack, background for 30 seconds, return and confirm **ON BREAK**. Resume manually; health, time, and attack window should be preserved. Repeat with an interruption and on the KO Continue screen.

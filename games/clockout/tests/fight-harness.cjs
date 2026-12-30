@@ -13,7 +13,7 @@ function start(id,perk){el('start').onclick();if(id<=7||id>=18)el('sideTab').onc
 function win(){for(let i=0;i<20&&probe().enemy>0&&probe().state==='play';i++){react();hits();step(300)}step(cinematics?1800:500);assert.equal(probe().enemy,0,JSON.stringify(probe()))}
 function pointerEvent(type,x,y,id=1,opts={}){el('game')[type]({pointerId:id,pointerType:'touch',isPrimary:id===1,button:0,clientX:x,clientY:y,target:{closest:()=>null},...opts})}
 function gesture(dx=0,dy=0,move=true){pointerEvent('pointerdown',160,300);if(move)pointerEvent('pointermove',160+dx,300+dy);pointerEvent('pointerup',160+dx,300+dy)}
-return{el,step,key,feedback,perkState:context.window.__perkState,chargePerk:context.window.__chargePerk,visibility(hidden){doc.hidden=hidden;handlers.visibilitychange()},suspend(){context.window.ClockNative.onSuspend()},jump(ms){t+=ms;cb(t)},until,cue,react,hits,start,win,storage,pointerEvent,gesture,probe,now:()=>t,geometryReads:()=>geometryReads,rewards:context.window.ClockRewards,solvePunch:context.window.__solvePunch,spinSample:context.window.__spinSample}}
+return{el,step,key,feedback,perkState:context.window.__perkState,chargePerk:context.window.__chargePerk,visibility(hidden){doc.hidden=hidden;handlers.visibilitychange()},suspend(){context.window.ClockNative.onSuspend()},nativeActive(active){context.window.ClockNative.active=active;if(!active)context.window.ClockNative.onSuspend()},jump(ms){t+=ms;cb(t)},until,cue,react,hits,start,win,storage,pointerEvent,gesture,probe,now:()=>t,geometryReads:()=>geometryReads,rewards:context.window.ClockRewards,solvePunch:context.window.__solvePunch,spinSample:context.window.__spinSample}}
 
 
 module.exports={run};

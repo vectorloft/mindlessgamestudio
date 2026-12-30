@@ -61,3 +61,29 @@ strike(ko);assert.equal(ko.probe().enemy,0);assert(!ko.probe().cinema&&!active(k
 ko.step(34);assert(active(ko)&&!ko.probe().cinema);
 ko.step(105);assert(ko.probe().cinema&&!active(ko));
 console.log('PASS: contact-locked visual/audio/haptic cues, distinct block/perfect/power, interruption/resume, repeatable preview, reduced motion, clean restart and full KO contact');
+
+// Repeated taps and drag inputs must not erase the signature strike or its
+// pending contact effect while the player is committed to an uppercut.
+for(const id of [0,8,12]){
+ const a=run(all,false,true,null,true);a.start(10,id);a.chargePerk();a.key('w');
+ const enemyAfter=a.probe().enemy,initial=effects(a).length;
+ a.step(70);a.gesture(-80,0);a.key('s');a.key('f');a.step(202);
+ assert.equal(a.el('player').dataset.artFrame,'uppercut-contact');
+ assert.equal(effects(a).length,initial+1);assert.equal(effects(a).at(-1).name,'uppercut');
+ a.gesture(80,0);a.key('d');a.step(200);
+ assert.equal(a.el('player').dataset.punchKind,'power');assert.equal(a.el('player').dataset.drag||'','');assert.equal(a.probe().enemy,enemyAfter);
+}
+for(const id of [7,20]){
+ const a=run(all,false,true,null,true);a.start(10,id);a.chargePerk();a.cue();
+ a.step(a.probe().phaseEnd-a.now()-140);assert(a.el('special').disabled,'non-interrupting perk cannot start a contact that would be cut off by incoming strike');
+ a.key('w');assert.equal(a.probe().rage,100);
+ a.key(a.probe().attack==='hook'?'s':a.probe().attack==='right'?'d':'a');a.step(160);
+ assert.equal(a.probe().phase,'open');a.key('w');assert(a.probe().rage<100);a.step(272);assert.equal(effects(a).at(-1).name,'uppercut');
+}
+console.log('PASS: uppercut input commitment, contact safety, and non-interrupting power activation timing');
+
+const ready=run(all,false,true,null,true);ready.start(12,0);ready.react();ready.chargePerk();
+const readyCount=()=>ready.feedback.filter(e=>e.name==='ready').length,firstReady=readyCount();
+strike(ready);ready.step(290);strike(ready);ready.step(290);
+assert.equal(readyCount(),firstReady,'brief contact lock cannot repeatedly buzz for the same full meter');
+console.log('PASS: one ready haptic per charged meter');

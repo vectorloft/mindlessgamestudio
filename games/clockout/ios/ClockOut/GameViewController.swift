@@ -30,6 +30,7 @@ final class GameViewController: UIViewController, WKNavigationDelegate, WKScript
         "uppercut-classic.webp", "uppercut-female-a.webp", "uppercut-female-b.webp", "uppercut-male-b.webp"
     ]
     private var retryButton: UIButton?
+    private var lastRecovery: TimeInterval?
     private var bundleRoot: URL? { Bundle.main.resourceURL?.appendingPathComponent("Web", isDirectory: true) }
 
     override var prefersStatusBarHidden: Bool { true }
@@ -82,7 +83,7 @@ final class GameViewController: UIViewController, WKNavigationDelegate, WKScript
     }
 
     private func loadGame() {
-        guard let root = bundleRoot else { showRetry(); return }
+        guard let root = bundleRoot, FileManager.default.fileExists(atPath: root.appendingPathComponent("index.html").path) else { showRetry(); return }
         retryButton?.removeFromSuperview()
         retryButton = nil
         // Rebuild the injected snapshot on each reload, including process recovery.
@@ -98,10 +99,20 @@ final class GameViewController: UIViewController, WKNavigationDelegate, WKScript
         webView?.evaluateJavaScript("window.ClockNative?.suspend();", completionHandler: nil)
     }
 
+    // Returning to the foreground only enables the explicit Resume button.
+    // WebKit's visibility state alone may remain visible under system overlays.
+    func foregroundGame() {
+        webView?.evaluateJavaScript("window.ClockNative?.setActive(true);", completionHandler: nil)
+    }
+
     @objc private func audioInterrupted(_ notification: Notification) {
         guard let value = notification.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
-              value == AVAudioSession.InterruptionType.began.rawValue else { return }
-        DispatchQueue.main.async { [weak self] in self?.suspendGame() }
+              let type = AVAudioSession.InterruptionType(rawValue: value) else { return }
+        DispatchQueue.main.async { [weak self] in
+            guard let self = self else { return }
+            if type == .began { self.suspendGame() }
+            else if self.isGameActive { self.foregroundGame() }
+        }
     }
 
     // Only the packaged file origin may navigate. The app never opens arbitrary web pages.
@@ -115,12 +126,27 @@ final class GameViewController: UIViewController, WKNavigationDelegate, WKScript
         decisionHandler(.allow)
     }
 
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        if isGameActive { foregroundGame() } else { suspendGame() }
+    }
+
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
         audio.suspend()
+        hapticEngine?.stop(completionHandler: nil)
+        hapticRunning = false
+        let now = ProcessInfo.processInfo.systemUptime
+        // A repeated memory/process failure should show a reliable retry
+        // control rather than silently looping through the loader.
+        if let last = lastRecovery, now - last < 15 { showRetry(); return }
+        lastRecovery = now
         loadGame()
     }
-    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) { showRetry() }
-    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) { showRetry() }
+    private func navigationFailed(_ error: Error) {
+        if (error as NSError).code == NSURLErrorCancelled { return }
+        showRetry()
+    }
+    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) { navigationFailed(error) }
+    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) { navigationFailed(error) }
 
     private func showRetry() {
         guard retryButton == nil else { return }
@@ -141,7 +167,7 @@ final class GameViewController: UIViewController, WKNavigationDelegate, WKScript
         ])
         retryButton = button
     }
-    @objc private func retry() { loadGame() }
+    @objc private func retry() { lastRecovery = nil; loadGame() }
 
     private var isGameActive: Bool { view.window?.windowScene?.activationState == .foregroundActive }
 
@@ -354,6 +380,9 @@ private final class GameAudio {
     func suspend() {
         music?.pause()
         effects.values.flatMap { $0 }.forEach { $0.stop(); $0.currentTime = 0 }
+        if sessionActive {
+            try? AVAudioSession.sharedInstance().setActive(false, options: [.notifyOthersOnDeactivation])
+        }
         sessionActive = false
     }
 }

@@ -26,3 +26,14 @@ console.log('PASS: native tutorial/avatar persistence and Core Haptics fallback/
 
 for(const kind of ['finisher','perfect-counter','uppercut']){assert(nativeSource.includes('"'+kind+'": ['));window.ClockNative.haptic(kind);assert.equal(calls.at(-1).kind,kind);}
 console.log('PASS: distinct finisher, precision and uppercut Core Haptics routing');
+
+assert.equal(window.ClockNative.active,false);
+window.ClockNative.setActive(true);assert.equal(window.ClockNative.active,true);
+let backgrounded=0;window.ClockNative.onSuspend=()=>backgrounded++;
+window.ClockNative.setActive(false);assert.equal(backgrounded,1);window.ClockNative.setActive(true);assert.equal(backgrounded,1);
+const appDelegate=fs.readFileSync(path.join(__dirname,'../ClockOut/AppDelegate.swift'),'utf8');
+assert(appDelegate.includes('game?.foregroundGame()'));
+assert(nativeSource.includes('notifyOthersOnDeactivation'));
+assert(nativeSource.includes('now - last < 15'));
+assert(nativeSource.includes('NSURLErrorCancelled'));
+console.log('PASS: explicit native foreground availability, audio release and bounded process recovery');

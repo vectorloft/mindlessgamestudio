@@ -15,7 +15,9 @@
     haptic: kind => quiet('haptic', {kind}),
     testHaptics: () => send('haptic', {kind:'test'}),
     sprite: name => send('sprite', {name}),
-    suspend() { this.onSuspend?.(); },
+    active: true,
+    setActive(active) { this.active = !!active; if (!this.active) this.onSuspend?.(); },
+    suspend() { this.setActive(false); },
     onSuspend: null
   };
   const syncHaptics = () => {
