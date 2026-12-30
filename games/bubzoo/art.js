@@ -7,7 +7,10 @@ const poly=(g,p,col)=>{path(g,[p]);g.fillStyle=col;g.fill()};
 const round=(x,y,rx,ry=rx,n=26,o=.12)=>Array.from({length:n},(_,i)=>[x+Math.cos(i*TAU/n+o)*rx,y+Math.sin(i*TAU/n+o)*ry]);
 const starShape=(x,y,R,tilt=0)=>Array.from({length:10},(_,j)=>{const a=-Math.PI/2+j*TAU/10+tilt,r=j%2?R*.45:R;return[x+Math.cos(a)*r,y+Math.sin(a)*r]});
 let paperQ=1; // how many pixels a unit is right now, so shadows come out the same size everywhere
-const lit=(g,p,col,t=5)=>{g.save();g.shadowColor='rgba(11,31,46,.34)';g.shadowBlur=7*paperQ;g.shadowOffsetX=1.5*paperQ;g.shadowOffsetY=4*paperQ;g.translate(0,t);poly(g,p,shadeCol(col,.76));g.restore();poly(g,p,col)};
+// everybody is cut with round-nosed scissors: eases each sharp corner by up to `trim` units, in three little snips. The scenery keeps its crisp corners
+let trim=0;
+const soft=p=>{if(!trim||p.length>16)return p;const n=p.length,out=[];p.forEach(([x,y],i)=>{const a=p[(i+n-1)%n],b=p[(i+1)%n],la=Math.hypot(a[0]-x,a[1]-y),lb=Math.hypot(b[0]-x,b[1]-y);if(!la||!lb)return out.push([x,y]);const ka=Math.min(trim,la*.36)/la,kb=Math.min(trim,lb*.36)/lb,A=[x+(a[0]-x)*ka,y+(a[1]-y)*ka],B=[x+(b[0]-x)*kb,y+(b[1]-y)*kb];for(const u of[0,.33,.67,1]){const v=1-u;out.push([v*v*A[0]+2*u*v*x+u*u*B[0],v*v*A[1]+2*u*v*y+u*u*B[1]])}});return out};
+const lit=(g,p,col,t=5)=>{p=soft(p);g.save();g.shadowColor='rgba(11,31,46,.34)';g.shadowBlur=7*paperQ;g.shadowOffsetX=1.5*paperQ;g.shadowOffsetY=4*paperQ;g.translate(0,t);poly(g,p,shadeCol(col,.76));g.restore();poly(g,p,col)};
 // an arm, a fin or a neck, cut in one piece: bends from the first point to the last by way of the middle one, with round ends. w: half how wide it is along the way
 const limb=(x0,y0,x1,y1,x2,y2,w,n=7)=>{const L=[],R=[],end=[];let A=0,W=0;for(let i=0;i<=n;i++){const u=i/n,v=1-u,x=v*v*x0+2*u*v*x1+u*u*x2,y=v*v*y0+2*u*v*y1+u*u*y2,dx=v*(x1-x0)+u*(x2-x1),dy=v*(y1-y0)+u*(y2-y1),a=Math.atan2(dy,dx),k=u*(w.length-1),j=Math.min(k|0,w.length-2),q=w[j]+(w[j+1]-w[j])*(k-j);L.push([x+Math.sin(a)*q,y-Math.cos(a)*q]);R.unshift([x-Math.sin(a)*q,y+Math.cos(a)*q]);if(!i){A=a;W=q}if(i===n)for(let e=1;e<6;e++){const t=a-Math.PI/2+e*Math.PI/6;end.push([x+Math.cos(t)*q,y+Math.sin(t)*q])}}
   return[...L,...end,...R,...[1,2,3,4,5].map(e=>{const t=A+Math.PI/2+e*Math.PI/6;return[x0+Math.cos(t)*W,y0+Math.sin(t)*W]})]};
@@ -79,7 +82,7 @@ const PLANTS={
 
 function makeArt(q){ // each picture is cut the first time it's needed, so a place that nobody visits costs nothing
   const IM={};
-  const cut=(name,w,h,x,y,f)=>Object.defineProperty(IM,name,{configurable:true,get(){paperQ=q;const c=document.createElement('canvas');c.width=Math.ceil(w*q);c.height=Math.ceil(h*q);const g=c.getContext('2d');g.scale(q,q);g.translate(x,y);f(g);c.w=w;c.h=h;Object.defineProperty(IM,name,{value:c});return c}});
+  const cut=(name,w,h,x,y,f)=>Object.defineProperty(IM,name,{configurable:true,get(){paperQ=q;trim=name in PLANTS||name==='bubble'?0:7;const c=document.createElement('canvas');c.width=Math.ceil(w*q);c.height=Math.ceil(h*q);const g=c.getContext('2d');g.scale(q,q);g.translate(x,y);f(g);trim=0;c.w=w;c.h=h;Object.defineProperty(IM,name,{value:c});return c}});
   for(const k in PIECES){const[z,f,moods]=PIECES[k];if(moods)for(const m of MOODS)cut(k+'_'+m,z,z,z/2,z/2,g=>f(g,m));else cut(k,z,z,z/2,z/2,f)}
   for(const k in PLANTS){const[w,h,f]=PLANTS[k];cut(k,w,h,w/2,h-12,f)}
   cut('bubble',220,220,110,110,g=>{g.globalAlpha=.24;poly(g,round(0,0,100,100,40),'#DDF7FF');g.globalAlpha=.95;g.strokeStyle='#EFFCFF';g.lineWidth=4.5;path(g,[round(0,0,100,100,40)]);g.stroke();poly(g,round(-50,-56,20,11,16,0),WHITE);poly(g,round(-72,-26,7),WHITE)});
