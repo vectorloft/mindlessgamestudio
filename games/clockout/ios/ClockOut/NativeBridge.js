@@ -17,9 +17,10 @@
     testHaptics: () => send('haptic', {kind:'test'}),
     sprite: name => send('sprite', {name}),
     active: true,
-    setActive(active) { this.active = !!active; if (!this.active) this.onSuspend?.(); },
+    setActive(active) { this.active = !!active; if (!this.active) this.onSuspend?.(); else this.onActive?.(); },
     suspend() { this.setActive(false); },
-    onSuspend: null
+    onSuspend: null,
+    onActive: null
   };
   const syncHaptics = () => {
     const button = document.getElementById('nativeHaptics');

@@ -2265,3 +2265,26 @@ button{font-family:var(--ui)}
 .game[data-level="11"]:is([data-rival-health="worn"],[data-rival-health="critical"]):not(.menu-mode):not([data-cinema="intro"]):not([data-cinema="ko"]):not([data-cinema="loss"]) #chef.parry:is([data-art-frame="base"],:not([data-art-frame]))::after{
  background-image:var(--intern-motion-art);background-size:300% 200%;background-position:100% 100%;
 }
+
+/* Menu-only portrait atlases: preserve the original posing and crop without decoding full combat sheets for every card. */
+#overlay .fight-card:not(.preview) .portrait,#overlay .perk-card:not(.selected):not([data-perk="0"]) .perk-art{background-image:var(--menu-portrait-art);background-size:500% 200%;background-position:var(--menu-portrait-pos)}
+.fight-card[data-fight="11"],.perk-card[data-perk="11"]{--menu-portrait-art:url('assets/menu-corporate.webp');--menu-portrait-pos:0% 0%}
+.fight-card[data-fight="12"],.perk-card[data-perk="12"]{--menu-portrait-art:url('assets/menu-corporate.webp');--menu-portrait-pos:25% 0%}
+.fight-card[data-fight="9"],.perk-card[data-perk="9"]{--menu-portrait-art:url('assets/menu-corporate.webp');--menu-portrait-pos:50% 0%}
+.fight-card[data-fight="13"],.perk-card[data-perk="13"]{--menu-portrait-art:url('assets/menu-corporate.webp');--menu-portrait-pos:75% 0%}
+.fight-card[data-fight="8"],.perk-card[data-perk="8"]{--menu-portrait-art:url('assets/menu-corporate.webp');--menu-portrait-pos:100% 0%}
+.fight-card[data-fight="14"],.perk-card[data-perk="14"]{--menu-portrait-art:url('assets/menu-corporate.webp');--menu-portrait-pos:0% 100%}
+.fight-card[data-fight="15"],.perk-card[data-perk="15"]{--menu-portrait-art:url('assets/menu-corporate.webp');--menu-portrait-pos:25% 100%}
+.fight-card[data-fight="16"],.perk-card[data-perk="16"]{--menu-portrait-art:url('assets/menu-corporate.webp');--menu-portrait-pos:50% 100%}
+.fight-card[data-fight="17"],.perk-card[data-perk="17"]{--menu-portrait-art:url('assets/menu-corporate.webp');--menu-portrait-pos:75% 100%}
+.fight-card[data-fight="10"],.perk-card[data-perk="10"]{--menu-portrait-art:url('assets/menu-corporate.webp');--menu-portrait-pos:100% 100%}
+.fight-card[data-fight="1"],.perk-card[data-perk="1"]{--menu-portrait-art:url('assets/menu-side.webp');--menu-portrait-pos:0% 0%}
+.fight-card[data-fight="2"],.perk-card[data-perk="2"]{--menu-portrait-art:url('assets/menu-side.webp');--menu-portrait-pos:25% 0%}
+.fight-card[data-fight="3"],.perk-card[data-perk="3"]{--menu-portrait-art:url('assets/menu-side.webp');--menu-portrait-pos:50% 0%}
+.fight-card[data-fight="4"],.perk-card[data-perk="4"]{--menu-portrait-art:url('assets/menu-side.webp');--menu-portrait-pos:75% 0%}
+.fight-card[data-fight="5"],.perk-card[data-perk="5"]{--menu-portrait-art:url('assets/menu-side.webp');--menu-portrait-pos:100% 0%}
+.fight-card[data-fight="6"],.perk-card[data-perk="6"]{--menu-portrait-art:url('assets/menu-side.webp');--menu-portrait-pos:0% 100%}
+.fight-card[data-fight="7"],.perk-card[data-perk="7"]{--menu-portrait-art:url('assets/menu-side.webp');--menu-portrait-pos:25% 100%}
+.fight-card[data-fight="18"],.perk-card[data-perk="18"]{--menu-portrait-art:url('assets/menu-side.webp');--menu-portrait-pos:50% 100%}
+.fight-card[data-fight="19"],.perk-card[data-perk="19"]{--menu-portrait-art:url('assets/menu-side.webp');--menu-portrait-pos:75% 100%}
+.fight-card[data-fight="20"],.perk-card[data-perk="20"]{--menu-portrait-art:url('assets/menu-side.webp');--menu-portrait-pos:100% 100%}

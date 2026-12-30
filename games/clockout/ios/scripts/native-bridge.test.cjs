@@ -30,8 +30,8 @@ console.log('PASS: distinct finisher, precision and uppercut Core Haptics routin
 
 assert.equal(window.ClockNative.active,false);
 window.ClockNative.setActive(true);assert.equal(window.ClockNative.active,true);
-let backgrounded=0;window.ClockNative.onSuspend=()=>backgrounded++;
-window.ClockNative.setActive(false);assert.equal(backgrounded,1);window.ClockNative.setActive(true);assert.equal(backgrounded,1);
+let backgrounded=0,foregrounded=0;window.ClockNative.onSuspend=()=>backgrounded++;window.ClockNative.onActive=()=>foregrounded++;
+window.ClockNative.setActive(false);assert.equal(backgrounded,1);assert.equal(foregrounded,0);window.ClockNative.setActive(true);assert.equal(backgrounded,1);assert.equal(foregrounded,1);
 const appDelegate=fs.readFileSync(path.join(__dirname,'../ClockOut/AppDelegate.swift'),'utf8');
 assert(appDelegate.includes('game?.foregroundGame()'));
 assert(nativeSource.includes('notifyOthersOnDeactivation'));

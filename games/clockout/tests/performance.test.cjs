@@ -1,0 +1,31 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{run}=require('./fight-harness.cjs');
+const root=path.join(__dirname,'..'),css=fs.readFileSync(path.join(root,'style.css'),'utf8');
+const groups={corporate:[11,12,9,13,8,14,15,16,17,10],side:[1,2,3,4,5,6,7,18,19,20]};
+const fighters=['','chef-sear','special-delivery','dr-drill','pipe-wrench','torque','coach-pain','auditor','sprint-lord','hr','boss','intern','office-manager','product-manager','scrum-master','director','vp','cfo','double-shot','night-shift','last-call'];
+const dimensions=name=>{const b=fs.readFileSync(path.join(root,'assets',name));assert.equal(b.toString('ascii',12,16),'VP8X');assert(b[20]&16,'portrait alpha');return [b.readUIntLE(24,3)+1,b.readUIntLE(27,3)+1]};
+for(const [group,ids] of Object.entries(groups)){
+ const [w,h]=dimensions('menu-'+group+'.webp');assert.equal(w,1920);assert.equal(h,768);
+ const previous=ids.reduce((sum,id)=>{const [w,h]=dimensions(fighters[id]+'-sprites.webp');return sum+w*h*4},0);
+ const next=w*h*4;assert(next<previous*.12,'card textures should decode to substantially smaller surfaces');
+ ids.forEach((id,i)=>assert(css.includes('.fight-card[data-fight="'+id+'"],.perk-card[data-perk="'+id+'"]{--menu-portrait-art:url(\'assets/menu-'+group+'.webp\');--menu-portrait-pos:'+(i%5*25)+'% '+Math.floor(i/5)*100+'%}')));
+ console.log('PASS: '+group+' menu portrait texture estimate '+(previous/1048576).toFixed(1)+' MiB → '+(next/1048576).toFixed(1)+' MiB');
+}
+assert(css.includes('#overlay .fight-card:not(.preview) .portrait,#overlay .perk-card:not(.selected):not([data-perk="0"]) .perk-art'));
+const idle=run([],false,true,null,true,true);
+idle.step(10000);assert.equal(idle.frames(),0,'title should not run a simulation clock');
+idle.el('pressStart').onclick();idle.step(10000);assert.equal(idle.frames(),0,'home should not run a simulation clock');
+idle.start(11);idle.step(350);assert(idle.frames()>0);
+idle.el('pause').onclick();idle.step(32);const paused=idle.frames();idle.step(10000);assert.equal(idle.frames(),paused,'pause should stop simulation');
+idle.el('resume').onclick();idle.step(300);assert(idle.frames()>paused,'resume should restore the simulation');
+const practice=run([],false,true,null,true);practice.el('pressStart').onclick();practice.el('fighterHome').onclick();practice.el('fighterUppercut').onclick();practice.step(5000);assert.equal(practice.frames(),0);
+practice.el('practiceUppercut').onclick();practice.step(400);assert(practice.frames()>0);practice.step(700);const power=practice.frames();practice.step(5000);assert.equal(practice.frames(),power,'completed practice animation should stop simulation');
+const ko=run([],true,true,null,true);ko.start(11);ko.el('cinemaSkip').onclick();ko.win();assert.equal(ko.probe().cinema,true);ko.step(64);const victory=ko.frames();ko.step(8000);assert.equal(ko.frames(),victory,'KO stars remain CSS-only without a JS frame loop');ko.el('cinemaSkip').onclick();ko.step(500);assert.equal(ko.frames(),victory);
+console.log('PASS: no idle JS frames on title, home, pause, practice or KO; resume and practice uppercut wake the clock');
+const warm=run([],false,true,null,true,false,null,false,180);
+warm.start(11);assert.equal(warm.artStats().active,2);warm.step(360);assert.equal(warm.artStats().peak,2);
+warm.el('pause').onclick();warm.el('pauseMenu').onclick();const before=warm.artStats().paths.length;warm.step(5000);assert.equal(warm.artStats().paths.length,before,'leaving a fight discards waiting preloads');
+assert.equal(warm.artStats().active,0);
+warm.start(11);warm.step(3000);const paths=warm.artStats().paths;
+assert(paths.includes('assets/intern-sprites-critical.webp'));assert(paths.includes('assets/intern-knockout.webp'));assert(warm.artStats().peak<=2);
+const alternate=run([],false,true,null,true,false,'female-b',false,100);alternate.start(11);alternate.step(3000);assert(alternate.artStats().paths.includes('assets/fighter-female-b.webp'));assert(!alternate.artStats().paths.includes('assets/uppercut-classic.webp'));assert(!alternate.artStats().paths.includes('assets/player-motion-worn.webp'));
+console.log('PASS: two concurrent runtime preloads, discarded stale queues, current rival and selected fighter only');
