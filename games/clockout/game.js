@@ -345,15 +345,16 @@ function targetHud(){
  if(a.width&&b.width){setStyle(marker,'left',(a.left+a.width/2-b.left+(side==='left'?-a.width*.52:side==='right'?a.width*.52:0))+'px');setStyle(marker,'top',(a.top+a.height/2-b.top)+'px');setStyle(marker,'width',Math.max(54,a.width)+'px')}
 }
 function targetCoach(){const coach=$('coach');if(handTraining()){setProp(coach,'hidden',false);setProp(coach,'textContent','NEW · '+(desktop?(requiredHand()==='left'?'Hold Shift + ':'')+(hitZone==='body'?'J':'F'):'Tap the glowing '+requiredHand()+' side')+' to counter. No rush.');return}if(!targetTraining())return;setProp(coach,'hidden',false);setProp(coach,'textContent',(targetLesson===0?'NEW · AIM YOUR PUNCHES. ':'NOW SWITCH TARGETS. ')+(desktop?(hitZone==='head'?'Press F / SPACE for the head.':'Press J for the body.'):'Tap the glowing '+hitZone+' target.')+' No rush.')}
+const consumeBootArt=path=>window.ClockBootLoaded?.delete(path)===true;
 let punchTextures=[],warmedFighter='';
-function prewarmPunchArt(){if(warmedFighter===fighterChoice||typeof Image!=='function')return;warmedFighter=fighterChoice;punchTextures=[];for(const n of ['player-target-punches.webp','player-power-uppercut.webp','uppercut-'+fighterChoice+'.webp','player-worn-sprites.webp','player-critical-sprites.webp','player-left-punches.webp','player-motion-fresh.webp','player-motion-worn.webp','player-motion-critical.webp']){const path='assets/'+n,img=new Image();img.decoding='async';img.src=window.ClockAsset?window.ClockAsset(path):path;if(img.decode)img.decode().catch(()=>{});punchTextures.push(img)}}
+function prewarmPunchArt(){if(warmedFighter===fighterChoice||typeof Image!=='function')return;warmedFighter=fighterChoice;punchTextures=[];for(const n of ['uppercut-'+fighterChoice+'.webp',...(fighterChoice==='classic'?['chef-sear-sprites.webp','player-target-punches.webp','player-power-uppercut.webp','player-worn-sprites.webp','player-critical-sprites.webp','player-left-punches.webp','player-motion-fresh.webp','player-motion-worn.webp','player-motion-critical.webp']:['fighter-'+fighterChoice+'.webp'])]){const path='assets/'+n;if(consumeBootArt(path))continue;const img=new Image();img.decoding='async';img.src=window.ClockAsset?window.ClockAsset(path):path;if(img.decode)img.decode().catch(()=>{});punchTextures.push(img)}}
 let warmBlockArt=null;
 let rivalDamageTextures=[];
 function prewarmRivalDamage(id){
  if(id!==11){rivalDamageTextures=[];return}
  if(rivalDamageTextures.length||typeof Image!=='function')return;
  for(const state of ['worn','critical'])for(const kind of ['sprites','motion']){
-  const img=new Image();img.decoding='async';img.src='assets/intern-'+kind+'-'+state+'.webp';rivalDamageTextures.push(img);
+  const path='assets/intern-'+kind+'-'+state+'.webp';if(consumeBootArt(path))continue;const img=new Image();img.decoding='async';img.src=path;rivalDamageTextures.push(img);
   if(img.decode)img.decode().catch(()=>{});
  }
 }
@@ -363,7 +364,7 @@ function prewarmBlock(id){
  if(typeof Image!=='function')return;
  const group=id<=6?1:id<=10||id===13||id===14?2:3;
  const path=id===11||id===12?'assets/rookie-extra-poses.webp':'assets/rival-blocks-'+group+'.webp';
- if(warmBlockArt?.assetPath===path)return;
+ if(warmBlockArt?.assetPath===path||consumeBootArt(path))return;
  const img=new Image();img.decoding='async';img.assetPath=path;
  img.src=window.ClockAsset?window.ClockAsset(path):path;warmBlockArt=img;
  if(img.decode)img.decode().catch(()=>{});
@@ -373,7 +374,7 @@ let warmKnockoutArt=null;
 function prewarmKnockout(id){
  if(typeof Image!=='function')return;
  const path=window.ClockKnockoutArt?.[id];
- if(!path||warmKnockoutArt?.assetPath===path)return;
+ if(!path||warmKnockoutArt?.assetPath===path||consumeBootArt(path))return;
  const img=new Image();img.decoding='async';img.assetPath=path;
  img.src=window.ClockAsset?window.ClockAsset(path):path;warmKnockoutArt=img;
  if(img.decode)img.decode().catch(()=>{});

@@ -14,7 +14,7 @@ for(const kind of ['charcoal','wine','workwear','kitchen','tan','athletic']){
  assert(css.includes('assets/'+name));
 }
 assert(fs.statSync(path.join(base,'assets','rookie-extra-poses.webp')).size>0);
-assert(html.includes('href="assets/rookie-extra-poses.webp"'));
+assert(html.includes("'rookie-extra-poses.webp'"));
 assert(css.includes('#chef[data-pose="guard"][data-stance="alt"]'));
 assert(css.includes('#chef.parry::after'));
 console.log('PASS: all 20 rivals and 120 pose alignments, six lower-body illustrations, dedicated alternate and parry art, preload');
@@ -145,16 +145,25 @@ assert.equal((html.match(/class="ld-ko-star"/g)||[]).length,3);
 assert(html.includes('[data-beat="8"] #ld-ko-orbit{opacity:1}'));
 assert(html.includes('animation:ld-star-orbit 1.35s linear infinite'));
 const loaderScript=html.match(/<script>\s*\(\(\)=>\{\s*const el=document.getElementById\('load'\)[\s\S]*?<\/script>/)[0].replace(/^<script>|<\/script>$/g,'');
-function testLoader({loaded=true,reduced=false,mask=true,width=390,height=844,raf=true,engineReady=true}={}){
- let now=0,seq=0,timers=new Map(),events={},docEvents={},removed=false,readyEvents=0,classes=new Set(['loading']),reveal=false,maskReady=false,styles={};
- const face={setAttribute(){},getAttribute:()=>whackPoints};const title={inert:true};
+function testLoader({loaded=true,reduced=false,mask=true,width=390,height=844,raf=true,engineReady=true,imageDelay=null,savedFighter='classic',badAsset=null,stalledAsset=null}={}){
+ let now=0,seq=0,timers=new Map(),events={},docEvents={},removed=false,readyEvents=0,classes=new Set(['loading']),reveal=false,maskReady=false,styles={},barProgress=0,images=[],decoding=0,peakDecoding=0;
+ const face={setAttribute(k,v){if(k==='stroke-dasharray')barProgress=parseFloat(v)},getAttribute:()=>whackPoints};const title={inert:true};
  const svg={dataset:{},querySelectorAll:()=>[],querySelector:()=>face,getBoundingClientRect:()=>({left:(width-300)/2,top:(height-300)/2,width:300,height:300})};
  const el={querySelector:()=>svg,getBoundingClientRect:()=>({left:0,top:0,width,height}),offsetHeight:height,offsetWidth:width,isConnected:true,style:{setProperty:(k,v)=>styles[k]=v},classList:{add:k=>{if(k==='done')reveal=true;if(k==='mask-ready')maskReady=true}},addEventListener:(k,v)=>events[k]=v,remove(){removed=true;this.isConnected=false}};
  const document={readyState:loaded?'complete':'loading',documentElement:{classList:{remove:k=>classes.delete(k)}},getElementById:id=>id==='load'?el:title,addEventListener:(k,fn)=>docEvents[k]=fn,removeEventListener(){},dispatchEvent:()=>readyEvents++};
  const ctx={document,window:{ClockOutEngineReady:engineReady,CSS:{supports:()=>mask},addEventListener:(k,fn)=>events[k]=fn,removeEventListener(){}},matchMedia:()=>({matches:reduced}),innerHeight:height,Event:function(){},requestAnimationFrame:fn=>{if(raf)fn()},setTimeout:(fn,d)=>{const id=++seq;timers.set(id,{fn,end:now+d});return id},clearTimeout:id=>timers.delete(id)};
+ ctx.window.ClockStorage={getItem:()=>savedFighter};
+ if(imageDelay!==null)ctx.Image=class {
+  set src(path){
+   images.push(path);decoding++;peakDecoding=Math.max(peakDecoding,decoding);
+   if(path===stalledAsset)return;
+   ctx.setTimeout(()=>{decoding--;path===badAsset?this.onerror?.():this.onload?.()},imageDelay);
+  }
+  decode(){return {then:resolve=>resolve()}}
+ };
  vm.runInNewContext(loaderScript,ctx);
  const advance=ms=>{const end=now+ms;while(true){const next=[...timers.entries()].sort((a,b)=>a[1].end-b[1].end)[0];if(!next||next[1].end>end)break;timers.delete(next[0]);now=next[1].end;next[1].fn()}now=end};
- return {advance,svg,el,title,events,docEvents,styles,status:()=>({removed,readyEvents,reveal,maskReady,loading:classes.has('loading')})};
+ return {advance,svg,el,title,events,docEvents,styles,images,status:()=>({removed,readyEvents,reveal,maskReady,barProgress,peakDecoding,loading:classes.has('loading')})};
 }
 const boot=testLoader();
 boot.advance(700);assert.equal(boot.svg.dataset.punch,'left');
@@ -174,6 +183,17 @@ const skipBoot=testLoader();skipBoot.events.pointerup();assert(skipBoot.status()
 const fadeBoot=testLoader({mask:false});fadeBoot.events.pointerup();assert(fadeBoot.status().reveal);assert(!fadeBoot.status().maskReady);fadeBoot.events.transitionend({target:fadeBoot.el,propertyName:'opacity'});assert(fadeBoot.status().removed);
 const stalledPaint=testLoader({raf:false});stalledPaint.advance(4070);assert(stalledPaint.status().removed,'loader cannot depend on an animation frame');assert(!stalledPaint.title.inert);
 const stalledEvents=testLoader({loaded:false});stalledEvents.advance(7500);assert(stalledEvents.status().removed,'engine ready watchdog');
+const assetBoot=testLoader({imageDelay:200});
+assert.equal(assetBoot.status().barProgress,0);assert.equal(assetBoot.images.length,2);
+assetBoot.events.pointerup();assert(!assetBoot.status().reveal,'skip does not bypass essential assets');
+assetBoot.advance(200);assert(assetBoot.status().barProgress>0&&assetBoot.status().barProgress<100);
+assetBoot.advance(2800);assert(assetBoot.status().reveal);assert.equal(assetBoot.status().barProgress,100);assert.equal(assetBoot.status().peakDecoding,2);
+assert(assetBoot.images.includes('assets/intern-motion-critical.webp'));assert(assetBoot.images.includes('assets/uppercut-classic.webp'));assert(!assetBoot.images.includes('assets/uppercut-female-a.webp'));assert(!assetBoot.images.includes('assets/boss-sprites.webp'));
+const femaleBoot=testLoader({imageDelay:10,savedFighter:'female-b'});femaleBoot.advance(400);assert(femaleBoot.images.includes('assets/fighter-female-b.webp'));assert(femaleBoot.images.includes('assets/uppercut-female-b.webp'));assert(!femaleBoot.images.includes('assets/uppercut-classic.webp'));
+const errBoot=testLoader({imageDelay:10,badAsset:'assets/intern-sprites.webp'});errBoot.events.pointerup();errBoot.advance(500);assert(errBoot.status().reveal);assert(errBoot.status().barProgress<100);
+const hangBoot=testLoader({imageDelay:50,stalledAsset:'assets/clock-out-logo.webp'});hangBoot.advance(5999);assert(!hangBoot.status().reveal);assert(hangBoot.status().barProgress<100);hangBoot.advance(1);assert(hangBoot.status().reveal);hangBoot.advance(800);assert(hangBoot.status().removed);
+const slowAssetBoot=testLoader({imageDelay:2000});slowAssetBoot.advance(5999);assert(!slowAssetBoot.status().reveal);slowAssetBoot.advance(801);assert(slowAssetBoot.status().removed);const started=slowAssetBoot.images.length;slowAssetBoot.advance(20000);assert.equal(slowAssetBoot.images.length,started,'no launch of new decodes after deadline');
+console.log('PASS: real startup progress, two concurrent asset loads, selected fighter and Intern, failed asset and bounded slow-load recovery');
 const accessibleBoot=testLoader({reduced:true});accessibleBoot.advance(450);assert(accessibleBoot.status().removed);assert(!accessibleBoot.status().reveal);assert(!accessibleBoot.title.inert);
 // Every point of the viewport must be covered by the final aperture at
 // narrow iPhone, tall iPhone and wide desktop sizes.

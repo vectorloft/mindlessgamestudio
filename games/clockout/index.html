@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="loading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><title>Clock Out! — The Corporate Ladder</title><link rel="stylesheet" href="style.css"><link rel="preload" as="image" href="assets/intern-sprites.webp"><link rel="preload" as="image" href="assets/rookie-extra-poses.webp"><link rel="preload" as="image" href="assets/clock-out-logo.webp"><style>/* The Mindless loading screen. It paints first, before the game has arrived. */
+<html lang="en" class="loading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><title>Clock Out! — The Corporate Ladder</title><link rel="stylesheet" href="style.css"><link rel="preload" as="image" href="assets/clock-out-logo.webp"><style>/* The Mindless loading screen. It paints first, before the game has arrived. */
 .loading,.loading body{background:#F5F1E7}
 #load{position:fixed;left:0;top:0;width:100%;height:100vh;min-height:100%;z-index:100;display:grid;place-items:center;background:#F5F1E7;touch-action:none;cursor:pointer}
 #load{height:100dvh;overflow:hidden;transition:opacity .55s ease-out}
@@ -109,13 +109,52 @@
 <script>
 (()=>{
  const el=document.getElementById('load'),svg=el.querySelector('svg'),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
- let ready=document.readyState==='complete', revealRequested=false, finished=false, phaseTimer, contactTimer, removalTimer, watchdog;
+ let ready=document.readyState==='complete', revealRequested=false, finished=false, phaseTimer, contactTimer, removalTimer, watchdog, assetDeadline;
+ // The studio animation doubles as the only startup loader. Prepare the
+ // title, selected fighter, practice and first fight; not the entire roster.
+ let fighter='classic';
+ try{const saved=(window.ClockStorage||window.localStorage)?.getItem('clock-out-player-v1');if(['classic','female-a','female-b','male-b'].includes(saved))fighter=saved}catch{}
+ const bootArt=[
+  'clock-out-logo.webp','office-arena.webp','chef-sear-sprites.webp','kitchen-arena.webp',
+  ...(fighter==='classic'?[]:['fighter-'+fighter+'.webp']),
+  'intern-sprites.webp','rookie-extra-poses.webp','intern-motion.webp',
+  'impact-art.webp','legs-charcoal.webp','uppercut-'+fighter+'.webp','perk-insignias.webp',
+  ...(fighter==='classic'?['player-left-punches.webp','player-target-punches.webp','player-power-uppercut.webp','player-motion-fresh.webp','player-worn-sprites.webp','player-motion-worn.webp','player-critical-sprites.webp','player-motion-critical.webp']:[]),
+  'intern-sprites-worn.webp','intern-motion-worn.webp','intern-sprites-critical.webp','intern-motion-critical.webp','intern-knockout.webp'
+ ];
+ let nextAsset=0,settledAssets=0,loadedAssets=0,activeAssets=0,assetsReady=typeof Image!=='function';
+ const inflight=new Set(),bootLoaded=window.ClockBootLoaded=new Set();
+ const progress=()=>svg.querySelector('#ld-bar').setAttribute('stroke-dasharray',(assetsReady&&typeof Image!=='function'?100:Math.round(loadedAssets/bootArt.length*100))+' 200');
+ function stopAssets(){
+  assetsReady=true;clearTimeout(assetDeadline);
+  for(const stop of inflight)stop();inflight.clear();
+ }
+ function finishAssets(){stopAssets();if(revealRequested)reveal()}
+ function pumpAssets(){
+  if(assetsReady||finished)return;
+  // Two decodes max. Release each image after decoding; WebKit may manage
+  // its own image cache without retaining every decoded atlas indefinitely.
+  while(activeAssets<2&&nextAsset<bootArt.length){
+   const path='assets/'+bootArt[nextAsset++],img=new Image();activeAssets++;let done=false;
+   const stop=()=>{done=true;img.onload=img.onerror=null};
+   inflight.add(stop);
+   const finish=success=>{if(done)return;stop();inflight.delete(stop);activeAssets--;settledAssets++;if(success){loadedAssets++;bootLoaded.add(path)}progress();if(settledAssets===bootArt.length)finishAssets();else pumpAssets()};
+   img.decoding='async';img.onerror=()=>finish(false);
+   img.onload=()=>{if(typeof img.decode==='function'){try{img.decode().then(()=>finish(true),()=>finish(false))}catch{finish(false)}}else finish(true)};
+   img.src=path;
+  }
+ }
+ function startAssets(){
+  progress();if(assetsReady)return;
+  assetDeadline=setTimeout(finishAssets,6000); // leave a safe path to the title
+  pumpAssets();
+ }
  const title=()=>document.getElementById('arcadeTitle');
- function pose(i,progress){
+ function pose(i){
   svg.dataset.beat=i;
   for(const e of svg.querySelectorAll('[data-on]'))e.dataset.on.split(' ').includes(String(i))?e.removeAttribute('display'):e.setAttribute('display','none');
   svg.querySelector('#ld-skin').setAttribute('fill',i===8?'#E8F44C':'#F5F1E7');
-  svg.querySelector('#ld-bar').setAttribute('stroke-dasharray',progress+' 200');
+  progress();
  }
  function place(){const k=svg.getBoundingClientRect().width/950;if(k)svg.querySelector('#ld-progress').setAttribute('transform','translate(0 '+Math.max(0,Math.min(innerHeight-el.offsetHeight/2-Math.max(84,innerHeight*.13),330)/k-510).toFixed(1)+')')}
  // Cut a growing jagged hole in the cream loader so the genuine start screen
@@ -136,22 +175,22 @@
   // Ensure the initial tiny aperture is committed before the transition.
   void el.offsetWidth;
  }
- function cleanup(){if(!el.isConnected)return;clearTimeout(removalTimer);clearTimeout(watchdog);clearTimeout(phaseTimer);clearTimeout(contactTimer);window.removeEventListener('resize',place);document.removeEventListener('DOMContentLoaded',markReady);document.removeEventListener('keydown',skipKey,true);el.remove();document.documentElement.classList.remove('loading');if(title())title().inert=false;document.dispatchEvent(new Event('clock-out-ready'));if(window.ClockOutEngineReady)window.ClockNative?.ready?.()}
+ function cleanup(){if(!el.isConnected)return;clearTimeout(removalTimer);stopAssets();clearTimeout(watchdog);clearTimeout(phaseTimer);clearTimeout(contactTimer);window.removeEventListener('resize',place);document.removeEventListener('DOMContentLoaded',markReady);document.removeEventListener('keydown',skipKey,true);el.remove();document.documentElement.classList.remove('loading');if(title())title().inert=false;document.dispatchEvent(new Event('clock-out-ready'));if(window.ClockOutEngineReady)window.ClockNative?.ready?.()}
  function reveal(){
-  revealRequested=true;if(!ready||finished)return;finished=true;clearTimeout(phaseTimer);clearTimeout(contactTimer);
-  svg.dataset.punch='dazed';pose(8,100);
+  revealRequested=true;if(!ready||!assetsReady||finished)return;finished=true;clearTimeout(phaseTimer);clearTimeout(contactTimer);
+  svg.dataset.punch='dazed';pose(8);
   document.documentElement.classList.remove('loading');
   if(reduced){cleanup();return}
   try{prepareWhackMask()}catch{} // optional visual effect must never block the title
   removalTimer=setTimeout(cleanup,800); // independent of the first WebKit paint
   requestAnimationFrame(()=>{if(el.isConnected)el.classList.add('done')});
  }
- function punch(side,face,progress,duration,next){
+ function punch(side,face,duration,next){
   svg.dataset.punch=side;
-  contactTimer=setTimeout(()=>pose(face,progress),Math.round(duration*.31));
+  contactTimer=setTimeout(()=>pose(face),Math.round(duration*.31));
   phaseTimer=setTimeout(next,duration);
  }
- function finishCombo(){svg.dataset.punch='dazed';pose(8,100);phaseTimer=setTimeout(reveal,1050)}
+ function finishCombo(){svg.dataset.punch='dazed';pose(8);phaseTimer=setTimeout(reveal,1050)}
  function skipKey(e){if([' ','Enter','Escape'].includes(e.key)&&!finished){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)reveal()}}
  place();window.addEventListener('resize',place);document.addEventListener('keydown',skipKey,true);
  function markReady(){ready=true;if(revealRequested)reveal()}
@@ -160,9 +199,9 @@
  window.addEventListener('load',markReady,{once:true});
  el.addEventListener('transitionend',e=>{if(e.target===el&&['clip-path','-webkit-clip-path','opacity'].includes(e.propertyName)&&finished)cleanup()});
  el.addEventListener('pointerup',()=>{if(!finished)reveal()});
- pose(0,12);
+ pose(0);startAssets();
  if(reduced){phaseTimer=setTimeout(reveal,450)}
- else{phaseTimer=setTimeout(()=>punch('left',3,40,480,()=>punch('right',4,73,480,()=>punch('finish',8,100,560,finishCombo))),700)}
+ else{phaseTimer=setTimeout(()=>punch('left',3,480,()=>punch('right',4,480,()=>punch('finish',8,560,finishCombo))),700)}
 })();
 </script>
 <main class="game" id="game" data-has-perk="false" aria-label="Clock Out boxing game">
