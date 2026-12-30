@@ -94,7 +94,7 @@ A tap pops a bubble when the finger lifts. A finger that moves more than `TUNE.w
 
 There's no practice and no score. If nobody taps, a fish gets a bubble by itself to show how. Grown-ups hold the three dots in the corner for sound and the way out.
 
-The app sells one purchase that opens every world but the Sea. Its ID and the free world are in `SHOP` in `index.html`. The website never locks anything. Until someone buys, after 10 minutes of play, and every 5 after that, a small note for parents comes up by the dots (play never stops, because of Apple's Kids category rules), and a card shows when they open it again. Their timings are the `promo` settings in `TUNE`.
+The app sells one purchase that opens every world but the Sea. Its ID and the free world are in `SHOP` in `index.html`. The website never locks anything. Until someone buys, a character stops the game for 10 seconds with a joke for parents, after 10 minutes of play and every 5 after that, and a card shows when they open it again. The timings are the `promo` settings in `TUNE`, and the characters and jokes are the `TALK` list.
 
 The grown-ups menu has a More Games card, behind the same adult question because Apple wants links out of a kids' app kept there. Its games are the `GAMES` list in `index.html`. A game without a `link` says SOON and can't be tapped. Tap Wrap and Hug the Grumps need theirs once they're on the App Store, ideally before Bubzoo is sent to Apple. A new game's icon also goes in `build.mjs`.
 
