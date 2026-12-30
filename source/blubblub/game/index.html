@@ -674,15 +674,17 @@ const TALK=[
 document.fonts.load('600 40px Bubbly'); // so it's ready before anybody has something to say
 function halt(){hideHint();for(const f of fingers.values())letGo(f,true);const n=((store.get('note')??-1)+1)%TALK.length;store.set('note',n);stop={...TALK[n],y0:TALK[n].y,t:0,happy:1.5,wob:0,blink:4};SND.yoohoo();SND.voice[stop.k](1)}
 function speech(o){ // a paper speech bubble. Its tail points at whoever is talking: from below, or from the side when the screen is wide and short
-  const w=336,gap=4,pen=document.createElement('canvas').getContext('2d'),type=(t,col,wide,max)=>{pen.font='600 100px Bubbly,system-ui,sans-serif';const px=Math.min(max,wide/Math.max(...t.map(x=>pen.measureText(x).width))*100);return t.map(t=>({t,col,px,tall:px*.86}))},
-    say=[type(o.joke,'#1F4FA8',280,44),type(o.more,'#1B84B8',280,27),type(['Hold the dots'],INK,280,21)],lines=say.flat(),h=lines.reduce((n,l)=>n+l.tall+gap,-gap)+2*12+68,side=W>H*1.25,top=inset+(side?14:62),
+  const w=336,gap=4,pen=document.createElement('canvas').getContext('2d'),type=(t,col,wide,max,tight=0,fat=0)=>{pen.font='600 100px Bubbly,system-ui,sans-serif';const wid=x=>pen.measureText(x).width/100,
+      set=t.map(x=>{let at=0;const c=[...x].map((a,i,all)=>{if(i)at+=wid(all[i-1]+a)-wid(a)-tight;return[a,at]});return{c,wd:at+wid(x.slice(-1))}}),px=Math.min(max,wide/(Math.max(...set.map(l=>l.wd))+fat)); // tight: letters this much closer. fat: letters this much thicker. Both are parts of the letter size. Drawn a letter at a time, since older iPhones can't space canvas text
+      return set.map(l=>({...l,col,px,fat,tall:px*.86}))},
+    say=[type(o.joke,'#1F4FA8',284,48,.016,.036),type(o.more,'#1B84B8',280,27),type(['Hold the dots'],INK,280,21)],lines=say.flat(),h=lines.reduce((n,l)=>n+l.tall+gap,-gap)+2*12+68,side=W>H*1.25,top=inset+(side?14:62),
     u=side?Math.min((W-76)/(w+284),(H-top-16)/h,1.45):Math.min(W/366,(H-top)/(h+268),1.45);
   o.u=u;let left,y0;if(side){left=272*u;y0=Math.max(top,(H-h*u)/2);o.x=left-24*u;o.y=Math.min(y0+(h-60)*u,H-o.y0*u)}else{left=Math.min(150*u,W-w*u-12*u);y0=H-(h+268)*u;y0=Math.max(top,y0);o.x=196*u;o.y=y0+(h+42)*u}
   const tx=(o.x-left)/u,ty=(o.y-y0)/u,R=46,P=[],corner=(x,y,a)=>{for(let i=0;i<5;i++)P.push([x+Math.cos(a+i*Math.PI/8)*R+(i%2?1.5:-1),y+Math.sin(a+i*Math.PI/8)*R])},q=S*DPR*u,c=document.createElement('canvas'),g=c.getContext('2d');
   o.px=tx+54;o.py=ty+10;c.w=w+68;c.h=h+76;c.width=c.w*q;c.height=c.h*q;g.scale(q,q);g.translate(54,10);
   corner(R,R,Math.PI);corner(w-R,R,-Math.PI/2);corner(w-R,h-R,0);if(!side){const b=clamp(tx,60,w-60);P.push([b+24,h],[tx,ty],[b-22,h])}corner(R,h-R,Math.PI/2);if(side)P.push([0,ty+20],[tx,ty+6],[0,ty-24]);
   g.save();g.shadowColor='rgba(11,31,46,.42)';g.shadowBlur=9*q;g.shadowOffsetY=5*q;g.translate(0,5);poly(g,P,'#A9C9D8');g.restore();poly(g,P,WHITE);
-  let y=34;g.textAlign='center';for(const part of say){for(const{tall,t,px,col}of part){g.font=`600 ${px}px Bubbly,system-ui,sans-serif`;g.fillStyle=col;g.fillText(t,w/2,y+px*.76);y+=tall+gap}y+=12}
+  let y=34;for(const part of say){for(const{tall,c,wd,px,col,fat}of part){g.font=`600 ${px}px Bubbly,system-ui,sans-serif`;g.fillStyle=col;g.strokeStyle=col;g.lineWidth=fat*px;g.lineJoin='round';for(const[a,at]of c){const x=(w-wd*px)/2+at*px;g.fillText(a,x,y+px*.76);if(fat)g.strokeText(a,x,y+px*.76)}y+=tall+gap}y+=12}
   o.sign=c;o.fits=W+'x'+H}
 function stopStep(dt){const o=stop;o.happy-=dt;o.wob=Math.max(0,o.wob-dt*1.2);if((o.blink-=dt)<-.15)o.blink=rnd(2,4);if(held>.15&&o.t>1.2&&o.t<TUNE.promoStop-1)return;o.t+=dt;if(o.t>TUNE.promoStop){stop=null;idle=0}} // waits for a grown-up who is holding the dots
 function drawStop(){const o=stop,left=TUNE.promoStop-o.t,a=clamp(Math.min(o.t/.6,left/.6),0,1);if(o.fits!==W+'x'+H)speech(o);
