@@ -1,6 +1,6 @@
 // Turns game/ into the version that installs on a phone and works offline.
 // It goes to games/lanternrun/ for the website. There's no iPhone app yet. Run "node build.mjs" after changing anything in game/.
-import {readFileSync as read, writeFileSync as write, mkdirSync, copyFileSync as copy, rmSync} from 'node:fs';
+import {readFileSync as read, writeFileSync as write, mkdirSync, copyFileSync as copy, rmSync, readdirSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 const site = '../../games/lanternrun';
 rmSync(site, {recursive: true, force: true}); mkdirSync(site + '/icons', {recursive: true});
@@ -10,7 +10,7 @@ swap('user-scalable=no">', `user-scalable=no,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" href="icons/icon-192.png">
-<meta name="theme-color" content="#17143F">
+<meta name="theme-color" content="#12081F">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lantern Run">
@@ -22,12 +22,14 @@ for (const f of ['letters.js', 'art.js']) { // so an update never mixes new code
   const src = read('game/' + f), name = `${f}?v=${hash(src).slice(0, 8)}`;
   swap(`src="${f}"`, `src="${name}"`); files.push(name); copy('game/' + f, `${site}/${f}`);
 }
+mkdirSync(site + '/crew', {recursive: true});
+for (const f of readdirSync('game/crew')) { copy('game/crew/' + f, `${site}/crew/${f}`); files.push('crew/' + f); }
 files.push('manifest.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png');
 write(site + '/index.html', html);
 for (const f of ['apple-touch-icon', 'icon-192', 'icon-512', 'icon-maskable-512']) copy(`icons/${f}.png`, `${site}/icons/${f}.png`);
 write(site + '/manifest.webmanifest', JSON.stringify({
-  name: 'Lantern Run', short_name: 'Lantern Run', description: 'Light the lanterns with origami stars.', id: './', start_url: './', scope: './',
-  display: 'fullscreen', display_override: ['fullscreen', 'standalone'], orientation: 'portrait', background_color: '#F5F1E7', theme_color: '#17143F',
+  name: 'Lantern Run', short_name: 'Lantern Run', description: 'Run the rooftops and snuff out the lanterns with origami stars.', id: './', start_url: './', scope: './',
+  display: 'fullscreen', display_override: ['fullscreen', 'standalone'], orientation: 'portrait', background_color: '#F5F1E7', theme_color: '#12081F',
   icons: [{src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png'}, {src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png'}, {src: 'icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable'}]
 }, null, 1));
 const version = hash(html).slice(0, 10);

@@ -1,7 +1,7 @@
 {
  "name": "Lantern Run",
  "short_name": "Lantern Run",
- "description": "Light the lanterns with origami stars.",
+ "description": "Run the rooftops and snuff out the lanterns with origami stars.",
  "id": "./",
  "start_url": "./",
  "scope": "./",
@@ -12,7 +12,7 @@
  ],
  "orientation": "portrait",
  "background_color": "#F5F1E7",
- "theme_color": "#17143F",
+ "theme_color": "#12081F",
  "icons": [
   {
    "src": "icons/icon-192.png",

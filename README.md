@@ -12,7 +12,7 @@ The studio website and its games. It's plain HTML, CSS and JavaScript, so it run
 | `games/hugthegrumps/` | Hug the Grumps, ready to play |
 | `games/frenchiebandits/` | Frenchie Bandits, ready to play |
 | `games/bubzoo/` | Bubzoo, the toddler game. A first version, not listed on the home page yet |
-| `games/lanternrun/` | Lantern Run, the scroller with origami stars. A first version, not listed on the home page yet |
+| `games/lanternrun/` | Lantern Run, the rooftop scroller with origami stars. Not listed on the home page yet |
 | `source/crumbbums/` | Crumb Bums source code and iPhone project |
 | `source/tapwrap/` | Tap Wrap source code and iPhone project |
 | `source/hugthegrumps/` | Hug the Grumps source code and iPhone project |
@@ -78,7 +78,7 @@ The game used to be called Sock Bandits. `games/sockbandits/` only sends old lin
 
 ## Change Lantern Run
 
-Edit the files in `source/lanternrun/game/`. `TUNE` and `LEVELS` at the top of the script in `index.html` set the stars, toys, speeds and levels, and the drawings are in `art.js`. `icons/icon-source.js` draws the icon from the same pieces. Add `#unlocked` to the address to open every level.
+Edit the files in `source/lanternrun/game/`. `TUNE` and `LEVELS` at the top of the script in `index.html` set the stars, hazards, speeds and levels, `CREW` holds Kat's friends and what they say, and the drawings are in `art.js`. The friends' pictures are in `crew/`. Tap Kat's own roof to throw a star to the other one, or tap the other roof to jump there. `icons/icon-source.js` draws the icon from the same pieces. Add `#unlocked` to the address to open every level.
 
     cd source/lanternrun
     node build.mjs   # updates games/lanternrun/
