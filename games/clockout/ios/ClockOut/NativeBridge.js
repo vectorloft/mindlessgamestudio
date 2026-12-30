@@ -12,7 +12,7 @@
     ready: () => quiet('bootReady'),
     play: name => quiet('sound', {name}),
     prepareAudio: () => quiet('prepareAudio'),
-    music: (playing, reset = false) => quiet('music', {playing, reset}),
+    music: (playing, reset = false, track = 'shift') => quiet('music', {playing, reset, track}),
     haptic: kind => quiet('haptic', {kind}),
     testHaptics: () => send('haptic', {kind:'test'}),
     sprite: name => send('sprite', {name}),

@@ -14,8 +14,8 @@ const fs=require('fs'),vm=require('vm'),assert=require('assert');
  assert.equal(JSON.parse(storage['clock-out-audio-v1']).music,true);
  // The native path prewarms once, never fetches files, and schedules audio
  // and independent tactile cues at exactly the same contact delay.
- const nativeEvents=[],nativeTimers=[],nativeEls={};
- const native={window:{ClockNative:{prepareAudio(){nativeEvents.push('prepare')},play(n){nativeEvents.push('sound:'+n)},haptic(n){nativeEvents.push('haptic:'+n)},music(on){nativeEvents.push('music:'+on)}}},document:{hidden:false,getElementById:id=>nativeEls[id]??={setAttribute(k,v){this[k]=v}}},localStorage:{getItem(){return null},setItem(){}},fetch(){throw Error('native must not fetch audio')},setTimeout:(fn,delay)=>nativeTimers.push({fn,delay}),Date};
+ const nativeEvents=[],nativeTimers=[],nativeEls={},musicCalls=[];
+ const native={window:{ClockNative:{prepareAudio(){nativeEvents.push('prepare')},play(n){nativeEvents.push('sound:'+n)},haptic(n){nativeEvents.push('haptic:'+n)},music(on,reset,track){nativeEvents.push('music:'+on);musicCalls.push({on,reset,track})}}},document:{hidden:false,getElementById:id=>nativeEls[id]??={setAttribute(k,v){this[k]=v}}},localStorage:{getItem(){return null},setItem(){}},fetch(){throw Error('native must not fetch audio')},setTimeout:(fn,delay)=>nativeTimers.push({fn,delay}),Date};
  vm.runInNewContext(fs.readFileSync(require('path').join(__dirname,'../audio.js'),'utf8'),native);
  const na=native.window.ClockAudio;na.bind();na.resume();na.unlock();assert.equal(nativeEvents.filter(e=>e==='prepare').length,1);
  na.cue('uppercut','uppercut',55);assert(!nativeEvents.includes('sound:uppercut'));assert.equal(nativeTimers.at(-1).delay,55);
@@ -25,6 +25,26 @@ const fs=require('fs'),vm=require('vm'),assert=require('assert');
  na.resume();na.cue('heavy','heavy',34);na.finish(true);nativeTimers.sort((a,b)=>a.delay-b.delay).splice(0).forEach(t=>t.fn());assert(nativeEvents.indexOf('sound:heavy')<nativeEvents.indexOf('sound:ko'));assert(nativeEvents.includes('haptic:ko'));
  na.resume();na.finish(false,true);assert.equal(nativeEvents.at(-1),'haptic:bell');
  native.document.hidden=true;const beforeHidden=nativeEvents.length;na.cue('hit');assert.equal(nativeEvents.length,beforeHidden);
+ native.document.hidden=false;musicCalls.length=0;
+ na.beginMusic(0);assert.deepEqual(musicCalls.at(-1),{on:true,reset:true,track:'shift'});
+ na.intensity(61);assert.equal(musicCalls.length,1);
+ na.intensity(60);assert.equal(musicCalls.at(-1).track,'pressure');
+ na.intensity(65);na.intensity(59);assert.equal(musicCalls.length,2,'heal and HUD updates do not churn tracks');
+ na.intensity(25);assert.equal(musicCalls.at(-1).track,'final-bell');
+ na.intensity(0);assert.equal(musicCalls.length,3);
+ na.pause();assert.equal(musicCalls.at(-1).on,false);na.resume();assert.equal(musicCalls.at(-1).track,'final-bell');
+ nativeEls.musicToggle.onclick();assert.equal(musicCalls.at(-1).on,false);nativeEls.musicToggle.onclick();assert.equal(musicCalls.at(-1).track,'final-bell');
+ na.beginMusic(3);assert.deepEqual(musicCalls.at(-1),{on:true,reset:true,track:'rush'});
+ na.intensity(19);assert.equal(musicCalls.at(-1).track,'final-bell');
+ na.finish(true);assert.equal(musicCalls.at(-1).on,false);na.menu();assert.deepEqual(musicCalls.at(-1),{on:false,reset:true,track:'shift'});
+ // Browser fallback uses no more than two loop players and halts fading on pause.
+ const media=[],fadeTimers=[];class Track{constructor(url){this.url=url;this.playing=false;media.push(this)}play(){this.playing=true;return Promise.resolve()}pause(){this.playing=false}}
+ const web={window:{},document:{hidden:false},localStorage:{getItem(){return null}},Audio:Track,setTimeout:fn=>fadeTimers.push(fn),Date};
+ vm.runInNewContext(fs.readFileSync(require('path').join(__dirname,'../audio.js'),'utf8'),web);
+ const wa=web.window.ClockAudio;wa.beginMusic(4);assert(media.at(-1).url.endsWith('rush.mp3'));wa.intensity(60);await Promise.resolve();assert.equal(media.filter(m=>m.playing).length,2);
+ while(fadeTimers.length)fadeTimers.shift()();assert.equal(media.filter(m=>m.playing).length,1);assert(media.at(-1).url.endsWith('pressure.mp3'));
+ wa.intensity(25);await Promise.resolve();wa.pause();while(fadeTimers.length)fadeTimers.shift()();assert.equal(media.filter(m=>m.playing).length,0);wa.resume();assert.equal(media.filter(m=>m.playing).length,1);assert(media.at(-1).url.endsWith('final-bell.mp3'));
+ console.log('PASS: adaptive soundtrack thresholds, late-rival opening, healing latch, crossfade, mute, pause/resume, finish and reset');
  console.log('PASS: native prewarm, paired timed audio/haptics, independent mute, final contact/KO, cancellation and timeout bell');
  console.log('PASS: sound effects, fight bell, mute preferences, pause/resume, stale victory effect cancellation');
 })().catch(e=>{console.error(e);process.exitCode=1});

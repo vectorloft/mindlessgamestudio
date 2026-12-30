@@ -15,13 +15,14 @@ handlers.click({target:{closest:()=>buttons.nativePrivacy}});assert.equal(calls.
 window.ClockNative.ready();assert.equal(calls.at(-1).action,'bootReady');
 window.ClockNative.prepareAudio();assert.equal(calls.at(-1).action,'prepareAudio');
 window.ClockNative.play('hit');assert.equal(calls.at(-1).action,'sound');
-window.ClockNative.music(true);assert.equal(calls.at(-1).playing,true);
+window.ClockNative.music(true,false,'pressure');assert.equal(calls.at(-1).playing,true);assert.equal(calls.at(-1).track,'pressure');
 window.ClockNative.haptic('special');assert.equal(calls.at(-1).kind,'special');
 let suspended=false;window.ClockNative.onSuspend=()=>suspended=true;window.ClockNative.suspend();assert(suspended);
 window.ClockNative.sprite('chef-sear-sprites.webp').then(s=>{assert(s.startsWith('data:image/webp'));console.log('PASS: native bridge routes saves, preferences, audio, haptics, privacy, sprites and suspension')}).catch(e=>{console.error(e);process.exitCode=1});
 
 const nativeSource=fs.readFileSync(path.join(__dirname,'../ClockOut/GameViewController.swift'),'utf8');
 for(const key of ['clock-out-targeting-v2','clock-out-hands-v1','clock-out-player-v1']){assert(nativeSource.includes('"'+key+'"'));window.ClockStorage.setItem(key,'done');assert.equal(calls.at(-1).key,key);}
+assert(nativeSource.includes('setVolume(musicVolume, fadeDuration: 0.65)'));assert(nativeSource.includes('musicTracks.contains(track)'));assert(nativeSource.includes('fadingMusic?.stop()'));
 assert(nativeSource.includes('import CoreHaptics'));assert(nativeSource.includes('CHHapticEvent(eventType: .hapticTransient'));assert(nativeSource.includes('UIImpactFeedbackGenerator'));
 console.log('PASS: native tutorial/avatar persistence and Core Haptics fallback/test routing');
 

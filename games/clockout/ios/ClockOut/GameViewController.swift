@@ -308,7 +308,7 @@ final class GameViewController: UIViewController, WKNavigationDelegate, WKScript
             if isGameActive, let name = body["name"] as? String { audio.play(name) }
             replyHandler(true, nil)
         case "music":
-            audio.setMusic(isGameActive && (body["playing"] as? Bool == true), reset: body["reset"] as? Bool == true)
+            audio.setMusic(isGameActive && (body["playing"] as? Bool == true), reset: body["reset"] as? Bool == true, track: body["track"] as? String ?? "shift")
             replyHandler(true, nil)
         case "haptic":
             replyHandler(haptic(body["kind"] as? String ?? ""), nil)
@@ -329,6 +329,10 @@ final class GameViewController: UIViewController, WKNavigationDelegate, WKScript
 
 private final class GameAudio {
     private var music: AVAudioPlayer?
+    private var fadingMusic: AVAudioPlayer?
+    private var musicName = ""
+    private let musicVolume: Float = 0.29
+    private let musicTracks: Set<String> = ["shift", "rush", "pressure", "final-bell"]
     private var effects: [String: [AVAudioPlayer]] = [:]
     private let volumes: [String: Float] = [
         "hit": 0.80, "cross": 0.84, "body": 0.76, "heavy": 0.92,
@@ -379,20 +383,56 @@ private final class GameAudio {
         p.play()
     }
 
-    func setMusic(_ playing: Bool, reset: Bool) {
-        if playing && music == nil {
-            music = player("shift", ext: "mp3")
-            music?.numberOfLoops = -1
-            music?.volume = 0.29
+    // Keep at most two music players alive during a transition. AVAudioPlayer
+    // performs smooth fades without a JavaScript timer or per-frame IPC.
+    func setMusic(_ playing: Bool, reset: Bool, track: String) {
+        let name = musicTracks.contains(track) ? track : "shift"
+        if reset {
+            fadingMusic?.stop(); fadingMusic = nil
+            music?.stop(); music = nil; musicName = ""
         }
-        if reset { music?.currentTime = 0 }
-        if playing {
-            activate()
+        guard playing else {
+            fadingMusic?.stop(); fadingMusic = nil
+            music?.pause()
+            return
+        }
+        activate()
+        if musicName == name, let current = music {
+            if !current.isPlaying {
+                current.volume = musicVolume
+                current.play()
+            }
+            return
+        }
+        guard let next = player(name, ext: "mp3") else {
+            // Keep the existing score audible if an optional new track fails.
+            music?.volume = musicVolume
             music?.play()
-        } else { music?.pause() }
+            return
+        }
+        fadingMusic?.stop(); fadingMusic = nil
+        let previous = music
+        music = next; musicName = name
+        next.numberOfLoops = -1
+        if let old = previous, old.isPlaying {
+            fadingMusic = old
+            next.volume = 0
+            next.play()
+            next.setVolume(musicVolume, fadeDuration: 0.65)
+            old.setVolume(0, fadeDuration: 0.65)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) { [weak self, weak old] in
+                guard let self = self, let old = old, self.fadingMusic === old else { return }
+                old.stop(); self.fadingMusic = nil
+            }
+        } else {
+            previous?.stop()
+            next.volume = musicVolume
+            next.play()
+        }
     }
 
     func suspend() {
+        fadingMusic?.stop(); fadingMusic = nil
         music?.pause()
         effects.values.flatMap { $0 }.forEach { $0.stop(); $0.currentTime = 0 }
         if sessionActive {
