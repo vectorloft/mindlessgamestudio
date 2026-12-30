@@ -1,5 +1,5 @@
 // Keeps the game playable with no internet. Newest version wins when online.
-const CACHE='bubzoo-b31067c9b0',FILES=["./","index.html","letters.js?v=e2b28de8","art.js?v=6e22a046","farm.js?v=0e9e5555","jungle.js?v=f1d7e0f2","space.js?v=5192100a","snow.js?v=11cbffd0","logo.js?v=8d864a15","more-crumbbums.webp","more-frenchiebandits.webp","more-tapwrap.webp","more-hugthegrumps.webp","manifest.webmanifest","icons/icon-192.png","icons/apple-touch-icon.png"];
+const CACHE='bubzoo-5a3f50933b',FILES=["./","index.html","letters.js?v=e2b28de8","art.js?v=6e22a046","farm.js?v=0e9e5555","jungle.js?v=f1d7e0f2","space.js?v=5192100a","snow.js?v=388670ca","logo.js?v=8d864a15","more-crumbbums.webp","more-frenchiebandits.webp","more-tapwrap.webp","more-hugthegrumps.webp","manifest.webmanifest","icons/icon-192.png","icons/apple-touch-icon.png"];
 addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>skipWaiting())));
 addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('bubzoo-')&&n!==CACHE).map(n=>caches.delete(n)))).then(()=>clients.claim())));
 addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
