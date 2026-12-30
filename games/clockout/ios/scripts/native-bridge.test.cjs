@@ -39,3 +39,13 @@ assert(nativeSource.includes('notifyOthersOnDeactivation'));
 assert(nativeSource.includes('now - last < 15'));
 assert(nativeSource.includes('NSURLErrorCancelled'));
 console.log('PASS: explicit native foreground availability, audio release and bounded process recovery');
+
+// An AVAudioSession notification is not a scene lifecycle transition.
+const interruptionHandler=nativeSource.slice(nativeSource.indexOf('@objc private func audioInterrupted'),nativeSource.indexOf('// Only the packaged file origin'));
+assert(interruptionHandler.includes('self.audio.beginInterruption()'));
+assert(interruptionHandler.includes('self.audio.endInterruption(resumeIfActive: self.isGameActive)'));
+assert(!interruptionHandler.includes('self.suspendGame()'));
+assert(nativeSource.includes('guard !interrupted, let volume'));
+assert(nativeSource.includes('guard playing, !interrupted'));
+assert(nativeSource.includes('if resumeIfActive && wantsMusic'));
+console.log('PASS: audio interruption is handled separately from game suspension');

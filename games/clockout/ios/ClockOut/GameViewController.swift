@@ -120,8 +120,10 @@ final class GameViewController: UIViewController, WKNavigationDelegate, WKScript
               let type = AVAudioSession.InterruptionType(rawValue: value) else { return }
         DispatchQueue.main.async { [weak self] in
             guard let self = self else { return }
-            if type == .began { self.suspendGame() }
-            else if self.isGameActive { self.foregroundGame() }
+            // The scene delegate handles real backgrounding. An audio-only
+            // interruption must not open the game pause overlay.
+            if type == .began { self.audio.beginInterruption() }
+            else { self.audio.endInterruption(resumeIfActive: self.isGameActive) }
         }
     }
 
@@ -340,6 +342,9 @@ private final class GameAudio {
         "hurt": 0.80, "ready": 0.55, "bell": 0.69, "special": 0.70, "ko": 0.83
     ]
     private var sessionActive = false
+    private var interrupted = false
+    private var wantsMusic = false
+    private var requestedTrack = "shift"
 
     init() {
         try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, options: [.mixWithOthers])
@@ -370,7 +375,7 @@ private final class GameAudio {
     }
 
     func play(_ name: String) {
-        guard let volume = volumes[name] else { return }
+        guard !interrupted, let volume = volumes[name] else { return }
         activate()
         var pool = effects[name] ?? []
         if pool.isEmpty {
@@ -387,11 +392,13 @@ private final class GameAudio {
     // performs smooth fades without a JavaScript timer or per-frame IPC.
     func setMusic(_ playing: Bool, reset: Bool, track: String) {
         let name = musicTracks.contains(track) ? track : "shift"
+        wantsMusic = playing
+        requestedTrack = name
         if reset {
             fadingMusic?.stop(); fadingMusic = nil
             music?.stop(); music = nil; musicName = ""
         }
-        guard playing else {
+        guard playing, !interrupted else {
             fadingMusic?.stop(); fadingMusic = nil
             music?.pause()
             return
@@ -431,7 +438,23 @@ private final class GameAudio {
         }
     }
 
+    func beginInterruption() {
+        interrupted = true
+        sessionActive = false
+        fadingMusic?.stop(); fadingMusic = nil
+        music?.pause()
+        effects.values.flatMap { $0 }.forEach { $0.stop(); $0.currentTime = 0 }
+    }
+
+    func endInterruption(resumeIfActive: Bool) {
+        interrupted = false
+        if resumeIfActive && wantsMusic {
+            setMusic(true, reset: false, track: requestedTrack)
+        }
+    }
+
     func suspend() {
+        wantsMusic = false
         fadingMusic?.stop(); fadingMusic = nil
         music?.pause()
         effects.values.flatMap { $0 }.forEach { $0.stop(); $0.currentTime = 0 }
