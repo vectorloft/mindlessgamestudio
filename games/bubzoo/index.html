@@ -671,7 +671,7 @@ function promoClock(dt){if((away+=dt)>60||mode!=='play')return;played+=dt; // ti
   if(played-saved>10){saved=played;store.set('played',Math.round(played))}
   if(played>told&&!ride&&!whale&&!stop){told=played+TUNE.promoNext;store.set('told',Math.round(told));halt()}}
 /* somebody stops the game. Everybody else nearly freezes while they pop up from the bottom left with a joke for the grown-ups, big enough to spot from across the table. They leave by themselves.
-   They take turns. joke: in blue, more: in red. Keep a line under 18 letters. z: drawn at this size. y: how far their middle is above the bottom */
+   They take turns. joke: big, in dark blue. more: smaller, in light blue. Keep a line under 18 letters. z: drawn at this size. y: how far their middle is above the bottom */
 const TALK=[
   {k:'crab',z:1.42,y:84,joke:["DON'T LET YOUR",'LITTLE ONE','GET CRABBY!'],more:['EXPAND TO','NEW WORLDS']},
   {k:'octo',z:1.62,y:104,joke:['EIGHT ARMS AND','STILL NO','FREE HANDS?'],more:['WE HAVE 4','MORE WORLDS']},
@@ -682,7 +682,7 @@ const TALK=[
 function halt(){hideHint();for(const f of fingers.values())letGo(f,true);const n=((store.get('note')??-1)+1)%TALK.length;store.set('note',n);stop={...TALK[n],y0:TALK[n].y,t:0,happy:1.5,wob:0,blink:4};SND.yoohoo();SND.voice[stop.k](1)}
 function speech(o){ // a paper speech bubble. Its tail points at whoever is talking: from below, or from the side when the screen is wide and short
   const w=336,gap=8,fit=(t,col,wide,max)=>{const a=t.map(x=>word(x,.5,col,.6)),k=Math.min(max/40,wide/(Math.max(...a.map(b=>b.lw))-24));return a.map(b=>({a:b,k,tall:40*k}))}, // letters are 80 tall at full size, with 12 clear all round
-    say=[fit(o.joke,'#1F4FA8',280,38),fit(o.more,RED,280,34),fit(['HOLD THE DOTS'],INK,160,30)],lines=say.flat(),h=lines.reduce((n,l)=>n+l.tall+gap,-gap)+2*12+68,side=W>H*1.25,top=inset+(side?14:62),
+    say=[fit(o.joke,'#1F4FA8',280,38),fit(o.more,'#1B84B8',250,24),fit(['HOLD THE DOTS'],INK,140,30)],lines=say.flat(),h=lines.reduce((n,l)=>n+l.tall+gap,-gap)+2*12+68,side=W>H*1.25,top=inset+(side?14:62),
     u=side?Math.min((W-76)/(w+284),(H-top-16)/h,1.45):Math.min(W/366,(H-top)/(h+268),1.45);
   o.u=u;let left,y0;if(side){left=272*u;y0=Math.max(top,(H-h*u)/2);o.x=left-24*u;o.y=Math.min(y0+(h-60)*u,H-o.y0*u)}else{left=Math.min(150*u,W-w*u-12*u);y0=H-(h+268)*u;y0=Math.max(top,y0);o.x=196*u;o.y=y0+(h+42)*u}
   const tx=(o.x-left)/u,ty=(o.y-y0)/u,R=46,P=[],corner=(x,y,a)=>{for(let i=0;i<5;i++)P.push([x+Math.cos(a+i*Math.PI/8)*R+(i%2?1.5:-1),y+Math.sin(a+i*Math.PI/8)*R])},q=S*DPR*u,c=document.createElement('canvas'),g=c.getContext('2d');
