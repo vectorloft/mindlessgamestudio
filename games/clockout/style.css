@@ -1167,11 +1167,6 @@ button{font-family:var(--ui)}
 .game[data-target="head"] #targetAnchor{top:21%;left:51%}
 .game[data-target="body"] #targetAnchor{top:54%;left:61%}
 #burst.pop[data-zone="head"],#burst.pop[data-zone="body"]{left:calc(var(--impact-x,55%) - 22%);top:calc(var(--impact-y,48%) - 20cqw)}
-.overlay.result-screen:not(.victory):not(.fight-select):not(.loadout){justify-content:center;gap:clamp(12px,3cqw,20px);padding-bottom:max(8%,env(safe-area-inset-bottom))}
-.overlay.result-screen:not(.victory) h2+.primary{margin-top:clamp(30px,10dvh,90px)}
-.overlay.result-screen:not(.victory) .result-links{margin-top:clamp(3px,1.8dvh,18px)}
-.overlay.result-screen.victory .victory-title+.primary,.overlay.result-screen.victory .ability-unlocked+.primary{margin-top:clamp(14px,3dvh,28px)}
-@media(max-height:600px){.overlay.result-screen:not(.victory) h2+.primary{margin-top:22px}}
 @media(prefers-reduced-motion:reduce){.target-marker::before{animation:none}}
 
 /* Head and body counters now read differently even on existing sprite art. */
@@ -2288,3 +2283,31 @@ button{font-family:var(--ui)}
 .fight-card[data-fight="18"],.perk-card[data-perk="18"]{--menu-portrait-art:url('assets/menu-side.webp');--menu-portrait-pos:50% 100%}
 .fight-card[data-fight="19"],.perk-card[data-perk="19"]{--menu-portrait-art:url('assets/menu-side.webp');--menu-portrait-pos:75% 100%}
 .fight-card[data-fight="20"],.perk-card[data-perk="20"]{--menu-portrait-art:url('assets/menu-side.webp');--menu-portrait-pos:100% 100%}
+
+
+/* Fight results: keep the outcome readable, and the actions in the thumb zone.
+   Long reward stacks scroll independently of the bottom buttons. */
+.overlay.result-screen:not(.fight-select):not(.loadout):not([hidden]){
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  grid-template-rows:minmax(0,1fr) auto;
+  align-items:stretch;
+  justify-content:stretch;
+  gap:clamp(12px,3cqw,20px);
+  overflow:hidden;
+  padding:max(18px,env(safe-area-inset-top)) var(--menu-gutter) calc(16px + env(safe-area-inset-bottom,0px));
+}
+.overlay.result-screen:not(.fight-select):not(.loadout)>.result-summary,
+.overlay.result-screen:not(.fight-select):not(.loadout)>.result-actions{margin:0;min-width:0;width:100%}
+.result-summary{display:flex;flex-direction:column;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none}
+.result-summary::-webkit-scrollbar{display:none}
+.result-summary-body{flex:none;width:100%;margin-block:auto;display:flex;flex-direction:column;align-items:center;gap:clamp(10px,2.5cqw,16px);padding:4px 0}
+.result-actions{display:flex;flex-direction:column;align-items:stretch;gap:8px}
+.overlay.result-screen .result-actions :is(.primary,.secondary){width:100%;margin:0;min-height:48px}
+.overlay.result-screen .result-actions .primary{min-height:52px}
+.overlay.result-screen .result-actions .result-links{margin:0}
+.overlay.result-screen .result-actions .menu-link{min-height:44px;width:100%}
+@media(max-height:680px){
+  .overlay.result-screen:not(.fight-select):not(.loadout):not([hidden]){gap:8px;padding-top:max(10px,env(safe-area-inset-top));padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+  .result-summary-body,.result-actions{gap:6px}
+}
