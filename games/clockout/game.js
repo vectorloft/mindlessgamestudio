@@ -372,7 +372,8 @@ function discardWarmQueue(){warmQueue.length=0}
 function prewarmPunchArt(){
  for(const n of ['uppercut-'+fighterChoice+'.webp',...(fighterChoice==='classic'?['chef-sear-sprites.webp','player-target-punches.webp','player-power-uppercut.webp','player-worn-sprites.webp','player-critical-sprites.webp','player-left-punches.webp','player-motion-fresh.webp','player-motion-worn.webp','player-motion-critical.webp']:['fighter-'+fighterChoice+'.webp'])])warmArt('assets/'+n)
 }
-function prewarmRivalDamage(id){if(id===11)for(const state of ['worn','critical'])for(const kind of ['sprites','motion'])warmArt('assets/intern-'+kind+'-'+state+'.webp')}
+const rivalDamageAtlases={11:['intern-sprites','intern-motion'],12:['office-manager-sprites','office-manager-extra']};
+function prewarmRivalDamage(id){for(const condition of ['worn','critical'])for(const atlas of rivalDamageAtlases[id]||[])warmArt('assets/'+atlas+'-'+condition+'.webp')}
 function ensureGear(){if(rewards)gear?.apply(g,rewards.selected(cleared,records),fighterChoice)}
 function prewarmBlock(id){
  const group=id<=6?1:id<=10||id===13||id===14?2:3;
