@@ -6,8 +6,8 @@ const root=path.join(__dirname,'..');
 const css=fs.readFileSync(path.join(root,'style.css'),'utf8');
 const states=['worn','critical'];
 for(const status of states){
-  for(const [kind,width,height] of [['sprites',1536,1024],['extra',1024,512]]){
-    const name='office-manager-'+kind+'-'+status+'.webp';
+  for(const [kind,width,height] of [['office-manager-sprites',1536,1024],['office-manager-extra',1024,512],['hr-sprites',1254,1254],['product-manager-sprites',1536,1024],['scrum-master-sprites',1536,1024],['rival-blocks-2',1536,1024]]){
+    const name=kind+'-'+status+'.webp';
     const art=fs.readFileSync(path.join(root,'assets',name));
     assert.equal(art.toString('ascii',0,4),'RIFF');
     assert.equal(art.toString('ascii',8,16),'WEBPVP8X');
@@ -19,10 +19,10 @@ for(const status of states){
 }
 assert(css.includes('--block-art:var(--manager-extra-art)'));
 assert(css.includes('background-image:var(--manager-extra-art);background-size:200% 100%;background-position:100% 0%'));
-assert(css.includes(':not(:is([data-level="11"],[data-level="12"]))'),'illustrated rivals must bypass the generic overlay');
-// Both illustrated opponents select the same gameplay health thresholds.
-for(const id of [11,12]){
-  const a=run([11],false,true,null,true,true);
+assert(css.includes(':not(:is([data-level="9"],[data-level="11"],[data-level="12"],[data-level="13"],[data-level="14"]))'),'illustrated rivals must bypass the generic overlay');
+// All illustrated opponents select the same gameplay health thresholds.
+for(const id of [11,12,9,13,14]){
+  const a=run([11,12,9,13,8],false,true,null,true,true);
   a.start(id);assert.equal(a.el('game').dataset.rivalHealth,'fresh');
   const seen=new Set();
   for(let n=0;n<20&&a.probe().enemy>0;n++){

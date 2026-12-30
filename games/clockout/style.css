@@ -2027,12 +2027,12 @@ button{font-family:var(--ui)}
 
 /* Rival condition has no effect on collision timing. Keep original pose art
    during attacks; registered facial wear reads during the neutral guard. */
-.game[data-rival-health="worn"]:not(.menu-mode):not(:is([data-level="11"],[data-level="12"])):not([data-cinema="ko"]):not([data-cinema="loss"]) #chef::after{filter:saturate(.83) contrast(1.04)}
-.game[data-rival-health="critical"]:not(.menu-mode):not(:is([data-level="11"],[data-level="12"])):not([data-cinema="ko"]):not([data-cinema="loss"]) #chef::after{filter:saturate(.66) brightness(.88) contrast(1.12)}
-.game[data-rival-health="critical"]:not(.menu-mode):not(:is([data-level="11"],[data-level="12"])):not([data-cinema="ko"]):not([data-cinema="loss"]) #chef[data-pose="guard"]:not(.parry):not(.recoil){animation-name:rival-exhausted;animation-duration:1.15s}
+.game[data-rival-health="worn"]:not(.menu-mode):not(:is([data-level="9"],[data-level="11"],[data-level="12"],[data-level="13"],[data-level="14"])):not([data-cinema="ko"]):not([data-cinema="loss"]) #chef::after{filter:saturate(.83) contrast(1.04)}
+.game[data-rival-health="critical"]:not(.menu-mode):not(:is([data-level="9"],[data-level="11"],[data-level="12"],[data-level="13"],[data-level="14"])):not([data-cinema="ko"]):not([data-cinema="loss"]) #chef::after{filter:saturate(.66) brightness(.88) contrast(1.12)}
+.game[data-rival-health="critical"]:not(.menu-mode):not(:is([data-level="9"],[data-level="11"],[data-level="12"],[data-level="13"],[data-level="14"])):not([data-cinema="ko"]):not([data-cinema="loss"]) #chef[data-pose="guard"]:not(.parry):not(.recoil){animation-name:rival-exhausted;animation-duration:1.15s}
 @keyframes rival-exhausted{0%,100%{translate:0 1.2%;rotate:-.65deg;scale:.985 .98}50%{translate:.3% 2.6%;rotate:.35deg;scale:.985 .965}}
 .rival-injury{position:absolute;pointer-events:none;z-index:3;left:var(--injury-x,48%);top:var(--injury-y,22%);width:23%;height:18%;transform:translate(-50%,-50%);opacity:0;display:none}
-.game:is([data-rival-health="worn"],[data-rival-health="critical"]):not(:is([data-level="11"],[data-level="12"])):not(.menu-mode):not([data-cinema="intro"]):not([data-cinema="ko"]):not([data-cinema="loss"]) #chef[data-pose="guard"]:not(.parry):not(.recoil):not([data-stance="alt"]):is([data-art-frame="base"],:not([data-art-frame])) .rival-injury{display:block;opacity:1}
+.game:is([data-rival-health="worn"],[data-rival-health="critical"]):not(:is([data-level="9"],[data-level="11"],[data-level="12"],[data-level="13"],[data-level="14"])):not(.menu-mode):not([data-cinema="intro"]):not([data-cinema="ko"]):not([data-cinema="loss"]) #chef[data-pose="guard"]:not(.parry):not(.recoil):not([data-stance="alt"]):is([data-art-frame="base"],:not([data-art-frame])) .rival-injury{display:block;opacity:1}
 .rival-injury i{position:absolute;width:32%;height:38%;left:13%;top:40%;border-radius:50%;transform:rotate(-17deg);background:radial-gradient(ellipse at 45% 50%,#6d2949aa 4%,#a83d43a0 36%,#a44d4b50 62%,transparent 75%);mix-blend-mode:multiply}
 .rival-injury i:nth-of-type(2){left:59%;top:25%;display:none;background:radial-gradient(ellipse,#592d52d9 12%,#953d58a6 48%,transparent 75%)}
 .rival-injury b{position:absolute;left:23%;top:45%;width:16%;height:14%;border-block-start:1.7px solid #732e3acb;border-block-end:1px solid #c06858aa;transform:rotate(-32deg);border-radius:40%}
@@ -2279,6 +2279,17 @@ button{font-family:var(--ui)}
 .game[data-level="12"]:is([data-rival-health="worn"],[data-rival-health="critical"]):not(.menu-mode):not([data-cinema="intro"]):not([data-cinema="ko"]):not([data-cinema="loss"]) #chef.parry::after{
  background-image:var(--manager-extra-art);background-size:200% 100%;background-position:100% 0%;transform:none;
 }
+
+/* Corporate damage pass: preserve the original body and block rig, including
+   the HR director's portrait-cell atlas and square parry box. */
+.game[data-level="9"][data-rival-health="worn"]:not(.menu-mode){--rival-art:url('assets/hr-sprites-worn.webp')}
+.game[data-level="13"][data-rival-health="worn"]:not(.menu-mode){--rival-art:url('assets/product-manager-sprites-worn.webp')}
+.game[data-level="14"][data-rival-health="worn"]:not(.menu-mode){--rival-art:url('assets/scrum-master-sprites-worn.webp')}
+.game:is([data-level="9"],[data-level="13"],[data-level="14"])[data-rival-health="worn"]:not(.menu-mode){--block-art:url('assets/rival-blocks-2-worn.webp')}
+.game[data-level="9"][data-rival-health="critical"]:not(.menu-mode){--rival-art:url('assets/hr-sprites-critical.webp')}
+.game[data-level="13"][data-rival-health="critical"]:not(.menu-mode){--rival-art:url('assets/product-manager-sprites-critical.webp')}
+.game[data-level="14"][data-rival-health="critical"]:not(.menu-mode){--rival-art:url('assets/scrum-master-sprites-critical.webp')}
+.game:is([data-level="9"],[data-level="13"],[data-level="14"])[data-rival-health="critical"]:not(.menu-mode){--block-art:url('assets/rival-blocks-2-critical.webp')}
 
 /* Menu-only portrait atlases: preserve the original posing and crop without decoding full combat sheets for every card. */
 #overlay .fight-card:not(.preview) .portrait,#overlay .perk-card:not(.selected):not([data-perk="0"]) .perk-art{background-image:var(--menu-portrait-art);background-size:500% 200%;background-position:var(--menu-portrait-pos)}
