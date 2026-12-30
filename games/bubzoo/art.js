@@ -8,6 +8,9 @@ const round=(x,y,rx,ry=rx,n=26,o=.12)=>Array.from({length:n},(_,i)=>[x+Math.cos(
 const starShape=(x,y,R,tilt=0)=>Array.from({length:10},(_,j)=>{const a=-Math.PI/2+j*TAU/10+tilt,r=j%2?R*.45:R;return[x+Math.cos(a)*r,y+Math.sin(a)*r]});
 let paperQ=1; // how many pixels a unit is right now, so shadows come out the same size everywhere
 const lit=(g,p,col,t=5)=>{g.save();g.shadowColor='rgba(11,31,46,.34)';g.shadowBlur=7*paperQ;g.shadowOffsetX=1.5*paperQ;g.shadowOffsetY=4*paperQ;g.translate(0,t);poly(g,p,shadeCol(col,.76));g.restore();poly(g,p,col)};
+// an arm, a fin or a neck, cut in one piece: bends from the first point to the last by way of the middle one, with round ends. w: half how wide it is along the way
+const limb=(x0,y0,x1,y1,x2,y2,w,n=7)=>{const L=[],R=[],end=[];let A=0,W=0;for(let i=0;i<=n;i++){const u=i/n,v=1-u,x=v*v*x0+2*u*v*x1+u*u*x2,y=v*v*y0+2*u*v*y1+u*u*y2,dx=v*(x1-x0)+u*(x2-x1),dy=v*(y1-y0)+u*(y2-y1),a=Math.atan2(dy,dx),k=u*(w.length-1),j=Math.min(k|0,w.length-2),q=w[j]+(w[j+1]-w[j])*(k-j);L.push([x+Math.sin(a)*q,y-Math.cos(a)*q]);R.unshift([x-Math.sin(a)*q,y+Math.cos(a)*q]);if(!i){A=a;W=q}if(i===n)for(let e=1;e<6;e++){const t=a-Math.PI/2+e*Math.PI/6;end.push([x+Math.cos(t)*q,y+Math.sin(t)*q])}}
+  return[...L,...end,...R,...[1,2,3,4,5].map(e=>{const t=A+Math.PI/2+e*Math.PI/6;return[x0+Math.cos(t)*W,y0+Math.sin(t)*W]})]};
 const curve=(g,x,y,w,h,col,t)=>{g.strokeStyle=col;g.lineWidth=t;g.lineCap='round';g.beginPath();g.moveTo(x-w,y);g.quadraticCurveTo(x,y+h,x+w,y);g.stroke()};
 const at=(g,x,y,s,r,f)=>{g.save();g.translate(x,y);g.rotate(r);g.scale(s,s);f();g.restore()};
 
@@ -31,7 +34,7 @@ const PIECES={ // name: [size of the picture, how to draw it]
   blueFin:[80,g=>lit(g,[[6,-8],[-18,14],[14,10]],YEL,3)],
   puffer:[200,(g,m)=>{for(let i=0;i<16;i++){const a=i*TAU/16;lit(g,[[Math.cos(a-.12)*54,Math.sin(a-.12)*52],[Math.cos(a)*76,Math.sin(a)*74],[Math.cos(a+.12)*54,Math.sin(a+.12)*52]],'#E0A21A',2)}lit(g,round(0,0,60,57),YEL);poly(g,round(0,26,44,28),'#FFF1BE');face(g,0,-10,24,13,m,12)},1],
   pufferFin:[90,g=>lit(g,[[-4,0],[26,-17],[26,17]],ORANGE,3)],
-  octoArm:[110,g=>lit(g,[[-9,-6],[9,-6],[11,24],[6,38],[-6,38],[-11,24]],'#8F6BF0',3)],
+  octoArm:[110,g=>{lit(g,limb(0,-4,-2,20,7,33,[9,11,7]),'#8F6BF0',3);for(const[x,y,r]of[[1,14,3.4],[3,23,3],[6,31,2.4]])poly(g,round(x,y,r,r,9),'#B79FF8')}],
   octo:[170,(g,m)=>{lit(g,round(0,-8,54,52),'#A98BF7');for(const[x,y,r]of[[-28,-44,6],[-10,-50,4],[34,-38,5]])poly(g,round(x,y,r),'#C9B4F7');face(g,0,-8,20,11,m,11)},1],
   horse:[190,(g,m)=>{lit(g,[[-6,6],[18,10],[22,40],[8,66],[-16,72],[-28,58],[-18,46],[-10,54],[0,48],[-12,28]],'#F27FA8',4);poly(g,[[2,14],[15,15],[17,38],[6,44]],'#FBC3D6');lit(g,round(0,-18,34,32),'#F27FA8');lit(g,[[26,-18],[56,-14],[56,-2],[24,2]],'#F27FA8',3);for(const[x,y]of[[-20,-46],[-4,-54],[12,-48]])lit(g,round(x,y,8),YEL,2);face(g,2,-22,12,9,m,7)},1],
   horseFin:[80,g=>lit(g,[[6,-10],[-18,-2],[4,14]],YEL,3)],
@@ -46,7 +49,7 @@ Object.assign(PIECES,{
   crabLeg:[70,g=>lit(g,[[-5,-4],[5,-4],[9,14],[3,30],[-3,16]],'#C9341F',2)],
   crabJaw:[80,g=>lit(g,[[-8,4],[-14,-14],[-6,-34],[4,-40],[1,-20],[8,2]],'#F0563A',3)],
   crab:[180,(g,m)=>{for(const d of[-1,1])lit(g,[[d*14-4,-22],[d*17-4,-46],[d*17+4,-46],[d*14+4,-22]],'#D9432B',2);lit(g,round(0,0,56,36),'#F0563A');poly(g,round(0,16,36,14),'#FF8A6B');face(g,0,-46,17,12,m==='happy'?'happy0':m,0);const w=13;if(m==='happy'){poly(g,[[-w,2],[w,2],[9,13],[0,17],[-9,13]],INK);poly(g,round(0,12,5,3),'#F2607E')}else curve(g,0,2,9,9,INK,4);for(const d of[-1,1])poly(g,round(d*34,0,8,6),'#FF9C8A')},1],
-  turtleFin:[110,g=>lit(g,[[10,-12],[-22,26],[-6,36],[24,4]],'#5DBE7A',4)],
+  turtleFin:[110,g=>lit(g,limb(6,-6,2,18,-18,30,[12,14,7]),'#5DBE7A',4)],
   turtle:[230,(g,m)=>{lit(g,[[-66,10],[-92,20],[-62,24]],'#5DBE7A',3);lit(g,round(74,-6,33,29),'#7FD694');const b=[[-72,20],[-62,-16],[-34,-42],[4,-48],[40,-34],[58,-4],[62,20]];lit(g,b,'#B5733C',6);for(const[x,y,q]of[[-34,-14,15],[0,-24,17],[32,-10,14]])poly(g,round(x,y,q,q*.86,6,.3),'#D99A58');lit(g,[[-78,14],[66,14],[58,30],[-68,30]],'#F1D08E',3);face(g,80,-12,11,9,m,7)},1],
   goldTail:[130,g=>lit(g,[[8,0],[-30,-44],[-22,-6],[-40,0],[-22,6],[-30,44]],'#FFE58A',4)],
   gold:[190,(g,m)=>{lit(g,[[-34,-32],[-6,-62],[32,-30]],'#F2A81D',3);lit(g,round(0,0,56,46),'#FFC526');for(const[x,y]of[[-30,-12],[-34,10],[-16,0],[-18,22]])curve(g,x,y,7,8,'#E59A12',3);poly(g,round(8,20,34,20),'#FFEFB0');lit(g,[[2,-40],[-2,-66],[12,-54],[22,-72],[30,-54],[45,-62],[40,-36]],'#FF6FA0',3);face(g,22,-8,13,10,m)},1],

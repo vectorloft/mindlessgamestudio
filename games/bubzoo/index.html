@@ -96,11 +96,11 @@ button:focus-visible{outline:4px solid #2A1B4A;outline-offset:3px;border-radius:
   <div id="shop" role="dialog" aria-label="More worlds"><div aria-live="polite"></div></div>
 </div>
 <script src="letters.js?v=e2b28de8"></script>
-<script src="art.js?v=a1082f51"></script>
-<script src="farm.js?v=85e8967d"></script>
-<script src="jungle.js?v=90d649c8"></script>
+<script src="art.js?v=0ff3ffa5"></script>
+<script src="farm.js?v=f88d8539"></script>
+<script src="jungle.js?v=07451736"></script>
 <script src="space.js?v=5192100a"></script>
-<script src="snow.js?v=921d5ae4"></script>
+<script src="snow.js?v=b7d3a956"></script>
 <script src="logo.js?v=8d864a15"></script>
 <script>
 {
@@ -468,13 +468,13 @@ const BODY={ // t: its own clock. f: how lively it is, 1 swimming and more when 
   clown(m,t,f){pic('clownTail',-46,0,0,.72+.28*Math.sin(t*6*f));pic('clown_'+m);pic('clownFin',-8,20,Math.sin(t*4*f)*.35)},
   blue(m,t,f){pic('blueTail',-44,0,0,.72+.28*Math.sin(t*7*f));pic('blue_'+m);pic('blueFin',-10,16,Math.sin(t*5*f)*.35)},
   puffer(m,t,f){pic('pufferFin',54,2,Math.sin(t*9*f)*.4);pic('pufferFin',-54,2,-Math.sin(t*9*f)*.4,-1);pic('puffer_'+m)},
-  octo(m,t,f){for(const[i,x,r]of[[0,-37,.5],[1,-22,.2],[2,-7,.05],[3,8,-.05],[4,22,-.2],[5,37,-.5]])pic('octoArm',x,30,r+Math.sin(t*3.2*f+i*.9)*.16*f,1,1+Math.sin(t*3.2*f+i)*.08);pic('octo_'+m)},
+  octo(m,t,f){for(const[i,x,r]of[[0,-37,.5],[1,-22,.2],[2,-7,.05],[3,8,-.05],[4,22,-.2],[5,37,-.5]])pic('octoArm',x,30,r+Math.sin(t*3.2*f+i*.9)*.16*f,x<0?-1:1,1+Math.sin(t*3.2*f+i)*.08);pic('octo_'+m)},
   horse(m,t,f){pic('horseFin',-16,20,Math.sin(t*14*f)*.3);pic('horse_'+m)},
   crab(m,t,f,s){const inB=s.state==='bubble',sn=s.snip||0;for(const d of[-1,1])for(const[i,x]of[[0,24],[1,36],[2,47]])pic('crabLeg',d*x,24-i*4,d*-.5+Math.sin(t*(inB?14:11)+i*2+(d>0?1:0))*.25,d);
     for(const d of[-1,1]){const y=-20+Math.sin(t*5+d)*4-(inB?12:0),open=.32+.2*Math.sin(t*6+d)+(sn?Math.abs(Math.sin(sn*Math.PI*2))*.5-.3:0);pic('crabJaw',d*66,y,d*.3-open/2);pic('crabJaw',d*66,y,d*.3+open/2,-1)}pic('crab_'+m)},
   jelly(m,t,f,s){const h=s.hue??hue%JELLY.length,q=Math.sin(t*2.6*Math.min(f,1.3));for(let i=0;i<4;i++)pic('jellyArm'+h,-30+i*20,30-q*5,Math.sin(t*2.2+i*1.3)*.22,1,1-q*.12);cx.save();cx.scale(1+q*.06,1-q*.08);pic('jelly'+h+'_'+m);cx.restore()},
-  turtle(m,t,f,s){pic('turtleFin',-40,34,Math.sin(t*2.4*f)*.35+.2,.8,.8);const n=s.riders||0;for(let i=0;i<n;i++){const q=i===n-1?clamp((s.hop||0)/.7,0,1):1,x=[0,-30,28][i],y=[-62,-52,-46][i]-Math.abs(Math.sin(t*5+i))*(f>1?10:2);pic('tiny'+[0,2,3][i]+'_'+(q<1?'happy':m),x,y-Math.sin(q*Math.PI)*50-(1-q)*40,Math.sin(t*3+i)*.1,back(q)*.9,back(q)*.9)}
-    pic('turtle_'+m);pic('turtleFin',30,36,Math.sin(t*2.4*f+1)*.45)},
+  turtle(m,t,f,s){pic('turtleFin',30,30,Math.sin(t*2.4*f+1)*.45-.15);pic('turtleFin',-40,28,Math.sin(t*2.4*f)*.35+.2,.8,.8);const n=s.riders||0;for(let i=0;i<n;i++){const q=i===n-1?clamp((s.hop||0)/.7,0,1):1,x=[0,-30,28][i],y=[-62,-52,-46][i]-Math.abs(Math.sin(t*5+i))*(f>1?10:2);pic('tiny'+[0,2,3][i]+'_'+(q<1?'happy':m),x,y-Math.sin(q*Math.PI)*50-(1-q)*40,Math.sin(t*3+i)*.1,back(q)*.9,back(q)*.9)}
+    pic('turtle_'+m)},
   gold(m,t,f){pic('goldTail',-46,0,0,.72+.28*Math.sin(t*7*f));pic('gold_'+m)},
   sub(m,t,f){pic('prop',-120,-2,0,1,Math.sin(t*16*f));pic('sub_'+m)},
   cow(m,t,f,s){pic('cowTail',-72,6,Math.sin(t*3)*.3);walk(s,t,f,'cow',[-54,-30,14,34],52);pic('cow_'+m)},
@@ -491,11 +491,11 @@ const BODY={ // t: its own clock. f: how lively it is, 1 swimming and more when 
   giraffe(m,t,f,s){walk(s,t,f*.9,'giraffe',[-56,-38,4,20],62);pic('giraffe_'+m)},
   hippo(m,t,f,s){walk(s,t,f*.9,'hippo',[-56,-32,14,38],52);pic('hippo_'+m)},
   frog(m,t,f,s){const q=s.state==='bubble'?Math.sin(t*4)*.2:0;for(const d of[-1,1])pic('frogLeg',d*32,34,q*d,d);pic('frog_'+m)},
-  monkey(m,t,f,s){const up=(s.hang??1)>.5&&s.state==='swim';if(up)pic('monkeyArm',4,-14);pic('monkeyTail',-28,40,Math.sin(t*3)*.2);pic('monkey_'+m);pic('monkeyArm',36,24,1+Math.sin(t*(up?3:6)*f)*.4);if(!up)pic('monkeyArm',-36,24,-.9-Math.sin(t*6*f+1)*.5)},
+  monkey(m,t,f,s){const up=(s.hang??1)>.5&&s.state==='swim';if(up)pic('monkeyArm',4,-14);pic('monkeyTail',-28,40,Math.sin(t*3)*.2);pic('monkeyArm',26,20,1.1+Math.sin(t*(up?3:6)*f)*.35);if(!up)pic('monkeyArm',-26,20,-1.1-Math.sin(t*6*f+1)*.35,-1);pic('monkey_'+m)},
   parrot(m,t,f){pic('parrotTail',-40,24,.35+Math.sin(t*4)*.1);pic('parrot_'+m);pic('parrotWing',-8,8,Math.sin(t*9*f)*.6+.1)},
   butterfly(m,t,f){const q=.7+.3*Math.sin(t*9*f);pic('flyWing0',0,2,0,q);pic('flyWing0',0,2,0,-q);pic('butterfly_'+m)},
   cham(m,t,f,s){walk(s,t,f*.7,'cham'+(s.hue||0),[-34,-16,12,28],38,.3);pic('cham'+(s.hue||0)+'_'+m)},
-  sloth(m,t,f,s){const up=(s.hang??1)>.5&&s.state==='swim';if(up){for(const d of[-1,1])pic('slothArm',d*14,-22,d*-.18)}pic('sloth_'+m);if(!up)for(const d of[-1,1])pic('slothArm',d*38,22,d*(1.1+Math.sin(t*1.5)*.2))},
+  sloth(m,t,f,s){const up=(s.hang??1)>.5&&s.state==='swim';if(up){for(const d of[-1,1])pic('slothArm',d*14,-22,d*-.18,d)}else for(const d of[-1,1])pic('slothArm',d*30,20,d*(1.05+Math.sin(t*1.5)*.2),d);pic('sloth_'+m)},
   plane(m,t,f){pic('plane_'+m);pic('planeProp',110,4,0,1,Math.sin(t*30))},
   firefly(m,t){pic('beeWing',-6,-18,Math.sin(t*46)*.5);pic('beeWing',6,-18,Math.sin(t*46+1)*.5);pic('firefly_'+m)},
   panda(m,t){pic('panda',0,0,Math.sin(t*2)*.2)},tiger(m,t){pic('tiger',0,0,Math.sin(t*3)*.14)},snake(m,t){pic('snake',0,0,Math.sin(t*3.4)*.16)},
