@@ -12,11 +12,13 @@ The studio website and its games. It's plain HTML, CSS and JavaScript, so it run
 | `games/hugthegrumps/` | Hug the Grumps, ready to play |
 | `games/frenchiebandits/` | Frenchie Bandits, ready to play |
 | `games/bubzoo/` | Bubzoo, the toddler game. A first version, not listed on the home page yet |
+| `games/lanternrun/` | Lantern Run, the scroller with origami stars. A first version, not listed on the home page yet |
 | `source/crumbbums/` | Crumb Bums source code and iPhone project |
 | `source/tapwrap/` | Tap Wrap source code and iPhone project |
 | `source/hugthegrumps/` | Hug the Grumps source code and iPhone project |
 | `source/frenchiebandits/` | Frenchie Bandits source code and iPhone project |
 | `source/blubblub/` | Bubzoo source code, plus its iPhone and iPad project |
+| `source/lanternrun/` | Lantern Run source code. No iPhone project yet |
 
 ## Put it online
 
@@ -73,6 +75,13 @@ This works the same way too, in `source/frenchiebandits/`:
 The iPhone app sells every stage after the first in one purchase, `com.mindlessgamestudio.frenchiebandits.allstages`. The website never locks them. The settings are in `SHOP` in `index.html`.
 
 The game used to be called Sock Bandits. `games/sockbandits/` only sends old links to the new address.
+
+## Change Lantern Run
+
+Edit the files in `source/lanternrun/game/`. `TUNE` and `LEVELS` at the top of the script in `index.html` set the stars, toys, speeds and levels, and the drawings are in `art.js`. `icons/icon-source.js` draws the icon from the same pieces. Add `#unlocked` to the address to open every level.
+
+    cd source/lanternrun
+    node build.mjs   # updates games/lanternrun/
 
 ## Change Bubzoo
 
