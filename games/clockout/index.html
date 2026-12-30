@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="loading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><title>Clock Out! — The Corporate Ladder</title><link rel="stylesheet" href="style.css"><link rel="preload" as="image" href="assets/intern-sprites.webp"><link rel="preload" as="image" href="assets/rookie-extra-poses.webp"><link rel="preload" as="image" href="assets/legs-charcoal.webp"><link rel="preload" as="image" href="assets/legs-wine.webp"><link rel="preload" as="image" href="assets/clock-out-logo.webp"><link rel="preload" as="image" href="assets/player-worn-sprites.webp"><link rel="preload" as="image" href="assets/player-critical-sprites.webp"><link rel="preload" as="image" href="assets/player-left-punches.webp"><link rel="preload" as="image" href="assets/player-target-punches.webp"><link rel="preload" as="image" href="assets/player-power-uppercut.webp"><link rel="preload" as="image" href="assets/perk-insignias.webp"><link rel="preload" as="image" href="assets/player-motion-fresh.webp"><link rel="preload" as="image" href="assets/player-motion-worn.webp"><link rel="preload" as="image" href="assets/player-motion-critical.webp"><link rel="preload" as="image" href="assets/intern-motion.webp"><link rel="preload" as="image" href="assets/intern-knockout.webp"><style>/* The Mindless loading screen. It paints first, before the game has arrived. */
+<html lang="en" class="loading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><title>Clock Out! — The Corporate Ladder</title><link rel="stylesheet" href="style.css"><link rel="preload" as="image" href="assets/intern-sprites.webp"><link rel="preload" as="image" href="assets/rookie-extra-poses.webp"><link rel="preload" as="image" href="assets/clock-out-logo.webp"><style>/* The Mindless loading screen. It paints first, before the game has arrived. */
 .loading,.loading body{background:#F5F1E7}
 #load{position:fixed;left:0;top:0;width:100%;height:100vh;min-height:100%;z-index:100;display:grid;place-items:center;background:#F5F1E7;touch-action:none;cursor:pointer}
 #load{height:100dvh;overflow:hidden;transition:opacity .55s ease-out}
@@ -109,7 +109,7 @@
 <script>
 (()=>{
  const el=document.getElementById('load'),svg=el.querySelector('svg'),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
- let ready=document.readyState==='complete', revealRequested=false, finished=false, phaseTimer, contactTimer, removalTimer;
+ let ready=document.readyState==='complete', revealRequested=false, finished=false, phaseTimer, contactTimer, removalTimer, watchdog;
  const title=()=>document.getElementById('arcadeTitle');
  function pose(i,progress){
   svg.dataset.beat=i;
@@ -136,14 +136,15 @@
   // Ensure the initial tiny aperture is committed before the transition.
   void el.offsetWidth;
  }
- function cleanup(){if(!el.isConnected)return;clearTimeout(removalTimer);window.removeEventListener('resize',place);document.removeEventListener('DOMContentLoaded',markReady);document.removeEventListener('keydown',skipKey,true);el.remove();document.documentElement.classList.remove('loading');if(title())title().inert=false;document.dispatchEvent(new Event('clock-out-ready'))}
+ function cleanup(){if(!el.isConnected)return;clearTimeout(removalTimer);clearTimeout(watchdog);clearTimeout(phaseTimer);clearTimeout(contactTimer);window.removeEventListener('resize',place);document.removeEventListener('DOMContentLoaded',markReady);document.removeEventListener('keydown',skipKey,true);el.remove();document.documentElement.classList.remove('loading');if(title())title().inert=false;document.dispatchEvent(new Event('clock-out-ready'));if(window.ClockOutEngineReady)window.ClockNative?.ready?.()}
  function reveal(){
   revealRequested=true;if(!ready||finished)return;finished=true;clearTimeout(phaseTimer);clearTimeout(contactTimer);
   svg.dataset.punch='dazed';pose(8,100);
   document.documentElement.classList.remove('loading');
   if(reduced){cleanup();return}
   try{prepareWhackMask()}catch{} // optional visual effect must never block the title
-  requestAnimationFrame(()=>{el.classList.add('done');removalTimer=setTimeout(cleanup,800)});
+  removalTimer=setTimeout(cleanup,800); // independent of the first WebKit paint
+  requestAnimationFrame(()=>{if(el.isConnected)el.classList.add('done')});
  }
  function punch(side,face,progress,duration,next){
   svg.dataset.punch=side;
@@ -154,6 +155,7 @@
  function skipKey(e){if([' ','Enter','Escape'].includes(e.key)&&!finished){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)reveal()}}
  place();window.addEventListener('resize',place);document.addEventListener('keydown',skipKey,true);
  function markReady(){ready=true;if(revealRequested)reveal()}
+ watchdog=setTimeout(()=>{if(window.ClockOutEngineReady||ready)cleanup()},7500);
  document.addEventListener('DOMContentLoaded',markReady,{once:true});
  window.addEventListener('load',markReady,{once:true});
  el.addEventListener('transitionend',e=>{if(e.target===el&&['clip-path','-webkit-clip-path','opacity'].includes(e.propertyName)&&finished)cleanup()});

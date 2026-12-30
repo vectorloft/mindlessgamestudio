@@ -30,6 +30,8 @@ final class GameViewController: UIViewController, WKNavigationDelegate, WKScript
         "uppercut-classic.webp", "uppercut-female-a.webp", "uppercut-female-b.webp", "uppercut-male-b.webp"
     ]
     private var retryButton: UIButton?
+    private var bootGeneration = 0
+    private var bootReady = false
     private var lastRecovery: TimeInterval?
     private var bundleRoot: URL? { Bundle.main.resourceURL?.appendingPathComponent("Web", isDirectory: true) }
 
@@ -89,7 +91,15 @@ final class GameViewController: UIViewController, WKNavigationDelegate, WKScript
         // Rebuild the injected snapshot on each reload, including process recovery.
         webView.configuration.userContentController.removeAllUserScripts()
         webView.configuration.userContentController.addUserScript(makeBridge())
+        bootGeneration += 1
+        bootReady = false
+        let generation = bootGeneration
         webView.loadFileURL(root.appendingPathComponent("index.html"), allowingReadAccessTo: root)
+        // A loaded navigation is not the same as an interactive title in WebKit.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 10) { [weak self] in
+            guard let self = self, self.bootGeneration == generation, !self.bootReady else { return }
+            self.showRetry()
+        }
     }
 
     func suspendGame() {
@@ -274,6 +284,11 @@ final class GameViewController: UIViewController, WKNavigationDelegate, WKScript
             replyHandler(nil, "Invalid request"); return
         }
         switch action {
+        case "bootReady":
+            bootReady = true
+            retryButton?.removeFromSuperview()
+            retryButton = nil
+            replyHandler(true, nil)
         case "save":
             guard let key = body["key"] as? String, keys.contains(key),
                   let value = body["value"] as? String, value.utf8.count <= 512_000 else {

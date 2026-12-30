@@ -9,6 +9,7 @@
     setItem(key, value) { values[key] = String(value); quiet('save', {key, value: String(value)}); }
   };
   window.ClockNative = {
+    ready: () => quiet('bootReady'),
     play: name => quiet('sound', {name}),
     prepareAudio: () => quiet('prepareAudio'),
     music: (playing, reset = false) => quiet('music', {playing, reset}),

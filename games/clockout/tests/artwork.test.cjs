@@ -72,7 +72,7 @@ for(const stage of ['worn','critical']){
  assert.equal(1+b.readUIntLE(24,3),1774);
  assert.equal(1+b.readUIntLE(27,3),887);
  assert(b[20]&16,'health atlas requires alpha');
- assert(html.includes('href="assets/'+name+'"'),'preload '+stage);
+ assert(!html.includes('href="assets/'+name+'"'),'health art must not block cold boot');
  assert(css.includes('--gear-'+stage+',url(\'assets/'+name+'\')'));
 }
 assert(!fs.readFileSync(path.join(base,'assets','player-worn-sprites.webp')).equals(fs.readFileSync(path.join(base,'assets','player-critical-sprites.webp'))));
@@ -83,7 +83,7 @@ const leftArt=fs.readFileSync(path.join(base,'assets','player-left-punches.webp'
 assert.equal(leftArt.toString('ascii',8,12),'WEBP');
 assert.equal(leftArt.toString('ascii',12,16),'VP8X');assert(leftArt[20]&16);
 assert.equal(leftArt.readUIntLE(24,3)+1,886);assert.equal(leftArt.readUIntLE(27,3)+1,886);
-assert(html.includes('href="assets/player-left-punches.webp"'));
+assert(!html.includes('href="assets/player-left-punches.webp"'));
 assert(css.includes('--gear-left-punch,url(\'assets/player-left-punches.webp\')'));
 assert(css.includes('data-health="worn"] #player[data-pose="punch"][data-hand="left"]'));
 assert(css.includes('data-health="critical"] #player[data-pose="punch"][data-hand="left"]'));
@@ -99,7 +99,7 @@ for(let n=0;n<=20;n++){
  assert(css.includes('.game[data-equipped-perk="'+n+'"],.perk-card[data-perk="'+n+'"]'),'missing insignia '+n);
  assert(css.includes('--insignia-pos:'+pos+'}'),'missing position '+n);
 }
-assert(html.includes('href="assets/perk-insignias.webp"'));
+assert(!html.includes('href="assets/perk-insignias.webp"'));
 assert(css.includes('#player::after'));
 assert(css.includes('.perk-card.selected .perk-art-emblem'));
 assert(css.includes('data-perk-visual="active"'));
@@ -109,7 +109,7 @@ for(const [name,width,height] of [
  const b=fs.readFileSync(path.join(base,'assets',name));
  assert.equal(b.toString('ascii',8,12),'WEBP');assert.equal(b.toString('ascii',12,16),'VP8X');assert(b[20]&16);
  assert.equal(b.readUIntLE(24,3)+1,width);assert.equal(b.readUIntLE(27,3)+1,height);
- assert(html.includes('href="assets/'+name+'"'));assert(css.includes('assets/'+name));
+ assert(!html.includes('href="assets/'+name+'"'));assert(css.includes('assets/'+name));
 }
 for(const frame of ['right-mid','left-mid','side-mid','duck-mid','brace','hurt','idle-mid','jab-mid','hook-mid','strike-mid','recoil-mid','brace-mid'])assert(css.includes('data-art-frame="'+frame+'"'),frame);
 console.log('PASS: 24 registered intermediate drawings, health/hand coverage, grounded Intern transitions and asset preloads');
@@ -129,7 +129,7 @@ assert.equal(internKO.toString('ascii',12,16),'VP8X');assert(internKO[20]&16);
 assert.equal(internKO.readUIntLE(24,3)+1,768);assert.equal(internKO.readUIntLE(27,3)+1,768);
 assert(css.includes('.game[data-level="11"][data-cinema="ko"] #chef::after{'));
 assert(css.includes("background-image:url('assets/intern-knockout.webp');background-size:100% 100%"));
-assert(html.includes('href="assets/intern-knockout.webp"'));
+assert(!html.includes('href="assets/intern-knockout.webp"'));
 assert.equal(themes[11][0],44);assert.equal(themes[11][1],20);
 console.log('PASS: dedicated transparent Intern knockout art, independent of ordinary stun, registered halo and preloaded asset');
 
@@ -145,13 +145,13 @@ assert.equal((html.match(/class="ld-ko-star"/g)||[]).length,3);
 assert(html.includes('[data-beat="8"] #ld-ko-orbit{opacity:1}'));
 assert(html.includes('animation:ld-star-orbit 1.35s linear infinite'));
 const loaderScript=html.match(/<script>\s*\(\(\)=>\{\s*const el=document.getElementById\('load'\)[\s\S]*?<\/script>/)[0].replace(/^<script>|<\/script>$/g,'');
-function testLoader({loaded=true,reduced=false,mask=true,width=390,height=844}={}){
+function testLoader({loaded=true,reduced=false,mask=true,width=390,height=844,raf=true,engineReady=true}={}){
  let now=0,seq=0,timers=new Map(),events={},docEvents={},removed=false,readyEvents=0,classes=new Set(['loading']),reveal=false,maskReady=false,styles={};
  const face={setAttribute(){},getAttribute:()=>whackPoints};const title={inert:true};
  const svg={dataset:{},querySelectorAll:()=>[],querySelector:()=>face,getBoundingClientRect:()=>({left:(width-300)/2,top:(height-300)/2,width:300,height:300})};
  const el={querySelector:()=>svg,getBoundingClientRect:()=>({left:0,top:0,width,height}),offsetHeight:height,offsetWidth:width,isConnected:true,style:{setProperty:(k,v)=>styles[k]=v},classList:{add:k=>{if(k==='done')reveal=true;if(k==='mask-ready')maskReady=true}},addEventListener:(k,v)=>events[k]=v,remove(){removed=true;this.isConnected=false}};
  const document={readyState:loaded?'complete':'loading',documentElement:{classList:{remove:k=>classes.delete(k)}},getElementById:id=>id==='load'?el:title,addEventListener:(k,fn)=>docEvents[k]=fn,removeEventListener(){},dispatchEvent:()=>readyEvents++};
- const ctx={document,window:{CSS:{supports:()=>mask},addEventListener:(k,fn)=>events[k]=fn,removeEventListener(){}},matchMedia:()=>({matches:reduced}),innerHeight:height,Event:function(){},requestAnimationFrame:fn=>fn(),setTimeout:(fn,d)=>{const id=++seq;timers.set(id,{fn,end:now+d});return id},clearTimeout:id=>timers.delete(id)};
+ const ctx={document,window:{ClockOutEngineReady:engineReady,CSS:{supports:()=>mask},addEventListener:(k,fn)=>events[k]=fn,removeEventListener(){}},matchMedia:()=>({matches:reduced}),innerHeight:height,Event:function(){},requestAnimationFrame:fn=>{if(raf)fn()},setTimeout:(fn,d)=>{const id=++seq;timers.set(id,{fn,end:now+d});return id},clearTimeout:id=>timers.delete(id)};
  vm.runInNewContext(loaderScript,ctx);
  const advance=ms=>{const end=now+ms;while(true){const next=[...timers.entries()].sort((a,b)=>a[1].end-b[1].end)[0];if(!next||next[1].end>end)break;timers.delete(next[0]);now=next[1].end;next[1].fn()}now=end};
  return {advance,svg,el,title,events,docEvents,styles,status:()=>({removed,readyEvents,reveal,maskReady,loading:classes.has('loading')})};
@@ -172,6 +172,8 @@ const slowBoot=testLoader({loaded:false});slowBoot.advance(5000);assert(!slowBoo
 const slowImages=testLoader({loaded:false});slowImages.advance(5000);slowImages.docEvents.DOMContentLoaded();assert(slowImages.status().reveal,'core scripts ready even if image loading is delayed');slowImages.advance(800);assert(slowImages.status().removed);
 const skipBoot=testLoader();skipBoot.events.pointerup();assert(skipBoot.status().reveal);skipBoot.advance(800);assert(skipBoot.status().removed);
 const fadeBoot=testLoader({mask:false});fadeBoot.events.pointerup();assert(fadeBoot.status().reveal);assert(!fadeBoot.status().maskReady);fadeBoot.events.transitionend({target:fadeBoot.el,propertyName:'opacity'});assert(fadeBoot.status().removed);
+const stalledPaint=testLoader({raf:false});stalledPaint.advance(4070);assert(stalledPaint.status().removed,'loader cannot depend on an animation frame');assert(!stalledPaint.title.inert);
+const stalledEvents=testLoader({loaded:false});stalledEvents.advance(7500);assert(stalledEvents.status().removed,'engine ready watchdog');
 const accessibleBoot=testLoader({reduced:true});accessibleBoot.advance(450);assert(accessibleBoot.status().removed);assert(!accessibleBoot.status().reveal);assert(!accessibleBoot.title.inert);
 // Every point of the viewport must be covered by the final aperture at
 // narrow iPhone, tall iPhone and wide desktop sizes.
@@ -207,3 +209,16 @@ assert.equal(koHashes.size,20,'unique knockout drawings');
 assert(css.includes('.game[data-level="9"][data-cinema="ko"] #chef{width:94%;left:6%;aspect-ratio:1}'));
 assert(js.includes('prewarmKnockout(level)'));
 console.log('PASS: twenty distinct transparent KO portraits, theme anchors and current-rival preload; undistorted HR knockout rig');
+
+for(const stage of ['worn','critical'])for(const kind of ['sprites','motion']){
+ const name='intern-'+kind+'-'+stage+'.webp',b=fs.readFileSync(path.join(base,'assets',name));
+ assert.equal(b.toString('ascii',8,12),'WEBP');assert.equal(b.toString('ascii',12,16),'VP8X');assert(b[20]&16);
+ assert.equal(b.readUIntLE(24,3)+1,1536);assert.equal(b.readUIntLE(27,3)+1,1024);
+ assert(css.includes('assets/'+name));assert(!html.includes('href="assets/'+name+'"'));
+}
+assert(css.includes('--rival-art:url(\'assets/intern-sprites-worn.webp\')'));
+assert(css.includes('--intern-motion-art:url(\'assets/intern-motion-critical.webp\')'));
+assert(css.includes('background-image:var(--intern-motion-art'));
+assert(css.includes(']:not([data-level="11"]):not(.menu-mode)') || css.includes('):not([data-level="11"]):not(.menu-mode)'));
+assert(js.includes('prewarmRivalDamage(level)'));
+console.log('PASS: Intern pilot has four transparent illustrated damage atlases, base and motion routing, no face overlay or cold-boot preloads');
