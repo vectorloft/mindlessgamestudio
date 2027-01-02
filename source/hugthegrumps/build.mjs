@@ -3,6 +3,7 @@
 // They're the same game, but only the app sells the later stages. Run "node build.mjs" after changing anything in game/.
 import {readFileSync as read, writeFileSync as write, mkdirSync, copyFileSync as copy, rmSync, cpSync, existsSync} from 'node:fs';
 import {createHash} from 'node:crypto';
+import {forSearch} from '../site/search.mjs';
 const site = '../../games/hugthegrumps';
 rmSync(site, {recursive: true, force: true}); mkdirSync(site + '/icons', {recursive: true});
 let html = read('game/index.html', 'utf8');
@@ -24,7 +25,7 @@ for (const f of ['letters.js', 'art.js']) { // so an update never mixes new code
   swap(`src="${f}"`, `src="${name}"`); files.push(name); copy('game/' + f, `${site}/${f}`);
 }
 files.push('manifest.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png');
-write(site + '/index.html', html);
+write(site + '/index.html', forSearch(html, 'hugthegrumps'));
 for (const f of ['apple-touch-icon', 'icon-192', 'icon-512', 'icon-maskable-512']) copy(`icons/${f}.png`, `${site}/icons/${f}.png`);
 write(site + '/manifest.webmanifest', JSON.stringify({
   name: 'Hug the Grumps', short_name: 'Hug the Grumps', description: 'Hug every grump before they stomp the flowers.', id: './', start_url: './', scope: './',

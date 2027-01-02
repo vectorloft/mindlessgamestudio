@@ -38,6 +38,15 @@ To do it by hand instead, upload everything except `source/`, `.git`, `.github` 
 1. Put the game in its own folder in `games/`, with an `index.html` inside.
 2. Put a cover picture in `assets/`.
 3. Add an entry to `games/games.js`. The instructions are at the top of that file.
+4. Run `node source/site/build.mjs`.
+
+## How search engines see the site
+
+Titles, descriptions and share pictures for each game are in `games/games.js`. After changing that file, rebuild the game, then run:
+
+    node source/site/build.mjs   # updates index.html and sitemap.xml
+
+This writes the game cards and the details for Google into the home page, and lists the pages in `sitemap.xml`. `source/site/search.mjs` adds the tags to each game's page, only in the website copy, not the iPhone app. Games that aren't in `games/games.js` stay out of the sitemap.
 
 ## Change Crumb Bums
 

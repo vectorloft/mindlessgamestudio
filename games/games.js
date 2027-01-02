@@ -5,9 +5,17 @@
 //   2. Put its cover picture in assets/ (about 1400 x 1344, with a flat background colour).
 //   3. Copy the block below, change the words, and set `color` to the cover's background.
 //   4. Once it's on the App Store, add `store` with its link to show the official App Store badge.
+//   5. Write `search`, what Google shows: a title of about 60 characters that says what kind of game it is,
+//      and a description of about 150. `share` is the picture shown with a shared link (1200 x 630).
+//   6. Build the game, then run "node source/site/build.mjs" to update the home page and sitemap.xml.
 window.GAMES = [
   {
     folder: 'crumbbums',
+    search: {
+      title: 'Crumb Bums: Free Bug Squishing Game | Mindless Game Studio',
+      description: 'Squish paper bugs and drag your snack out of reach in Crumb Bums, a free bug squishing game. Play in your browser or on iPhone. No ads, no account.'
+    },
+    share: 'assets/share-crumbbums.jpg',
     title: 'Crumb Bums',
     line: 'Squish the bugs. Save the snack.',
     about: 'Drag your cookie out of reach while you tap ants, flies and one very annoyed queen. Ten levels, two bosses, and a ladybug you should try not to squish.',
@@ -22,6 +30,11 @@ window.GAMES = [
   },
   {
     folder: 'tapwrap',
+    search: {
+      title: 'Tap Wrap: Free Christmas Gift Wrapping Game | Mindless Game Studio',
+      description: 'Wrap the runaway toys before they escape in Tap Wrap, a free Christmas gift wrapping game. Play in your browser or on iPhone. No ads, no account.'
+    },
+    share: 'assets/share-tapwrap.jpg',
     store: 'https://apps.apple.com/us/app/tap-wrap/id6852813771',
     title: 'Tap Wrap',
     line: 'The toys are making a run for it.',
@@ -36,6 +49,11 @@ window.GAMES = [
   },
   {
     folder: 'hugthegrumps',
+    search: {
+      title: 'Hug the Grumps: Free Cute Hugging Game | Mindless Game Studio',
+      description: 'Hug grumpy paper animals until they cheer up in Hug the Grumps, a free, cute tapping game. Play in your browser or on iPhone. No ads, no account.'
+    },
+    share: 'assets/share-hugthegrumps.jpg',
     title: 'Hug the Grumps',
     line: 'Everybody needs a hug. Tap to give one.',
     about: 'Hug each grump until it cheers up, before it stomps your flowers. Six levels, hedgehogs you should time carefully, a rain cloud with feelings, and a king who needs a lot of hugs.',
@@ -45,10 +63,16 @@ window.GAMES = [
     ink: '#FFFFFF',
     button: '#FFC526',
     buttonInk: '#2A1B4A',
+    store: 'https://apps.apple.com/us/app/hug-the-grumps/id6853187916',
     tip: 'Best on a phone. To keep it there, open it in Safari, tap Share, then Add to Home Screen.'
   },
   {
     folder: 'frenchiebandits',
+    search: {
+      title: 'Frenchie Bandits: Free French Bulldog Game | Mindless Game Studio',
+      description: 'Boop masked French bulldogs before they steal your socks in Frenchie Bandits, a free dog game. Play in your browser or on iPhone. No ads, no account.'
+    },
+    share: 'assets/share-frenchiebandits.jpg',
     title: 'Frenchie Bandits',
     line: 'Boop the bandits. Save the socks and the snacks.',
     about: 'Masked Frenchies are raiding the washing line, the dinner table and the couch, and one is lifting a leg in the hallway. Boop them in time, then pull the sleepy ones into bed. Thirty levels, five stages, a case of the zoomies, one good dog you should leave alone, and a very large boss who will not budge.',

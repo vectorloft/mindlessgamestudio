@@ -3,6 +3,7 @@
 // Run "npm run build" after changing anything in game/.
 import {readFileSync as read, writeFileSync as write, mkdirSync, copyFileSync as copy, rmSync, cpSync} from 'node:fs';
 import {createHash} from 'node:crypto';
+import {forSearch} from '../site/search.mjs';
 rmSync('www', {recursive: true, force: true}); mkdirSync('www/icons', {recursive: true});
 let html = read('game/index.html', 'utf8');
 const swap = (a, b) => { if (!html.includes(a)) throw new Error('build.mjs: could not find ' + a); html = html.replace(a, () => b); };
@@ -45,4 +46,5 @@ addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!
 `);
 const site = '../../games/crumbbums';
 rmSync(site, {recursive: true, force: true}); cpSync('www', site, {recursive: true});
+write(site + '/index.html', forSearch(html, 'crumbbums'));
 console.log('www/ and games/crumbbums/ are ready, version', version);
